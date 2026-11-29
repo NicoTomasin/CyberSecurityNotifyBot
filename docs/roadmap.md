@@ -41,7 +41,7 @@ reorder or change them only with maintainer confirmation.
 | Matching | `exact-version`, `component`, and `technology` relevance; npm version semantics; severity normalization and thresholds; default rules, the minimum severity, and mutes ([architecture/matching-and-rules.md](architecture/matching-and-rules.md)). |
 | Delivery | `instant` mode; update notices for severity increase, `exploited`, `exploit_available`, and fix available, always enabled ([architecture/deduplication.md](architecture/deduplication.md#update-notices)); inline actions ([architecture/delivery.md](architecture/delivery.md#inline-actions)); localized messages in English (reference) and Spanish. |
 | Subscribers | Person subscribers in private chats; pairing and invites ([architecture/subscribers.md](architecture/subscribers.md)). |
-| Commands | `/start`, `/help`, `/about`, `/upload`, `/inventory`, `/watch`, `/unwatch`, `/watching`, `/rules`, `/mutes`, `/language`, `/invite`, `/subscribers`, `/remove`, `/status`. |
+| Commands | `/start`, `/help`, `/about`, `/upload`, `/inventory`, `/report`, `/watch`, `/unwatch`, `/watching`, `/rules`, `/mutes`, `/language`, `/invite`, `/subscribers`, `/remove`, `/status`. |
 | Release | `0.1.0`: the Tier 1 static binaries and the multi-arch container image ([engineering/releases.md](engineering/releases.md#artifacts)). |
 
 Not in the MVP: WASM plugins, other ecosystems, products and organizations, incidents, exposure

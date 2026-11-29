@@ -74,7 +74,10 @@ Subscribers MUST be able to choose how they receive notifications:
 
 Every single-story message includes: severity (with `exploited` and `exploit available` badges),
 kind, title, relevance reason (e.g. "you watch PHP", "in your inventory: lodash 4.17.20"),
-canonical link, and the number of sources reporting it. Kind-specific content:
+canonical link, and the number of sources reporting it. The severity line starts with a colored
+badge that is the same in every language (🔴 critical, 🟠 high, 🟡 medium, 🟢 low, ⚪ unrated), the
+title has its own line, and components are shown by readable name (`@scope/name`, not the
+percent-encoded purl). Kind-specific content:
 
 | Kind | Additional content |
 |---|---|
@@ -118,3 +121,7 @@ Mute actions map to `/mutes add` and "I no longer use this version" maps to `/in
 On platforms without buttons, the message lists those equivalent commands, and, when the web panel
 is enabled, a link to the story in the panel. **Details** has no command equivalent and is offered
 only as a button.
+
+The reply to a mute offers its duration and its reversal as buttons: **For 7 days**, **For 30
+days** (or **Forever** once limited), and **Undo** (`/mutes remove`). `/mutes` lists each mute with
+a remove button.
