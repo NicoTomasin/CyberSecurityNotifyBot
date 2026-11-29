@@ -28,7 +28,9 @@ One instance MUST support multiple subscribers, each with an independent configu
   configurable. Delivery-only endpoints (email, webhook) cannot run commands.
 - When the bot loses access to an endpoint (removed from a group, user blocked the bot), that
   endpoint is deactivated. A subscriber with no active endpoints is deactivated and its queue is
-  dropped; its configuration is kept until an admin removes it or it is reactivated.
+  dropped; its configuration is kept until an admin removes it or it is reactivated. When the
+  platform reports that the bot regained access (the user unblocked it), the endpoint and its
+  subscriber are reactivated.
 
 ## Linking endpoints
 
@@ -48,10 +50,11 @@ For team subscribers, only a manager (see "Permissions in groups") can link or u
 
 > Status: `Decided` (invite by default, optional open registration) / `Proposed` (details)
 
-- **Pairing.** On first boot the instance prints a one-time pairing code to its logs. The first
+- **Pairing.** On first boot the instance prints a one-time pairing code to its logs. Until an
+  admin exists, every start prints the same code again. The first
   person who sends `/start <code>` from any interactive platform becomes the **admin**.
 - **Invites.** Admins create single-use, expiring invite codes with `/invite` (for a person or for
-  a team). A person redeems one in a private chat with `/start <code>`; a team redeems one by
+  a team). An invite is valid for seven days. A person redeems one in a private chat with `/start <code>`; a team redeems one by
   adding the bot to a group and sending `/start <code>` there (by a group administrator).
 - **Open registration.** Disabled by default. When an admin enables it, people can join with
   `/start` alone, within limits set in the instance config:
@@ -65,6 +68,10 @@ For team subscribers, only a manager (see "Permissions in groups") can link or u
   | `registration.approval` | `none` or `manual` (admins approve each request) |
   | `registration.rate_limit` | Maximum new registrations per hour |
 
+- Pairing and invite codes are ten characters from the Crockford base32 alphabet, generated with a
+  cryptographically secure random source. Typed codes are decoded as Crockford base32: any letter
+  case, hyphens ignored, `I` and `L` read as `1`, and `O` as `0`.
+- A `/start` with an unknown or expired code is logged for the operator without the code itself.
 - Messages from chats that are not registered endpoints MUST be ignored, except `/start` with a
   valid code (or `/start` alone in open mode). No data leakage, no command execution.
 

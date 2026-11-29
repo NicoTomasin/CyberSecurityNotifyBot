@@ -1,30 +1,175 @@
 # secure-notify
 
-An open-source, self-hosted notification bot that tells technical users (developers, sysadmins,
-security teams) early and without noise about vulnerabilities, exploits, malicious packages,
-breaches, attacks, and outages that affect what they actually use.
+[![CI](https://github.com/NicoTomasin/CyberSecurityNotifyBot/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/NicoTomasin/CyberSecurityNotifyBot/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/NicoTomasin/CyberSecurityNotifyBot?sort=semver)](https://github.com/NicoTomasin/CyberSecurityNotifyBot/releases/latest)
+[![Container image](https://img.shields.io/badge/image-ghcr.io-blue?logo=docker&logoColor=white)](https://github.com/NicoTomasin/CyberSecurityNotifyBot/pkgs/container/cybersecuritynotifybot)
+[![Telegram](https://img.shields.io/badge/platform-Telegram-26A5E4?logo=telegram&logoColor=white)](#quick-start-with-docker-compose)
+[![License: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue)](LICENSE)
 
-> **Status: design phase.** There is no application code yet. The design lives in [`docs/`](docs/README.md).
+An open-source, self-hosted notification bot that tells developers, sysadmins, and security teams
+early and without noise about vulnerabilities, exploits, and malicious packages that affect what
+they actually use.
 
-## What it will do
+You run your own private instance. Your subscribers tell the bot what they use (by uploading lock
+files or adding components) and get one message per relevant story, with an update when it gets
+worse: a higher severity, known exploitation, a public exploit, or an available fix. Their
+inventory never leaves your instance.
 
-- Watch many sources: vulnerability databases, exploit signals, vendor and CERT advisories, breach
-  and attack reports, status pages, security feeds.
-- Normalize and deduplicate everything into stories, so each happening is notified once.
-- Match stories against what each subscriber watches: components from uploaded manifests, lock
-  files, and SBOMs; products, vendors, technologies, and online services; their own verified email
-  addresses and domains.
-- Deliver on the platforms subscribers choose (Telegram first), instantly or as hourly or daily
-  digests, filtered by customizable rules and severity thresholds.
-- Run on small hardware: a single Rust binary, one SQLite file, no inbound ports by default.
-- Accept plugins written in any language that compiles to a WebAssembly component, and feeds added
-  with a single TOML file.
+## What it does today
+
+The project is in its first releases (`0.x`); the [roadmap](docs/roadmap.md) lists what comes next.
+
+- **Inventory from your files:** `package.json`, `package-lock.json`, `npm-shrinkwrap.json`,
+  `pnpm-lock.yaml`, and `bun.lock`, or components added by hand. After each upload the bot sends
+  one report of everything already known to affect the uploaded versions.
+- **Sources:** a local mirror of the [OSV](https://osv.dev) database for npm (exact-version
+  matching without sending your inventory anywhere), the CISA Known Exploited Vulnerabilities
+  catalog, and Node.js security releases.
+- **Deduplication:** reports from several sources about the same vulnerability become one story,
+  notified once.
+- **Telegram:** private chats, commands, buttons ("mute this story", "I no longer use this
+  version", details), and uploads. Messages in English and Spanish.
+- **Control:** rules and a minimum severity per subscriber, time-limited mutes, invites, and
+  `/status` for admins, who are also told when a source keeps failing.
+- **Small footprint:** one static binary or one small container image, one SQLite file, no
+  inbound ports.
+
+## Quick start with Docker Compose
+
+You need a Linux host with Docker and the Compose plugin, outbound internet access, and a few
+gigabytes of free disk for the vulnerability mirror. Images are published for `linux/amd64`,
+`linux/arm64`, and `linux/arm/v7`.
+
+### 1. Create a Telegram bot
+
+1. In Telegram, open a chat with [@BotFather](https://t.me/BotFather) and send `/newbot`.
+2. Choose a display name and a username ending in `bot`.
+3. BotFather replies with a token like `123456789:AA...`. Keep it secret: anyone with it controls
+   your bot.
+
+### 2. Get the compose file
+
+```sh
+mkdir secure-notify && cd secure-notify
+curl -fsSLO https://raw.githubusercontent.com/NicoTomasin/CyberSecurityNotifyBot/main/docker-compose.yml
+```
+
+The file runs one container with a read-only filesystem and one volume for the data, and publishes
+no ports: the bot only makes outbound connections.
+
+### 3. Configure it
+
+Create a `.env` file next to `docker-compose.yml`, readable only by you:
+
+```sh
+umask 077
+cat > .env <<'EOF'
+SECURE_NOTIFY_IMAGE=ghcr.io/nicotomasin/cybersecuritynotifybot:latest
+TELEGRAM_BOT_TOKEN=paste-your-token-here
+EOF
+```
+
+`latest` follows the newest release. To stay on a version, replace it with a version tag from the
+[releases page](https://github.com/NicoTomasin/CyberSecurityNotifyBot/releases), and change it when you
+upgrade.
+
+### 4. Start it
+
+```sh
+docker compose up -d
+docker compose logs -f
+```
+
+On the first start the bot creates its database and prints a **pairing code**:
+
+```text
+"message":"no admin yet: send /start <pairing_code> to the bot to become the admin","pairing_code":"..."
+```
+
+It also downloads the vulnerability mirror. That takes a few minutes; until it finishes, upload
+reports are deferred and sent when the data is ready.
+
+### 5. Become the admin
+
+In Telegram, open your bot (search for its username) and send:
+
+```text
+/start <pairing code>
+```
+
+The first person to pair becomes the admin. Then:
+
+- send `/help` to see the commands;
+- send a lock file (for example `package-lock.json`) as a document to build your inventory;
+- send `/invite` to get a one-time code for someone else, who sends `/start <code>` to join;
+- send `/status` to check the sources.
+
+## Everyday commands
+
+| Command | What it does |
+|---|---|
+| `/inventory` | List, add, or remove components (`/inventory add pkg:npm/lodash 4.17.20`). |
+| `/watch`, `/watching` | Follow technologies such as Node.js without an inventory. |
+| `/rules` | Choose what gets notified and the minimum severity. |
+| `/mutes` | List, add, and remove mutes; notification buttons create them too. |
+| `/language` | Switch between English and Spanish. |
+| `/invite`, `/subscribers`, `/remove` | Manage who uses your instance (admins). |
+| `/status` | Source health and instance counters (admins). |
+
+The full command set is in [docs/architecture/platforms.md](docs/architecture/platforms.md#command-set).
+
+## Operating it
+
+**Logs:** `docker compose logs -f`. They are JSON lines and never contain the bot token.
+
+**Upgrade:** with `latest`, pull the new image and recreate the container. Database migrations
+run automatically on start. Take a backup first:
+
+```sh
+docker compose exec secure-notify secure-notify backup /data/backup-$(date +%Y%m%d).db
+docker compose pull
+docker compose up -d
+```
+
+With a pinned version, change the tag in `.env` before `docker compose pull`.
+
+**Backups:** the command above writes a consistent copy of the database into the data volume while
+the bot keeps running. Copy it out with
+`docker compose cp secure-notify:/data/backup-YYYYMMDD.db .`.
+
+**Settings:** environment variables and the optional instance file (`secure-notify.toml` in the
+data directory: enabled sources, intervals, retention) are described in
+[docs/operations/self-hosting.md](docs/operations/self-hosting.md#configuration).
+
+## Without Docker
+
+Each release also ships static Linux binaries for `x86_64`, `aarch64`, and `armv7`, and a
+`SHA256SUMS` file. For example, on `x86_64`:
+
+```sh
+base=https://github.com/NicoTomasin/CyberSecurityNotifyBot/releases/latest/download
+curl -fsSLO "$base/secure-notify-x86_64-unknown-linux-musl"
+curl -fsSLO "$base/SHA256SUMS"
+sha256sum --check --ignore-missing SHA256SUMS
+sudo install -m 0755 secure-notify-x86_64-unknown-linux-musl /usr/local/bin/secure-notify
+secure-notify --version
+```
+
+Run it as an unprivileged user with a data directory and the token in its environment:
+
+```sh
+export DATA_DIR=/var/lib/secure-notify
+export TELEGRAM_BOT_TOKEN=paste-your-token-here
+secure-notify run
+```
+
+Run only one instance per bot token: Telegram delivers each update to a single poller.
 
 ## Documentation
 
 - [Product vision](docs/product/vision.md)
-- [Architecture overview](docs/architecture/overview.md)
 - [Self-hosting](docs/operations/self-hosting.md)
+- [Architecture overview](docs/architecture/overview.md)
 - [Roadmap](docs/roadmap.md)
 - [All docs](docs/README.md)
 

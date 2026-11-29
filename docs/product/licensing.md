@@ -22,11 +22,14 @@ use only the published interfaces carry any license.
 
 > Status: `Decided`
 
-- The canonical repository URL is **`https://github.com/NicoTomasin/secure-notify`**.
+- The canonical repository URL is **`https://github.com/NicoTomasin/CyberSecurityNotifyBot`**.
 - The repository stays under this personal namespace; moving it to an organization is
   reconsidered only if the project grows.
-- This doc and [`../../NOTICE`](../../NOTICE) are the only places where the URL is written out.
-  Other docs refer to "the canonical repository URL" and link here.
+- This doc, [`../../NOTICE`](../../NOTICE), and the root [`../../README.md`](../../README.md) are the
+  only places where the URL, or the namespace and repository name derived from it, are written out.
+  The README uses them only for its badges, download links, and the container image name, so
+  operators can copy its installation steps. Other docs refer to "the canonical repository URL" and
+  link here.
 - Values derived from it (the `SOURCE_URL` default, the source User-Agent, the default content
   registry location) are documented where they are used.
 
@@ -49,11 +52,11 @@ are licensed **MIT OR Apache-2.0**:
 | Path | Contents |
 |---|---|
 | `sdk/` | WIT packages (plugin interfaces) and per-language guest SDKs. |
-| `schemas/` | JSON Schemas (normalized event, canonical feed, plugin manifest, declarative source, content bundle). |
+| `schemas/` | JSON Schemas (normalized event, taxonomy entity, canonical feed, plugin manifest, declarative source, content bundle). |
 | `crates/model/` | Canonical Rust types from which the JSON Schemas are generated. |
 
-- `LICENSE-MIT` and `LICENSE-APACHE` files are added at the repository root when the first of these
-  paths is created.
+- The license texts are in [`../../LICENSE-MIT`](../../LICENSE-MIT) and
+  [`../../LICENSE-APACHE`](../../LICENSE-APACHE).
 - Implementing the canonical feed protocol (see
   [../architecture/feed-protocol.md](../architecture/feed-protocol.md)) requires no license.
 - Plugins inside this repository are AGPL-3.0-or-later like the rest of the repository.
@@ -89,8 +92,9 @@ its source. For a bot:
 > Status: `Proposed`
 
 - Every source file starts with an SPDX header in the file type's comment syntax:
-  `// SPDX-License-Identifier: AGPL-3.0-or-later` (Rust, WIT) or
-  `# SPDX-License-Identifier: AGPL-3.0-or-later` (TOML, Fluent, shell). Files in the permissive
+  `// SPDX-License-Identifier: AGPL-3.0-or-later` (Rust, WIT),
+  `# SPDX-License-Identifier: AGPL-3.0-or-later` (TOML, Fluent, shell), or
+  `-- SPDX-License-Identifier: AGPL-3.0-or-later` (SQL). Files in the permissive
   paths use `MIT OR Apache-2.0`.
 - Every crate declares its license in `Cargo.toml` (`license = "AGPL-3.0-or-later"` or
   `license = "MIT OR Apache-2.0"`).

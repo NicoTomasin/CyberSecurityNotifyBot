@@ -28,16 +28,22 @@ schema changes follow [migrations.md](migrations.md); branches follow
 | Tier 2 (built, best effort) | macOS (aarch64, x86_64), Windows (x86_64) |
 
 - The container image is published on GitHub Container Registry; it runs as a non-root user, with a
-  read-only root filesystem and a single data volume.
+  read-only root filesystem and a single data volume. It contains only the static binary of its
+  architecture (linux/amd64, linux/arm64, linux/arm/v7).
+- Each release page carries the Tier 1 binaries, named `secure-notify-<target>`, and a
+  `SHA256SUMS` file.
+- Pull requests build every Tier 1 artifact and smoke-test the image without publishing; only a
+  release tag publishes them.
 - Content bundles are released separately (see
   [../architecture/content-registry.md](../architecture/content-registry.md)).
 
 ## Integrity
 
-> Status: `Proposed`
+> Status: `Decided` (`0.1.0` ships without signatures, SBOM, and provenance) / `Proposed` (rest)
 
-- Every release artifact and image is signed (keyless signing tied to the release workflow
-  identity), with an SBOM (CycloneDX) and build provenance attestations.
+- Every release artifact and image after `0.1.0`, the MVP release (see
+  [../roadmap.md](../roadmap.md#phase-1-mvp)), is signed (keyless signing tied to the release
+  workflow identity), with an SBOM (CycloneDX) and build provenance attestations.
 - Release builds aim to be reproducible; differences are tracked as bugs.
 
 ## Release process

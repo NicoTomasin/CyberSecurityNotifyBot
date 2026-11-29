@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+[package]
+name = "secure-notify-versions"
+description = "Per-ecosystem version and range evaluation for secure-notify."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+secure-notify-model = { workspace = true }
+
+[dev-dependencies]
+proptest = { workspace = true }

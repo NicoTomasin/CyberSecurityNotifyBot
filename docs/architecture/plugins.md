@@ -44,6 +44,9 @@ is described in [plugin-runtimes.md](plugin-runtimes.md).
   follow the ethical boundaries in [../product/vision.md](../product/vision.md).
 - Most feed sources need no code: see the declarative runtime in
   [plugin-runtimes.md](plugin-runtimes.md).
+- Operators override a source in the instance config file with `[sources.<id>]`: `enabled`
+  (replaces the source's `default_enabled`) and `interval` (replaces its schedule). An ID that
+  matches no source stops the instance at startup.
 
 Illustrative native contract:
 
@@ -69,6 +72,16 @@ Every runtime receives the same host services:
 | Log | Structured logger scoped to the plugin. |
 | Clock | Current time (injectable in tests). |
 | Secrets | Values of the secrets the plugin declared (e.g. an API key), configured by the operator. |
+
+HTTP defaults: one request per second per host, a 60-second timeout per request, responses up to
+50 MB, two retries with exponential backoff after transport errors, timeouts, `429`, and `5xx`, at
+most five redirects, each checked against the declared hosts and the SSRF rules. TLS uses rustls
+with embedded web PKI roots.
+
+The runner keeps each source's state in `source_state`: the source's own cursors, whether the first
+synchronization (the backfill) finished, and health (last attempt, last success, last error,
+consecutive failures, events ingested). A failed run keeps the previous cursors; the next attempt
+waits one interval, doubled for each consecutive failure, up to one day.
 
 ## Parsers
 
@@ -130,6 +143,7 @@ license = "AGPL-3.0-or-later"
 interval = "1h"                              # sources and scheduled enrichers only
 default_enabled = true
 mirror = false                               # true for sources that mirror a whole database (exempt from retention)
+ecosystems = []                              # mirrors only: purl types covered, e.g. ["npm"]
 
 [capabilities]
 hosts = ["www.cisa.gov"]                     # the only hosts the plugin may contact
@@ -137,6 +151,9 @@ secrets = []                                 # named secrets the operator must p
 state = true
 ```
 
+- A mirror source MUST list the purl types it covers in `ecosystems`, and only mirrors list them;
+  initial scans of entries of those types wait for its first synchronization (see
+  [inventory.md](inventory.md#initial-scan-before-the-first-synchronization)).
 - The core enforces capabilities; a plugin cannot reach a host or secret it did not declare.
 - A plugin that requires a secret stays disabled until the operator provides it.
 - An update that expands a plugin's capabilities is not activated until an admin approves it.

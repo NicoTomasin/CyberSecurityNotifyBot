@@ -17,7 +17,10 @@ inbound network exposure by default.
 > Status: `Proposed`
 
 - A single static binary, or a single container image with one data volume. A `docker-compose.yml`
-  example has one service and one volume.
+  example has one service and one volume; the repository root holds it.
+- The container image runs as a non-root user (UID 65532) on a read-only root filesystem; its data
+  directory is `/data` (`DATA_DIR`), which also holds temporary files. Each release page names the
+  image and its version tag.
 - Persistence in a single SQLite file inside the data directory. No external database, cache, or
   message broker.
 - Outbound connections only by default: every platform plugin connects outbound (see
@@ -38,6 +41,17 @@ Three layers with distinct responsibilities:
 | Environment variables (or secret files) | operator | Secrets and runtime: platform tokens (`TELEGRAM_BOT_TOKEN`, `DISCORD_BOT_TOKEN`, `SMTP_URL`, ...), `SECRET_KEY` (encryption key for watched identities), provider API keys (e.g. `NVD_API_KEY`), `DATA_DIR`, `LOG_LEVEL`, `CONFIG_FILE`, `SOURCE_URL`. |
 | Instance config file (`secure-notify.toml`, optional) | operator | Enabled platforms, enabled/disabled sources and interval overrides, external plugins, plugin resource limits, content registry settings, registration settings, grace window, similarity thresholds, HTTP server surfaces and `public_url`, federation feeds, retention. Sensible defaults when absent. |
 | Bot commands and web panel | each subscriber | Watches, inventory, identities, rules, delivery, endpoints, timezone, language. |
+
+Environment variables read by the binary (every one is listed in `.env.example`; empty values count
+as unset):
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `DATA_DIR` | `data` | Directory for the database and its backups. |
+| `LOG_LEVEL` | `info` | `error`, `warn`, `info`, `debug`, or `trace`. |
+| `CONFIG_FILE` | `secure-notify.toml` in `DATA_DIR`, when present | Instance config file; when set, the file MUST exist. |
+| `SOURCE_URL` | the canonical repository URL | Source link shown by `/about`. |
+| `TELEGRAM_BOT_TOKEN` | none | Telegram bot token (secret; `TELEGRAM_BOT_TOKEN_FILE` reads it from a file). |
 
 - At least one platform MUST be configured.
 - `SOURCE_URL` defaults to the canonical repository URL and MUST point to the operator's source if
@@ -62,19 +76,26 @@ Three layers with distinct responsibilities:
 
 > Status: `Proposed`
 
+- The data directory (`DATA_DIR`) holds the database file `secure-notify.db`, the `backups/`
+  directory, and `tmp/` for downloads in progress (deleted when closed).
 - `secure-notify backup <path>` writes a consistent online backup of the database. Copying the file
   while the instance is stopped is also valid.
 - Upgrading means replacing the binary or image; migrations run automatically after an automatic
-  backup (see [../engineering/migrations.md](../engineering/migrations.md)).
+  backup (see [../engineering/migrations.md](../engineering/migrations.md)). Automatic backups
+  are written to `backups/` in the data directory, and the three most recent are kept.
 
 ## Operations
 
 > Status: `Proposed`
 
-- `/status` (admin) and the admin pages of the web panel show each source's and plugin's last
-  success, last error, and items ingested; content bundle version; pending capability approvals.
+- `/status` (admin) and the admin pages of the web panel show each source's and plugin's state
+  (disabled, first synchronization pending, healthy, or failing), last success, last error,
+  consecutive failures, and items ingested; the binary and content bundle versions; pending
+  capability approvals; and instance counters (active subscribers, stories, events, queued
+  notifications, pending initial scans).
 - Sources and plugins failing repeatedly are backed off and reported to admins, at most once per
-  failure streak.
+  failure streak: every active admin is told when the consecutive failed runs reach three, and the
+  streak ends with the next successful run.
 - Optional `/healthz`, `/readyz`, and `/metrics` endpoints (see
   [../architecture/web-panel.md](../architecture/web-panel.md)).
 - Retention defaults to one week and is configurable; the rules, including what is kept for

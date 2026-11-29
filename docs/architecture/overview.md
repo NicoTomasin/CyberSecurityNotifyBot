@@ -59,7 +59,7 @@ Sources ──▶ Normalizer ──▶ Correlator ──▶ Enrichers ──▶ 
 
 ## Tech stack
 
-> Status: `Decided` (Rust, SQLite only) / `Proposed` (libraries)
+> Status: `Decided`
 
 | Concern | Choice |
 |---|---|
@@ -84,7 +84,7 @@ Sources ──▶ Normalizer ──▶ Correlator ──▶ Enrichers ──▶ 
 
 ## Repository layout
 
-> Status: `Proposed`
+> Status: `Decided`
 
 ```
 Cargo.toml                    # workspace
@@ -116,12 +116,12 @@ schemas/                      # generated JSON Schemas (MIT OR Apache-2.0)
 xtask/                        # development automation (cargo xtask), see engineering/local-development.md
 docs/                         # rules: the source of truth
 .agents/skills/               # procedures for agents and contributors, see engineering/workflow.md
-.github/                      # CI workflows and pull request template
+.github/                      # CI workflows, issue forms, and pull request template
 ```
 
 ## Crate dependencies
 
-> Status: `Decided` (ports and adapters; `core` depends on no adapter crate; enforced by CI) / `Proposed` (exact table)
+> Status: `Decided`
 
 The workspace follows a ports-and-adapters structure: `core` holds the domain logic and defines
 traits (ports) for everything it needs from the outside world (storage, HTTP, clock, plugins,

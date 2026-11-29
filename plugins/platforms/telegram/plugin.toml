@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Telegram through the Bot API with long polling: outbound connections only
+# (docs/architecture/platforms.md#platform-plugins).
+
+id = "telegram"
+name = "Telegram"
+kind = "platform"
+runtime = "native"
+version = "0.1.0"
+license = "AGPL-3.0-or-later"
+
+[capabilities]
+hosts = ["api.telegram.org"]
+secrets = ["TELEGRAM_BOT_TOKEN"]

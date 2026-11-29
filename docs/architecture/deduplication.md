@@ -46,7 +46,9 @@ Applied in order; the first strong match wins.
    incident IDs are identifiers too.
 2. **Linked identifiers (strong).** Identifiers found in the event's links or content (e.g. a blog
    post linking to `GHSA-xxxx-xxxx-xxxx`) are treated as the event's identifiers, subject to the
-   family rule above.
+   family rule above. Linked identifiers of a kind the event already carries explicitly (CVE,
+   GHSA) are ignored: an advisory with its own CVE that cites another CVE in its references
+   describes a different vulnerability.
 3. **Canonical URL (strong).** URLs are normalized (lowercase host, no tracking parameters such as
    `utm_*`, no fragment, no trailing slash). The same canonical URL means the same story.
 4. **Organization and time (weak, incident family).** Same organization entity, compatible kind,
@@ -56,6 +58,15 @@ Applied in order; the first strong match wins.
    Deterministic only; no LLM (see [../product/vision.md](../product/vision.md)).
 
 If no signal matches, a new story is created.
+
+- Only explicit identifiers (signal 1) merge stories. Linked identifiers join a story only when
+  they point to exactly one story of a compatible family; text that mentions several stories
+  creates a new story instead of merging them (see [Conservative merging](#conservative-merging)).
+- A story is handed to the matcher when it is new, or when an event that is not a backfill changes
+  it materially: its severity level increases, it becomes `exploited` or gets an available
+  exploit, a fix becomes available, its kind changes, or it was a compacted record and is rebuilt.
+  Each of these also starts a new grace window. Other reports of the same story change nothing
+  that subscribers see.
 
 ## Conservative merging
 
@@ -117,7 +128,7 @@ Details:
 > Status: `Proposed`
 
 New or materially changed stories get `eligible_at = now + grace window` (default 5 minutes,
-instance-configurable). Stories are not dispatched before `eligible_at`, giving parallel sources
+instance setting `correlation.grace_window`). Stories are not dispatched before `eligible_at`, giving parallel sources
 time to arrive and correlate. This applies to `instant` delivery as well.
 
 ## Double check before dispatch

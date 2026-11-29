@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Example deployment (docs/operations/self-hosting.md#deployment-shape): one service, one volume,
+# a read-only root filesystem, and no published ports (every connection is outbound).
+#
+# Put the variables in a `.env` file next to this one, then run `docker compose up -d`:
+#   SECURE_NOTIFY_IMAGE  the image named on the release page, with its version tag
+#   TELEGRAM_BOT_TOKEN   the token of your Telegram bot
+# The pairing code for the first admin is printed in the logs: `docker compose logs`.
+
+services:
+  secure-notify:
+    image: ${SECURE_NOTIFY_IMAGE:?set SECURE_NOTIFY_IMAGE to the image named on the release page}
+    restart: unless-stopped
+    read_only: true
+    environment:
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:?set TELEGRAM_BOT_TOKEN}
+    volumes:
+      - data:/data
+
+volumes:
+  data:

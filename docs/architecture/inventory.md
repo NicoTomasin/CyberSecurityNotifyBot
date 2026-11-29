@@ -23,12 +23,19 @@ uses locally mirrored data, so the inventory never leaves the instance.
 
 ## Inventory stays local
 
-> Status: `Proposed`
+> Status: `Decided` (single-ecosystem mirror from the first start) / `Proposed` (rest)
 
 - Inventory entries MUST NOT be sent to any third party, including vulnerability database APIs.
 - Exact-version matching uses vulnerability data mirrored locally by sources (see
   [matching-and-rules.md](matching-and-rules.md)). Bulk databases are mirrored only for the
-  ecosystems present in at least one inventory, then kept current incrementally.
+  ecosystems present in at least one inventory, then kept current incrementally. While an instance
+  supports a single ecosystem for uploads (the MVP, see [../roadmap.md](../roadmap.md#phase-1-mvp)),
+  that ecosystem is mirrored from the first start, so its data is ready before the first upload.
+- The MVP mirror is the `osv` source (`plugins/sources/osv/`), the npm ecosystem of OSV. Its first
+  synchronization downloads `npm/all.zip` from the public OSV bucket to a temporary file in the data
+  directory and reads it in batches; later runs read `npm/modified_id.csv` and fetch only records
+  modified since the last synchronization, or the whole archive again when more than 2,000 changed.
+  Records OSV withdraws are removed, with stories left without events.
 
 ## Entries and maintenance
 
@@ -63,9 +70,36 @@ uses locally mirrored data, so the inventory never leaves the instance.
    is discarded.
 4. The bot replies with a summary: detected technologies, number of components added or refreshed,
    and any unsupported content.
-5. **Initial scan:** the new entries are checked once against the local vulnerability data,
-   including backfilled stories, and a single report is sent. The stories in that report are
-   recorded in the delivery ledger, so they are not sent again later as new.
+5. **Initial scan:** the entries of the file are checked once against the local vulnerability
+   data, including backfilled stories, and a single report is sent. The report lists the stories
+   whose relevance comes from those entries (exact version or component), that pass the
+   subscriber's rules and mutes, and that are not already in the subscriber's delivery ledger; it
+   says so when there are none. The stories in that report are recorded in the delivery ledger, so
+   they are not sent again later as new. The entries wait as pending scans until the report is
+   sent, so a restart does not lose it.
+
+Limits, enforced by the core: files larger than 20 MB are refused before parsing; a parser runs
+off the async executor and is abandoned after 10 seconds; a file that yields more than 100,000
+components is refused. Parsers also bound nesting depth and YAML alias expansion.
+
+Derived technologies are the ones a parser reports for the file (the package manager of a lock
+file, `tech:javascript` for every JavaScript file, `tech:node` when `package.json` declares
+`engines.node`) plus the entities the taxonomy maps exactly to the uploaded components' purls (see
+[taxonomy.md](taxonomy.md#tagging)). `package.json` yields components without version; the root
+package of a lock file (the project itself) is never an entry.
+
+### Initial scan before the first synchronization
+
+> Status: `Decided`
+
+The initial scan MUST NOT run against a mirror that has not completed its first synchronization,
+because the stories that synchronization backfills are never notified as new (see
+[deduplication.md](deduplication.md#backfill)) and the subscriber would never learn about them.
+
+- When a mirror covering the new entries' ecosystem is still in its first synchronization, the
+  summary reply says that vulnerability data is still synchronizing and that the report will follow.
+- The initial scan for those entries runs when that synchronization completes, and its report is
+  sent then.
 
 ## Planned file support
 

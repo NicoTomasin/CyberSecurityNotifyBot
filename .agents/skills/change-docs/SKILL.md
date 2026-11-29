@@ -32,7 +32,7 @@ description: Change secure-notify's docs or rules correctly. Find the single hom
 3. **Write** following the conventions: summary paragraph first in new docs, one status label per
    rule section, RFC 2119 keywords, current state only (no history, no "previously"), English, no
    names, accounts, local paths, or vendors. The repository URL appears only in
-   [licensing.md](../../../docs/product/licensing.md) and `NOTICE`.
+   [licensing.md](../../../docs/product/licensing.md), `NOTICE`, and the root README.
 4. **New doc:** add it to the layout in [docs/README.md](../../../docs/README.md) and to the table
    in [AGENTS.md](../../../AGENTS.md). **New term:** add it to the glossary first.
 5. **Renamed or removed heading:** find every link to its anchor, including from `.agents/skills/`

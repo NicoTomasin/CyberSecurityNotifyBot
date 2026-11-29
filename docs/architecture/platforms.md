@@ -82,7 +82,7 @@ documentation states those steps and costs.
 
 | Platform | Mode | Connection | Notes |
 |---|---|---|---|
-| Telegram | interactive | Bot API long polling | Private chats and groups; 4096-character messages; uploads via the Bot API; privacy mode in groups requires uploads as replies to a bot prompt. |
+| Telegram | interactive | Bot API long polling | Private chats and groups; 4096-character messages; uploads via the Bot API; privacy mode in groups requires uploads as replies to a bot prompt. Callback data is limited to 64 bytes: an inline action whose data does not fit is shown as its command instead of a button. |
 | Email | delivery-only | SMTP (outbound) | Notifications, digests, and identity verification codes; multipart HTML and plain text. |
 | Webhook | delivery-only | Outbound HTTP POST | JSON payload with the message model and story data, signed with HMAC-SHA256; for custom integrations. |
 | Slack | interactive | Socket Mode WebSocket | Channels and DMs; slash commands and Block Kit; each operator creates their own Slack app. |
@@ -107,9 +107,9 @@ documentation states those steps and costs.
 | `/upload` | subscriber | Prompt for a file (required in groups on some platforms). |
 | `/inventory` | subscriber | List, add, remove, or clear inventory entries (see [inventory.md](inventory.md)). |
 | `/identities` | subscriber | Manage watched identities (see [exposure-monitoring.md](exposure-monitoring.md)). |
-| `/rules` | subscriber | View, edit, and reset rules (see [matching-and-rules.md](matching-and-rules.md)). |
+| `/rules` | subscriber | View, edit, and reset rules; set the minimum severity (see [matching-and-rules.md](matching-and-rules.md)). |
 | `/delivery` | subscriber | View and edit delivery modes and routing (see [delivery.md](delivery.md)). |
-| `/mutes` | subscriber | List and remove mutes. |
+| `/mutes` | subscriber | List, add (optionally time-limited), and remove mutes (see [delivery.md](delivery.md#inline-actions)). |
 | `/sources` | subscriber | List enabled sources; exclude one (creates an `ignore` rule). |
 | `/search <query>` | subscriber | Search stored stories by identifier, entity, or text. |
 | `/report` | subscriber | One-off report of everything currently known to affect the subscriber's inventory and watches. |
