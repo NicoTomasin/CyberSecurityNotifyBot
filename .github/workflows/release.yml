@@ -1,0 +1,221 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Release builds (docs/engineering/releases.md, docs/engineering/conventions.md#continuous-integration).
+# On pull requests: static musl binaries for every Tier 1 target, a check that they do not enable
+# the `dev` feature, and the multi-arch container image, built and smoke-tested but not published.
+# On a `vX.Y.Z` tag: the same builds, then the binaries and the image are published from the
+# protected `release` environment, which requires a maintainer's approval.
+
+name: Release
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  binaries:
+    name: binary (${{ matrix.target }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-musl
+            arch: amd64
+          - target: aarch64-unknown-linux-musl
+            arch: arm64
+          - target: armv7-unknown-linux-musleabihf
+            arch: arm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the toolchain and target
+        run: |
+          rustup show active-toolchain || rustup toolchain install
+          rustup target add "${{ matrix.target }}"
+
+      - uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2.2.1
+        with:
+          version: 0.14.1
+
+      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
+        with:
+          tool: cargo-zigbuild
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: ${{ matrix.target }}
+
+      # Default features only: release builds never enable `dev`
+      # (docs/engineering/local-development.md#development-only-features).
+      - name: Build
+        run: cargo zigbuild --locked --release -p secure-notify --target "${{ matrix.target }}"
+
+      - name: Check the binary
+        run: |
+          binary="target/${{ matrix.target }}/release/secure-notify"
+          file "$binary"
+          file "$binary" | grep -Eq "statically linked|static-pie linked"
+          mkdir -p "dist/${{ matrix.arch }}"
+          cp "$binary" "dist/${{ matrix.arch }}/secure-notify"
+
+      - name: Check that the dev feature is off
+        if: matrix.arch == 'amd64'
+        run: |
+          binary="dist/amd64/secure-notify"
+          "$binary" --version
+          if "$binary" dev console --script /dev/null 2> dev.err; then
+            echo "the release binary accepts the dev subcommand" >&2
+            exit 1
+          fi
+          grep -q "unrecognized subcommand" dev.err
+
+      - name: Check the version against the tag
+        if: startsWith(github.ref, 'refs/tags/v') && matrix.arch == 'amd64'
+        run: |
+          test "$(dist/amd64/secure-notify --version)" = "secure-notify ${GITHUB_REF_NAME#v}"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: binary-${{ matrix.arch }}
+          path: dist/${{ matrix.arch }}/secure-notify
+          if-no-files-found: error
+
+  image:
+    name: image
+    needs: binaries
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: binary-*
+          path: artifacts
+
+      - name: Prepare the build context
+        run: |
+          for arch in amd64 arm64 arm; do
+            mkdir -p "dist/$arch"
+            cp "artifacts/binary-$arch/secure-notify" "dist/$arch/secure-notify"
+          done
+          mkdir -p dist/data
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build all platforms
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64,linux/arm/v7
+          push: false
+
+      - name: Build the amd64 image for the smoke test
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64
+          load: true
+          tags: secure-notify:smoke
+
+      # The instance starts as a non-root user on a read-only root filesystem with one volume,
+      # reaches the Bot API (which rejects the fake token), and never logs the token.
+      - name: Smoke test
+        run: |
+          test "$(docker image inspect secure-notify:smoke --format '{{.Config.User}}')" = "65532:65532"
+          docker volume create smoke-data
+          docker run -d --name smoke --read-only -v smoke-data:/data \
+            -e TELEGRAM_BOT_TOKEN=123456:fake-token-for-smoke-test secure-notify:smoke
+          sleep 20
+          docker logs smoke > smoke.log 2>&1 || true
+          docker rm -f smoke
+          cat smoke.log
+          grep -q '"instance started"' smoke.log
+          grep -q 'Invalid bot token' smoke.log
+          if grep -q 'fake-token-for-smoke-test' smoke.log; then
+            echo "the token appears in the logs" >&2
+            exit 1
+          fi
+          docker run --rm -v smoke-data:/data secure-notify:smoke backup /data/smoke-backup.db
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          name: context
+          path: dist
+          if-no-files-found: error
+
+  publish:
+    name: publish
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: image
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: release
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: context
+          path: dist
+
+      - name: Image name
+        id: image
+        run: |
+          echo "name=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+          echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish the image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64,linux/arm/v7
+          push: true
+          tags: |
+            ${{ steps.image.outputs.name }}:${{ steps.image.outputs.version }}
+            ${{ steps.image.outputs.name }}:latest
+
+      - name: Publish the binaries
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE: ${{ steps.image.outputs.name }}:${{ steps.image.outputs.version }}
+        run: |
+          mkdir release
+          cp dist/amd64/secure-notify release/secure-notify-x86_64-unknown-linux-musl
+          cp dist/arm64/secure-notify release/secure-notify-aarch64-unknown-linux-musl
+          cp dist/arm/secure-notify release/secure-notify-armv7-unknown-linux-musleabihf
+          (cd release && sha256sum secure-notify-* > SHA256SUMS)
+          gh release create "$GITHUB_REF_NAME" release/* --verify-tag --generate-notes \
+            --notes "Container image: \`$IMAGE\` (linux/amd64, linux/arm64, linux/arm/v7)."

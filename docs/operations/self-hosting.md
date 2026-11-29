@@ -17,7 +17,10 @@ inbound network exposure by default.
 > Status: `Proposed`
 
 - A single static binary, or a single container image with one data volume. A `docker-compose.yml`
-  example has one service and one volume.
+  example has one service and one volume; the repository root holds it.
+- The container image runs as a non-root user (UID 65532) on a read-only root filesystem; its data
+  directory is `/data` (`DATA_DIR`), which also holds temporary files. Each release page names the
+  image and its version tag.
 - Persistence in a single SQLite file inside the data directory. No external database, cache, or
   message broker.
 - Outbound connections only by default: every platform plugin connects outbound (see
