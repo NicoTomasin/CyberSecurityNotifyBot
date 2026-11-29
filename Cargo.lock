@@ -1777,7 +1777,7 @@ checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
 
 [[package]]
 name = "secure-notify"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "clap",
  "dotenvy",
@@ -1808,7 +1808,7 @@ dependencies = [
 
 [[package]]
 name = "secure-notify-conversation"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "fluent-bundle",
  "fluent-syntax",
@@ -1822,7 +1822,7 @@ dependencies = [
 
 [[package]]
 name = "secure-notify-core"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "jiff 0.2.46",
  "secure-notify-model",
@@ -1837,7 +1837,7 @@ dependencies = [
 
 [[package]]
 name = "secure-notify-declarative"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "feed-rs",
  "jiff 0.2.46",
@@ -1849,7 +1849,7 @@ dependencies = [
 
 [[package]]
 name = "secure-notify-model"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "jiff 0.2.46",
  "schemars 1.2.3",
@@ -1861,7 +1861,7 @@ dependencies = [
 
 [[package]]
 name = "secure-notify-parser-bun"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "secure-notify-core",
  "secure-notify-model",
@@ -1870,7 +1870,7 @@ dependencies = [
 
 [[package]]
 name = "secure-notify-parser-npm"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "secure-notify-core",
  "secure-notify-model",
@@ -1879,7 +1879,7 @@ dependencies = [
 
 [[package]]
 name = "secure-notify-parser-pnpm"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "secure-notify-core",
  "secure-notify-model",
@@ -1889,7 +1889,7 @@ dependencies = [
 
 [[package]]
 name = "secure-notify-platform-telegram"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "reqwest",
  "secure-notify-conversation",
@@ -1903,7 +1903,7 @@ dependencies = [
 
 [[package]]
 name = "secure-notify-plugin-host"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "reqwest",
  "secure-notify-core",
@@ -1915,7 +1915,7 @@ dependencies = [
 
 [[package]]
 name = "secure-notify-source-cisa-kev"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "jiff 0.2.46",
  "secure-notify-core",
@@ -1926,7 +1926,7 @@ dependencies = [
 
 [[package]]
 name = "secure-notify-source-osv"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "jiff 0.2.46",
  "secure-notify-core",
@@ -1938,7 +1938,7 @@ dependencies = [
 
 [[package]]
 name = "secure-notify-storage"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "insta",
  "jiff 0.2.46",
@@ -1953,7 +1953,7 @@ dependencies = [
 
 [[package]]
 name = "secure-notify-versions"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "proptest",
  "secure-notify-model",
@@ -1961,7 +1961,7 @@ dependencies = [
 
 [[package]]
 name = "secure-notify-web"
-version = "0.0.0"
+version = "0.1.0"
 
 [[package]]
 name = "self_cell"
@@ -2981,7 +2981,7 @@ checksum = "3ad82d2a33cdc9674dc7465672f271e096168fcdbe0f799d9e6db8c5892679dc"
 
 [[package]]
 name = "xtask"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "secure-notify-model",
  "serde_json",
