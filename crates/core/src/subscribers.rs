@@ -228,14 +228,21 @@ impl<S: SubscriberStore + InstanceStore> Subscribers<S> {
     ) -> Result<Joined, StoreError> {
         let code = normalize_code(code);
         if code.len() != CODE_LENGTH {
+            tracing::info!("ignored /start with a code of the wrong length");
             return Ok(Joined::InvalidCode);
         }
         let now = self.clock.now();
         match self.store.pair(&code, endpoint, language, now).await? {
             Joined::InvalidCode => {
-                self.store
+                let joined = self
+                    .store
                     .redeem_invite(&code, endpoint, language, now)
-                    .await
+                    .await?;
+                if joined == Joined::InvalidCode {
+                    // The code itself is never logged.
+                    tracing::info!("ignored /start with an unknown or expired code");
+                }
+                Ok(joined)
             }
             joined @ Joined::Joined(_) => Ok(joined),
         }
@@ -294,7 +301,17 @@ impl<S: SubscriberStore + InstanceStore> Subscribers<S> {
     }
 }
 
-/// Codes are shown uppercase; typed codes are accepted in any case and with surrounding spaces.
+/// Codes are shown uppercase. Typed codes are decoded as Crockford base32: any letter case,
+/// surrounding spaces and hyphens ignored, and the look-alikes `I`/`L` read as `1` and `O` as `0`
+/// (docs/architecture/subscribers.md#joining-an-instance).
 fn normalize_code(code: &str) -> String {
-    code.trim().to_ascii_uppercase()
+    code.trim()
+        .chars()
+        .filter(|c| *c != '-')
+        .map(|c| match c.to_ascii_uppercase() {
+            'I' | 'L' => '1',
+            'O' => '0',
+            other => other,
+        })
+        .collect()
 }

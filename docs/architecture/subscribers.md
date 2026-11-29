@@ -69,7 +69,9 @@ For team subscribers, only a manager (see "Permissions in groups") can link or u
   | `registration.rate_limit` | Maximum new registrations per hour |
 
 - Pairing and invite codes are ten characters from the Crockford base32 alphabet, generated with a
-  cryptographically secure random source, and accepted in any letter case.
+  cryptographically secure random source. Typed codes are decoded as Crockford base32: any letter
+  case, hyphens ignored, `I` and `L` read as `1`, and `O` as `0`.
+- A `/start` with an unknown or expired code is logged for the operator without the code itself.
 - Messages from chats that are not registered endpoints MUST be ignored, except `/start` with a
   valid code (or `/start` alone in open mode). No data leakage, no command execution.
 

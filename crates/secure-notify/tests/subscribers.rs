@@ -237,3 +237,34 @@ async fn a_blocked_bot_deactivates_the_subscriber_until_it_is_unblocked() {
             .unwrap()
     );
 }
+
+#[tokio::test]
+async fn codes_accept_crockford_look_alikes_and_hyphens() {
+    // subscribers.md#joining-an-instance: codes use the Crockford base32 alphabet, whose decoding
+    // reads I and L as 1 and O as 0.
+    let instance = Instance::new();
+    let code = instance.pairing_code().await;
+    let typed: String = code
+        .chars()
+        .map(|c| match c {
+            '1' => 'l',
+            '0' => 'O',
+            other => other,
+        })
+        .collect();
+    let typed = format!("{}-{}", &typed[..5], &typed[5..]);
+    // A different code is still refused.
+    let wrong: String = code
+        .chars()
+        .map(|c| if c == 'Z' { 'Y' } else { 'Z' })
+        .collect();
+    assert_eq!(
+        instance.send("alice", &format!("/start {wrong}")).await,
+        None
+    );
+    let reply = instance
+        .send("alice", &format!("/start {typed}"))
+        .await
+        .unwrap();
+    assert!(reply.starts_with("You are now the admin"), "{reply}");
+}
