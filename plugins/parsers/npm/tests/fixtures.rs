@@ -153,3 +153,38 @@ fn malformed_and_deeply_nested_input_fails_cleanly() {
         );
     }
 }
+
+#[test]
+fn lock_files_name_the_direct_dependencies_of_the_project() {
+    // inventory.md#upload-flow: the root entry declares them; read by hand from each fixture.
+    let parsed = parse("npm-shrinkwrap.json", "npm-shrinkwrap-v3.json");
+    let mut direct = parsed.direct.clone();
+    direct.sort();
+    assert_eq!(
+        direct,
+        [
+            "pkg:npm/%40types/bun",
+            "pkg:npm/clipanion",
+            "pkg:npm/typescript",
+            "pkg:npm/yaml",
+        ]
+    );
+    let parsed = parse("package-lock.json", "package-lock-v3.json");
+    assert!(
+        parsed
+            .direct
+            .contains(&"pkg:npm/before-after-hook".to_string())
+    );
+    assert!(
+        parsed
+            .direct
+            .contains(&"pkg:npm/%40octokit/auth-app".to_string())
+    );
+    assert_eq!(parsed.direct.len(), 23);
+    // Version 1 does not tell direct dependencies apart.
+    assert!(
+        parse("package-lock.json", "package-lock-v1.json")
+            .direct
+            .is_empty()
+    );
+}

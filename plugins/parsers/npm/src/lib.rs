@@ -91,9 +91,26 @@ fn parse_manifest(root: &Map<String, Value>) -> Parsed {
     parsed
 }
 
+/// Direct dependencies declared by the project or a workspace entry of a lock file.
+fn declared(entry: &Map<String, Value>, parsed: &mut Parsed) {
+    for section in MANIFEST_SECTIONS {
+        if let Some(dependencies) = entry.get(*section).and_then(Value::as_object) {
+            parsed
+                .direct
+                .extend(dependencies.keys().map(|n| npm_purl(n)));
+        }
+    }
+}
+
 /// Lockfile versions 2 and 3: the flat `packages` map keyed by `node_modules/...` paths.
 fn parse_packages(packages: &Map<String, Value>, parsed: &mut Parsed) {
     for (path, entry) in packages {
+        // The project ("") and workspace folders declare the direct dependencies.
+        if !path.contains("node_modules/")
+            && let Some(entry) = entry.as_object()
+        {
+            declared(entry, parsed);
+        }
         // "" is the project itself; paths without `node_modules/` are workspace folders.
         let Some(index) = path.rfind("node_modules/") else {
             continue;

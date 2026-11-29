@@ -80,9 +80,26 @@ impl Parser for BunParser {
                 });
             }
         }
+        // Every workspace ("" is the project) declares direct dependencies.
+        let mut direct = Vec::new();
+        if let Some(workspaces) = value.get("workspaces").and_then(Value::as_object) {
+            for workspace in workspaces.values() {
+                for section in [
+                    "dependencies",
+                    "devDependencies",
+                    "optionalDependencies",
+                    "peerDependencies",
+                ] {
+                    if let Some(names) = workspace.get(section).and_then(Value::as_object) {
+                        direct.extend(names.keys().map(|name| npm_purl(name)));
+                    }
+                }
+            }
+        }
         Ok(Parsed {
             components,
             technologies: vec!["tech:bun".to_string(), "tech:javascript".to_string()],
+            direct,
         })
     }
 }

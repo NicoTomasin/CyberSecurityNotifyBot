@@ -90,3 +90,21 @@ fn yaml_bombs_and_garbage_fail_cleanly() {
         );
     }
 }
+
+#[test]
+fn lock_files_name_the_direct_dependencies_of_the_project() {
+    // Read by hand: top-level sections in version 5, `importers` in version 9.
+    let mut direct = parse("pnpm-lock-v5.yaml").direct;
+    direct.sort();
+    assert_eq!(
+        direct,
+        [
+            "pkg:npm/%40types/estree",
+            "pkg:npm/typescript",
+            "pkg:npm/uvu"
+        ]
+    );
+    let mut direct = parse("pnpm-lock-v9.yaml").direct;
+    direct.sort();
+    assert_eq!(direct, ["pkg:npm/node", "pkg:npm/zod"]);
+}

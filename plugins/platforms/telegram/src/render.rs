@@ -6,7 +6,7 @@
 //! and messages are split below Telegram's 4096-character limit. Inline actions become buttons
 //! when their data fits Telegram's 64-byte callback data; otherwise their command is shown.
 
-use secure_notify_conversation::message::is_safe_link;
+use secure_notify_conversation::message::{Span, is_safe_link, plain_spans};
 use secure_notify_conversation::{Block, Message};
 
 /// Telegram's limit on a message's text, in characters after entity parsing. Lengths are measured
@@ -30,8 +30,8 @@ pub struct Button {
 pub struct Rendered {
     /// HTML texts, each within [`MAX_MESSAGE_LENGTH`].
     pub parts: Vec<String>,
-    /// Buttons, one per row.
-    pub buttons: Vec<Button>,
+    /// Buttons, in rows.
+    pub buttons: Vec<Vec<Button>>,
 }
 
 /// Escapes text for Telegram HTML.
@@ -53,22 +53,61 @@ fn units(text: &str) -> usize {
     text.encode_utf16().count()
 }
 
+/// Telegram turns `@word` into a mention of that account, so `@scope/name` packages and titles
+/// such as `@babel/core` would link to unrelated users: a word joiner after `@` prevents it.
+fn break_mentions(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut chars = text.chars().peekable();
+    while let Some(c) = chars.next() {
+        out.push(c);
+        if c == '@'
+            && chars
+                .peek()
+                .is_some_and(|n| n.is_alphanumeric() || *n == '_')
+        {
+            out.push('\u{2060}');
+        }
+    }
+    out
+}
+
+/// Visible text: mentions broken, then escaped.
+fn visible(text: &str) -> String {
+    escape(&break_mentions(text))
+}
+
 /// One block as HTML, and as plain text for the rare block that alone exceeds the limit.
 fn block(block: &Block) -> (String, String) {
     match block {
-        Block::Heading(text) => (format!("<b>{}</b>", escape(text)), text.clone()),
-        Block::Text(text) => (escape(text), text.clone()),
+        Block::Heading(text) => (format!("<b>{}</b>", visible(text)), text.clone()),
+        Block::Text(text) => (visible(text), text.clone()),
         Block::Field { label, value } => (
-            format!("<b>{}:</b> {}", escape(label), escape(value)),
+            format!("<b>{}:</b> {}", visible(label), visible(value)),
             format!("{label}: {value}"),
         ),
-        Block::Item(text) => (format!("• {}", escape(text)), format!("• {text}")),
+        Block::Item(text) => (format!("• {}", visible(text)), format!("• {text}")),
         Block::Link { label, url } if is_safe_link(url) => (
-            format!("<a href=\"{}\">{}</a>", escape(url), escape(label)),
+            format!("<a href=\"{}\">{}</a>", escape(url), visible(label)),
             format!("{label}: {url}"),
         ),
-        Block::Link { label, .. } => (escape(label), label.clone()),
+        Block::Link { label, .. } => (visible(label), label.clone()),
+        Block::Line(spans) => (spans_html(spans), plain_spans(spans)),
     }
+}
+
+/// A line of spans as HTML; unsafe links keep only their label.
+fn spans_html(spans: &[Span]) -> String {
+    spans
+        .iter()
+        .map(|span| match span {
+            Span::Text(text) => visible(text),
+            Span::Bold(text) => format!("<b>{}</b>", visible(text)),
+            Span::Link { label, url } if is_safe_link(url) => {
+                format!("<a href=\"{}\">{}</a>", escape(url), visible(label))
+            }
+            Span::Link { label, .. } => visible(label),
+        })
+        .collect()
 }
 
 /// Cuts plain text into escaped pieces within the limit, never inside an escape sequence.
@@ -92,28 +131,37 @@ fn split_plain(text: &str) -> Vec<String> {
 pub fn render(message: &Message) -> Rendered {
     let mut lines: Vec<(String, String)> = message.blocks.iter().map(block).collect();
     let mut buttons = Vec::new();
-    for action in &message.actions {
-        if !action.data.is_empty() && action.data.len() <= MAX_CALLBACK_DATA {
-            buttons.push(Button {
-                label: action.label.clone(),
-                data: action.data.clone(),
-            });
-        } else if !action.command.is_empty() {
+    for row in &message.actions {
+        let mut cells = Vec::new();
+        for action in row {
+            if !action.data.is_empty() && action.data.len() <= MAX_CALLBACK_DATA {
+                cells.push(Button {
+                    label: action.label.clone(),
+                    data: action.data.clone(),
+                });
+                continue;
+            }
+            if action.command.is_empty() {
+                continue;
+            }
             lines.push((
                 format!(
                     "{}: <code>{}</code>",
-                    escape(&action.label),
+                    visible(&action.label),
                     escape(&action.command)
                 ),
                 format!("{}: {}", action.label, action.command),
             ));
+        }
+        if !cells.is_empty() {
+            buttons.push(cells);
         }
     }
     let mut parts = Vec::new();
     let mut current = String::new();
     for (html, plain) in lines {
         let pieces = if units(&html) > MAX_MESSAGE_LENGTH {
-            split_plain(&plain)
+            split_plain(&break_mentions(&plain))
         } else {
             vec![html]
         };

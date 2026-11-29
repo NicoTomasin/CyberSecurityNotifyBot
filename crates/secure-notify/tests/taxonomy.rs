@@ -121,23 +121,39 @@ fn entities_set_by_the_source_are_not_repeated_as_core_tags() {
     assert!(taxonomy.tag(&event).is_empty());
 }
 
+/// The first line of a reply: the outcome, before the updated list.
+async fn outcome(instance: &Instance, text: &str) -> String {
+    let reply = instance.send("alice", text).await.unwrap();
+    reply.lines().next().unwrap_or_default().to_string()
+}
+
+/// The watched list of `/watching`, without the hint and the buttons.
+async fn watched(instance: &Instance) -> String {
+    let reply = instance.send("alice", "/watching").await.unwrap();
+    reply
+        .lines()
+        .take_while(|l| !l.starts_with("Tap a technology"))
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
 #[tokio::test]
 async fn watching_by_name_alias_or_id() {
     let instance = Instance::with_admin().await;
     assert_eq!(
-        instance.send("alice", "/watch node.js").await.unwrap(),
+        outcome(&instance, "/watch node.js").await,
         "You now watch Node.js."
     );
     assert_eq!(
-        instance.send("alice", "/watch tech:pnpm").await.unwrap(),
+        outcome(&instance, "/watch tech:pnpm").await,
         "You now watch pnpm."
     );
     assert_eq!(
-        instance.send("alice", "/watch TS").await.unwrap(),
+        outcome(&instance, "/watch TS").await,
         "You now watch TypeScript."
     );
     assert_eq!(
-        instance.send("alice", "/watch Node").await.unwrap(),
+        outcome(&instance, "/watch Node").await,
         "You already watch Node.js."
     );
     let unknown = instance.send("alice", "/watch php").await.unwrap();
@@ -146,15 +162,15 @@ async fn watching_by_name_alias_or_id() {
         "{unknown}"
     );
     assert_eq!(
-        instance.send("alice", "/watching").await.unwrap(),
-        "You watch:\n• Node.js (tech:node)\n• pnpm (tech:pnpm)\n• TypeScript (tech:typescript)"
+        watched(&instance).await,
+        "👀 You watch:\n• Node.js\n• pnpm\n• TypeScript"
     );
     assert_eq!(
-        instance.send("alice", "/unwatch pnpm").await.unwrap(),
+        outcome(&instance, "/unwatch pnpm").await,
         "You no longer watch pnpm."
     );
     assert_eq!(
-        instance.send("alice", "/unwatch pnpm").await.unwrap(),
+        outcome(&instance, "/unwatch pnpm").await,
         "You do not watch pnpm."
     );
 }
@@ -172,13 +188,10 @@ async fn derived_watches_never_replace_manual_ones() {
         .await
         .unwrap();
     assert_eq!(
-        instance.send("alice", "/watching").await.unwrap(),
-        "You watch:\n• Node.js (tech:node) · from your uploads\n• npm (tech:npm)"
+        watched(&instance).await,
+        "👀 You watch:\n• Node.js · from your uploads\n• npm"
     );
     // Watching a derived entity makes it manual.
     instance.send("alice", "/watch node.js").await.unwrap();
-    assert_eq!(
-        instance.send("alice", "/watching").await.unwrap(),
-        "You watch:\n• Node.js (tech:node)\n• npm (tech:npm)"
-    );
+    assert_eq!(watched(&instance).await, "👀 You watch:\n• Node.js\n• npm");
 }
