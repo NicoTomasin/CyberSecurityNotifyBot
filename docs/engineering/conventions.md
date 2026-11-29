@@ -62,6 +62,8 @@ CI runs on GitHub Actions:
   index lists exactly the skill folders that exist (see [workflow.md](workflow.md#agent-skills));
 - migration checks: no duplicate or missing sequence numbers, schema snapshot and upgrade tests
   (see [migrations.md](migrations.md));
+- a check that pull requests into `main` come from `release/*` or `hotfix/*` branches (see
+  [git-workflow.md](git-workflow.md#branches));
 - a check that no release build enables the `dev` feature (see
   [local-development.md](local-development.md#development-only-features));
 - benchmarks on relevant pull requests; scheduled jobs for live source checks, memory budgets, and
