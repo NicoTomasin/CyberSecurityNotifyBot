@@ -23,7 +23,7 @@ members = [
 default-members = ["crates/secure-notify"]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 # MSRV: latest stable minus two minor releases (docs/engineering/conventions.md#rust).
 rust-version = "1.98"
