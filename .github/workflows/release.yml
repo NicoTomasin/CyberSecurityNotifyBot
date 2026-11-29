@@ -183,6 +183,10 @@ jobs:
           name: context
           path: dist
 
+      # Artifacts drop empty directories: recreate the one the image copies to /data.
+      - name: Restore the empty data directory
+        run: mkdir -p dist/data
+
       - name: Image name
         id: image
         run: |
