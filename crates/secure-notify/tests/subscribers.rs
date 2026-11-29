@@ -162,9 +162,9 @@ async fn about_keeps_attribution_and_license_untranslated() {
         .unwrap();
     instance.send("alice", "/language es").await.unwrap();
     let about = instance.send("alice", "/about").await.unwrap();
-    assert!(
-        about.contains("Based on secure-notify (https://github.com/NicoTomasin/secure-notify)")
-    );
+    assert!(about.contains(
+        "Based on secure-notify (https://github.com/NicoTomasin/CyberSecurityNotifyBot)"
+    ));
     assert!(about.contains("AGPL-3.0-or-later"));
     assert!(
         about.contains("https://example.org/source"),

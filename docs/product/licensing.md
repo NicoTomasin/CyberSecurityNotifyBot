@@ -22,11 +22,14 @@ use only the published interfaces carry any license.
 
 > Status: `Decided`
 
-- The canonical repository URL is **`https://github.com/NicoTomasin/secure-notify`**.
+- The canonical repository URL is **`https://github.com/NicoTomasin/CyberSecurityNotifyBot`**.
 - The repository stays under this personal namespace; moving it to an organization is
   reconsidered only if the project grows.
-- This doc and [`../../NOTICE`](../../NOTICE) are the only places where the URL is written out.
-  Other docs refer to "the canonical repository URL" and link here.
+- This doc, [`../../NOTICE`](../../NOTICE), and the root [`../../README.md`](../../README.md) are the
+  only places where the URL, or the namespace and repository name derived from it, are written out.
+  The README uses them only for its badges, download links, and the container image name, so
+  operators can copy its installation steps. Other docs refer to "the canonical repository URL" and
+  link here.
 - Values derived from it (the `SOURCE_URL` default, the source User-Agent, the default content
   registry location) are documented where they are used.
 
