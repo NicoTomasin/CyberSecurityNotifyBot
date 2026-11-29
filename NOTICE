@@ -1,5 +1,5 @@
 secure-notify
-https://github.com/NicoTomasin/secure-notify
+https://github.com/NicoTomasin/CyberSecurityNotifyBot
 
 Copyright (C) 2026 The secure-notify contributors
 
@@ -20,7 +20,7 @@ ADDITIONAL TERMS (section 7(b) of the GNU Affero General Public License v3)
 Any conveyed copy or modified version of this program, and any work based
 on it, must preserve the following author attribution:
 
-    Based on secure-notify (https://github.com/NicoTomasin/secure-notify)
+    Based on secure-notify (https://github.com/NicoTomasin/CyberSecurityNotifyBot)
 
 The attribution must be kept:
   1. in this NOTICE file, or an equivalent file, in every source

@@ -312,7 +312,7 @@ mod tests {
         assert_eq!(settings.log_level, tracing::Level::INFO);
         assert_eq!(
             settings.source_url,
-            "https://github.com/NicoTomasin/secure-notify"
+            "https://github.com/NicoTomasin/CyberSecurityNotifyBot"
         );
         assert_eq!(settings.telegram_bot_token, None);
         // deduplication.md: grace window 5 minutes, retention one week, dedup records one year.

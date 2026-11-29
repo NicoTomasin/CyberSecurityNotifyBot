@@ -28,7 +28,7 @@ edition = "2024"
 # MSRV: latest stable minus two minor releases (docs/engineering/conventions.md#rust).
 rust-version = "1.98"
 license = "AGPL-3.0-or-later"
-repository = "https://github.com/NicoTomasin/secure-notify"
+repository = "https://github.com/NicoTomasin/CyberSecurityNotifyBot"
 publish = false
 
 [workspace.dependencies]

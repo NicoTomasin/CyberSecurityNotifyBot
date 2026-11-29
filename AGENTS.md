@@ -55,8 +55,8 @@ end of this file to find the governing doc, and consider adding a skill (see the
 2. **Person- and agent-agnostic.** This is an open-source project. Docs, playbooks, and skills
    MUST NOT reference a specific person, account, machine, local path, or AI vendor/tool. Write for
    "the maintainer", "a contributor", or "the agent". The only exception is the canonical
-   repository URL, which is written out only in [docs/product/licensing.md](docs/product/licensing.md)
-   and [NOTICE](NOTICE).
+   repository URL, which is written out only in [docs/product/licensing.md](docs/product/licensing.md),
+   [NOTICE](NOTICE), and the root README (badges, downloads, and the container image name).
 3. **Docs are the source of truth.** Before designing or implementing anything, read the relevant
    docs (index: [docs/README.md](docs/README.md)). If code and docs disagree, do not pick one
    silently: follow the contradiction protocol below.
