@@ -196,3 +196,44 @@ async fn admins_cannot_remove_themselves_but_can_remove_others() {
     // The removed person's chat is unregistered again.
     assert_eq!(instance.send("bob", "/help").await, None);
 }
+
+#[tokio::test]
+async fn a_blocked_bot_deactivates_the_subscriber_until_it_is_unblocked() {
+    // subscribers.md#subscribers-and-endpoints: configuration is kept until reactivated.
+    let instance = Instance::with_admin().await;
+    instance
+        .send("alice", "/inventory add pkg:npm/lodash 4.17.20")
+        .await
+        .unwrap();
+    let endpoint = secure_notify_core::subscribers::EndpointRef {
+        platform: "test".to_string(),
+        address: "alice".to_string(),
+    };
+    let subscribers = instance.conversation.subscribers();
+    assert!(
+        subscribers
+            .endpoint_reachable(&endpoint, false)
+            .await
+            .unwrap()
+    );
+    assert!(subscribers.resolve(&endpoint).await.unwrap().is_none());
+    assert!(
+        subscribers
+            .endpoint_reachable(&endpoint, true)
+            .await
+            .unwrap()
+    );
+    assert!(subscribers.resolve(&endpoint).await.unwrap().is_some());
+    let inventory = instance.send("alice", "/inventory").await.unwrap();
+    assert!(inventory.contains("pkg:npm/lodash 4.17.20"), "{inventory}");
+    let unknown = secure_notify_core::subscribers::EndpointRef {
+        platform: "test".to_string(),
+        address: "nobody".to_string(),
+    };
+    assert!(
+        !subscribers
+            .endpoint_reachable(&unknown, true)
+            .await
+            .unwrap()
+    );
+}

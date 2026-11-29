@@ -247,4 +247,33 @@ impl SubscriberStore for Database {
             })
             .await?)
     }
+
+    async fn set_endpoint_reachable(
+        &self,
+        endpoint: &EndpointRef,
+        reachable: bool,
+    ) -> Result<bool, StoreError> {
+        let endpoint = endpoint.clone();
+        Ok(self
+            .write(move |tx| {
+                let found = tx
+                    .query_row(
+                        "SELECT id, subscriber_id FROM endpoints WHERE platform = ?1 AND address = ?2",
+                        params![endpoint.platform, endpoint.address],
+                        |r| Ok((r.get::<_, i64>(0)?, r.get::<_, i64>(1)?)),
+                    )
+                    .optional()?;
+                let Some((id, subscriber)) = found else {
+                    return Ok(false);
+                };
+                if reachable {
+                    tx.execute("UPDATE endpoints SET active = 1 WHERE id = ?1", [id])?;
+                    tx.execute("UPDATE subscribers SET active = 1 WHERE id = ?1", [subscriber])?;
+                } else {
+                    crate::delivery::deactivate_endpoint(tx, id)?;
+                }
+                Ok(true)
+            })
+            .await?)
+    }
 }

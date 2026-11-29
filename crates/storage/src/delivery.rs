@@ -157,27 +157,7 @@ impl DeliveryStore for Database {
 
     async fn endpoint_gone(&self, endpoint: i64) -> Result<(), StoreError> {
         Ok(self
-            .write(move |tx| {
-                tx.execute("UPDATE endpoints SET active = 0 WHERE id = ?1", [endpoint])?;
-                let subscriber: i64 = tx.query_row(
-                    "SELECT subscriber_id FROM endpoints WHERE id = ?1",
-                    [endpoint],
-                    |r| r.get(0),
-                )?;
-                let active: bool = tx.query_row(
-                    "SELECT EXISTS (SELECT 1 FROM endpoints WHERE subscriber_id = ?1 AND active = 1)",
-                    [subscriber],
-                    |r| r.get(0),
-                )?;
-                if !active {
-                    tx.execute("UPDATE subscribers SET active = 0 WHERE id = ?1", [subscriber])?;
-                    tx.execute(
-                        "DELETE FROM notification_queue WHERE subscriber_id = ?1",
-                        [subscriber],
-                    )?;
-                }
-                Ok(())
-            })
+            .write(move |tx| deactivate_endpoint(tx, endpoint))
             .await?)
     }
 }
@@ -411,4 +391,31 @@ pub(crate) fn recipient(
         |r| r.get(0),
     )?;
     Ok((endpoint, language))
+}
+
+/// Deactivates an endpoint; a subscriber left without active endpoints is deactivated and its
+/// queue dropped (docs/architecture/subscribers.md#subscribers-and-endpoints).
+pub(crate) fn deactivate_endpoint(conn: &Connection, endpoint: i64) -> Result<(), StorageError> {
+    conn.execute("UPDATE endpoints SET active = 0 WHERE id = ?1", [endpoint])?;
+    let subscriber: i64 = conn.query_row(
+        "SELECT subscriber_id FROM endpoints WHERE id = ?1",
+        [endpoint],
+        |r| r.get(0),
+    )?;
+    let active: bool = conn.query_row(
+        "SELECT EXISTS (SELECT 1 FROM endpoints WHERE subscriber_id = ?1 AND active = 1)",
+        [subscriber],
+        |r| r.get(0),
+    )?;
+    if !active {
+        conn.execute(
+            "UPDATE subscribers SET active = 0 WHERE id = ?1",
+            [subscriber],
+        )?;
+        conn.execute(
+            "DELETE FROM notification_queue WHERE subscriber_id = ?1",
+            [subscriber],
+        )?;
+    }
+    Ok(())
 }

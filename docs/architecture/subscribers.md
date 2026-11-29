@@ -28,7 +28,9 @@ One instance MUST support multiple subscribers, each with an independent configu
   configurable. Delivery-only endpoints (email, webhook) cannot run commands.
 - When the bot loses access to an endpoint (removed from a group, user blocked the bot), that
   endpoint is deactivated. A subscriber with no active endpoints is deactivated and its queue is
-  dropped; its configuration is kept until an admin removes it or it is reactivated.
+  dropped; its configuration is kept until an admin removes it or it is reactivated. When the
+  platform reports that the bot regained access (the user unblocked it), the endpoint and its
+  subscriber are reactivated.
 
 ## Linking endpoints
 

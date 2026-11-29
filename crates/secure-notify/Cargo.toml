@@ -31,6 +31,7 @@ serde_json = { workspace = true }
 secure-notify-parser-bun = { workspace = true }
 secure-notify-parser-npm = { workspace = true }
 secure-notify-parser-pnpm = { workspace = true }
+secure-notify-platform-telegram = { workspace = true }
 secure-notify-core = { workspace = true }
 secure-notify-model = { workspace = true }
 serde = { workspace = true }
@@ -44,3 +45,4 @@ tokio = { workspace = true, features = ["rt-multi-thread", "macros", "signal", "
 [dev-dependencies]
 insta = { workspace = true }
 tempfile = { workspace = true }
+wiremock = { workspace = true }
