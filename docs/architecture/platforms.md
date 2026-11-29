@@ -82,7 +82,7 @@ documentation states those steps and costs.
 
 | Platform | Mode | Connection | Notes |
 |---|---|---|---|
-| Telegram | interactive | Bot API long polling | Private chats and groups; 4096-character messages; uploads via the Bot API; privacy mode in groups requires uploads as replies to a bot prompt. |
+| Telegram | interactive | Bot API long polling | Private chats and groups; 4096-character messages; uploads via the Bot API; privacy mode in groups requires uploads as replies to a bot prompt. Callback data is limited to 64 bytes: an inline action whose data does not fit is shown as its command instead of a button. |
 | Email | delivery-only | SMTP (outbound) | Notifications, digests, and identity verification codes; multipart HTML and plain text. |
 | Webhook | delivery-only | Outbound HTTP POST | JSON payload with the message model and story data, signed with HMAC-SHA256; for custom integrations. |
 | Slack | interactive | Socket Mode WebSocket | Channels and DMs; slash commands and Block Kit; each operator creates their own Slack app. |

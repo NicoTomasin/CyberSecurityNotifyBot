@@ -8,10 +8,11 @@ use std::sync::{Arc, Mutex};
 use secure_notify_conversation::{Conversation, Message, render_plain};
 use secure_notify_core::delivery::{Notice, Outbox};
 use secure_notify_core::health::SourceAlert;
-use secure_notify_core::ports::SendError;
+use secure_notify_core::ports::{Platform, SendError};
 use secure_notify_core::scan::ScanReport;
 use secure_notify_core::sources::BoxFuture;
 use secure_notify_core::subscribers::EndpointRef;
+use secure_notify_platform_telegram::{PLATFORM, Telegram};
 use secure_notify_storage::Database;
 
 /// Messages for console endpoints, printed by the console after each step.
@@ -36,6 +37,7 @@ impl ConsoleSink {
 pub(crate) struct PlatformOutbox {
     conversation: Arc<Conversation<Database>>,
     console: Option<Arc<ConsoleSink>>,
+    telegram: Option<Arc<Telegram>>,
 }
 
 impl PlatformOutbox {
@@ -43,19 +45,21 @@ impl PlatformOutbox {
     pub(crate) fn new(
         conversation: Arc<Conversation<Database>>,
         console: Option<Arc<ConsoleSink>>,
+        telegram: Option<Arc<Telegram>>,
     ) -> Self {
         Self {
             conversation,
             console,
+            telegram,
         }
     }
 }
 
 impl PlatformOutbox {
     /// Hands a rendered message to the platform of `endpoint`.
-    fn send(&self, endpoint: &EndpointRef, message: &Message) -> Result<(), SendError> {
-        match (endpoint.platform.as_str(), &self.console) {
-            ("console", Some(console)) => {
+    async fn send(&self, endpoint: &EndpointRef, message: &Message) -> Result<(), SendError> {
+        match (endpoint.platform.as_str(), &self.console, &self.telegram) {
+            ("console", Some(console), _) => {
                 console
                     .pending
                     .lock()
@@ -63,7 +67,8 @@ impl PlatformOutbox {
                     .push((endpoint.address.clone(), render_plain(message)));
                 Ok(())
             }
-            (platform, _) => Err(SendError::Temporary(format!(
+            (PLATFORM, _, Some(telegram)) => telegram.send(&endpoint.address, message).await,
+            (platform, _, _) => Err(SendError::Temporary(format!(
                 "no connector for platform {platform}"
             ))),
         }
@@ -79,7 +84,7 @@ impl Outbox for PlatformOutbox {
     ) -> BoxFuture<'a, Result<(), SendError>> {
         Box::pin(async move {
             let message = self.conversation.render_notice(notice, language);
-            self.send(endpoint, &message)
+            self.send(endpoint, &message).await
         })
     }
 
@@ -91,7 +96,7 @@ impl Outbox for PlatformOutbox {
     ) -> BoxFuture<'a, Result<(), SendError>> {
         Box::pin(async move {
             let message = self.conversation.render_scan_report(report, language);
-            self.send(endpoint, &message)
+            self.send(endpoint, &message).await
         })
     }
 
@@ -103,7 +108,7 @@ impl Outbox for PlatformOutbox {
     ) -> BoxFuture<'a, Result<(), SendError>> {
         Box::pin(async move {
             let message = self.conversation.render_alert(alert, language);
-            self.send(endpoint, &message)
+            self.send(endpoint, &message).await
         })
     }
 }

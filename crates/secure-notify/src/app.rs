@@ -21,6 +21,7 @@ use secure_notify_core::sources::{
 use secure_notify_parser_bun::BunParser;
 use secure_notify_parser_npm::NpmParser;
 use secure_notify_parser_pnpm::PnpmParser;
+use secure_notify_platform_telegram::Telegram;
 use secure_notify_storage::Database;
 
 use crate::config::Settings;
@@ -86,6 +87,27 @@ pub(crate) fn conversation(
         source_url: settings.source_url.clone(),
     };
     Ok(Conversation::new(core, i18n, about))
+}
+
+/// Starts the Telegram bot when a token is configured: registers its commands and polls for
+/// updates in the background (docs/architecture/platforms.md#platform-plugins).
+pub(crate) fn start_telegram(
+    settings: &Settings,
+    conversation: &Arc<Conversation<Database>>,
+) -> Result<Option<Arc<Telegram>>, String> {
+    let Some(token) = &settings.telegram_bot_token else {
+        return Ok(None);
+    };
+    let telegram = Arc::new(Telegram::new(token.expose())?);
+    let (bot, conversation) = (Arc::clone(&telegram), Arc::clone(conversation));
+    tokio::spawn(async move {
+        if let Err(error) = bot.register_commands(&conversation).await {
+            tracing::warn!(error = %error, "cannot register the Telegram commands");
+        }
+        tracing::info!("Telegram bot polling for updates");
+        bot.run(conversation).await;
+    });
+    Ok(Some(telegram))
 }
 
 /// While no admin exists, makes sure a pairing code exists and prints it to the logs

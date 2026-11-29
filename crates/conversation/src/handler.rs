@@ -129,6 +129,27 @@ impl<S: Store> Conversation<S> {
         }
     }
 
+    /// The reply to a file the platform did not download because it is larger than the upload
+    /// limit (docs/architecture/inventory.md#upload-flow); `None` for unregistered chats.
+    pub async fn oversized_upload(&self, endpoint: &EndpointRef) -> Option<Message> {
+        match self.core.subscribers.resolve(endpoint).await {
+            Ok(Some(subscriber)) => {
+                let mut values = FluentArgs::new();
+                values.set("limit", MAX_UPLOAD_BYTES / (1024 * 1024));
+                Some(self.say(&subscriber.language, "upload-too-large", Some(&values)))
+            }
+            Ok(None) => None,
+            Err(error) => {
+                tracing::error!(error = %error, "cannot resolve the endpoint of an upload");
+                Some(Message::text([self.i18n.text(
+                    REFERENCE_LANGUAGE,
+                    "error-internal",
+                    None,
+                )]))
+            }
+        }
+    }
+
     async fn try_handle(&self, incoming: &Incoming) -> Result<Option<Message>, StoreError> {
         // The MVP serves persons in private chats; group chats are not registered endpoints.
         if incoming.chat_kind != ChatKind::Private {

@@ -143,7 +143,12 @@ async fn run(command: Command, settings: &Settings) -> Result<(), String> {
                 Arc::new(SystemClock),
             )?);
             app::announce_pairing_code(&conversation).await?;
-            let outbox = Arc::new(outbox::PlatformOutbox::new(Arc::clone(&conversation), None));
+            let telegram = app::start_telegram(settings, &conversation)?;
+            let outbox = Arc::new(outbox::PlatformOutbox::new(
+                Arc::clone(&conversation),
+                None,
+                telegram,
+            ));
             app::start_pipeline(settings, &database, Arc::new(SystemClock), outbox)?;
             tracing::info!(
                 version = env!("CARGO_PKG_VERSION"),
@@ -197,9 +202,12 @@ async fn run(command: Command, settings: &Settings) -> Result<(), String> {
             )?);
             app::announce_pairing_code(&conversation).await?;
             let sink = Arc::new(outbox::ConsoleSink::default());
+            // Platforms configured in the environment stay enabled next to the console.
+            let telegram = app::start_telegram(settings, &conversation)?;
             let outbox = Arc::new(outbox::PlatformOutbox::new(
                 Arc::clone(&conversation),
                 Some(Arc::clone(&sink)),
+                telegram,
             ));
             let pipeline = app::start_pipeline(settings, &database, clock.clone(), outbox)?;
             let ok = console::run(

@@ -144,6 +144,15 @@ pub trait SubscriberStore: Send + Sync {
         id: SubscriberId,
         language: &str,
     ) -> impl Future<Output = Result<(), StoreError>> + Send;
+
+    /// After a platform lifecycle event: deactivates an endpoint the bot lost access to (and its
+    /// subscriber when no active endpoint is left), or reactivates both when access returns.
+    /// Returns whether the endpoint is registered.
+    fn set_endpoint_reachable(
+        &self,
+        endpoint: &EndpointRef,
+        reachable: bool,
+    ) -> impl Future<Output = Result<bool, StoreError>> + Send;
 }
 
 /// Why removing a subscriber was refused.
@@ -272,6 +281,16 @@ impl<S: SubscriberStore + InstanceStore> Subscribers<S> {
     /// `/language <code>`.
     pub async fn set_language(&self, id: SubscriberId, language: &str) -> Result<(), StoreError> {
         self.store.set_language(id, language).await
+    }
+
+    /// The platform reported that the bot lost (`false`) or regained (`true`) access to an
+    /// endpoint (docs/architecture/subscribers.md#subscribers-and-endpoints).
+    pub async fn endpoint_reachable(
+        &self,
+        endpoint: &EndpointRef,
+        reachable: bool,
+    ) -> Result<bool, StoreError> {
+        self.store.set_endpoint_reachable(endpoint, reachable).await
     }
 }
 
