@@ -2,10 +2,12 @@
 
 //! Inventory entries: flat component and version pairs; an unknown version is stored as `''`.
 
+use cybersecurity_notify_bot_core::inventory::{
+    InventoryEntry, InventoryStore, MergeCounts, ParsedComponent,
+};
+use cybersecurity_notify_bot_core::ports::StoreError;
+use cybersecurity_notify_bot_core::subscribers::SubscriberId;
 use rusqlite::params;
-use secure_notify_core::inventory::{InventoryEntry, InventoryStore, MergeCounts, ParsedComponent};
-use secure_notify_core::ports::StoreError;
-use secure_notify_core::subscribers::SubscriberId;
 
 use crate::Database;
 use crate::time::{from_text, to_text};

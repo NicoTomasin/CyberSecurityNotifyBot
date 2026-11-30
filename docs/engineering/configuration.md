@@ -1,6 +1,6 @@
 # Configuration in code
 
-How settings, environment variables, and secrets are added to secure-notify and handled in code.
+How settings, environment variables, and secrets are added to CyberSecurityNotifyBot and handled in code.
 The layers operators see (environment, instance config file, per-subscriber settings) are defined
 in [../operations/self-hosting.md](../operations/self-hosting.md#configuration); this doc covers
 how a new setting enters those layers safely.
@@ -13,7 +13,7 @@ how a new setting enters those layers safely.
 |---|---|
 | A secret: token, API key, password, encryption key | Environment variable or secret file. Never the instance config file or the database (see [../architecture/security.md](../architecture/security.md#secrets)). |
 | Operator runtime information (paths, log level, source URL) | Environment variable. |
-| An instance-wide behavior an operator tunes (sources, limits, registration, retention, HTTP surfaces) | Instance config file (`secure-notify.toml`). |
+| An instance-wide behavior an operator tunes (sources, limits, registration, retention, HTTP surfaces) | Instance config file (`cybersecurity-notify-bot.toml`). |
 | A preference of one subscriber | The database, edited through bot commands or the web panel. |
 
 ## Naming

@@ -2,8 +2,8 @@
 
 //! Instance-wide key/value state.
 
+use cybersecurity_notify_bot_core::ports::{InstanceStore, StoreError};
 use rusqlite::{OptionalExtension, params};
-use secure_notify_core::ports::{InstanceStore, StoreError};
 
 use crate::{Database, StorageError};
 

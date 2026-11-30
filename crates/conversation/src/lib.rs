@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-//! Commands, permissions, the platform-neutral message model, and i18n for secure-notify
+//! Commands, permissions, the platform-neutral message model, and i18n for CyberSecurityNotifyBot
 //! (docs/architecture/platforms.md#conversation-layer).
 //!
 //! Commands are defined once here; platform plugins render the message model natively and pass
@@ -8,16 +8,23 @@
 
 pub mod commands;
 pub mod display;
+mod export;
 mod handler;
+mod history;
 pub mod i18n;
 pub mod message;
 mod notice;
 mod report;
+mod search;
 mod status;
+mod timezone;
 
 pub use handler::{ATTRIBUTION, About, Attachment, ChatKind, Conversation, Incoming, LICENSE};
 pub use i18n::I18n;
-pub use message::{Action, Block, CodeKind, GeneratedCode, Message, Span, render_plain};
+pub use message::{
+    Action, ActionKind, Block, ButtonStyle, CodeKind, GeneratedCode, Message, OutgoingFile, Span,
+    render_plain,
+};
 
 #[cfg(test)]
 mod tests {
@@ -62,6 +69,30 @@ mod tests {
                     "{} has no {} in locales/en",
                     spec.name,
                     spec.help_key()
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn report_file_texts_fit_the_standard_pdf_fonts() {
+        // delivery.md#localization-i18n: the PDF uses the standard fonts with WinAnsi, so every
+        // text it prints must encode there; a translation into another script fails here until
+        // a font is embedded.
+        let i18n = I18n::load().unwrap();
+        let printed = |key: &str| {
+            ["export-", "level-", "count-", "held-", "scan-entry"]
+                .iter()
+                .any(|prefix| key.starts_with(prefix))
+                || key == "details-cvss"
+                || key == "details-epss"
+        };
+        for language in i18n.languages() {
+            for key in i18n.keys(language).into_iter().filter(|k| printed(k)) {
+                let text = i18n.text(language, &key, None);
+                assert!(
+                    export::pdf::fits_win_ansi(&text),
+                    "locales/{language} {key} does not fit WinAnsi: {text}"
                 );
             }
         }

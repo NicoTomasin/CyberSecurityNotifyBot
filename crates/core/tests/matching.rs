@@ -5,13 +5,13 @@
 
 #![allow(clippy::unwrap_used)]
 
-use secure_notify_core::correlation::StoryId;
-use secure_notify_core::matching::{
+use cybersecurity_notify_bot_core::correlation::StoryId;
+use cybersecurity_notify_bot_core::matching::{
     Candidate, Mute, NoticeKind, Reason, Relevance, Snapshot, StoryFacts, decide, default_rules,
     plan, relevance, update_due,
 };
-use secure_notify_core::subscribers::SubscriberId;
-use secure_notify_model::{
+use cybersecurity_notify_bot_core::subscribers::SubscriberId;
+use cybersecurity_notify_bot_model::{
     Affected, Component, EventKind, Range, RangeEvent, RangeType, SeverityLevel,
 };
 

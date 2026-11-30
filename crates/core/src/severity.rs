@@ -4,7 +4,7 @@
 //! (docs/architecture/matching-and-rules.md#severity-normalization,
 //! docs/architecture/matching-and-rules.md#severity-thresholds).
 
-use secure_notify_model::{
+use cybersecurity_notify_bot_model::{
     DataClass, EventKind, IncidentImpact, IncidentStatus, NormalizedEvent, SeverityLevel,
 };
 
@@ -121,7 +121,7 @@ pub fn normalize(event: &NormalizedEvent) -> SeverityLevel {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use secure_notify_model::{Breach, Cvss, Incident};
+    use cybersecurity_notify_bot_model::{Breach, Cvss, Incident};
 
     fn event(kind: &str) -> NormalizedEvent {
         serde_json::from_value(serde_json::json!({

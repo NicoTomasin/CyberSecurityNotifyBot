@@ -3,3 +3,5 @@
 allow-unwrap-in-tests = true
 allow-expect-in-tests = true
 allow-print-in-tests = true
+# Names in docs that are words, not code.
+doc-valid-idents = ["CyberSecurityNotifyBot", "WinAnsi", ".."]

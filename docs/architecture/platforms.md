@@ -1,6 +1,6 @@
 # Platforms
 
-secure-notify talks to people through platform plugins: Telegram first, then other chat platforms
+CyberSecurityNotifyBot talks to people through platform plugins: Telegram first, then other chat platforms
 and delivery-only channels such as email and webhooks. A platform-agnostic **conversation layer**
 in the core defines commands, permissions, and messages once; each platform plugin renders them
 in its platform's native form and reports what it supports through capability flags.
@@ -9,7 +9,7 @@ in its platform's native form and reports what it supports through capability fl
 
 > Status: `Decided`
 
-- secure-notify supports multiple platforms; one subscriber can link endpoints on several of them
+- CyberSecurityNotifyBot supports multiple platforms; one subscriber can link endpoints on several of them
   (see [subscribers.md](subscribers.md)).
 - Telegram comes first because it is free to use for bots (full order below).
 
@@ -53,7 +53,9 @@ Each plugin declares capabilities the core uses to adapt messages:
 - Platform plugins render commands natively: Telegram bot commands, Discord and Slack slash
   commands, Matrix and Mattermost text commands with a prefix (e.g. `!sn watch php`).
 - Messages are built in a platform-neutral model (header, severity badge, fields, lists, lines
-  mixing text and links, and actions in rows). Each plugin renders the model for its platform.
+  mixing text and links, quotes of source text that may be collapsed, and actions in rows). Each
+  plugin renders the model for its platform. Besides actions that send data back, an action MAY
+  copy a text (an invite code); without buttons, that text is shown.
 - An action has a command equivalent, or is a button only (pages, confirmations, **Details**). On
   platforms without buttons, actions are listed as their commands and button-only actions are
   omitted, so every flow stays reachable by typing commands.
@@ -69,6 +71,18 @@ Each plugin declares capabilities the core uses to adapt messages:
   command in one word gets the same suggestion; any other plain text gets a short hint and the main
   menu. Unregistered chats still get no reply (see
   [subscribers.md](subscribers.md#joining-an-instance)).
+- A message MAY carry files, sent after its text (Telegram: documents). Platforms that cannot send
+  files say so in the text instead.
+- A reply to a button MAY carry a short confirmation (a toast) that platforms answering button
+  presses show briefly (Telegram: the `answerCallbackQuery` text); the message still says what
+  happened, for platforms without toasts. Small actions use it: saving the filter, muting, watching,
+  removing an entry, changing the language or the time zone.
+- An action MAY carry a color hint: destructive confirmations are red, the recommended next step
+  is highlighted. Platforms that cannot color buttons ignore it.
+- A message MAY ask for a typed answer: a prompt with a placeholder, shown by platforms that can
+  open the reply field (Telegram: `ForceReply`). The subscriber's next plain text within ten
+  minutes is the answer; any command abandons the prompt. Prompts are shortcuts for commands with
+  arguments (`/inventory add`, `/inventory find`, `/watch`), which stay available.
 - Command hints with arguments inside replies (`/inventory find <name>`) are shown as code, so
   platforms render them copyable instead of as links that would send the command without its
   arguments; commands without arguments stay plain, so they can be tapped.
@@ -100,7 +114,7 @@ documentation states those steps and costs.
 
 | Platform | Mode | Connection | Notes |
 |---|---|---|---|
-| Telegram | interactive | Bot API long polling | Private chats and groups; 4096-character messages; uploads via the Bot API; privacy mode in groups requires uploads as replies to a bot prompt. Callback data is limited to 64 bytes: an inline action whose data does not fit is shown as its command instead of a button. Replies to navigation and toggle buttons edit the message that carried the button (`editMessageText`). Link previews are disabled. Admins get the admin commands in their chat's command menu (`setMyCommands` with a chat scope); everyone else sees the subscriber commands. |
+| Telegram | interactive | Bot API long polling | Private chats and groups; 4096-character messages; uploads via the Bot API; privacy mode in groups requires uploads as replies to a bot prompt. Callback data is limited to 64 bytes: an inline action whose data does not fit is shown as its command instead of a button. Replies to navigation and toggle buttons edit the message that carried the button (`editMessageText`). Link previews are disabled. Each subscriber's chat gets a command menu in the subscriber's language and with the commands of their role (`setMyCommands` with a chat scope and no language code, so it follows `/language` rather than the client language); chats that are not subscribers see the subscriber commands in the client language. The bot's description and short description, shown before `/start`, are set per language at startup. Invites carry the deep link `https://t.me/<bot>?start=<code>` and a copy button for the code. An uploaded file gets a 👀 reaction and a typing indicator while it is parsed, and the reply is anchored to it. Source summaries are expandable block quotes; files are sent as documents; prompts use `ForceReply` with a placeholder. Button colors (`style`, Bot API 9.4) are sent as raw JSON requests, because the client library stops at Bot API 9.0; button presses are answered after the reply is ready, with its toast. |
 | Email | delivery-only | SMTP (outbound) | Notifications, digests, and identity verification codes; multipart HTML and plain text. |
 | Webhook | delivery-only | Outbound HTTP POST | JSON payload with the message model and story data, signed with HMAC-SHA256; for custom integrations. |
 | Slack | interactive | Socket Mode WebSocket | Channels and DMs; slash commands and Block Kit; each operator creates their own Slack app. |
@@ -117,7 +131,7 @@ documentation states those steps and costs.
 
 | Command | Who | Purpose |
 |---|---|---|
-| `/start [code]` | anyone | Pair (first admin), join with an invite, or join in open registration mode. From a subscriber, without a code: the main menu. |
+| `/start [code]` | anyone | Pair (first admin), join with an invite, or join in open registration mode. From a subscriber, without a code: a summary (inventory entries, watched technologies, mutes, filter, time of the last alert) and the main menu. |
 | `/help [command]` | subscriber | Without an argument: the commands the subscriber can run, grouped by topic, each with a one-line description, and a button per command that opens its detailed help (navigation, button only). With a command, or a word close to one (a typo or a localized alias), that command's detailed help: what it does and how to use it, with examples. |
 | `/about` | subscriber | Attribution, license, version, source link (see [../product/licensing.md](../product/licensing.md)). |
 | `/link`, `/unlink` | subscriber (manager in teams) | Link and unlink endpoints (see [subscribers.md](subscribers.md)). |
@@ -125,15 +139,16 @@ documentation states those steps and costs.
 | `/upload` | subscriber | Prompt for a file (required in groups on some platforms); `/upload all`, `/upload direct`, and `/upload cancel` answer what to add from a parsed file (see [inventory.md](inventory.md#upload-flow)). |
 | `/inventory` | subscriber | List (paged), find, add, remove, or clear inventory entries (see [inventory.md](inventory.md#entries-and-maintenance)). |
 | `/identities` | subscriber | Manage watched identities (see [exposure-monitoring.md](exposure-monitoring.md)). |
-| `/rules` | subscriber | View rules in words, reset them, and set the minimum severity, as buttons where available (see [matching-and-rules.md](matching-and-rules.md)). |
+| `/rules` | subscriber | View in plain words which alerts reach the subscriber, one line per rule with its threshold, leaving out rules whose relevance levels are not computed yet (see [matching-and-rules.md](matching-and-rules.md#relevance)); reset them; and set the filter (the [minimum severity](matching-and-rules.md#minimum-severity)), as buttons where available. After a change it says how many of the issues currently known in the inventory would reach the subscriber. |
 | `/delivery` | subscriber | View and edit delivery modes and routing (see [delivery.md](delivery.md)). |
 | `/mutes` | subscriber | List, add (optionally time-limited), and remove mutes (see [delivery.md](delivery.md#inline-actions)). |
 | `/sources` | subscriber | List enabled sources; exclude one (creates an `ignore` rule). |
-| `/search <query>` | subscriber | Search stored stories by identifier, entity, or text. |
-| `/report` | subscriber | On-demand check of everything currently known to affect the subscriber: every story affecting the inventory and the newest stories of watched technologies that pass the rules and mutes, ignoring the delivery ledger and recording nothing. It shows counts by severity, how many relevant stories the rules and mutes hold back, and whether each source's data is current, then the stories in pages; each story can be previewed as the notification that would be sent. It doubles as an end-to-end check that sources, matching, and rendering work. |
+| `/search <query>` | subscriber | Search stored stories by identifier (CVE, GHSA, any case), by package name in any ecosystem, or by words in the title; identifier matches first, then the most recently updated, at most eight. Each result says whether it affects the subscriber, is held back by their settings, concerns what they watch, or does not affect their inventory, and opens its **Details**. |
+| `/report` | subscriber | On-demand check of everything currently known to affect the subscriber: every story affecting the inventory and the newest stories of watched technologies that pass the rules and mutes, ignoring the delivery ledger and recording nothing. It shows counts by severity, how many relevant stories the filter, rules, and mutes hold back (`/report held` lists them in pages, each with the reason: below the filter, not covered by the rules, or muted), and whether each source's data is current, then the stories in pages; each story can be previewed as the notification that would be sent. It doubles as an end-to-end check that sources, matching, and rendering work. `/report file pdf` and `/report file md` send the whole report, not paged, as a file (see [delivery.md](delivery.md#localization-i18n)). |
+| `/history` | subscriber | What the subscriber received, newest first: notifications, update notices, and the stories of initial scan reports, with the date and why each was relevant; each one can be opened again as the notification. `/history scan` shows the last initial scan report again with the time it was sent. Unlike `/report`, it reads the delivery ledger. |
 | `/panel` | subscriber | Get a one-time login link for the web panel, when enabled (see [web-panel.md](web-panel.md)). |
-| `/timezone`, `/language` | subscriber | Set timezone and bot language. |
-| `/invite`, `/subscribers`, `/remove`, `/registration` | admin | Manage access (see [subscribers.md](subscribers.md)). |
+| `/timezone`, `/language` | subscriber | Set the time zone and the bot language. `/timezone <city or zone>` matches IANA zone names by city or name (`Buenos Aires`, `Europe/Madrid`) and offers the matches as buttons when there are several; every time shown to the subscriber uses the zone (mutes, invites, history, data freshness, `/status`). The zone database is compiled into the binary. |
+| `/invite`, `/subscribers`, `/remove`, `/registration` | admin | Manage access (see [subscribers.md](subscribers.md)). On platforms with buttons, `/subscribers` offers a remove button for every other subscriber, which asks for confirmation before running `/remove`. |
 | `/status` | admin | Source, plugin, and content health; pending approvals; instance stats. |
 
 In groups, commands that change settings are limited to managers.

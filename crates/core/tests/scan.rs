@@ -8,13 +8,13 @@
 
 use std::collections::BTreeSet;
 
-use secure_notify_core::correlation::StoryId;
-use secure_notify_core::delivery::StoryView;
-use secure_notify_core::inventory::ParsedComponent;
-use secure_notify_core::matching::{Candidate, Relevance, Snapshot, StoryFacts};
-use secure_notify_core::scan::{ScanHit, purl_type, report, waits};
-use secure_notify_core::subscribers::SubscriberId;
-use secure_notify_model::{
+use cybersecurity_notify_bot_core::correlation::StoryId;
+use cybersecurity_notify_bot_core::delivery::StoryView;
+use cybersecurity_notify_bot_core::inventory::ParsedComponent;
+use cybersecurity_notify_bot_core::matching::{Candidate, Relevance, Snapshot, StoryFacts};
+use cybersecurity_notify_bot_core::scan::{ScanHit, purl_type, report, waits};
+use cybersecurity_notify_bot_core::subscribers::SubscriberId;
+use cybersecurity_notify_bot_model::{
     Affected, Component, EventKind, Range, RangeEvent, RangeType, SeverityLevel,
 };
 

@@ -108,6 +108,10 @@ Messages exceeding a platform's size limit are split (limits are platform capabi
   Each command has a detailed help text (`help-<command>`) and MAY have localized aliases
   (`alias-<command>`, comma-separated) that are used to suggest it.
 - Content coming from sources (titles, summaries) is shown as published, not translated.
+- Report files (`/report file`) use the same texts, without emoji. The PDF uses the standard PDF
+  fonts (Helvetica) with WinAnsi encoding, so no font file is embedded; characters outside it are
+  replaced. A locale whose report texts do not fit WinAnsi (a non-Latin script) needs an embedded
+  font first, and a test fails until then.
 
 ## Inline actions
 
@@ -119,7 +123,9 @@ On platforms with buttons, messages carry actions:
 - **Mute entity / component**: creates a mute, optionally time-limited.
 - **I no longer use this version**: removes the matched entry from the inventory (see
   [inventory.md](inventory.md)).
-- **Details**: shows all sources, identifiers, affected ranges, and related stories.
+- **Details**: shows the severity with CVSS and EPSS, every identifier (linked to its public record
+  where one exists: GitHub advisories for GHSA, cve.org for CVE), the sources by name, the affected
+  packages by readable name with their fixed versions, and related stories.
 
 Mute actions map to `/mutes add` and "I no longer use this version" maps to `/inventory remove`.
 On platforms without buttons, the message lists those equivalent commands, and, when the web panel

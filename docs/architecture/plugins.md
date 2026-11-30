@@ -1,6 +1,6 @@
 # Plugins
 
-Everything that connects secure-notify to the outside world is a plugin with a small, typed
+Everything that connects CyberSecurityNotifyBot to the outside world is a plugin with a small, typed
 contract: **sources** (where information comes from), **parsers** (which files the bot
 understands), **enrichers** (what extra data stories get), **exposure providers** (how watched
 identities are checked), and **platform plugins** (where messages go and commands come from).
@@ -66,7 +66,7 @@ Every runtime receives the same host services:
 
 | Service | Provides |
 |---|---|
-| HTTP | Fetch with per-host rate limiting, conditional requests (ETag / If-Modified-Since), retries with backoff, timeouts, response size limits, SSRF protection, and a generic User-Agent `secure-notify/<version> (+<canonical repository URL>)` (see [../product/licensing.md](../product/licensing.md)). Never includes subscriber or operator data. |
+| HTTP | Fetch with per-host rate limiting, conditional requests (ETag / If-Modified-Since), retries with backoff, timeouts, response size limits, SSRF protection, and a generic User-Agent `cybersecurity-notify-bot/<version> (+<canonical repository URL>)` (see [../product/licensing.md](../product/licensing.md)). Never includes subscriber or operator data. |
 | State | Persistent per-plugin key/value store for cursors. |
 | Parse helpers | RSS/Atom/JSON Feed parsing, HTML selection, JSON path queries, executed natively by the host. |
 | Log | Structured logger scoped to the plugin. |
@@ -139,7 +139,7 @@ id = "cisa-kev"
 name = "CISA Known Exploited Vulnerabilities"
 kind = "source"                              # source | parser | enricher | exposure-provider | platform
 runtime = "wasm"                             # native | wasm
-api = "secure-notify:plugin/source@1.0.0"    # WIT world the plugin implements
+api = "cybersecurity-notify-bot:plugin/source@1.0.0"    # WIT world the plugin implements
 version = "0.1.0"
 license = "MIT"
 interval = "1h"                              # sources and scheduled enrichers only
@@ -169,8 +169,8 @@ state = true
   every runtime and language.
 - Declarative sources are validated in CI against their schema and fetched in a scheduled CI job to
   detect breakage.
-- `secure-notify plugin test <id>` runs a plugin locally against fixtures or live data;
-  `secure-notify plugin record <id>` records new fixtures.
+- `cybersecurity-notify-bot plugin test <id>` runs a plugin locally against fixtures or live data;
+  `cybersecurity-notify-bot plugin record <id>` records new fixtures.
 - Built-in plugins are reviewed via pull request before merge. The contribution workflow is in
   [../community/contributing.md](../community/contributing.md).
 

@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: MIT
 
 [package]
-name = "secure-notify-conversation"
-description = "Commands, permissions, the platform-neutral message model, and i18n for secure-notify."
+name = "cybersecurity-notify-bot-conversation"
+description = "Commands, permissions, the platform-neutral message model, and i18n for CyberSecurityNotifyBot."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -14,11 +14,12 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
-secure-notify-model = { workspace = true }
+cybersecurity-notify-bot-model = { workspace = true }
 fluent-bundle = { workspace = true }
 fluent-syntax = { workspace = true }
 jiff = { workspace = true }
-secure-notify-core = { workspace = true }
+cybersecurity-notify-bot-core = { workspace = true }
+pdf-writer = { workspace = true }
 thiserror = { workspace = true }
 tracing = { workspace = true }
 unic-langid = { workspace = true }

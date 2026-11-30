@@ -3,24 +3,25 @@
 //! Command handling: resolves the chat, checks permissions, runs the command through core
 //! services, and replies with localized messages.
 
-use fluent_bundle::FluentArgs;
-use jiff::Timestamp;
-use secure_notify_core::app::{Core, Store};
-use secure_notify_core::inventory::{
+use cybersecurity_notify_bot_core::app::{Core, Store};
+use cybersecurity_notify_bot_core::inventory::{
     AddOutcome, InventoryEntry, MAX_COMPONENTS, MAX_UPLOAD_BYTES, UploadChoice, UploadOutcome,
+    parse_manual_entry,
 };
-use secure_notify_core::matching::{RuleAction, RuleMatch};
-use secure_notify_core::ports::StoreError;
-use secure_notify_core::subscribers::{
+use cybersecurity_notify_bot_core::matching::{RuleAction, RuleMatch};
+use cybersecurity_notify_bot_core::ports::StoreError;
+use cybersecurity_notify_bot_core::subscribers::{
     EndpointRef, Joined, RemoveOutcome, Role, Subscriber, SubscriberId, Subscribers,
 };
-use secure_notify_core::watches::{UnwatchOutcome, WatchOrigin, WatchOutcome};
-use secure_notify_model::SeverityLevel;
+use cybersecurity_notify_bot_core::watches::{UnwatchOutcome, WatchOrigin, WatchOutcome};
+use cybersecurity_notify_bot_model::SeverityLevel;
+use fluent_bundle::FluentArgs;
+use jiff::Timestamp;
 
 use crate::commands::{self, CommandSpec, Group, Permission};
 use crate::display;
 use crate::i18n::{I18n, REFERENCE_LANGUAGE};
-use crate::message::{Action, Block, CodeKind, GeneratedCode, Message};
+use crate::message::{Action, Block, ButtonStyle, CodeKind, GeneratedCode, Message, Span};
 
 /// Inventory entries per page.
 const INVENTORY_PAGE: usize = 15;
@@ -33,7 +34,7 @@ const SUGGESTIONS: usize = 6;
 
 /// Credit line shown by `/about`; never translated (docs/product/licensing.md#about).
 pub const ATTRIBUTION: &str = concat!(
-    "Based on secure-notify (",
+    "Based on CyberSecurityNotifyBot (",
     env!("CARGO_PKG_REPOSITORY"),
     ")"
 );
@@ -90,17 +91,55 @@ pub struct About {
     pub source_url: String,
 }
 
+/// A typed answer the conversation waits for after a prompt (docs/architecture/platforms.md#conversation-layer).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Ask {
+    /// A package and version for `/inventory add`.
+    InventoryAdd,
+    /// A name for `/inventory find`.
+    InventoryFind,
+    /// A technology for `/watch`.
+    WatchSearch,
+    /// A city or zone for `/timezone`.
+    Timezone,
+    /// A query for `/search`.
+    Search,
+}
+
+impl Ask {
+    fn parse(data: &str) -> Option<Self> {
+        match data {
+            "inv-add" => Some(Self::InventoryAdd),
+            "inv-find" => Some(Self::InventoryFind),
+            "watch" => Some(Self::WatchSearch),
+            "tz" => Some(Self::Timezone),
+            "search" => Some(Self::Search),
+            _ => None,
+        }
+    }
+}
+
+/// How long a prompt waits for its answer.
+const ASK_TTL: std::time::Duration = std::time::Duration::from_mins(10);
+
 /// The conversation layer.
 pub struct Conversation<S> {
     core: Core<S>,
     i18n: I18n,
     about: About,
+    /// Prompts waiting for an answer, per subscriber; any command clears them.
+    asks: std::sync::Mutex<std::collections::HashMap<SubscriberId, (Ask, std::time::Instant)>>,
 }
 
 impl<S: Store> Conversation<S> {
     /// Creates the conversation layer.
     pub fn new(core: Core<S>, i18n: I18n, about: About) -> Self {
-        Self { core, i18n, about }
+        Self {
+            core,
+            i18n,
+            about,
+            asks: std::sync::Mutex::new(std::collections::HashMap::new()),
+        }
     }
 
     /// The core services.
@@ -108,12 +147,13 @@ impl<S: Store> Conversation<S> {
         &self.core
     }
 
-    /// Whether `endpoint` belongs to an admin, for platforms that show admins more commands.
-    pub async fn is_admin(&self, endpoint: &EndpointRef) -> bool {
-        matches!(
-            self.core.subscribers.resolve(endpoint).await,
-            Ok(Some(subscriber)) if subscriber.role == Role::Admin
-        )
+    /// Whether `endpoint` is an admin's and the subscriber's language, for platforms that set a
+    /// per-chat command menu; `None` for chats that are not registered.
+    pub async fn chat_profile(&self, endpoint: &EndpointRef) -> Option<(bool, String)> {
+        match self.core.subscribers.resolve(endpoint).await {
+            Ok(Some(subscriber)) => Some((subscriber.role == Role::Admin, subscriber.language)),
+            _ => None,
+        }
     }
 
     /// The subscriber service.
@@ -195,17 +235,38 @@ impl<S: Store> Conversation<S> {
             let page = page.parse().unwrap_or(1);
             return Ok(Some(self.catalog_view(subscriber, page).await?));
         }
+        if let (Some(subscriber), Some(ask)) = (
+            &resolved,
+            incoming
+                .text
+                .trim()
+                .strip_prefix("ask:")
+                .and_then(Ask::parse),
+        ) {
+            return Ok(Some(self.ask(subscriber, ask)));
+        }
+        if let (Some(subscriber), Some(id)) =
+            (&resolved, incoming.text.trim().strip_prefix("sub:rm:"))
+            && subscriber.role == Role::Admin
+        {
+            return Ok(Some(self.remove_confirm(&subscriber.language, id)));
+        }
         let Some(line) = commands::parse(&incoming.text) else {
             // Registered subscribers always get an answer (platforms.md#conversation-layer).
             let text = incoming.text.trim();
-            return Ok(match &resolved {
-                Some(subscriber) if !text.is_empty() => Some(self.plain_text(subscriber, text)),
-                _ => None,
-            });
+            return match &resolved {
+                Some(subscriber) if !text.is_empty() => match self.take_ask(subscriber.id) {
+                    Some(ask) => Ok(Some(self.answer(subscriber, ask, text).await?)),
+                    None => Ok(Some(self.plain_text(subscriber, text))),
+                },
+                _ => Ok(None),
+            };
         };
         let Some(subscriber) = resolved else {
             return self.unregistered(incoming, &line).await;
         };
+        // A command abandons any prompt.
+        self.take_ask(subscriber.id);
         let language = subscriber.language.clone();
         let Some(spec) = commands::find(&line.name) else {
             return Ok(Some(self.unknown_command(&subscriber, &line.name)));
@@ -220,19 +281,22 @@ impl<S: Store> Conversation<S> {
             )));
         }
         let reply = match spec.name {
-            "start" => self.home(&language),
+            "start" => self.home(&subscriber).await?,
             "help" => self.help(&subscriber, &line.args),
             "about" => self.about(&language),
             "language" => self.language(&subscriber, &line.args).await?,
+            "timezone" => self.timezone(&subscriber, &line.args.join(" ")).await?,
+            "search" => self.search(&subscriber, &line.args.join(" ")).await?,
             "upload" => match line.args.as_slice() {
                 [choice] => self.upload_choice(&subscriber, choice).await?,
                 _ => self.upload_prompt(&language),
             },
             "inventory" => self.inventory(&subscriber, &line.args).await?,
             "report" => self.report(&subscriber, &line.args).await?,
+            "history" => self.history(&subscriber, &line.args).await?,
             "rules" => self.rules(&subscriber, &line.args).await?,
             "mutes" => self.mutes(&subscriber, &line.args).await?,
-            "status" => self.status(&language).await?,
+            "status" => self.status(&language, &subscriber.timezone).await?,
             "watch" => self.watch(&subscriber, &line.args.join(" ")).await?,
             "unwatch" => self.unwatch(&subscriber, &line.args.join(" ")).await?,
             "watching" => match line.args.as_slice() {
@@ -243,7 +307,7 @@ impl<S: Store> Conversation<S> {
                 _ => self.watching(&subscriber, 1, None).await?,
             },
             "invite" => self.invite(&subscriber).await?,
-            "subscribers" => self.list(&language).await?,
+            "subscribers" => self.list(&subscriber).await?,
             "remove" => self.remove(&subscriber, &line.args).await?,
             _ => self.say(&language, "error-unknown-command", None),
         };
@@ -413,10 +477,100 @@ impl<S: Store> Conversation<S> {
     }
 
     /// `/start` from a registered subscriber: the main menu.
-    fn home(&self, language: &str) -> Message {
-        let mut reply = self.say(language, "start-home", None);
+    /// `/start` from a subscriber: a summary of their setup and the main menu.
+    async fn home(&self, subscriber: &Subscriber) -> Result<Message, StoreError> {
+        let language = &subscriber.language;
+        let mut values = FluentArgs::new();
+        values.set(
+            "entries",
+            self.core.inventory.list(subscriber.id).await?.len(),
+        );
+        values.set(
+            "watches",
+            self.core.watches.list(subscriber.id).await?.len(),
+        );
+        values.set("mutes", self.core.mutes.list(subscriber.id).await?.len());
+        let min = self.core.rules.min_severity(subscriber.id).await?;
+        values.set("filter", self.filter_name(language, min));
+        let mut reply = Message {
+            blocks: vec![
+                Block::Heading(self.i18n.text(language, "home-header", None)),
+                Block::Text(self.i18n.text(language, "home-summary", Some(&values))),
+                Block::Text(match self.core.history.last_alert(subscriber.id).await? {
+                    Some(time) => {
+                        let mut values = FluentArgs::new();
+                        values.set("time", format_time(time, &subscriber.timezone));
+                        self.i18n.text(language, "home-last-alert", Some(&values))
+                    }
+                    None => self.i18n.text(language, "home-no-alerts", None),
+                }),
+                self.note(language, "start-home", None),
+            ],
+            ..Message::default()
+        };
         reply.actions = self.menu(language);
-        reply
+        Ok(reply)
+    }
+
+    /// A prompt for a typed answer; the answer is the next plain text (see [`Ask`]).
+    fn ask(&self, subscriber: &Subscriber, ask: Ask) -> Message {
+        self.asks
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .insert(subscriber.id, (ask, std::time::Instant::now()));
+        let (text, placeholder) = match ask {
+            Ask::InventoryAdd => ("ask-inventory-add", "ask-inventory-add-placeholder"),
+            Ask::InventoryFind => ("ask-inventory-find", "ask-inventory-find-placeholder"),
+            Ask::WatchSearch => ("ask-watch", "ask-watch-placeholder"),
+            Ask::Timezone => ("ask-timezone", "ask-timezone-placeholder"),
+            Ask::Search => ("ask-search", "ask-search-placeholder"),
+        };
+        let language = &subscriber.language;
+        Message {
+            blocks: vec![self.note(language, text, None)],
+            prompt: Some(self.i18n.text(language, placeholder, None)),
+            ..Message::default()
+        }
+    }
+
+    /// The prompt waiting for `subscriber`'s answer, if it has not expired; it is cleared.
+    fn take_ask(&self, subscriber: SubscriberId) -> Option<Ask> {
+        let (ask, asked) = self
+            .asks
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .remove(&subscriber)?;
+        (asked.elapsed() < ASK_TTL).then_some(ask)
+    }
+
+    /// Runs the command a prompt stood for, with the typed text as its argument.
+    async fn answer(
+        &self,
+        subscriber: &Subscriber,
+        ask: Ask,
+        text: &str,
+    ) -> Result<Message, StoreError> {
+        match ask {
+            Ask::InventoryAdd => {
+                let mut args = vec!["add"];
+                args.extend(text.split_whitespace());
+                self.inventory(subscriber, &args).await
+            }
+            Ask::InventoryFind => self.inventory_find(subscriber, text, 1, false).await,
+            Ask::WatchSearch => self.watch(subscriber, text).await,
+            Ask::Timezone => self.timezone(subscriber, text).await,
+            Ask::Search => self.search(subscriber, text).await,
+        }
+    }
+
+    /// The minimum severity as people read it: "all alerts", "🟠 high and up".
+    fn filter_name(&self, language: &str, min: Option<SeverityLevel>) -> String {
+        match min {
+            None => self.i18n.text(language, "filter-all", None),
+            Some(level) => self
+                .i18n
+                .text(language, &format!("filter-{}", level.as_str()), None),
+        }
     }
 
     /// `/help`: the summary by topic; `/help <command>`: that command's detailed help. A topic
@@ -477,7 +631,7 @@ impl<S: Store> Conversation<S> {
             blocks,
             actions,
             replace: true,
-            generated_code: None,
+            ..Message::default()
         }
     }
 
@@ -511,7 +665,7 @@ impl<S: Store> Conversation<S> {
                 ),
             ]],
             replace: true,
-            generated_code: None,
+            ..Message::default()
         }
     }
 
@@ -598,6 +752,10 @@ impl<S: Store> Conversation<S> {
             self.i18n.text(&requested, "language-name", None),
         );
         let mut reply = self.say(&requested, "language-changed", Some(&values));
+        reply.toast = Some(
+            self.i18n
+                .text(&requested, "language-changed", Some(&values)),
+        );
         reply.actions = self.language_buttons(&requested);
         reply.replace = true;
         Ok(reply)
@@ -771,21 +929,32 @@ impl<S: Store> Conversation<S> {
                 return self.inventory_view(subscriber, page, false, None).await;
             }
             ["find", query @ ..] if !query.is_empty() => {
-                return self.inventory_find(subscriber, &query.join(" ")).await;
+                return self
+                    .inventory_find(subscriber, &query.join(" "), 1, false)
+                    .await;
             }
-            ["add", component] | ["add", component, _] => {
-                let version = args.get(2).copied();
-                values.set("component", (*component).to_string());
+            ["add", entry @ ..] if !entry.is_empty() => {
+                let typed = entry.join(" ");
+                let Some((component, version)) = parse_manual_entry(entry) else {
+                    values.set("component", typed);
+                    return Ok(self.say(language, "inventory-invalid", Some(&values)));
+                };
+                values.set("component", display::component_name(&component));
                 values.set(
                     "version",
-                    version.map_or_else(
-                        || self.i18n.text(language, "inventory-no-version", None),
-                        str::to_string,
-                    ),
+                    version
+                        .clone()
+                        .unwrap_or_else(|| self.i18n.text(language, "inventory-no-version", None)),
                 );
-                match inventory.add(subscriber.id, component, version).await? {
+                match inventory
+                    .add(subscriber.id, &component, version.as_deref())
+                    .await?
+                {
                     AddOutcome::Added => "inventory-added",
-                    AddOutcome::InvalidComponent(_) => "inventory-invalid",
+                    AddOutcome::InvalidComponent(_) => {
+                        values.set("component", typed);
+                        "inventory-invalid"
+                    }
                 }
             }
             ["remove", spec] => {
@@ -841,6 +1010,17 @@ impl<S: Store> Conversation<S> {
             if let Some(notice) = notice {
                 reply.blocks.insert(0, Block::Text(notice));
             }
+            reply.actions = vec![vec![
+                Action::button(
+                    self.i18n.text(language, "button-inventory-add", None),
+                    "ask:inv-add".to_string(),
+                ),
+                Action::command(
+                    self.i18n.text(language, "button-upload", None),
+                    "/upload".to_string(),
+                )
+                .styled(ButtonStyle::Primary),
+            ]];
             reply.replace = true;
             return Ok(reply);
         }
@@ -893,6 +1073,16 @@ impl<S: Store> Conversation<S> {
         } else {
             actions.push(vec![
                 Action::button(
+                    self.i18n.text(language, "button-inventory-add", None),
+                    "ask:inv-add".to_string(),
+                ),
+                Action::button(
+                    self.i18n.text(language, "button-inventory-find", None),
+                    "ask:inv-find".to_string(),
+                ),
+            ]);
+            actions.push(vec![
+                Action::button(
                     self.i18n.text(language, "button-remove-entries", None),
                     format!("inv:edit:{current}"),
                 ),
@@ -906,17 +1096,22 @@ impl<S: Store> Conversation<S> {
             blocks,
             actions,
             replace: true,
-            generated_code: None,
+            ..Message::default()
         })
     }
 
-    /// `/inventory find <text>`: matching entries, each with a remove button.
-    async fn inventory_find(
+    /// `/inventory find <text>`: matching entries, listed once and paged; in remove mode each
+    /// entry is a remove button instead (docs/architecture/platforms.md#command-set).
+    pub(crate) async fn inventory_find(
         &self,
         subscriber: &Subscriber,
         query: &str,
+        requested: usize,
+        edit: bool,
     ) -> Result<Message, StoreError> {
         let language = &subscriber.language;
+        // Button data carries the query; Telegram limits it to 64 bytes.
+        let query = truncate_bytes(query.trim(), FIND_QUERY_BYTES);
         let needle = query.to_lowercase();
         let found: Vec<InventoryEntry> = self
             .inventory_entries(subscriber)
@@ -932,81 +1127,133 @@ impl<S: Store> Conversation<S> {
         values.set("query", query.to_string());
         values.set("count", found.len());
         if found.is_empty() {
-            return Ok(self.say(language, "inventory-find-none", Some(&values)));
+            let mut reply = self.say(language, "inventory-find-none", Some(&values));
+            reply.actions = vec![vec![Action::button(
+                self.i18n.text(language, "button-inventory-find", None),
+                "ask:inv-find".to_string(),
+            )]];
+            reply.replace = true;
+            return Ok(reply);
         }
+        let (current, pages, shown) = display::page(&found, requested, INVENTORY_PAGE);
         let mut blocks = vec![Block::Heading(self.i18n.text(
             language,
             "inventory-find-header",
             Some(&values),
         ))];
         let mut actions = Vec::new();
-        for entry in found.iter().take(INVENTORY_PAGE) {
-            blocks.push(Block::Item(self.entry_label(language, entry)));
-            let key = display::entry_key(&entry.component, entry.version.as_deref());
-            actions.push(vec![Action::button(
-                format!("✕ {}", self.entry_label(language, entry)),
-                format!("inv:rm:{key}:0"),
-            )]);
-        }
-        if found.len() > INVENTORY_PAGE {
-            let mut more = FluentArgs::new();
-            more.set("count", found.len() - INVENTORY_PAGE);
+        if edit {
             blocks.push(Block::Text(self.i18n.text(
                 language,
-                "inventory-more",
-                Some(&more),
+                "inventory-edit-hint",
+                None,
             )));
+            for entry in shown {
+                let key = display::entry_key(&entry.component, entry.version.as_deref());
+                actions.push(vec![Action::button(
+                    format!("✕ {}", self.entry_label(language, entry)),
+                    format!("inv:frm:{key}:{current}:{query}"),
+                )]);
+            }
+        } else {
+            for entry in shown {
+                blocks.push(Block::Item(self.entry_label(language, entry)));
+            }
         }
+        let mode = u8::from(edit);
+        let nav = display::pager(current, pages, |p| format!("inv:f:{p}:{mode}:{query}"));
+        if !nav.is_empty() {
+            actions.push(nav);
+        }
+        actions.push(if edit {
+            vec![Action::button(
+                self.i18n.text(language, "button-done", None),
+                format!("inv:f:{current}:0:{query}"),
+            )]
+        } else {
+            vec![
+                Action::button(
+                    self.i18n.text(language, "button-remove-entries", None),
+                    format!("inv:f:{current}:1:{query}"),
+                ),
+                Action::button(
+                    self.i18n.text(language, "button-all-inventory", None),
+                    "/inventory page 1".to_string(),
+                ),
+            ]
+        });
         Ok(Message {
             blocks,
             actions,
+            replace: true,
             ..Message::default()
         })
     }
 
-    /// Inventory buttons without a command equivalent: `edit:<page>`, `rm:<key>:<page>`, `clear`.
+    /// Removes the entry with button key `key`; the notice says what happened.
+    async fn remove_by_key(
+        &self,
+        subscriber: &Subscriber,
+        key: &str,
+    ) -> Result<String, StoreError> {
+        let language = &subscriber.language;
+        let entries = self.inventory_entries(subscriber).await?;
+        let entry = entries
+            .iter()
+            .find(|e| display::entry_key(&e.component, e.version.as_deref()) == key);
+        Ok(match entry {
+            Some(entry) => {
+                let spec = match &entry.version {
+                    Some(version) => format!("{}@{version}", entry.component),
+                    None => entry.component.clone(),
+                };
+                self.core.inventory.remove(subscriber.id, &spec).await?;
+                let mut values = FluentArgs::new();
+                values.set("entry", self.entry_label(language, entry));
+                self.i18n
+                    .text(language, "inventory-removed-entry", Some(&values))
+            }
+            None => self.i18n.text(language, "inventory-entry-gone", None),
+        })
+    }
+
+    /// Inventory buttons without a command equivalent: `edit:<page>`, `rm:<key>:<page>`,
+    /// `clear`, and for `/inventory find` `f:<page>:<remove mode>:<query>` and
+    /// `frm:<key>:<page>:<query>`.
     async fn inventory_button(
         &self,
         subscriber: &Subscriber,
         data: &str,
     ) -> Result<Message, StoreError> {
         let language = &subscriber.language;
-        let parts: Vec<&str> = data.split(':').collect();
+        // The query comes last and may itself contain `:`.
+        let parts: Vec<&str> = data.splitn(4, ':').collect();
         match parts.as_slice() {
             ["edit", page] => {
                 self.inventory_view(subscriber, page.parse().unwrap_or(1), true, None)
                     .await
             }
             ["rm", key, page] => {
-                let entries = self.inventory_entries(subscriber).await?;
-                let entry = entries
-                    .iter()
-                    .find(|e| display::entry_key(&e.component, e.version.as_deref()) == *key);
-                let notice = match entry {
-                    Some(entry) => {
-                        let spec = match &entry.version {
-                            Some(version) => format!("{}@{version}", entry.component),
-                            None => entry.component.clone(),
-                        };
-                        self.core.inventory.remove(subscriber.id, &spec).await?;
-                        let mut values = FluentArgs::new();
-                        values.set("entry", self.entry_label(language, entry));
-                        self.i18n
-                            .text(language, "inventory-removed-entry", Some(&values))
-                    }
-                    None => self.i18n.text(language, "inventory-entry-gone", None),
-                };
-                match page.parse::<usize>() {
-                    Ok(page) if page > 0 => {
-                        self.inventory_view(subscriber, page, true, Some(notice))
-                            .await
-                    }
-                    _ => {
-                        let mut reply = Message::text([notice]);
-                        reply.replace = true;
-                        Ok(reply)
-                    }
-                }
+                let notice = self.remove_by_key(subscriber, key).await?;
+                let page = page.parse::<usize>().unwrap_or(1).max(1);
+                let mut reply = self
+                    .inventory_view(subscriber, page, true, Some(notice.clone()))
+                    .await?;
+                reply.toast = Some(notice);
+                Ok(reply)
+            }
+            ["f", page, mode, query] => {
+                self.inventory_find(subscriber, query, page.parse().unwrap_or(1), *mode == "1")
+                    .await
+            }
+            ["frm", key, page, query] => {
+                let notice = self.remove_by_key(subscriber, key).await?;
+                let mut reply = self
+                    .inventory_find(subscriber, query, page.parse().unwrap_or(1), true)
+                    .await?;
+                reply.blocks.insert(0, Block::Text(notice.clone()));
+                reply.toast = Some(notice);
+                Ok(reply)
             }
             ["clear"] => {
                 let count = self.core.inventory.list(subscriber.id).await?.len();
@@ -1017,7 +1264,8 @@ impl<S: Store> Conversation<S> {
                     Action::command(
                         self.i18n.text(language, "button-clear-confirm", None),
                         "/inventory clear".to_string(),
-                    ),
+                    )
+                    .styled(ButtonStyle::Danger),
                     Action::button(
                         self.i18n.text(language, "button-cancel", None),
                         "/inventory page 1".to_string(),
@@ -1030,29 +1278,74 @@ impl<S: Store> Conversation<S> {
         }
     }
 
-    /// The "Details" inline action (`details:<story>`): sources, identifiers, affected
-    /// components, and related stories that are still retained.
+    /// The "Details" inline action (`details:<story>`, docs/architecture/delivery.md#inline-actions):
+    /// severity with CVSS and EPSS, linked identifiers, sources by name, affected packages, and
+    /// related stories that are still retained.
     async fn details(&self, language: &str, story: &str) -> Result<Message, StoreError> {
         let Ok(id) = story.parse::<i64>() else {
             return Ok(self.say(language, "details-gone", None));
         };
         let database = self.core().subscribers.store();
         let Some(details) = database
-            .story_details(secure_notify_core::correlation::StoryId(id))
+            .story_details(cybersecurity_notify_bot_core::correlation::StoryId(id))
             .await?
         else {
             return Ok(self.say(language, "details-gone", None));
         };
-        let mut blocks = vec![Block::Heading(details.title)];
+        let view = &details.view;
+        let mut blocks = vec![match &view.url {
+            Some(url) => Block::Line(vec![Span::Link {
+                label: details.title.clone(),
+                url: url.clone(),
+            }]),
+            None => Block::Heading(details.title.clone()),
+        }];
+        let mut facts = vec![format!(
+            "{} {}",
+            display::severity_badge(view.severity),
+            self.severity_name(language, view.severity)
+        )];
+        if let Some((version, score)) = &view.cvss {
+            let mut values = FluentArgs::new();
+            values.set("version", version.clone());
+            values.set("score", format!("{score:.1}"));
+            facts.push(self.i18n.text(language, "details-cvss", Some(&values)));
+        }
+        if let Some(epss) = view.epss {
+            let mut values = FluentArgs::new();
+            values.set("epss", format!("{:.1}%", epss * 100.0));
+            facts.push(self.i18n.text(language, "details-epss", Some(&values)));
+        }
+        if view.exploited {
+            facts.push(self.i18n.text(language, "details-exploited", None));
+        }
+        blocks.push(Block::Text(facts.join(" · ")));
+        if !details.identifiers.is_empty() {
+            let mut spans = vec![Span::Text(self.i18n.text(
+                language,
+                "details-identifiers",
+                None,
+            ))];
+            for (i, identifier) in details.identifiers.iter().enumerate() {
+                if i > 0 {
+                    spans.push(Span::Text(", ".to_string()));
+                }
+                spans.push(display::identifier_span(identifier));
+            }
+            blocks.push(Block::Line(spans));
+        }
+        let sources: Vec<String> = details
+            .sources
+            .iter()
+            .map(|id| {
+                self.core
+                    .status
+                    .source_name(id)
+                    .map_or_else(|| id.clone(), str::to_string)
+            })
+            .collect();
         let mut values = FluentArgs::new();
-        values.set("ids", details.identifiers.join(", "));
-        blocks.push(Block::Text(self.i18n.text(
-            language,
-            "details-identifiers",
-            Some(&values),
-        )));
-        let mut values = FluentArgs::new();
-        values.set("sources", details.sources.join(", "));
+        values.set("sources", sources.join(", "));
         blocks.push(Block::Text(self.i18n.text(
             language,
             "details-sources",
@@ -1060,7 +1353,7 @@ impl<S: Store> Conversation<S> {
         )));
         for (component, fixed) in details.affected {
             let mut values = FluentArgs::new();
-            values.set("component", component);
+            values.set("component", display::component_name(&component));
             let key = if fixed.is_empty() {
                 "details-affected-unfixed"
             } else {
@@ -1084,6 +1377,29 @@ impl<S: Store> Conversation<S> {
         })
     }
 
+    /// A mute as people read it, with the title of a muted story.
+    async fn mute_text(
+        &self,
+        language: &str,
+        scope: &str,
+        value: &str,
+    ) -> Result<String, StoreError> {
+        if scope == "story"
+            && let Ok(id) = value.parse::<i64>()
+            && let Some(details) = self
+                .core()
+                .subscribers
+                .store()
+                .story_details(cybersecurity_notify_bot_core::correlation::StoryId(id))
+                .await?
+        {
+            let mut values = FluentArgs::new();
+            values.set("value", details.title);
+            return Ok(self.i18n.text(language, "mute-scope-story", Some(&values)));
+        }
+        Ok(self.mute_label(language, scope, value))
+    }
+
     /// A mute as people read it: decoded components, entity names.
     fn mute_label(&self, language: &str, scope: &str, value: &str) -> String {
         let mut values = FluentArgs::new();
@@ -1105,7 +1421,7 @@ impl<S: Store> Conversation<S> {
         };
         values.set("value", shown);
         let key = match scope {
-            "story" => "mute-scope-story",
+            "story" => "mute-scope-story-id",
             "entity" => "mute-scope-entity",
             "component-version" => "mute-scope-version",
             _ => "mute-scope-component",
@@ -1137,12 +1453,12 @@ impl<S: Store> Conversation<S> {
         )));
         let mut actions = Vec::new();
         for mute in mutes {
-            let label = self.mute_label(language, &mute.scope, &mute.value);
+            let label = self.mute_text(language, &mute.scope, &mute.value).await?;
             let mut line = FluentArgs::new();
             line.set("mute", label.clone());
             let key = match mute.until {
                 Some(until) => {
-                    line.set("until", format_time(until));
+                    line.set("until", format_time(until, &subscriber.timezone));
                     "mutes-line-until"
                 }
                 None => "mutes-line",
@@ -1158,7 +1474,7 @@ impl<S: Store> Conversation<S> {
             blocks,
             actions,
             replace: true,
-            generated_code: None,
+            ..Message::default()
         })
     }
 
@@ -1175,11 +1491,11 @@ impl<S: Store> Conversation<S> {
                 } else {
                     scope
                 };
-                values.set("mute", self.mute_label(language, scope, value));
+                values.set("mute", self.mute_text(language, scope, value).await?);
                 let key = match service.add(subscriber.id, scope, value, duration).await? {
                     Ok(None) => "mutes-added",
                     Ok(Some(until)) => {
-                        values.set("until", format_time(until));
+                        values.set("until", format_time(until, &subscriber.timezone));
                         "mutes-added-until"
                     }
                     Err(_) => {
@@ -1193,6 +1509,7 @@ impl<S: Store> Conversation<S> {
                     }
                 };
                 let mut reply = self.say(language, key, Some(&values));
+                reply.toast = Some(self.i18n.text(language, key, Some(&values)));
                 // Durations and undo as buttons; data that does not fit falls back to commands.
                 let base = format!("/mutes add {scope} {value}");
                 let mut row: Vec<Action> = [("7d", "button-mute-7d"), ("30d", "button-mute-30d")]
@@ -1234,16 +1551,21 @@ impl<S: Store> Conversation<S> {
                     "mutes-not-found"
                 };
                 let notice = self.i18n.text(language, key, Some(&values));
-                self.mutes_view(subscriber, Some(notice)).await
+                let mut reply = self.mutes_view(subscriber, Some(notice.clone())).await?;
+                reply.toast = Some(notice);
+                Ok(reply)
             }
             _ => Ok(self.say(language, "mutes-usage", None)),
         }
     }
 
+    /// `/rules`: which alerts reach the subscriber, in plain words, and the filter on top
+    /// (docs/architecture/matching-and-rules.md#rules, #minimum-severity). Rules about relevance
+    /// levels this build does not compute are not shown: they never match.
     async fn rules(&self, subscriber: &Subscriber, args: &[&str]) -> Result<Message, StoreError> {
         let language = &subscriber.language;
         let service = &self.core.rules;
-        let notice = match args {
+        let saved = match args {
             [] => None,
             ["reset"] => {
                 service.reset(subscriber.id).await?;
@@ -1261,80 +1583,71 @@ impl<S: Store> Conversation<S> {
                     values.set("level", level.to_ascii_lowercase());
                     return Ok(self.say(language, "rules-severity-invalid", Some(&values)));
                 };
-                values.set("level", self.severity_name(language, parsed));
                 service
                     .set_min_severity(subscriber.id, Some(parsed))
                     .await?;
-                Some(
-                    self.i18n
-                        .text(language, "rules-severity-set", Some(&values)),
-                )
+                Some(self.i18n.text(language, "rules-severity-set", None))
             }
             _ => return Ok(self.say(language, "rules-usage", None)),
         };
+        let mut blocks: Vec<Block> = Vec::new();
+        let toast = saved.clone();
+        if let Some(saved) = saved {
+            blocks.push(Block::Text(saved));
+            // What the change means today, from the current report.
+            let report = self.core.reports.report(subscriber.id).await?;
+            let total = report.stories.len() + report.held.len();
+            if total > 0 {
+                let mut values = FluentArgs::new();
+                values.set("shown", report.stories.len());
+                values.set("total", total);
+                blocks.push(Block::Text(self.i18n.text(
+                    language,
+                    "rules-impact",
+                    Some(&values),
+                )));
+            }
+        }
         let (rules, defaults) = service.effective(subscriber.id).await?;
-        let mut blocks: Vec<Block> = notice.into_iter().map(Block::Text).collect();
         let header = if defaults {
             "rules-header-default"
         } else {
             "rules-header"
         };
         blocks.push(Block::Heading(self.i18n.text(language, header, None)));
-        for rule in &rules {
-            let mut values = FluentArgs::new();
-            values.set(
-                "conditions",
-                self.rule_conditions(language, &rule.conditions),
-            );
-            let key = match (rule.action, rule.min_severity) {
-                (RuleAction::Ignore, _) => "rule-ignore",
-                (RuleAction::Notify, None) => "rule-notify",
-                (RuleAction::Notify, Some(level)) => {
-                    values.set("level", self.severity_name(language, level));
-                    "rule-notify-min"
-                }
-            };
-            blocks.push(Block::Item(self.i18n.text(language, key, Some(&values))));
+        for rule in rules.iter().filter(|r| {
+            r.conditions.relevance.is_empty()
+                || r.conditions.relevance.iter().any(|l| l.is_computed())
+        }) {
+            blocks.push(Block::Item(self.rule_line(language, rule)));
         }
         let min = service.min_severity(subscriber.id).await?;
         let mut values = FluentArgs::new();
-        let key = match min {
-            Some(level) => {
-                values.set("level", self.severity_name(language, level));
-                "rules-min-severity"
-            }
-            None => "rules-min-severity-none",
-        };
-        blocks.push(Block::Text(self.i18n.text(language, key, Some(&values))));
+        values.set("filter", self.filter_name(language, min));
+        blocks.push(Block::Text(self.i18n.text(
+            language,
+            "rules-filter",
+            Some(&values),
+        )));
         blocks.push(self.note(language, "rules-usage", None));
-        let level_button = |level: Option<SeverityLevel>| {
-            let (name, arg) = match level {
-                Some(level) => (
-                    format!(
-                        "{} {}",
-                        display::severity_badge(level),
-                        self.severity_name(language, level)
-                    ),
-                    level.as_str(),
-                ),
-                None => (self.i18n.text(language, "button-severity-off", None), "off"),
-            };
+        let filter_button = |level: Option<SeverityLevel>, key: &str| {
+            let name = self.i18n.text(language, key, None);
             let label = if min == level {
                 format!("✓ {name}")
             } else {
                 name
             };
+            let arg = level.map_or("off", SeverityLevel::as_str);
             Action::command(label, format!("/rules severity {arg}"))
         };
         let mut actions = vec![
             vec![
-                level_button(Some(SeverityLevel::Critical)),
-                level_button(Some(SeverityLevel::High)),
+                filter_button(None, "button-filter-all"),
+                filter_button(Some(SeverityLevel::Medium), "button-filter-medium"),
             ],
             vec![
-                level_button(Some(SeverityLevel::Medium)),
-                level_button(Some(SeverityLevel::Low)),
-                level_button(None),
+                filter_button(Some(SeverityLevel::High), "button-filter-high"),
+                filter_button(Some(SeverityLevel::Critical), "button-filter-critical"),
             ],
         ];
         if !defaults {
@@ -1347,8 +1660,53 @@ impl<S: Store> Conversation<S> {
             blocks,
             actions,
             replace: true,
-            generated_code: None,
+            toast,
+            ..Message::default()
         })
+    }
+
+    /// One rule as a line: what it is about, then when it alerts.
+    fn rule_line(
+        &self,
+        language: &str,
+        rule: &cybersecurity_notify_bot_core::matching::Rule,
+    ) -> String {
+        let conditions = &rule.conditions;
+        let simple_relevance = conditions.relevance.len() == 1
+            && RuleMatch {
+                relevance: Vec::new(),
+                ..conditions.clone()
+            } == RuleMatch::default();
+        let only_exploited = *conditions
+            == RuleMatch {
+                exploited: Some(true),
+                ..RuleMatch::default()
+            };
+        let what = if only_exploited {
+            self.i18n.text(language, "rules-what-exploited", None)
+        } else if simple_relevance {
+            self.i18n.text(
+                language,
+                &format!("rules-what-{}", conditions.relevance[0].as_str()),
+                None,
+            )
+        } else {
+            let mut values = FluentArgs::new();
+            values.set("conditions", self.rule_conditions(language, conditions));
+            self.i18n.text(language, "rules-what-custom", Some(&values))
+        };
+        let mut values = FluentArgs::new();
+        values.set("what", what);
+        let key = match (rule.action, rule.min_severity) {
+            (RuleAction::Ignore, _) => "rules-line-ignore",
+            (RuleAction::Notify, None) => "rules-line-always",
+            (RuleAction::Notify, Some(level)) => {
+                values.set("badge", display::severity_badge(level));
+                values.set("level", self.severity_name(language, level));
+                "rules-line-from"
+            }
+        };
+        self.i18n.text(language, key, Some(&values))
     }
 
     /// A severity level's localized name in running text (`high`).
@@ -1469,7 +1827,9 @@ impl<S: Store> Conversation<S> {
             WatchOutcome::Unknown => return Ok(self.watch_unknown(language, query)),
         };
         let notice = self.i18n.text(language, key, Some(&values));
-        self.watching(subscriber, 1, Some(notice)).await
+        let mut reply = self.watching(subscriber, 1, Some(notice.clone())).await?;
+        reply.toast = Some(notice);
+        Ok(reply)
     }
 
     async fn unwatch(&self, subscriber: &Subscriber, query: &str) -> Result<Message, StoreError> {
@@ -1490,7 +1850,9 @@ impl<S: Store> Conversation<S> {
             UnwatchOutcome::Unknown => return Ok(self.watch_unknown(language, query)),
         };
         let notice = self.i18n.text(language, key, Some(&values));
-        self.watching(subscriber, 1, Some(notice)).await
+        let mut reply = self.watching(subscriber, 1, Some(notice.clone())).await?;
+        reply.toast = Some(notice);
+        Ok(reply)
     }
 
     /// What the subscriber watches, one page at a time, each with a stop button.
@@ -1551,7 +1913,7 @@ impl<S: Store> Conversation<S> {
             blocks,
             actions,
             replace: true,
-            generated_code: None,
+            ..Message::default()
         })
     }
 
@@ -1597,11 +1959,15 @@ impl<S: Store> Conversation<S> {
         if !nav.is_empty() {
             actions.push(nav);
         }
+        actions.push(vec![Action::button(
+            self.i18n.text(language, "button-watch-search", None),
+            "ask:watch".to_string(),
+        )]);
         Ok(Message {
             blocks,
             actions,
             replace: true,
-            generated_code: None,
+            ..Message::default()
         })
     }
 
@@ -1610,12 +1976,16 @@ impl<S: Store> Conversation<S> {
         let language = &admin.language;
         let mut values = FluentArgs::new();
         values.set("code", code.clone());
-        values.set("expires", format_time(expires));
+        values.set("expires", format_time(expires, &admin.timezone));
         let mut message = Message::text([
             self.i18n.text(language, "invite-created", Some(&values)),
             self.i18n
                 .text(language, "invite-instructions", Some(&values)),
         ]);
+        message.actions = vec![vec![Action::copy(
+            self.i18n.text(language, "button-copy-code", None),
+            code.clone(),
+        )]];
         message.generated_code = Some(GeneratedCode {
             kind: CodeKind::Invite,
             value: code,
@@ -1623,7 +1993,9 @@ impl<S: Store> Conversation<S> {
         Ok(message)
     }
 
-    async fn list(&self, language: &str) -> Result<Message, StoreError> {
+    /// `/subscribers`: every subscriber, and a remove button for each one but the admin.
+    async fn list(&self, admin: &Subscriber) -> Result<Message, StoreError> {
+        let language = &admin.language;
         let all = self.core.subscribers.list().await?;
         let mut count = FluentArgs::new();
         count.set("count", all.len());
@@ -1632,6 +2004,7 @@ impl<S: Store> Conversation<S> {
             "subscribers-header",
             Some(&count),
         ))];
+        let mut buttons = Vec::new();
         for summary in all {
             let s = &summary.subscriber;
             let role_key = match s.role {
@@ -1649,11 +2022,49 @@ impl<S: Store> Conversation<S> {
                 "subscribers-line",
                 Some(&values),
             )));
+            if s.id != admin.id {
+                buttons.push(Action::button(
+                    format!("✕ #{}", s.id.0),
+                    format!("sub:rm:{}", s.id.0),
+                ));
+            }
+        }
+        if !buttons.is_empty() {
+            blocks.push(Block::Text(self.i18n.text(
+                language,
+                "subscribers-hint",
+                None,
+            )));
         }
         Ok(Message {
             blocks,
+            actions: buttons.chunks(4).map(<[Action]>::to_vec).collect(),
+            replace: true,
             ..Message::default()
         })
+    }
+
+    /// Asks before removing subscriber `id` with a button.
+    fn remove_confirm(&self, language: &str, id: &str) -> Message {
+        let Ok(id) = id.parse::<i64>() else {
+            return self.say(language, "remove-usage", None);
+        };
+        let mut values = FluentArgs::new();
+        values.set("id", id);
+        let mut reply = self.say(language, "subscribers-remove-confirm", Some(&values));
+        reply.actions = vec![vec![
+            Action::command(
+                self.i18n.text(language, "button-remove-confirm", None),
+                format!("/remove {id}"),
+            )
+            .styled(ButtonStyle::Danger),
+            Action::button(
+                self.i18n.text(language, "button-cancel", None),
+                "/subscribers".to_string(),
+            ),
+        ]];
+        reply.replace = true;
+        reply
     }
 
     async fn remove(&self, admin: &Subscriber, args: &[&str]) -> Result<Message, StoreError> {
@@ -1681,7 +2092,48 @@ impl<S: Store> Conversation<S> {
     }
 }
 
-/// Times shown to subscribers; the MVP shows UTC.
-pub(crate) fn format_time(timestamp: Timestamp) -> String {
-    timestamp.strftime("%Y-%m-%d %H:%M UTC").to_string()
+/// A time as a subscriber reads it, in their time zone (`/timezone`): `2026-11-30 20:03 UTC`, or
+/// `2026-11-30 17:03 (Buenos Aires)` for another zone.
+pub(crate) fn format_time(timestamp: Timestamp, timezone: &str) -> String {
+    match zone(timezone) {
+        Some(tz) => format!(
+            "{} ({})",
+            timestamp.to_zoned(tz).strftime("%Y-%m-%d %H:%M"),
+            zone_label(timezone)
+        ),
+        None => timestamp.strftime("%Y-%m-%d %H:%M UTC").to_string(),
+    }
+}
+
+/// A date in the subscriber's time zone.
+pub(crate) fn format_date(timestamp: Timestamp, timezone: &str) -> String {
+    match zone(timezone) {
+        Some(tz) => timestamp.to_zoned(tz).strftime("%Y-%m-%d").to_string(),
+        None => timestamp.strftime("%Y-%m-%d").to_string(),
+    }
+}
+
+/// The IANA zone `name`, unless it is UTC or unknown.
+fn zone(name: &str) -> Option<jiff::tz::TimeZone> {
+    if name.eq_ignore_ascii_case("UTC") {
+        return None;
+    }
+    jiff::tz::TimeZone::get(name).ok()
+}
+
+/// `America/Argentina/Buenos_Aires` as `Buenos Aires`.
+pub(crate) fn zone_label(name: &str) -> String {
+    name.rsplit('/').next().unwrap_or(name).replace('_', " ")
+}
+
+/// Most bytes of a query carried in button data (Telegram allows 64 bytes in all).
+const FIND_QUERY_BYTES: usize = 32;
+
+/// `text` cut to at most `max` bytes, at a character boundary.
+fn truncate_bytes(text: &str, max: usize) -> &str {
+    let mut end = text.len().min(max);
+    while !text.is_char_boundary(end) {
+        end -= 1;
+    }
+    &text[..end]
 }

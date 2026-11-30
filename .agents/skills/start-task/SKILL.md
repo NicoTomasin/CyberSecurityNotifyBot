@@ -1,6 +1,6 @@
 ---
 name: start-task
-description: First step of every task in secure-notify. Understand the request, find the governing docs and their status labels, detect contradictions and ethical or scope conflicts, choose the skills to load, plan the verification, and create the branch. Use at the start of any change.
+description: First step of every task in CyberSecurityNotifyBot. Understand the request, find the governing docs and their status labels, detect contradictions and ethical or scope conflicts, choose the skills to load, plan the verification, and create the branch. Use at the start of any change.
 ---
 
 # Start a task

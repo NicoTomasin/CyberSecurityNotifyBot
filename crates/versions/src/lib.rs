@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-//! Per-ecosystem version and range evaluation for secure-notify
+//! Per-ecosystem version and range evaluation for CyberSecurityNotifyBot
 //! (docs/architecture/matching-and-rules.md#version-evaluation).
 //!
 //! Exact versions from inventories are evaluated locally against OSV-style ranges. Ecosystems
@@ -9,7 +9,7 @@
 
 mod semver;
 
-use secure_notify_model::{Affected, RangeEvent, RangeType};
+use cybersecurity_notify_bot_model::{Affected, RangeEvent, RangeType};
 
 pub use semver::SemVer;
 

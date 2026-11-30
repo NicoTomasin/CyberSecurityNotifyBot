@@ -6,17 +6,17 @@
 
 use std::sync::{Arc, Mutex};
 
-use secure_notify_core::delivery::{Notice, Outbox};
-use secure_notify_core::health::{
+use cybersecurity_notify_bot_core::delivery::{Notice, Outbox};
+use cybersecurity_notify_bot_core::health::{
     Alerter, HealthStore, InstanceStats, SourceAlert, SourceEntry, SourceHealth, mirrors,
     source_status,
 };
-use secure_notify_core::ports::{SendError, StoreError};
-use secure_notify_core::scan::ScanReport;
-use secure_notify_core::sources::{
+use cybersecurity_notify_bot_core::ports::{SendError, StoreError};
+use cybersecurity_notify_bot_core::scan::ScanReport;
+use cybersecurity_notify_bot_core::sources::{
     BACKFILL_DONE, BoxFuture, FAILURES, ITEMS, LAST_ERROR, LAST_FAILURE, LAST_SUCCESS, SourceState,
 };
-use secure_notify_core::subscribers::EndpointRef;
+use cybersecurity_notify_bot_core::subscribers::EndpointRef;
 
 fn entry(enabled: bool) -> SourceEntry {
     SourceEntry {

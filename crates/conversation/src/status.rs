@@ -2,17 +2,21 @@
 
 //! `/status` and failure-streak alerts (docs/operations/self-hosting.md#operations).
 
+use cybersecurity_notify_bot_core::app::Store;
+use cybersecurity_notify_bot_core::health::{SourceAlert, SourceHealth};
+use cybersecurity_notify_bot_core::ports::StoreError;
 use fluent_bundle::FluentArgs;
-use secure_notify_core::app::Store;
-use secure_notify_core::health::{SourceAlert, SourceHealth};
-use secure_notify_core::ports::StoreError;
 
 use crate::handler::{Conversation, format_time};
 use crate::message::{Block, Message};
 
 impl<S: Store> Conversation<S> {
     /// `/status` (admins): instance counters and each source's health.
-    pub(crate) async fn status(&self, language: &str) -> Result<Message, StoreError> {
+    pub(crate) async fn status(
+        &self,
+        language: &str,
+        timezone: &str,
+    ) -> Result<Message, StoreError> {
         let i18n = self.i18n();
         let text = |key: &str, args: Option<&FluentArgs<'_>>| i18n.text(language, key, args);
         let (sources, stats) = self.core().status.report().await?;
@@ -39,7 +43,7 @@ impl<S: Store> Conversation<S> {
                 SourceHealth::Disabled => "status-source-disabled",
                 SourceHealth::FirstSync => "status-source-first-sync",
                 SourceHealth::Healthy { last_success } => {
-                    args.set("success", format_time(last_success));
+                    args.set("success", format_time(last_success, timezone));
                     "status-source-healthy"
                 }
                 SourceHealth::Failing {
@@ -51,12 +55,12 @@ impl<S: Store> Conversation<S> {
                     args.set("failures", failures);
                     args.set(
                         "failed",
-                        last_failure.map_or_else(|| never.clone(), format_time),
+                        last_failure.map_or_else(|| never.clone(), |t| format_time(t, timezone)),
                     );
                     args.set("error", error);
                     args.set(
                         "success",
-                        last_success.map_or_else(|| never.clone(), format_time),
+                        last_success.map_or_else(|| never.clone(), |t| format_time(t, timezone)),
                     );
                     "status-source-failing"
                 }

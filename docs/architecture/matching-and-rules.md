@@ -32,6 +32,11 @@ Computed per subscriber; the highest level wins.
 If the inventory has the component at an exact version that is **not** affected, the story is not
 relevant at the `exact-version` or `component` level for that component.
 
+The levels computed today are `exact-version`, `component`, and `technology`. `identity`,
+`product`, and `organization` need exposure monitoring and product and organization watches, which
+are not built yet (see [../roadmap.md](../roadmap.md)); rules that only match them never match, and
+`/rules` does not show them.
+
 ## Matching at scale
 
 > Status: `Proposed`

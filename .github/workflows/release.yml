@@ -64,20 +64,20 @@ jobs:
       # Default features only: release builds never enable `dev`
       # (docs/engineering/local-development.md#development-only-features).
       - name: Build
-        run: cargo zigbuild --locked --release -p secure-notify --target "${{ matrix.target }}"
+        run: cargo zigbuild --locked --release -p cybersecurity-notify-bot --target "${{ matrix.target }}"
 
       - name: Check the binary
         run: |
-          binary="target/${{ matrix.target }}/release/secure-notify"
+          binary="target/${{ matrix.target }}/release/cybersecurity-notify-bot"
           file "$binary"
           file "$binary" | grep -Eq "statically linked|static-pie linked"
           mkdir -p "dist/${{ matrix.arch }}"
-          cp "$binary" "dist/${{ matrix.arch }}/secure-notify"
+          cp "$binary" "dist/${{ matrix.arch }}/cybersecurity-notify-bot"
 
       - name: Check that the dev feature is off
         if: matrix.arch == 'amd64'
         run: |
-          binary="dist/amd64/secure-notify"
+          binary="dist/amd64/cybersecurity-notify-bot"
           "$binary" --version
           if "$binary" dev console --script /dev/null 2> dev.err; then
             echo "the release binary accepts the dev subcommand" >&2
@@ -88,12 +88,12 @@ jobs:
       - name: Check the version against the tag
         if: startsWith(github.ref, 'refs/tags/v') && matrix.arch == 'amd64'
         run: |
-          test "$(dist/amd64/secure-notify --version)" = "secure-notify ${GITHUB_REF_NAME#v}"
+          test "$(dist/amd64/cybersecurity-notify-bot --version)" = "cybersecurity-notify-bot ${GITHUB_REF_NAME#v}"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: binary-${{ matrix.arch }}
-          path: dist/${{ matrix.arch }}/secure-notify
+          path: dist/${{ matrix.arch }}/cybersecurity-notify-bot
           if-no-files-found: error
 
   image:
@@ -115,7 +115,7 @@ jobs:
         run: |
           for arch in amd64 arm64 arm; do
             mkdir -p "dist/$arch"
-            cp "artifacts/binary-$arch/secure-notify" "dist/$arch/secure-notify"
+            cp "artifacts/binary-$arch/cybersecurity-notify-bot" "dist/$arch/cybersecurity-notify-bot"
           done
           mkdir -p dist/data
 
@@ -134,16 +134,16 @@ jobs:
           context: .
           platforms: linux/amd64
           load: true
-          tags: secure-notify:smoke
+          tags: cybersecurity-notify-bot:smoke
 
       # The instance starts as a non-root user on a read-only root filesystem with one volume,
       # reaches the Bot API (which rejects the fake token), and never logs the token.
       - name: Smoke test
         run: |
-          test "$(docker image inspect secure-notify:smoke --format '{{.Config.User}}')" = "65532:65532"
+          test "$(docker image inspect cybersecurity-notify-bot:smoke --format '{{.Config.User}}')" = "65532:65532"
           docker volume create smoke-data
           docker run -d --name smoke --read-only -v smoke-data:/data \
-            -e TELEGRAM_BOT_TOKEN=123456:fake-token-for-smoke-test secure-notify:smoke
+            -e TELEGRAM_BOT_TOKEN=123456:fake-token-for-smoke-test cybersecurity-notify-bot:smoke
           sleep 20
           docker logs smoke > smoke.log 2>&1 || true
           docker rm -f smoke
@@ -154,7 +154,7 @@ jobs:
             echo "the token appears in the logs" >&2
             exit 1
           fi
-          docker run --rm -v smoke-data:/data secure-notify:smoke backup /data/smoke-backup.db
+          docker run --rm -v smoke-data:/data cybersecurity-notify-bot:smoke backup /data/smoke-backup.db
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: startsWith(github.ref, 'refs/tags/v')
@@ -217,9 +217,9 @@ jobs:
           IMAGE: ${{ steps.image.outputs.name }}:${{ steps.image.outputs.version }}
         run: |
           mkdir release
-          cp dist/amd64/secure-notify release/secure-notify-x86_64-unknown-linux-musl
-          cp dist/arm64/secure-notify release/secure-notify-aarch64-unknown-linux-musl
-          cp dist/arm/secure-notify release/secure-notify-armv7-unknown-linux-musleabihf
-          (cd release && sha256sum secure-notify-* > SHA256SUMS)
+          cp dist/amd64/cybersecurity-notify-bot release/cybersecurity-notify-bot-x86_64-unknown-linux-musl
+          cp dist/arm64/cybersecurity-notify-bot release/cybersecurity-notify-bot-aarch64-unknown-linux-musl
+          cp dist/arm/cybersecurity-notify-bot release/cybersecurity-notify-bot-armv7-unknown-linux-musleabihf
+          (cd release && sha256sum cybersecurity-notify-bot-* > SHA256SUMS)
           gh release create "$GITHUB_REF_NAME" release/* --verify-tag --generate-notes \
             --notes "Container image: \`$IMAGE\` (linux/amd64, linux/arm64, linux/arm/v7)."

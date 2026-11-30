@@ -4,18 +4,18 @@
 //! #inline-actions). Source content (titles, summaries, URLs) is passed through as published;
 //! platform renderers escape it.
 
+use cybersecurity_notify_bot_core::app::Store;
+use cybersecurity_notify_bot_core::delivery::Notice;
+use cybersecurity_notify_bot_core::matching::{NoticeKind, Relevance};
+use cybersecurity_notify_bot_core::severity;
 use fluent_bundle::FluentArgs;
-use secure_notify_core::app::Store;
-use secure_notify_core::delivery::Notice;
-use secure_notify_core::matching::{NoticeKind, Relevance};
-use secure_notify_core::severity;
 
 use crate::display::{component_name, severity_badge};
 use crate::handler::Conversation;
 use crate::message::{Action, Block, Message, Span};
 
-/// Longest summary shown in a notification.
-const MAX_SUMMARY_CHARS: usize = 300;
+/// Longest summary shown in a notification; it is a collapsed quote, so it can be long.
+const MAX_SUMMARY_CHARS: usize = 1500;
 
 impl<S: Store> Conversation<S> {
     fn entity_name(&self, id: &str) -> String {
@@ -103,7 +103,12 @@ impl<S: Store> Conversation<S> {
             }
         }
         if let Some(summary) = &story.summary {
-            blocks.push(Block::Text(shorten(summary, MAX_SUMMARY_CHARS)));
+            // Sources write Markdown; its backticks would show literally.
+            let summary = summary.replace('`', "");
+            blocks.push(Block::Quote {
+                text: shorten(&summary, MAX_SUMMARY_CHARS),
+                collapsed: true,
+            });
         }
         if let Some((version, score)) = &story.cvss {
             blocks.push(Block::Field {
@@ -132,7 +137,7 @@ impl<S: Store> Conversation<S> {
             blocks,
             actions: self.notice_actions(notice, language),
             replace: false,
-            generated_code: None,
+            ..Message::default()
         }
     }
 

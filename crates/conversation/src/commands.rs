@@ -134,6 +134,20 @@ pub const COMMANDS: &[CommandSpec] = &[
         description: "command-report",
     },
     CommandSpec {
+        name: "search",
+        permission: Permission::Subscriber,
+        availability: Availability::Private,
+        group: Group::Alerts,
+        description: "command-search",
+    },
+    CommandSpec {
+        name: "history",
+        permission: Permission::Subscriber,
+        availability: Availability::Private,
+        group: Group::Alerts,
+        description: "command-history",
+    },
+    CommandSpec {
         name: "watch",
         permission: Permission::Subscriber,
         availability: Availability::Private,
@@ -174,6 +188,13 @@ pub const COMMANDS: &[CommandSpec] = &[
         availability: Availability::Private,
         group: Group::Bot,
         description: "command-language",
+    },
+    CommandSpec {
+        name: "timezone",
+        permission: Permission::Subscriber,
+        availability: Availability::Private,
+        group: Group::Bot,
+        description: "command-timezone",
     },
     CommandSpec {
         name: "invite",
@@ -285,7 +306,7 @@ mod tests {
 
     #[test]
     fn commands_are_parsed_with_bot_suffix_and_arguments() {
-        let parsed = parse("/Start@secure_notify_bot  ABC123 ").unwrap();
+        let parsed = parse("/Start@cybersecurity_notify_bot_bot  ABC123 ").unwrap();
         assert_eq!(parsed.name, "start");
         assert_eq!(parsed.args, ["ABC123"]);
         assert_eq!(parse("hello"), None);

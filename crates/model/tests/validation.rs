@@ -2,7 +2,9 @@
 
 //! Field rules of docs/architecture/data-model.md#normalized-event.
 
-use secure_notify_model::{EventKind, RangeEvent, RangeType, ValidationError, parse_event};
+use cybersecurity_notify_bot_model::{
+    EventKind, RangeEvent, RangeType, ValidationError, parse_event,
+};
 use serde_json::{Value, json};
 
 /// The documented example event, filled with the values of a real advisory:
@@ -38,7 +40,9 @@ fn lodash_advisory() -> Value {
     })
 }
 
-fn parse(value: &Value) -> Result<secure_notify_model::NormalizedEvent, ValidationError> {
+fn parse(
+    value: &Value,
+) -> Result<cybersecurity_notify_bot_model::NormalizedEvent, ValidationError> {
     parse_event(value.to_string().as_bytes())
 }
 

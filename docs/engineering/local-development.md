@@ -1,6 +1,6 @@
 # Local development
 
-How to set up a machine to build, run, and verify secure-notify, and the development-only tools
+How to set up a machine to build, run, and verify CyberSecurityNotifyBot, and the development-only tools
 that make local verification possible without production or third-party accounts. The requirement
 to verify every change locally is in [workflow.md](workflow.md#local-verification).
 

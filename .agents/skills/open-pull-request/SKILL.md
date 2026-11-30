@@ -1,6 +1,6 @@
 ---
 name: open-pull-request
-description: Prepare and open a secure-notify pull request. Self-review the diff, confirm docs are in sync, target the right gitflow branch with a Conventional Commit title, and fill the template with local verification evidence, test notes, and any new Proposed rules. Use when a change is ready for review.
+description: Prepare and open a CyberSecurityNotifyBot pull request. Self-review the diff, confirm docs are in sync, target the right gitflow branch with a Conventional Commit title, and fill the template with local verification evidence, test notes, and any new Proposed rules. Use when a change is ready for review.
 ---
 
 # Open a pull request

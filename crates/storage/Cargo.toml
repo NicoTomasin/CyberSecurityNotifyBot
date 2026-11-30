@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: MIT
 
 [package]
-name = "secure-notify-storage"
-description = "SQLite persistence for secure-notify, with the embedded migrations."
+name = "cybersecurity-notify-bot-storage"
+description = "SQLite persistence for CyberSecurityNotifyBot, with the embedded migrations."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -14,8 +14,8 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
-secure-notify-core = { workspace = true }
-secure-notify-model = { workspace = true }
+cybersecurity-notify-bot-core = { workspace = true }
+cybersecurity-notify-bot-model = { workspace = true }
 serde_json = { workspace = true }
 jiff = { workspace = true }
 rusqlite = { workspace = true }

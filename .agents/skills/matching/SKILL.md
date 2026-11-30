@@ -1,6 +1,6 @@
 ---
 name: matching
-description: Change how secure-notify decides, per subscriber, whether a story is relevant and passes their filters. Covers relevance levels, inverted indexes, mutes, first-match rule evaluation, default rules, and severity normalization for vulnerabilities, breaches, attacks, and outages. Use for matcher and rules code in crates/core.
+description: Change how CyberSecurityNotifyBot decides, per subscriber, whether a story is relevant and passes their filters. Covers relevance levels, inverted indexes, mutes, first-match rule evaluation, default rules, and severity normalization for vulnerabilities, breaches, attacks, and outages. Use for matcher and rules code in crates/core.
 ---
 
 # Matching, rules, and severity

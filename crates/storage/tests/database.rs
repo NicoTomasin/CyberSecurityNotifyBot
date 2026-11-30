@@ -8,12 +8,12 @@
 
 use std::path::Path;
 
+use cybersecurity_notify_bot_storage::{Database, MIGRATIONS, OpenOptions, StorageError};
 use rusqlite::{Connection, params};
-use secure_notify_storage::{Database, MIGRATIONS, OpenOptions, StorageError};
 
 fn open(dir: &Path) -> Database {
     let options = OpenOptions {
-        path: dir.join("secure-notify.db"),
+        path: dir.join("cybersecurity-notify-bot.db"),
         backup_dir: dir.join("backups"),
         now: "2026-11-27T12:00:00Z".parse().unwrap(),
         readers: 2,
@@ -44,7 +44,7 @@ fn schema_matches_the_reviewed_snapshot() {
     let dir = tempfile::tempdir().unwrap();
     let db = open(dir.path());
     db.close();
-    let conn = Connection::open(dir.path().join("secure-notify.db")).unwrap();
+    let conn = Connection::open(dir.path().join("cybersecurity-notify-bot.db")).unwrap();
     let version: u32 = conn
         .query_row("PRAGMA user_version", [], |r| r.get(0))
         .unwrap();
@@ -69,7 +69,7 @@ fn schema_constraints_reject_invalid_rows() {
     let dir = tempfile::tempdir().unwrap();
     let db = open(dir.path());
     db.close();
-    let conn = Connection::open(dir.path().join("secure-notify.db")).unwrap();
+    let conn = Connection::open(dir.path().join("cybersecurity-notify-bot.db")).unwrap();
     conn.pragma_update(None, "foreign_keys", "ON").unwrap();
     let person = insert_person(&conn, "admin");
     conn.execute(
@@ -148,7 +148,7 @@ fn removing_a_subscriber_deletes_the_data_it_owns() {
     let dir = tempfile::tempdir().unwrap();
     let db = open(dir.path());
     db.close();
-    let conn = Connection::open(dir.path().join("secure-notify.db")).unwrap();
+    let conn = Connection::open(dir.path().join("cybersecurity-notify-bot.db")).unwrap();
     conn.pragma_update(None, "foreign_keys", "ON").unwrap();
     let person = insert_person(&conn, "member");
     let t = "2026-11-27T12:00:00Z";
@@ -230,7 +230,7 @@ async fn backup_is_a_consistent_copy_that_refuses_to_overwrite() {
 
 #[tokio::test]
 async fn instance_values_are_stored_and_replaced() {
-    use secure_notify_core::ports::InstanceStore;
+    use cybersecurity_notify_bot_core::ports::InstanceStore;
     let dir = tempfile::tempdir().unwrap();
     let db = open(dir.path());
     assert_eq!(db.instance_value("pairing_code").await.unwrap(), None);
@@ -248,7 +248,7 @@ async fn instance_values_are_stored_and_replaced() {
 
 #[tokio::test]
 async fn source_state_is_replaced_as_a_whole() {
-    use secure_notify_core::sources::{SourceState, SourceStateStore};
+    use cybersecurity_notify_bot_core::sources::{SourceState, SourceStateStore};
     let dir = tempfile::tempdir().unwrap();
     let db = open(dir.path());
     let mut state = SourceState::new();
@@ -260,4 +260,52 @@ async fn source_state_is_replaced_as_a_whole() {
     db.save_source_state("osv", &state).await.unwrap();
     assert_eq!(db.source_state("osv").await.unwrap(), state);
     assert!(db.source_state("other").await.unwrap().is_empty());
+}
+
+#[test]
+fn a_database_of_the_previous_release_upgrades_and_keeps_its_ledger() {
+    // docs/engineering/migrations.md#testing-migrations: a database in the schema of the latest
+    // release (version 2), with synthetic data, migrated to the current schema.
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("cybersecurity-notify-bot.db");
+    {
+        let conn = Connection::open(&path).unwrap();
+        for migration in MIGRATIONS.iter().filter(|m| m.version <= 2) {
+            conn.execute_batch(migration.sql).unwrap();
+            conn.pragma_update(None, "user_version", migration.version)
+                .unwrap();
+        }
+        conn.execute_batch(
+            "INSERT INTO subscribers (id, kind, role, created_at) VALUES (1, 'person', 'admin', 'x');
+             INSERT INTO stories (id, kind, title, title_priority, severity_level, first_seen_at, updated_at, backfill)
+               VALUES (1, 'vulnerability', 'Old story', 2, 'high', 'x', 'x', 0);
+             INSERT INTO deliveries (subscriber_id, story_id, kind, snapshot, sent_at)
+               VALUES (1, 1, 'scan', '{}', '2026-11-27T12:00:00Z');",
+        )
+        .unwrap();
+    }
+    let db = open(dir.path());
+    db.close();
+    let conn = Connection::open(&path).unwrap();
+    let version: u32 = conn
+        .query_row("PRAGMA user_version", [], |r| r.get(0))
+        .unwrap();
+    assert_eq!(version, MIGRATIONS.last().unwrap().version);
+    let (kind, reason): (String, Option<String>) = conn
+        .query_row("SELECT kind, reason FROM deliveries", [], |r| {
+            Ok((r.get(0)?, r.get(1)?))
+        })
+        .unwrap();
+    assert_eq!(kind, "scan");
+    assert_eq!(
+        reason, None,
+        "rows from before the migration have no reason"
+    );
+    // The automatic backup was written before migrating.
+    assert_eq!(
+        std::fs::read_dir(dir.path().join("backups"))
+            .unwrap()
+            .count(),
+        1
+    );
 }

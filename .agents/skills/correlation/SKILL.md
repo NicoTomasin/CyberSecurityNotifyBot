@@ -1,6 +1,6 @@
 ---
 name: correlation
-description: Change how secure-notify correlates events into stories. Covers identifier and canonical URL signals, weak organization-time and text-similarity signals, kind families, story merges with ledger merging, backfill flags, the grace window, and retention compaction. Conservative and deterministic. Use for correlator and retention code in crates/core or anything deciding whether two reports describe the same happening.
+description: Change how CyberSecurityNotifyBot correlates events into stories. Covers identifier and canonical URL signals, weak organization-time and text-similarity signals, kind families, story merges with ledger merging, backfill flags, the grace window, and retention compaction. Conservative and deterministic. Use for correlator and retention code in crates/core or anything deciding whether two reports describe the same happening.
 ---
 
 # Correlation and deduplication

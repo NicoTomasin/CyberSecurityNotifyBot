@@ -162,6 +162,14 @@ impl<S: HealthStore + SourceStateStore> Status<S> {
         Self { store, sources }
     }
 
+    /// The display name of source `id`, if it is configured.
+    pub fn source_name(&self, id: &str) -> Option<&str> {
+        self.sources
+            .iter()
+            .find(|s| s.id == id)
+            .map(|s| s.name.as_str())
+    }
+
     /// Each source's health, in registry order, and the instance counters.
     pub async fn report(&self) -> Result<(Vec<SourceStatus>, InstanceStats), StoreError> {
         let mut statuses = Vec::with_capacity(self.sources.len());

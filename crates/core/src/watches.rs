@@ -5,8 +5,8 @@
 use std::future::Future;
 use std::sync::Arc;
 
+use cybersecurity_notify_bot_model::TaxonomyEntity;
 use jiff::Timestamp;
-use secure_notify_model::TaxonomyEntity;
 
 use crate::ports::{Clock, StoreError};
 use crate::subscribers::SubscriberId;

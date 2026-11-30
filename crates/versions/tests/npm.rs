@@ -3,9 +3,9 @@
 //! npm version evaluation against real OSV records (test vectors) and properties
 //! (docs/engineering/testing.md#test-layers: version ranges).
 
+use cybersecurity_notify_bot_model::{Affected, Component, Range, RangeEvent, RangeType};
+use cybersecurity_notify_bot_versions::{Evaluation, SemVer, evaluate, fixes_for};
 use proptest::prelude::*;
-use secure_notify_model::{Affected, Component, Range, RangeEvent, RangeType};
-use secure_notify_versions::{Evaluation, SemVer, evaluate, fixes_for};
 
 fn affected(package: &str, ranges: &[&[(&str, &str)]]) -> Affected {
     Affected {

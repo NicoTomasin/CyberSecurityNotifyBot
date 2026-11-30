@@ -1,6 +1,6 @@
 # Contributing
 
-How to contribute to secure-notify, from the smallest change (adding a feed with one TOML file) to
+How to contribute to CyberSecurityNotifyBot, from the smallest change (adding a feed with one TOML file) to
 plugins in any language, platform integrations, translations, and core code. Every contribution
 goes through a pull request and follows the docs in this folder; the docs are the source of truth
 (see [`../../AGENTS.md`](../../AGENTS.md)). The lifecycle of a change is in

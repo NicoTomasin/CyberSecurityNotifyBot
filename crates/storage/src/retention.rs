@@ -2,9 +2,9 @@
 
 //! Retention: expiring payloads, compacting stories, deleting old deduplication records.
 
+use cybersecurity_notify_bot_core::ports::StoreError;
+use cybersecurity_notify_bot_core::retention::{RetentionCounts, RetentionStore};
 use rusqlite::params;
-use secure_notify_core::ports::StoreError;
-use secure_notify_core::retention::{RetentionCounts, RetentionStore};
 
 use crate::Database;
 use crate::time::to_text;

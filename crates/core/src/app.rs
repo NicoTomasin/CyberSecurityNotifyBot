@@ -6,11 +6,13 @@ use std::sync::Arc;
 
 use crate::delivery::DetailsStore;
 use crate::health::{HealthStore, SourceEntry, Status, mirrors};
+use crate::history::{History, HistoryStore};
 use crate::inventory::{Inventory, InventoryStore, Parser};
 use crate::mutes::{MuteStore, Mutes};
 use crate::ports::{Clock, InstanceStore, Random};
 use crate::rules::{RuleStore, Rules};
 use crate::scan::{Reports, ScanStore};
+use crate::search::SearchStore;
 use crate::sources::SourceStateStore;
 use crate::subscribers::{SubscriberStore, Subscribers};
 use crate::taxonomy::Taxonomy;
@@ -28,6 +30,8 @@ pub trait Store:
     + ScanStore
     + SourceStateStore
     + HealthStore
+    + HistoryStore
+    + SearchStore
     + Clone
     + Send
     + Sync
@@ -46,6 +50,8 @@ impl<T> Store for T where
         + ScanStore
         + SourceStateStore
         + HealthStore
+        + HistoryStore
+        + SearchStore
         + Clone
         + Send
         + Sync
@@ -69,9 +75,17 @@ pub struct Core<S> {
     pub reports: Reports<S>,
     /// Source health and instance counters.
     pub status: Status<S>,
+    /// What subscribers received (`/history`).
+    pub history: History<S>,
+    clock: Arc<dyn Clock>,
 }
 
 impl<S: Store> Core<S> {
+    /// The current time from the injected clock.
+    pub fn now(&self) -> jiff::Timestamp {
+        self.clock.now()
+    }
+
     /// Builds the services over `store`.
     pub fn new(
         store: S,
@@ -94,6 +108,8 @@ impl<S: Store> Core<S> {
             reports: Reports::new(store.clone(), clock.clone()),
             mutes: Mutes::new(store.clone(), clock.clone()),
             status: Status::new(store.clone(), sources),
+            history: History::new(store.clone()),
+            clock: clock.clone(),
             watches: Watches::new(store, taxonomy, clock),
         }
     }

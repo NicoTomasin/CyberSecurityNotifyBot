@@ -6,8 +6,8 @@
 
 #![allow(clippy::unwrap_used)]
 
-use secure_notify_conversation::{Action, Block, Message, Span};
-use secure_notify_platform_telegram::render::{
+use cybersecurity_notify_bot_conversation::{Action, Block, Message, Span};
+use cybersecurity_notify_bot_platform_telegram::render::{
     Button, MAX_CALLBACK_DATA, MAX_MESSAGE_LENGTH, render,
 };
 
@@ -77,10 +77,14 @@ fn actions_become_buttons_in_rows_when_their_data_fits() {
             Button {
                 label: "Mute this story".to_string(),
                 data: "/mutes add story 1".to_string(),
+                copy: None,
+                style: None,
             },
             Button {
                 label: "Details".to_string(),
                 data: "details:1".to_string(),
+                copy: None,
+                style: None,
             },
         ]]
     );
@@ -197,4 +201,49 @@ fn command_hints_are_code_and_escaped() {
         render(&message).parts,
         ["Send <code>/watch &lt;name&gt; &amp; more</code>"]
     );
+}
+
+#[test]
+fn quotes_are_expandable_and_copy_buttons_carry_their_text() {
+    let message = Message {
+        blocks: vec![Block::Quote {
+            text: "A <long> summary".to_string(),
+            collapsed: true,
+        }],
+        actions: vec![vec![cybersecurity_notify_bot_conversation::Action::copy(
+            "📋 Copy code".to_string(),
+            "ABCD-1234".to_string(),
+        )]],
+        ..Message::default()
+    };
+    let rendered = render(&message);
+    assert_eq!(
+        rendered.parts,
+        ["<blockquote expandable>A &lt;long&gt; summary</blockquote>"]
+    );
+    assert_eq!(
+        rendered.buttons,
+        [vec![Button {
+            label: "📋 Copy code".to_string(),
+            data: String::new(),
+            copy: Some("ABCD-1234".to_string()),
+            style: None,
+        }]]
+    );
+}
+
+#[test]
+fn bot_profile_texts_fit_telegram_limits() {
+    // Bot API: setMyDescription takes up to 512 characters, setMyShortDescription up to 120.
+    let i18n = cybersecurity_notify_bot_conversation::I18n::load().unwrap();
+    for language in i18n.languages() {
+        let description = i18n.text(language, "bot-description", None);
+        let short = i18n.text(language, "bot-short-description", None);
+        assert!(
+            description.chars().count() <= 512,
+            "{language}: {description}"
+        );
+        assert!(short.chars().count() <= 120, "{language}: {short}");
+        assert!(!short.is_empty() && !description.is_empty());
+    }
 }

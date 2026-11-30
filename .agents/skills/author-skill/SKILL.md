@@ -1,6 +1,6 @@
 ---
 name: author-skill
-description: Add or change an agent skill in secure-notify's .agents/skills/ folder and keep the skills index in sync. Keep skills procedural, short, agent-agnostic, and linked to the docs that hold the rules. Use when a recurring procedure has no skill, a skill is wrong or outdated, or a doc section a skill links to has changed.
+description: Add or change an agent skill in CyberSecurityNotifyBot's .agents/skills/ folder and keep the skills index in sync. Keep skills procedural, short, agent-agnostic, and linked to the docs that hold the rules. Use when a recurring procedure has no skill, a skill is wrong or outdated, or a doc section a skill links to has changed.
 ---
 
 # Author a skill

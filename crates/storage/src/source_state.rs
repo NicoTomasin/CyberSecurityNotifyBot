@@ -2,9 +2,9 @@
 
 //! Source state: cursors, backfill status, and health.
 
+use cybersecurity_notify_bot_core::ports::StoreError;
+use cybersecurity_notify_bot_core::sources::{SourceState, SourceStateStore};
 use rusqlite::params;
-use secure_notify_core::ports::StoreError;
-use secure_notify_core::sources::{SourceState, SourceStateStore};
 
 use crate::Database;
 

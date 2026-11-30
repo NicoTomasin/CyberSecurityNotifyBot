@@ -50,19 +50,29 @@ uses locally mirrored data, so the inventory never leaves the instance.
 - New uploads are merged as a **union**: new pairs are added, and pairs already present get their
   `last_seen_at` refreshed. Nothing is removed automatically, because without grouping the bot
   cannot know whether another project still uses an older version.
-- Manual entries: `/inventory add <purl-or-product> <version>`, e.g.
-  `/inventory add pkg:cargo/tokio 1.40.0` or `/inventory add product:fortinet/fortios 7.2.3`
-  (product names are resolved through the taxonomy, see [taxonomy.md](taxonomy.md)).
+- Entries can also be added by hand (see [Manual entries](#manual-entries)).
 - Stale entries are removed by the subscriber:
   - an inline **"I no longer use this version"** action on every alert that matched an inventory
     entry,
   - `/inventory` to list entries by readable name (`@astrojs/compiler 2.10.3`, not the
     percent-encoded purl), one page at a time; on platforms with buttons, a remove mode turns each
     entry of the page into a remove button, and clearing everything asks for confirmation;
-  - `/inventory find <name>` to list matching entries, each with a remove button;
+  - `/inventory find <name>` to list matching entries once, paged, with the same remove mode;
   - `/inventory remove <component>[@version]` and `/inventory clear`.
 - Alerts mention when the matched entry was last seen in an upload if that was long ago (threshold
   configurable), so stale entries are easy to spot.
+
+## Manual entries
+
+> Status: `Proposed`
+
+- `/inventory add <component> [version]` adds one entry. The component is a purl
+  (`pkg:cargo/tokio 1.40.0`), a product resolved through the taxonomy
+  (`product:fortinet/fortios 7.2.3`, see [taxonomy.md](taxonomy.md)), or an npm package name, the
+  MVP ecosystem: `lodash 4.17.21`, `lodash@4.17.21`, `@scope/name@1.2.3`, or a name without
+  version. Names are lowercased and turned into their purl.
+- A manual entry gets the same initial scan as an upload (see [Upload flow](#upload-flow)), so the
+  subscriber learns at once whether a known story affects it.
 
 ## Upload flow
 

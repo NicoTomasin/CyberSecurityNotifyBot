@@ -1,6 +1,6 @@
 ---
 name: rust-code
-description: Write or restructure Rust code in the secure-notify workspace. Place code in the crate that owns the concern, respect the ports-and-adapters dependency direction, handle errors, keep blocking work off the async executor, inject time and I/O, log safely, and create new crates correctly. Use for any Rust change, together with the skill for the area.
+description: Write or restructure Rust code in the CyberSecurityNotifyBot workspace. Place code in the crate that owns the concern, respect the ports-and-adapters dependency direction, handle errors, keep blocking work off the async executor, inject time and I/O, log safely, and create new crates correctly. Use for any Rust change, together with the skill for the area.
 ---
 
 # Rust code
@@ -22,7 +22,7 @@ description: Write or restructure Rust code in the secure-notify workspace. Plac
 1. **Place the code** in the crate that owns the concern (repository layout). If it would need a
    workspace dependency the table does not allow, define a trait (port) in `core` and implement it
    in the adapter crate instead.
-2. **New crate:** named `secure-notify-<name>` (plugins `secure-notify-<kind>-<id>`); add it to the
+2. **New crate:** named `cybersecurity-notify-bot-<name>` (plugins `cybersecurity-notify-bot-<kind>-<id>`); add it to the
    workspace members; `[lints] workspace = true`; `license` field; SPDX header on every file; a
    crate-level doc comment. Add it to the layout and dependency table in
    [overview.md](../../../docs/architecture/overview.md) ([change-docs](../change-docs/SKILL.md)).
@@ -46,7 +46,7 @@ description: Write or restructure Rust code in the secure-notify workspace. Plac
 
 - `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo nextest run`, or all of
   them through `cargo xtask ci`.
-- `cargo tree -p secure-notify-core` shows no adapter crate.
+- `cargo tree -p cybersecurity-notify-bot-core` shows no adapter crate.
 
 ## Done when
 

@@ -12,14 +12,14 @@
 
 use std::sync::{Arc, Mutex};
 
+use cybersecurity_notify_bot_core::correlation::{Correlator, IngestCounts};
+use cybersecurity_notify_bot_core::ports::Clock;
+use cybersecurity_notify_bot_core::retention;
+use cybersecurity_notify_bot_core::taxonomy::Taxonomy;
+use cybersecurity_notify_bot_model::NormalizedEvent;
+use cybersecurity_notify_bot_storage::{Database, OpenOptions};
 use jiff::{SignedDuration, Timestamp};
 use rusqlite::Connection;
-use secure_notify_core::correlation::{Correlator, IngestCounts};
-use secure_notify_core::ports::Clock;
-use secure_notify_core::retention;
-use secure_notify_core::taxonomy::Taxonomy;
-use secure_notify_model::NormalizedEvent;
-use secure_notify_storage::{Database, OpenOptions};
 use serde_json::{Value, json};
 
 struct TestClock(Mutex<Timestamp>);
@@ -69,7 +69,7 @@ impl Fixture {
     async fn ingest(&self, events: Vec<Value>, backfill: bool) -> IngestCounts {
         let events: Vec<NormalizedEvent> = events
             .into_iter()
-            .map(|v| secure_notify_model::parse_event(v.to_string().as_bytes()).unwrap())
+            .map(|v| cybersecurity_notify_bot_model::parse_event(v.to_string().as_bytes()).unwrap())
             .collect();
         self.correlator
             .ingest_events(true, false, events, backfill)
@@ -364,7 +364,7 @@ async fn only_material_changes_from_non_backfill_events_reach_the_matcher() {
 async fn retention_keeps_minimal_records_and_mirrors_and_rebuilds_compacted_stories() {
     // deduplication.md#retention.
     let f = Fixture::new();
-    let mirror_event: NormalizedEvent = secure_notify_model::parse_event(
+    let mirror_event: NormalizedEvent = cybersecurity_notify_bot_model::parse_event(
         event(
             "osv",
             "m1",

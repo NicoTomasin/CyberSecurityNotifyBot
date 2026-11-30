@@ -1,6 +1,6 @@
 ---
 name: subscribers
-description: Change how people and teams join and are managed in a secure-notify instance. Covers the pairing code, invites, open registration and its limits, endpoints and linking codes, the primary endpoint, admin and member roles, group manager permissions, and deactivation when the bot loses access. Use for subscriber and access code in crates/core and the related commands.
+description: Change how people and teams join and are managed in a CyberSecurityNotifyBot instance. Covers the pairing code, invites, open registration and its limits, endpoints and linking codes, the primary endpoint, admin and member roles, group manager permissions, and deactivation when the bot loses access. Use for subscriber and access code in crates/core and the related commands.
 ---
 
 # Subscribers and access

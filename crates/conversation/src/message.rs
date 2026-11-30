@@ -14,6 +14,16 @@ pub struct Message {
     /// When the message answers a button, platforms that can edit messages replace the message
     /// that carried the button instead of sending a new one (navigation, toggles).
     pub replace: bool,
+    /// Asks for a typed answer: platforms open the reply field with this placeholder (Telegram:
+    /// `ForceReply`). The next plain text the subscriber sends is the answer. Messages with a
+    /// prompt have no actions and are never edited in place.
+    pub prompt: Option<String>,
+    /// Files sent with the message, after its text (Telegram: documents).
+    pub files: Vec<OutgoingFile>,
+    /// A short confirmation for the button that caused this reply, shown briefly by platforms
+    /// that answer button presses (Telegram: the `answerCallbackQuery` text); others ignore it,
+    /// so the message itself still says what happened.
+    pub toast: Option<String>,
     /// A code the message hands out, so the console can offer it as `{pairing_code}`,
     /// `{invite_code}`, or `{link_code}`.
     pub generated_code: Option<GeneratedCode>,
@@ -44,6 +54,14 @@ pub enum Block {
     },
     /// A line of mixed content, such as a list item whose title is a link.
     Line(Vec<Span>),
+    /// Quoted text from a source, such as an advisory summary. Collapsed quotes show their
+    /// first lines and expand on demand where the platform can (Telegram: expandable quote).
+    Quote {
+        /// Text, as published.
+        text: String,
+        /// Shown collapsed.
+        collapsed: bool,
+    },
 }
 
 /// Part of a [`Block::Line`].
@@ -75,6 +93,34 @@ pub struct Action {
     /// The equivalent command, for platforms without buttons; empty for navigation buttons that
     /// have no use without buttons.
     pub command: String,
+    /// What pressing the button does.
+    pub kind: ActionKind,
+    /// Color hint for platforms that can color buttons; others ignore it.
+    pub style: ButtonStyle,
+}
+
+/// How a button stands out.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum ButtonStyle {
+    /// The platform's usual look.
+    #[default]
+    Plain,
+    /// The recommended next step.
+    Primary,
+    /// A confirmation of something that went well, or finishing.
+    Success,
+    /// A destructive action, such as clearing or removing.
+    Danger,
+}
+
+/// What pressing an action's button does.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub enum ActionKind {
+    /// Sends its data back to the bot.
+    #[default]
+    Callback,
+    /// Copies this text to the clipboard (Telegram: copy button), without involving the bot.
+    Copy(String),
 }
 
 impl Action {
@@ -84,7 +130,16 @@ impl Action {
             label,
             data: command.clone(),
             command,
+            kind: ActionKind::Callback,
+            style: ButtonStyle::Plain,
         }
+    }
+
+    /// The same action with a color hint.
+    #[must_use]
+    pub fn styled(mut self, style: ButtonStyle) -> Self {
+        self.style = style;
+        self
     }
 
     /// A button with no command equivalent (pages, confirmations, details).
@@ -93,7 +148,37 @@ impl Action {
             label,
             data,
             command: String::new(),
+            kind: ActionKind::Callback,
+            style: ButtonStyle::Plain,
         }
+    }
+
+    /// A button that copies `text`; without buttons, the text is shown.
+    pub fn copy(label: String, text: String) -> Self {
+        Self {
+            label,
+            data: String::new(),
+            command: String::new(),
+            kind: ActionKind::Copy(text),
+            style: ButtonStyle::Plain,
+        }
+    }
+}
+
+/// A file the bot sends.
+#[derive(Clone, PartialEq, Eq)]
+pub struct OutgoingFile {
+    /// File name shown to the subscriber.
+    pub name: String,
+    /// Media type, such as `application/pdf`.
+    pub media_type: String,
+    /// Content.
+    pub bytes: Vec<u8>,
+}
+
+impl std::fmt::Debug for OutgoingFile {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "OutgoingFile({}, {} bytes)", self.name, self.bytes.len())
     }
 }
 
@@ -164,13 +249,18 @@ pub fn render_plain(message: &Message) -> String {
             }
             Block::Link { label, .. } => lines.push(label.clone()),
             Block::Line(spans) => lines.push(plain_spans(spans)),
+            Block::Quote { text, .. } => {
+                lines.extend(text.lines().map(|line| format!("│ {line}")));
+            }
         }
     }
     for row in &message.actions {
         let cells: Vec<String> = row
             .iter()
             .map(|action| {
-                if action.command.is_empty() {
+                if let ActionKind::Copy(text) = &action.kind {
+                    format!("({}: {text})", action.label)
+                } else if action.command.is_empty() {
                     format!("({})", action.label)
                 } else {
                     format!("[{}] {}", action.label, action.command)
@@ -179,6 +269,21 @@ pub fn render_plain(message: &Message) -> String {
             .collect();
         if !cells.is_empty() {
             lines.push(cells.join("  "));
+        }
+    }
+    if let Some(prompt) = &message.prompt {
+        lines.push(format!("↩ {prompt}"));
+    }
+    for file in &message.files {
+        lines.push(format!(
+            "📎 {} ({}, {} bytes)",
+            file.name,
+            file.media_type,
+            file.bytes.len()
+        ));
+        // Text files are shown too, so console transcripts carry them.
+        if file.media_type.starts_with("text/") {
+            lines.push(String::from_utf8_lossy(&file.bytes).into_owned());
         }
     }
     lines.join("\n")

@@ -1,6 +1,6 @@
 ---
 name: database-migration
-description: Change secure-notify's SQLite schema safely. Write a forward-only embedded migration with the next sequence number, use the SQLite table rebuild procedure when needed, preserve subscriber data and the deduplication ledger, test the schema snapshot and the upgrade from the last release, and verify on a copy of a real development database. Use for any new or changed table, column, index, or constraint.
+description: Change CyberSecurityNotifyBot's SQLite schema safely. Write a forward-only embedded migration with the next sequence number, use the SQLite table rebuild procedure when needed, preserve subscriber data and the deduplication ledger, test the schema snapshot and the upgrade from the last release, and verify on a copy of a real development database. Use for any new or changed table, column, index, or constraint.
 ---
 
 # Database migration

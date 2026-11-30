@@ -6,20 +6,21 @@
 
 use std::fmt::Write as _;
 
+use cybersecurity_notify_bot_core::app::Store;
+use cybersecurity_notify_bot_core::correlation::StoryId;
+use cybersecurity_notify_bot_core::delivery::{Notice, StoryView};
+use cybersecurity_notify_bot_core::health::SourceHealth;
+use cybersecurity_notify_bot_core::matching::{MatchedEntry, NoticeKind, Reason};
+use cybersecurity_notify_bot_core::ports::StoreError;
+use cybersecurity_notify_bot_core::scan::{HeldBack, ScanReport};
+use cybersecurity_notify_bot_core::subscribers::Subscriber;
+use cybersecurity_notify_bot_model::SeverityLevel;
 use fluent_bundle::FluentArgs;
-use secure_notify_core::app::Store;
-use secure_notify_core::correlation::StoryId;
-use secure_notify_core::delivery::{Notice, StoryView};
-use secure_notify_core::health::SourceHealth;
-use secure_notify_core::matching::{MatchedEntry, NoticeKind, Reason};
-use secure_notify_core::ports::StoreError;
-use secure_notify_core::scan::ScanReport;
-use secure_notify_core::subscribers::Subscriber;
-use secure_notify_model::SeverityLevel;
 
 use crate::display::{self, component_name, severity_badge};
+use crate::export;
 use crate::handler::{Conversation, format_time};
-use crate::message::{Action, Block, Message, Span};
+use crate::message::{Action, Block, Message, OutgoingFile, Span};
 
 /// Stories per report page.
 const REPORT_PAGE: usize = 8;
@@ -59,7 +60,7 @@ impl<S: Store> Conversation<S> {
     }
 
     /// The affected inventory entries of a story, in short form.
-    fn entries_text(&self, language: &str, entries: &[MatchedEntry]) -> String {
+    pub(crate) fn entries_text(&self, language: &str, entries: &[MatchedEntry]) -> String {
         entries
             .iter()
             .map(|entry| {
@@ -84,7 +85,7 @@ impl<S: Store> Conversation<S> {
     }
 
     /// One story as a list line: number, badge, linked title, and why it is relevant.
-    fn story_line(
+    pub(crate) fn story_line(
         &self,
         language: &str,
         number: Option<usize>,
@@ -132,7 +133,7 @@ impl<S: Store> Conversation<S> {
     }
 
     /// One line per source: whether its data is current.
-    async fn sources_line(&self, language: &str) -> Result<String, StoreError> {
+    async fn sources_line(&self, language: &str, timezone: &str) -> Result<String, StoreError> {
         let (sources, _) = self.core().status.report().await?;
         let parts: Vec<String> = sources
             .into_iter()
@@ -143,7 +144,7 @@ impl<S: Store> Conversation<S> {
                     SourceHealth::Disabled => return None,
                     SourceHealth::FirstSync => "report-source-syncing",
                     SourceHealth::Healthy { last_success } => {
-                        args.set("time", format_time(last_success));
+                        args.set("time", format_time(last_success, timezone));
                         "report-source-ok"
                     }
                     SourceHealth::Failing { .. } => "report-source-failing",
@@ -167,6 +168,13 @@ impl<S: Store> Conversation<S> {
             [] => 1,
             ["page", page] => page.parse().unwrap_or(1),
             ["show", story] => return self.report_preview(subscriber, story).await,
+            ["file", format] => return self.report_file(subscriber, format).await,
+            ["held"] => return self.report_held(subscriber, 1).await,
+            ["held", "page", page] => {
+                return self
+                    .report_held(subscriber, page.parse().unwrap_or(1))
+                    .await;
+            }
             _ => {
                 return Ok(Message {
                     blocks: vec![self.note(language, "report-usage", None)],
@@ -194,9 +202,9 @@ impl<S: Store> Conversation<S> {
             )));
             blocks.push(Block::Text(self.severity_counts(language, &report.stories)));
         }
-        if report.held_back > 0 {
+        if !report.held.is_empty() {
             let mut args = FluentArgs::new();
-            args.set("count", report.held_back);
+            args.set("count", report.held.len());
             blocks.push(Block::Text(self.label(
                 language,
                 "report-held-back",
@@ -224,7 +232,9 @@ impl<S: Store> Conversation<S> {
                 ));
             }
         }
-        blocks.push(Block::Text(self.sources_line(language).await?));
+        blocks.push(Block::Text(
+            self.sources_line(language, &subscriber.timezone).await?,
+        ));
         let hint = if numbers.is_empty() {
             "report-hint-empty"
         } else {
@@ -236,11 +246,307 @@ impl<S: Store> Conversation<S> {
         if !nav.is_empty() {
             actions.push(nav);
         }
+        if !report.held.is_empty() {
+            let mut args = FluentArgs::new();
+            args.set("count", report.held.len());
+            actions.push(vec![Action::command(
+                self.label(language, "button-report-held", Some(&args)),
+                "/report held".to_string(),
+            )]);
+        }
+        actions.push(vec![
+            Action::command(
+                self.label(language, "button-download-pdf", None),
+                "/report file pdf".to_string(),
+            ),
+            Action::command(
+                self.label(language, "button-download-md", None),
+                "/report file md".to_string(),
+            ),
+            Action::command(
+                self.label(language, "button-history", None),
+                "/history".to_string(),
+            ),
+        ]);
         Ok(Message {
             blocks,
             actions,
             replace: true,
-            generated_code: None,
+            ..Message::default()
+        })
+    }
+
+    /// `/report file pdf|md`: the whole report, not paged, as a file
+    /// (docs/architecture/platforms.md#command-set).
+    async fn report_file(
+        &self,
+        subscriber: &Subscriber,
+        format: &str,
+    ) -> Result<Message, StoreError> {
+        let language = &subscriber.language;
+        let (extension, media_type) = match format.to_ascii_lowercase().as_str() {
+            "pdf" => ("pdf", "application/pdf"),
+            "md" | "markdown" => ("md", "text/markdown"),
+            _ => {
+                return Ok(Message {
+                    blocks: vec![self.note(language, "report-usage", None)],
+                    ..Message::default()
+                });
+            }
+        };
+        let document = self.report_document(subscriber).await?;
+        let bytes = if extension == "pdf" {
+            export::pdf::render(&document)
+        } else {
+            export::markdown::render(&document).into_bytes()
+        };
+        let now = self.core().now();
+        let mut args = FluentArgs::new();
+        args.set("format", extension.to_uppercase());
+        Ok(Message {
+            blocks: vec![Block::Text(self.label(
+                language,
+                "report-file-ready",
+                Some(&args),
+            ))],
+            files: vec![OutgoingFile {
+                name: format!("security-report-{}.{extension}", now.strftime("%Y-%m-%d")),
+                media_type: media_type.to_string(),
+                bytes,
+            }],
+            ..Message::default()
+        })
+    }
+
+    /// The report as a document for downloads. Labels avoid emoji, so the PDF can use the
+    /// standard fonts.
+    async fn report_document(
+        &self,
+        subscriber: &Subscriber,
+    ) -> Result<export::Document, StoreError> {
+        let language = &subscriber.language;
+        let report = self.core().reports.report(subscriber.id).await?;
+        let item = |story: &StoryView, reason: &Reason, extra: Option<String>| {
+            let mut lines = Vec::new();
+            if !reason.entries.is_empty() {
+                lines.push(self.entries_text(language, &reason.entries));
+            }
+            let mut scores = Vec::new();
+            if let Some((version, score)) = &story.cvss {
+                let mut args = FluentArgs::new();
+                args.set("version", version.clone());
+                args.set("score", format!("{score:.1}"));
+                scores.push(self.label(language, "details-cvss", Some(&args)));
+            }
+            if let Some(epss) = story.epss {
+                let mut args = FluentArgs::new();
+                args.set("epss", format!("{:.1}%", epss * 100.0));
+                scores.push(self.label(language, "details-epss", Some(&args)));
+            }
+            if story.exploited {
+                scores.push(self.label(language, "export-exploited", None));
+            }
+            if !scores.is_empty() {
+                lines.push(scores.join(" · "));
+            }
+            lines.extend(extra);
+            export::Item {
+                severity: story.severity,
+                severity_label: self.label(
+                    language,
+                    &format!("level-{}", story.severity.as_str()),
+                    None,
+                ),
+                title: story.title.clone(),
+                url: story.url.clone(),
+                lines,
+            }
+        };
+        let mut meta = FluentArgs::new();
+        meta.set("time", format_time(self.core().now(), &subscriber.timezone));
+        meta.set("entries", report.entries);
+        let min = self.core().rules.min_severity(subscriber.id).await?;
+        let filter = match min {
+            Some(level) => {
+                let mut args = FluentArgs::new();
+                args.set(
+                    "level",
+                    self.label(language, &format!("level-{}", level.as_str()), None),
+                );
+                self.label(language, "export-filter", Some(&args))
+            }
+            None => self.label(language, "export-filter-none", None),
+        };
+        let counts = self.plain_counts(language, &report.stories);
+        let held_reason = |why: &HeldBack| {
+            self.label(
+                language,
+                match why {
+                    HeldBack::MinimumSeverity => "held-minimum",
+                    HeldBack::Rule => "held-rule",
+                    HeldBack::Mute => "held-mute",
+                },
+                None,
+            )
+        };
+        let (sources, _) = self.core().status.report().await?;
+        let freshness: Vec<String> = sources
+            .into_iter()
+            .filter_map(|source| {
+                let mut args = FluentArgs::new();
+                args.set("name", source.name);
+                let key = match source.health {
+                    SourceHealth::Disabled => return None,
+                    SourceHealth::FirstSync => "export-source-syncing",
+                    SourceHealth::Healthy { last_success } => {
+                        args.set("time", format_time(last_success, &subscriber.timezone));
+                        "export-source-ok"
+                    }
+                    SourceHealth::Failing { .. } => "export-source-failing",
+                };
+                Some(self.label(language, key, Some(&args)))
+            })
+            .collect();
+        let mut footer = Vec::new();
+        if !freshness.is_empty() {
+            let mut args = FluentArgs::new();
+            args.set("sources", freshness.join(", "));
+            footer.push(self.label(language, "export-sources", Some(&args)));
+        }
+        footer.push(crate::handler::ATTRIBUTION.to_string());
+        let none = self.label(language, "export-none", None);
+        Ok(export::Document {
+            title: self.label(language, "export-title", None),
+            meta: vec![
+                self.label(language, "export-generated", Some(&meta)),
+                filter,
+            ],
+            summary: (!counts.is_empty()).then_some(counts),
+            sections: vec![
+                export::Section {
+                    heading: self.label(language, "export-section-affected", None),
+                    empty: none.clone(),
+                    items: report
+                        .stories
+                        .iter()
+                        .map(|(story, reason)| item(story, reason, None))
+                        .collect(),
+                },
+                export::Section {
+                    heading: self.label(language, "export-section-held", None),
+                    empty: none.clone(),
+                    items: report
+                        .held
+                        .iter()
+                        .map(|(story, reason, why)| item(story, reason, Some(held_reason(why))))
+                        .collect(),
+                },
+                export::Section {
+                    heading: self.label(language, "export-section-watched", None),
+                    empty: none,
+                    items: report
+                        .watched
+                        .iter()
+                        .map(|(story, reason)| item(story, reason, None))
+                        .collect(),
+                },
+            ],
+            footer,
+        })
+    }
+
+    /// `3 critical, 20 high`, without emoji.
+    fn plain_counts(&self, language: &str, stories: &[(StoryView, Reason)]) -> String {
+        [
+            SeverityLevel::Critical,
+            SeverityLevel::High,
+            SeverityLevel::Medium,
+            SeverityLevel::Low,
+            SeverityLevel::Unknown,
+        ]
+        .iter()
+        .filter_map(|level| {
+            let count = stories.iter().filter(|(s, _)| s.severity == *level).count();
+            (count > 0).then(|| {
+                let mut args = FluentArgs::new();
+                args.set("count", count);
+                self.label(language, &format!("count-{}", level.as_str()), Some(&args))
+            })
+        })
+        .collect::<Vec<_>>()
+        .join(", ")
+    }
+
+    /// `/report held [page <n>]`: the stories that affect the inventory but do not alert the
+    /// subscriber, each with the reason (docs/architecture/platforms.md#command-set).
+    async fn report_held(
+        &self,
+        subscriber: &Subscriber,
+        requested: usize,
+    ) -> Result<Message, StoreError> {
+        let language = &subscriber.language;
+        let report = self.core().reports.report(subscriber.id).await?;
+        let mut count = FluentArgs::new();
+        count.set("count", report.held.len());
+        let mut blocks = vec![Block::Heading(self.label(
+            language,
+            "report-held-header",
+            Some(&count),
+        ))];
+        if report.held.is_empty() {
+            blocks.push(Block::Text(self.label(language, "report-held-none", None)));
+        }
+        let (current, pages, shown) = display::page(&report.held, requested, REPORT_PAGE);
+        let first = (current - 1) * REPORT_PAGE;
+        let mut numbers = Vec::new();
+        for (i, (story, reason, why)) in shown.iter().enumerate() {
+            let mut line = self.story_line(language, Some(first + i + 1), story, reason);
+            if let Block::Line(spans) = &mut line {
+                let key = match why {
+                    HeldBack::MinimumSeverity => "held-minimum",
+                    HeldBack::Rule => "held-rule",
+                    HeldBack::Mute => "held-mute",
+                };
+                spans.push(Span::Text(format!(
+                    " · {}",
+                    self.label(language, key, None)
+                )));
+            }
+            blocks.push(line);
+            numbers.push(Action::button(
+                (first + i + 1).to_string(),
+                format!("/report show {}", story.id.0),
+            ));
+        }
+        blocks.push(Block::Line(display::marked(&self.label(
+            language,
+            "report-held-hint",
+            None,
+        ))));
+        let mut actions: Vec<Vec<Action>> = numbers.chunks(7).map(<[Action]>::to_vec).collect();
+        let nav = display::pager(current, pages, |p| format!("/report held page {p}"));
+        if !nav.is_empty() {
+            actions.push(nav);
+        }
+        actions.push(vec![
+            Action::command(
+                self.label(language, "button-rules", None),
+                "/rules".to_string(),
+            ),
+            Action::command(
+                self.label(language, "button-mutes", None),
+                "/mutes".to_string(),
+            ),
+            Action::button(
+                self.label(language, "button-back-report", None),
+                "/report".to_string(),
+            ),
+        ]);
+        Ok(Message {
+            blocks,
+            actions,
+            replace: true,
+            ..Message::default()
         })
     }
 

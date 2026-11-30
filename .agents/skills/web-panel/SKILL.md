@@ -1,6 +1,6 @@
 ---
 name: web-panel
-description: Change secure-notify's optional HTTP server and web panel. Covers axum routes, server-rendered templates without a JavaScript toolchain, one-time login links and SQLite sessions, CSRF and CSP, rate limits, admin pages, health and metrics endpoints, and signed platform webhooks, all disabled by default and bound to localhost. Use for anything under crates/web/.
+description: Change CyberSecurityNotifyBot's optional HTTP server and web panel. Covers axum routes, server-rendered templates without a JavaScript toolchain, one-time login links and SQLite sessions, CSRF and CSP, rate limits, admin pages, health and metrics endpoints, and signed platform webhooks, all disabled by default and bound to localhost. Use for anything under crates/web/.
 ---
 
 # Web panel and HTTP surfaces

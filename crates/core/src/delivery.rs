@@ -8,8 +8,8 @@
 use std::future::Future;
 use std::sync::Arc;
 
+use cybersecurity_notify_bot_model::{EventKind, SeverityLevel};
 use jiff::{SignedDuration, Timestamp};
-use secure_notify_model::{EventKind, SeverityLevel};
 
 use crate::correlation::StoryId;
 use crate::matching::{NoticeKind, Reason, Snapshot, update_due};
@@ -292,10 +292,12 @@ mod tests {
 }
 
 /// What the "Details" inline action shows (docs/architecture/delivery.md#inline-actions).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct StoryDetails {
     /// Title.
     pub title: String,
+    /// The story as notifications show it: link, severity, CVSS, EPSS.
+    pub view: StoryView,
     /// Identifiers as `kind:value`, URLs excluded.
     pub identifiers: Vec<String>,
     /// Sources reporting the story.

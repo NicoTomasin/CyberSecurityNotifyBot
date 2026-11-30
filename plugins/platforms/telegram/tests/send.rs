@@ -6,9 +6,9 @@
 
 #![allow(clippy::unwrap_used)]
 
-use secure_notify_conversation::{Action, Block, Message};
-use secure_notify_core::ports::{Platform, SendError};
-use secure_notify_platform_telegram::Telegram;
+use cybersecurity_notify_bot_conversation::{Action, ActionKind, Block, Message};
+use cybersecurity_notify_bot_core::ports::{Platform, SendError};
+use cybersecurity_notify_bot_platform_telegram::Telegram;
 use serde_json::{Value, json};
 use wiremock::matchers::{method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
@@ -53,9 +53,11 @@ fn notice() -> Message {
             label: "Mute this story".to_string(),
             data: "/mutes add story 1".to_string(),
             command: "/mutes add story 1".to_string(),
+            kind: ActionKind::Callback,
+            style: cybersecurity_notify_bot_conversation::ButtonStyle::Plain,
         }]],
         replace: false,
-        generated_code: None,
+        ..Message::default()
     }
 }
 

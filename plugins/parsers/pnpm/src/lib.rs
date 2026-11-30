@@ -5,8 +5,8 @@
 
 use std::collections::BTreeMap;
 
-use secure_notify_core::inventory::{ParseError, Parsed, ParsedComponent, Parser};
-use secure_notify_model::npm_purl;
+use cybersecurity_notify_bot_core::inventory::{ParseError, Parsed, ParsedComponent, Parser};
+use cybersecurity_notify_bot_model::npm_purl;
 use serde::Deserialize;
 use serde::de::IgnoredAny;
 

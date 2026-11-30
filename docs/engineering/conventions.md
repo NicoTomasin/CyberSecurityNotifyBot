@@ -23,7 +23,7 @@ the lifecycle of a change in [workflow.md](workflow.md).
 - Time, randomness, and I/O reach domain logic through traits, so that logic is deterministic and
   testable with fakes (see [../architecture/overview.md](../architecture/overview.md#crate-dependencies)).
 - Public items have doc comments. Comments explain why, not what.
-- Crates are named `secure-notify-<name>`; plugin crates `secure-notify-<kind>-<id>`.
+- Crates are named `cybersecurity-notify-bot-<name>`; plugin crates `cybersecurity-notify-bot-<kind>-<id>`.
 
 ## Dependencies
 

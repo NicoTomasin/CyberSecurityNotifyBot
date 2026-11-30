@@ -5,13 +5,15 @@
 
 use std::collections::BTreeSet;
 
-use rusqlite::{OptionalExtension, Transaction, params};
-use secure_notify_core::correlation::{
+use cybersecurity_notify_bot_core::correlation::{
     CorrelationStore, CorrelationTx, CorrelationWork, EventMeta, EventRecord, IngestCounts,
     StoredEvent, StoryId, StoryRecord,
 };
-use secure_notify_core::ports::StoreError;
-use secure_notify_model::{Affected, Component, EventKind, NormalizedEvent, SeverityLevel};
+use cybersecurity_notify_bot_core::ports::StoreError;
+use cybersecurity_notify_bot_model::{
+    Affected, Component, EventKind, NormalizedEvent, SeverityLevel,
+};
+use rusqlite::{OptionalExtension, Transaction, params};
 
 use crate::time::{from_text, to_text};
 use crate::{Database, StorageError};

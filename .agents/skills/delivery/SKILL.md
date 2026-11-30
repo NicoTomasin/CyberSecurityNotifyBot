@@ -1,6 +1,6 @@
 ---
 name: delivery
-description: Change how secure-notify queues, schedules, renders, and sends notifications. Covers per-severity delivery modes, routing, timezones and quiet hours, digests, the dispatcher, the double check, the delivery ledger and per-endpoint attempts, update notices, and the platform-neutral message model. Use for queue, dispatcher, and message rendering code in crates/core.
+description: Change how CyberSecurityNotifyBot queues, schedules, renders, and sends notifications. Covers per-severity delivery modes, routing, timezones and quiet hours, digests, the dispatcher, the double check, the delivery ledger and per-endpoint attempts, update notices, and the platform-neutral message model. Use for queue, dispatcher, and message rendering code in crates/core.
 ---
 
 # Delivery

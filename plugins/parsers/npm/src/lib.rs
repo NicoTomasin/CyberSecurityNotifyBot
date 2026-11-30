@@ -7,8 +7,8 @@
 //! Only component names and versions are read. The root package (the project itself) is never
 //! emitted, so no project name leaves the file (docs/architecture/inventory.md#privacy).
 
-use secure_notify_core::inventory::{ParseError, Parsed, ParsedComponent, Parser};
-use secure_notify_model::npm_purl;
+use cybersecurity_notify_bot_core::inventory::{ParseError, Parsed, ParsedComponent, Parser};
+use cybersecurity_notify_bot_model::npm_purl;
 use serde_json::{Map, Value};
 
 /// The npm parser plugin.

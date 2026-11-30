@@ -7,12 +7,12 @@
 
 use std::sync::Mutex;
 
-use secure_notify_core::ports::{HttpError, HttpRequest, HttpResponse};
-use secure_notify_core::sources::{
+use cybersecurity_notify_bot_core::ports::{HttpError, HttpRequest, HttpResponse};
+use cybersecurity_notify_bot_core::sources::{
     BoxFuture, Download, FetchOutput, RawItem, Source, SourceHttp, SourceState, normalize_items,
 };
-use secure_notify_model::EventKind;
-use secure_notify_source_cisa_kev::{CATALOG_URL, KevSource};
+use cybersecurity_notify_bot_model::EventKind;
+use cybersecurity_notify_bot_source_cisa_kev::{CATALOG_URL, KevSource};
 
 const BODY: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/fixtures/response-0.body");
 

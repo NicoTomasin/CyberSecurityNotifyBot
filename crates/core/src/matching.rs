@@ -9,9 +9,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::future::Future;
 use std::sync::Arc;
 
+use cybersecurity_notify_bot_model::{Affected, EventKind, SeverityLevel};
+use cybersecurity_notify_bot_versions::{Evaluation, evaluate, fixes_for};
 use jiff::Timestamp;
-use secure_notify_model::{Affected, EventKind, SeverityLevel};
-use secure_notify_versions::{Evaluation, evaluate, fixes_for};
 use serde::{Deserialize, Serialize};
 
 use crate::correlation::StoryId;
@@ -38,6 +38,15 @@ pub enum Relevance {
 }
 
 impl Relevance {
+    /// Whether this build computes the level; rules about the others never match yet
+    /// (docs/architecture/matching-and-rules.md#relevance).
+    pub fn is_computed(self) -> bool {
+        matches!(
+            self,
+            Self::ExactVersion | Self::Component | Self::Technology
+        )
+    }
+
     /// The level's documented name.
     pub fn as_str(self) -> &'static str {
         match self {

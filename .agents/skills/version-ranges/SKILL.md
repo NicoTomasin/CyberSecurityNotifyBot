@@ -1,6 +1,6 @@
 ---
 name: version-ranges
-description: Implement or fix version parsing, ordering, and range evaluation for an ecosystem in secure-notify's crates/versions (semver for npm and Cargo, PEP 440, Maven, Go modules, RubyGems, NuGet, Debian, RPM, Alpine, generic CPE ordering), following the official specification, with property tests and test vectors from real advisories. Use whenever exact-version matching is involved.
+description: Implement or fix version parsing, ordering, and range evaluation for an ecosystem in CyberSecurityNotifyBot's crates/versions (semver for npm and Cargo, PEP 440, Maven, Go modules, RubyGems, NuGet, Debian, RPM, Alpine, generic CPE ordering), following the official specification, with property tests and test vectors from real advisories. Use whenever exact-version matching is involved.
 ---
 
 # Version ranges

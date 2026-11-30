@@ -10,16 +10,16 @@
 
 use std::io::{BufRead, BufReader, Read};
 
-use jiff::Timestamp;
-use secure_notify_core::ports::HttpRequest;
-use secure_notify_core::sources::{
+use cybersecurity_notify_bot_core::ports::HttpRequest;
+use cybersecurity_notify_bot_core::sources::{
     Batches, BoxFuture, FetchOutput, RawItem, Source, SourceError, SourceHttp, SourceInfo,
     SourceState,
 };
-use secure_notify_model::{
+use cybersecurity_notify_bot_model::{
     Affected, Component, EventKind, Identifiers, NormalizedEvent, Range, RangeEvent, RangeType,
     SCHEMA_VERSION, Severity, SeverityLevel, npm_purl,
 };
+use jiff::Timestamp;
 use serde_json::Value;
 
 /// The OSV bucket.
@@ -420,7 +420,7 @@ pub fn normalize(source: &str, data: &Value) -> Result<NormalizedEvent, String> 
         identifiers,
         links,
         affected,
-        entities: secure_notify_model::Entities::default(),
+        entities: cybersecurity_notify_bot_model::Entities::default(),
         severity: Severity {
             level,
             ..Severity::default()

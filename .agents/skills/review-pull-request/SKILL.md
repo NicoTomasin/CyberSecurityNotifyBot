@@ -1,6 +1,6 @@
 ---
 name: review-pull-request
-description: Review a secure-notify pull request or diff, including agent-authored ones. Check it against the governing docs, verify that local verification evidence is real and sufficient, audit tests for slop with mutation checks, and apply the security, privacy, architecture, and performance rules. Use when asked to review a pull request or a set of changes.
+description: Review a CyberSecurityNotifyBot pull request or diff, including agent-authored ones. Check it against the governing docs, verify that local verification evidence is real and sufficient, audit tests for slop with mutation checks, and apply the security, privacy, architecture, and performance rules. Use when asked to review a pull request or a set of changes.
 ---
 
 # Review a pull request

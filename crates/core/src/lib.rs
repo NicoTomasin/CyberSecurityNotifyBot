@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-//! Domain logic of secure-notify: pipeline, scheduler, correlation, matching, and delivery, with
+//! Domain logic of cybersecurity-notify-bot: pipeline, scheduler, correlation, matching, and delivery, with
 //! the ports adapters implement (docs/architecture/overview.md).
 //!
 //! The core holds the domain logic and defines traits ([`ports`]) for everything it needs from the
@@ -10,6 +10,7 @@ pub mod app;
 pub mod correlation;
 pub mod delivery;
 pub mod health;
+pub mod history;
 pub mod identifiers;
 pub mod inventory;
 pub mod matching;
@@ -18,6 +19,7 @@ pub mod ports;
 pub mod retention;
 pub mod rules;
 pub mod scan;
+pub mod search;
 pub mod secret;
 pub mod severity;
 pub mod sources;

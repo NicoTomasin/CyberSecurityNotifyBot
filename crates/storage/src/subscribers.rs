@@ -2,12 +2,12 @@
 
 //! Subscribers, endpoints, pairing, and invites.
 
-use rusqlite::{OptionalExtension, Transaction, params};
-use secure_notify_core::ports::StoreError;
-use secure_notify_core::subscribers::{
+use cybersecurity_notify_bot_core::ports::StoreError;
+use cybersecurity_notify_bot_core::subscribers::{
     EndpointRef, Joined, PAIRING_CODE_KEY, Role, Subscriber, SubscriberId, SubscriberStore,
     SubscriberSummary,
 };
+use rusqlite::{OptionalExtension, Transaction, params};
 
 use crate::time::{from_text, to_text};
 use crate::{Database, StorageError};
@@ -24,12 +24,14 @@ fn subscriber_from_row(
     id: i64,
     role_text: &str,
     language: String,
+    timezone: String,
     created_at: &str,
 ) -> Result<Subscriber, StorageError> {
     Ok(Subscriber {
         id: SubscriberId(id),
         role: role(role_text)?,
         language,
+        timezone,
         created_at: from_text(created_at)?,
     })
 }
@@ -60,6 +62,7 @@ fn joined(id: SubscriberId, role: Role, language: &str, now: jiff::Timestamp) ->
         id,
         role,
         language: language.to_string(),
+        timezone: "UTC".to_string(),
         created_at: now,
     })
 }
@@ -74,7 +77,7 @@ impl SubscriberStore for Database {
             .read(move |conn| {
                 let row = conn
                     .query_row(
-                        "SELECT s.id, s.role, s.language, s.created_at FROM endpoints e \
+                        "SELECT s.id, s.role, s.language, s.created_at, s.timezone FROM endpoints e \
                          JOIN subscribers s ON s.id = e.subscriber_id \
                          WHERE e.platform = ?1 AND e.address = ?2 AND e.active = 1 \
                            AND s.active = 1 AND s.kind = 'person'",
@@ -85,12 +88,13 @@ impl SubscriberStore for Database {
                                 r.get::<_, String>(1)?,
                                 r.get::<_, String>(2)?,
                                 r.get::<_, String>(3)?,
+                                r.get::<_, String>(4)?,
                             ))
                         },
                     )
                     .optional()?;
-                row.map(|(id, role, language, created)| {
-                    subscriber_from_row(id, &role, language, &created)
+                row.map(|(id, role, language, created, timezone)| {
+                    subscriber_from_row(id, &role, language, timezone, &created)
                 })
                 .transpose()
             })
@@ -198,7 +202,7 @@ impl SubscriberStore for Database {
         Ok(self
             .read(|conn| {
                 let mut stmt = conn.prepare(
-                    "SELECT s.id, s.role, s.language, s.created_at, s.active, \
+                    "SELECT s.id, s.role, s.language, s.created_at, s.active, s.timezone, \
                      (SELECT group_concat(platform, ',') FROM \
                         (SELECT DISTINCT platform FROM endpoints e \
                          WHERE e.subscriber_id = s.id AND e.active = 1 ORDER BY platform)) \
@@ -211,14 +215,15 @@ impl SubscriberStore for Database {
                         r.get::<_, String>(2)?,
                         r.get::<_, String>(3)?,
                         r.get::<_, bool>(4)?,
-                        r.get::<_, Option<String>>(5)?,
+                        r.get::<_, String>(5)?,
+                        r.get::<_, Option<String>>(6)?,
                     ))
                 })?;
                 let mut list = Vec::new();
                 for row in rows {
-                    let (id, role, language, created, active, platforms) = row?;
+                    let (id, role, language, created, active, timezone, platforms) = row?;
                     list.push(SubscriberSummary {
-                        subscriber: subscriber_from_row(id, &role, language, &created)?,
+                        subscriber: subscriber_from_row(id, &role, language, timezone, &created)?,
                         platforms: platforms
                             .map_or_else(Vec::new, |p| p.split(',').map(str::to_string).collect()),
                         active,
@@ -242,6 +247,19 @@ impl SubscriberStore for Database {
                 tx.execute(
                     "UPDATE subscribers SET language = ?1 WHERE id = ?2",
                     params![language, id.0],
+                )?;
+                Ok(())
+            })
+            .await?)
+    }
+
+    async fn set_timezone(&self, id: SubscriberId, timezone: &str) -> Result<(), StoreError> {
+        let timezone = timezone.to_string();
+        Ok(self
+            .write(move |tx| {
+                tx.execute(
+                    "UPDATE subscribers SET timezone = ?1 WHERE id = ?2",
+                    params![timezone, id.0],
                 )?;
                 Ok(())
             })

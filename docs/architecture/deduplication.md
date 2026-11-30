@@ -1,6 +1,6 @@
 # Deduplication and story correlation
 
-The same happening is usually reported by many sources at different times. secure-notify groups
+The same happening is usually reported by many sources at different times. CyberSecurityNotifyBot groups
 events into **stories** and notifies subscribers about stories, never individual events. Before any
 notification is dispatched, a double check against the delivery ledger guarantees a story is not
 sent twice to the same subscriber, while still allowing explicit update notices when a story

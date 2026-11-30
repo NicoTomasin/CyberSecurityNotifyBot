@@ -1,6 +1,6 @@
 ---
 name: security-sensitive-change
-description: Checklist for secure-notify changes that touch the attack surface or sensitive data. Covers fetched content, uploads, plugins and capabilities, the shared HTTP client and SSRF, secrets, personal data and logs, authentication, the web panel, and ethical boundaries. Use alongside the area skill whenever one of these is involved.
+description: Checklist for CyberSecurityNotifyBot changes that touch the attack surface or sensitive data. Covers fetched content, uploads, plugins and capabilities, the shared HTTP client and SSRF, secrets, personal data and logs, authentication, the web panel, and ethical boundaries. Use alongside the area skill whenever one of these is involved.
 ---
 
 # Security-sensitive change

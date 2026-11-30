@@ -1,9 +1,0 @@
----
-source: crates/secure-notify/tests/scan.rs
-expression: text
----
-🔎 Initial scan of 8 entries: 2 known issues not reported to you before
-🔴 1 critical · 🟡 1 medium
-🔴 form-data uses unsafe random function in form-data for choosing boundary (https://osv.dev/vulnerability/GHSA-fjxv-7rqg-78g4) — form-data 4.0.0 → 4.0.4
-🟡 Follow Redirects improperly handles URLs in the url.parse() function (https://osv.dev/vulnerability/GHSA-jchw-25xp-jwwc) — follow-redirects 1.14.9 → 1.15.4
-[📋 Full report] /report

@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: MIT
 
 [package]
-name = "secure-notify-web"
-description = "Optional HTTP server of secure-notify: panel, canonical feed, health, and metrics."
+name = "cybersecurity-notify-bot-web"
+description = "Optional HTTP server of cybersecurity-notify-bot: panel, canonical feed, health, and metrics."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

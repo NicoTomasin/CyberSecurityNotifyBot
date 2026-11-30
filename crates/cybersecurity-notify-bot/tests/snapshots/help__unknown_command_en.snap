@@ -1,0 +1,8 @@
+---
+source: crates/cybersecurity-notify-bot/tests/help.rs
+expression: typo
+---
+There is no command /reglas. Did you mean:
+• /rules — Choose which alerts reach you (minimum severity)
+[/rules] /rules
+[❓ Help] /help

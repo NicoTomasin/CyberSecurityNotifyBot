@@ -1,6 +1,6 @@
 ---
 name: i18n
-description: Add or change user-facing text in secure-notify through the Fluent i18n layer, or contribute a translation. Covers English reference keys, variables and plurals, untranslated source content, the never-translated attribution line, and per-locale rendering snapshots. Use when touching bot replies, notifications, digests, buttons, web panel text, or files under locales/.
+description: Add or change user-facing text in CyberSecurityNotifyBot through the Fluent i18n layer, or contribute a translation. Covers English reference keys, variables and plurals, untranslated source content, the never-translated attribution line, and per-locale rendering snapshots. Use when touching bot replies, notifications, digests, buttons, web panel text, or files under locales/.
 ---
 
 # User-facing text and translations

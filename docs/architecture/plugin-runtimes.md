@@ -38,7 +38,7 @@ A declarative source is one TOML file in `content/feeds/`. Supported types:
 | `json-api` | A JSON endpoint | Field mapping with JSONPath; page or cursor pagination with a page limit. |
 | `html` | A static HTML page | Field mapping with CSS selectors; no JavaScript execution. |
 | `statuspage` | A status page base URL | Common status page JSON APIs and incident feeds; produces `outage` events. |
-| `secure-notify-feed` | A canonical feed URL | Federation and external systems (see [feed-protocol.md](feed-protocol.md)). |
+| `cybersecurity-notify-bot-feed` | A canonical feed URL | Federation and external systems (see [feed-protocol.md](feed-protocol.md)). |
 
 ```toml
 # content/feeds/nodejs-security.toml
@@ -91,7 +91,7 @@ entities = ["vendor:example"]
 > Status: `Decided` (WASM components are the polyglot mechanism) / `Proposed` (details)
 
 - Plugins are WebAssembly components implementing one WIT world per plugin kind, published in
-  `sdk/wit` (e.g. `secure-notify:plugin/source@1.0.0`, `.../parser`, `.../enricher`,
+  `sdk/wit` (e.g. `cybersecurity-notify-bot:plugin/source@1.0.0`, `.../parser`, `.../enricher`,
   `.../exposure-provider`). WIT worlds define functions and host imports; events and other domain
   data cross the boundary as JSON validated against the canonical schema (see
   [data-model.md](data-model.md)).
@@ -113,7 +113,7 @@ entities = ["vendor:example"]
 Illustrative WIT:
 
 ```wit
-package secure-notify:plugin@1.0.0;
+package cybersecurity-notify-bot:plugin@1.0.0;
 
 world source {
   import host-http;
