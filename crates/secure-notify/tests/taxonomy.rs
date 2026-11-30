@@ -132,7 +132,7 @@ async fn watched(instance: &Instance) -> String {
     let reply = instance.send("alice", "/watching").await.unwrap();
     reply
         .lines()
-        .take_while(|l| !l.starts_with("Tap a technology"))
+        .take_while(|l| !l.starts_with("Tap ✕"))
         .collect::<Vec<_>>()
         .join("\n")
 }
@@ -163,7 +163,7 @@ async fn watching_by_name_alias_or_id() {
     );
     assert_eq!(
         watched(&instance).await,
-        "👀 You watch:\n• Node.js\n• pnpm\n• TypeScript"
+        "👀 You watch 3 things:\n• Node.js\n• pnpm\n• TypeScript"
     );
     assert_eq!(
         outcome(&instance, "/unwatch pnpm").await,
@@ -189,9 +189,38 @@ async fn derived_watches_never_replace_manual_ones() {
         .unwrap();
     assert_eq!(
         watched(&instance).await,
-        "👀 You watch:\n• Node.js · from your uploads\n• npm"
+        "👀 You watch 2 things:\n• Node.js · from your uploads\n• npm"
     );
     // Watching a derived entity makes it manual.
     instance.send("alice", "/watch node.js").await.unwrap();
-    assert_eq!(watched(&instance).await, "👀 You watch:\n• Node.js\n• npm");
+    assert_eq!(
+        watched(&instance).await,
+        "👀 You watch 2 things:\n• Node.js\n• npm"
+    );
+}
+
+#[tokio::test]
+async fn the_catalog_is_paged_and_unknown_names_get_suggestions() {
+    // platforms.md#conversation-layer: lists are paged; the catalog is never sent whole.
+    let instance = Instance::with_admin().await;
+    instance.send("alice", "/watch npm").await.unwrap();
+    let catalog = instance.send("alice", "/watch").await.unwrap();
+    assert!(catalog.contains("[➕ Bun] /watch tech:bun"), "{catalog}");
+    assert!(
+        !catalog.contains("➕ npm"),
+        "watched entries are left out: {catalog}"
+    );
+    let watching = instance.send("alice", "/watching").await.unwrap();
+    assert!(watching.contains("[✕ npm] /unwatch tech:npm"), "{watching}");
+    assert!(watching.contains("[➕ Watch more] /watch"), "{watching}");
+    let unknown = instance.send("alice", "/watch type").await.unwrap();
+    assert!(
+        unknown.starts_with("“type” is not in the catalog. Did you mean:"),
+        "{unknown}"
+    );
+    assert!(
+        unknown.contains("[➕ TypeScript] /watch tech:typescript"),
+        "{unknown}"
+    );
+    assert!(!unknown.contains("Bun"), "only similar names: {unknown}");
 }

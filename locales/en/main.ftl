@@ -40,6 +40,8 @@ button-mute-30d = For 30 days
 button-mute-forever = Forever
 button-severity-off = Off
 button-rules-reset = ↺ Reset to defaults
+button-watch-more = ➕ Watch more
+button-browse-catalog = 📚 Browse the catalog
 
 ## /start
 
@@ -146,16 +148,22 @@ count-unknown = { $count } unrated
 
 watch-added = You now watch { $name }.
 watch-already = You already watch { $name }.
-watch-unknown = “{ $query }” is not in the catalog. You can watch: { $available }.
+watch-usage = Tap a technology to watch it, or send /watch <name>, for example /watch Node.js.
+watch-all = You already watch everything in the catalog.
+watch-unknown = “{ $query }” is not in the catalog.
+watch-unknown-suggest = “{ $query }” is not in the catalog. Did you mean:
 unwatch-removed = You no longer watch { $name }.
 unwatch-not-watched = You do not watch { $name }.
 watching-none = You do not watch anything yet.
-watching-header = 👀 You watch:
+watching-header = 👀 { $count ->
+    [one] You watch one thing:
+   *[other] You watch { $count } things:
+}
 watching-line = { $name }{ $origin ->
     [derived] {" "}· from your uploads
    *[manual] {""}
 }
-watching-hint = Tap a technology to watch it or stop watching it (✓ = watched).
+watching-hint = Tap ✕ to stop watching something.
 
 ## /rules
 

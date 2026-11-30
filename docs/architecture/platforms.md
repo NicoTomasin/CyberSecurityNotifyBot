@@ -61,7 +61,9 @@ Each plugin declares capabilities the core uses to adapt messages:
   message that carried the button (pages, toggles, confirmations) instead of sending a new one.
   Replies to buttons on notifications never replace the notification.
 - Long lists are paged and show a summary first (counts by severity, most severe items), never
-  a truncated list.
+  a truncated list. Nothing that grows with the content or with the subscriber's data (the
+  catalog, watches, inventory, mutes, stories) is sent whole in one message or keyboard: it is
+  paged or searched.
 - All content from sources (titles, summaries, URLs) MUST be escaped for the target format, and only
   `http`/`https` links are rendered (see [security.md](security.md)).
 
@@ -111,7 +113,7 @@ documentation states those steps and costs.
 | `/help` | subscriber | List commands. |
 | `/about` | subscriber | Attribution, license, version, source link (see [../product/licensing.md](../product/licensing.md)). |
 | `/link`, `/unlink` | subscriber (manager in teams) | Link and unlink endpoints (see [subscribers.md](subscribers.md)). |
-| `/watch`, `/unwatch`, `/watching` | subscriber | Manage watched entities (see [taxonomy.md](taxonomy.md)); `/watching` shows the catalog as toggle buttons. |
+| `/watch`, `/unwatch`, `/watching` | subscriber | Manage watched entities (see [taxonomy.md](taxonomy.md)). `/watching` lists what is watched, in pages, each with a stop button; `/watch` without a name browses the catalog entries not watched yet, in pages; a name that is not in the catalog gets a few similar names as suggestions. |
 | `/upload` | subscriber | Prompt for a file (required in groups on some platforms); `/upload all`, `/upload direct`, and `/upload cancel` answer what to add from a parsed file (see [inventory.md](inventory.md#upload-flow)). |
 | `/inventory` | subscriber | List (paged), find, add, remove, or clear inventory entries (see [inventory.md](inventory.md#entries-and-maintenance)). |
 | `/identities` | subscriber | Manage watched identities (see [exposure-monitoring.md](exposure-monitoring.md)). |

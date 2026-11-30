@@ -24,6 +24,12 @@ use crate::message::{Action, Block, CodeKind, GeneratedCode, Message};
 
 /// Inventory entries per page.
 const INVENTORY_PAGE: usize = 15;
+/// Watched entities per page of `/watching`.
+const WATCH_PAGE: usize = 10;
+/// Catalog entries per page of `/watch`.
+const CATALOG_PAGE: usize = 8;
+/// Most suggestions for a name that is not in the catalog.
+const SUGGESTIONS: usize = 6;
 
 /// Attribution required by the NOTICE file; never translated or removed
 /// (docs/product/licensing.md#source-offer-and-about).
@@ -184,6 +190,12 @@ impl<S: Store> Conversation<S> {
         {
             return Ok(Some(self.inventory_button(subscriber, data).await?));
         }
+        if let (Some(subscriber), Some(page)) =
+            (&resolved, incoming.text.trim().strip_prefix("cat:"))
+        {
+            let page = page.parse().unwrap_or(1);
+            return Ok(Some(self.catalog_view(subscriber, page).await?));
+        }
         let Some(line) = commands::parse(&incoming.text) else {
             return Ok(None);
         };
@@ -219,7 +231,13 @@ impl<S: Store> Conversation<S> {
             "status" => self.status(&language).await?,
             "watch" => self.watch(&subscriber, &line.args.join(" ")).await?,
             "unwatch" => self.unwatch(&subscriber, &line.args.join(" ")).await?,
-            "watching" => self.watching(&subscriber, None).await?,
+            "watching" => match line.args.as_slice() {
+                ["page", page] => {
+                    self.watching(&subscriber, page.parse().unwrap_or(1), None)
+                        .await?
+                }
+                _ => self.watching(&subscriber, 1, None).await?,
+            },
             "invite" => self.invite(&subscriber).await?,
             "subscribers" => self.list(&language).await?,
             "remove" => self.remove(&subscriber, &line.args).await?,
@@ -362,7 +380,7 @@ impl<S: Store> Conversation<S> {
                 self.i18n.text(current, "language-current", Some(&values)),
                 self.i18n.text(current, "language-usage", None),
             ]);
-            reply.actions = vec![self.language_buttons(current)];
+            reply.actions = self.language_buttons(current);
             return Ok(reply);
         };
         let requested = requested.to_ascii_lowercase();
@@ -382,13 +400,15 @@ impl<S: Store> Conversation<S> {
             self.i18n.text(&requested, "language-name", None),
         );
         let mut reply = self.say(&requested, "language-changed", Some(&values));
-        reply.actions = vec![self.language_buttons(&requested)];
+        reply.actions = self.language_buttons(&requested);
         reply.replace = true;
         Ok(reply)
     }
 
-    fn language_buttons(&self, current: &str) -> Vec<Action> {
-        self.i18n
+    /// One button per language, three per row, so the keyboard stays usable as locales are added.
+    fn language_buttons(&self, current: &str) -> Vec<Vec<Action>> {
+        let buttons: Vec<Action> = self
+            .i18n
             .languages()
             .into_iter()
             .map(|code| {
@@ -400,7 +420,8 @@ impl<S: Store> Conversation<S> {
                 };
                 Action::command(label, format!("/language {code}"))
             })
-            .collect()
+            .collect();
+        buttons.chunks(3).map(<[Action]>::to_vec).collect()
     }
 
     fn upload_prompt(&self, language: &str) -> Message {
@@ -1193,23 +1214,52 @@ impl<S: Store> Conversation<S> {
         parts.join(text("cond-and", None).as_str())
     }
 
-    fn catalog(&self) -> String {
+    /// Catalog entries whose name or an alias contains `query`, for "did you mean" buttons.
+    fn suggestions(&self, query: &str) -> Vec<Action> {
+        let needle = query.trim().to_lowercase();
+        if needle.is_empty() {
+            return Vec::new();
+        }
         self.core
             .watches
             .taxonomy()
             .entities()
-            .map(|e| e.name.clone())
-            .collect::<Vec<_>>()
-            .join(", ")
+            .filter(|e| {
+                e.name.to_lowercase().contains(&needle)
+                    || e.aliases.iter().any(|a| a.to_lowercase().contains(&needle))
+                    || needle.contains(&e.name.to_lowercase())
+            })
+            .take(SUGGESTIONS)
+            .map(|e| Action::command(format!("➕ {}", e.name), format!("/watch {}", e.id)))
+            .collect()
+    }
+
+    /// The reply to a name that is not in the catalog: similar names as buttons, never the whole
+    /// catalog, which grows with every technology, product, and organization added.
+    fn watch_unknown(&self, language: &str, query: &str) -> Message {
+        let mut values = FluentArgs::new();
+        values.set("query", query.to_string());
+        let found = self.suggestions(query);
+        let key = if found.is_empty() {
+            "watch-unknown"
+        } else {
+            "watch-unknown-suggest"
+        };
+        let mut reply = self.say(language, key, Some(&values));
+        reply.actions = found.chunks(2).map(<[Action]>::to_vec).collect();
+        reply.actions.push(vec![Action::command(
+            self.i18n.text(language, "button-browse-catalog", None),
+            "/watch".to_string(),
+        )]);
+        reply
     }
 
     async fn watch(&self, subscriber: &Subscriber, query: &str) -> Result<Message, StoreError> {
         let language = &subscriber.language;
         if query.is_empty() {
-            return self.watching(subscriber, None).await;
+            return self.catalog_view(subscriber, 1).await;
         }
         let mut values = FluentArgs::new();
-        values.set("available", self.catalog());
         let key = match self.core.watches.watch(subscriber.id, query).await? {
             WatchOutcome::Added(entity) => {
                 values.set("name", entity.name);
@@ -1219,22 +1269,18 @@ impl<S: Store> Conversation<S> {
                 values.set("name", entity.name);
                 "watch-already"
             }
-            WatchOutcome::Unknown => {
-                values.set("query", query.to_string());
-                return Ok(self.say(language, "watch-unknown", Some(&values)));
-            }
+            WatchOutcome::Unknown => return Ok(self.watch_unknown(language, query)),
         };
         let notice = self.i18n.text(language, key, Some(&values));
-        self.watching(subscriber, Some(notice)).await
+        self.watching(subscriber, 1, Some(notice)).await
     }
 
     async fn unwatch(&self, subscriber: &Subscriber, query: &str) -> Result<Message, StoreError> {
         let language = &subscriber.language;
         if query.is_empty() {
-            return self.watching(subscriber, None).await;
+            return self.watching(subscriber, 1, None).await;
         }
         let mut values = FluentArgs::new();
-        values.set("available", self.catalog());
         let key = match self.core.watches.unwatch(subscriber.id, query).await? {
             UnwatchOutcome::Removed(entity) => {
                 values.set("name", entity.name);
@@ -1244,67 +1290,116 @@ impl<S: Store> Conversation<S> {
                 values.set("name", entity.name);
                 "unwatch-not-watched"
             }
-            UnwatchOutcome::Unknown => {
-                values.set("query", query.to_string());
-                return Ok(self.say(language, "watch-unknown", Some(&values)));
-            }
+            UnwatchOutcome::Unknown => return Ok(self.watch_unknown(language, query)),
         };
         let notice = self.i18n.text(language, key, Some(&values));
-        self.watching(subscriber, Some(notice)).await
+        self.watching(subscriber, 1, Some(notice)).await
     }
 
-    /// What the subscriber watches, and the catalog as toggle buttons.
+    /// What the subscriber watches, one page at a time, each with a stop button.
     async fn watching(
         &self,
         subscriber: &Subscriber,
+        requested: usize,
         notice: Option<String>,
     ) -> Result<Message, StoreError> {
         let language = &subscriber.language;
         let watches = self.core.watches.list(subscriber.id).await?;
         let mut blocks: Vec<Block> = notice.into_iter().map(Block::Text).collect();
+        let mut actions = Vec::new();
         if watches.is_empty() {
             blocks.push(Block::Text(self.i18n.text(language, "watching-none", None)));
         } else {
+            let (current, pages, shown) = display::page(&watches, requested, WATCH_PAGE);
+            let mut count = FluentArgs::new();
+            count.set("count", watches.len());
             blocks.push(Block::Heading(self.i18n.text(
                 language,
                 "watching-header",
-                None,
+                Some(&count),
             )));
+            let mut stops = Vec::new();
+            for (id, name, origin) in shown {
+                let mut values = FluentArgs::new();
+                values.set("name", name.clone());
+                values.set(
+                    "origin",
+                    match origin {
+                        WatchOrigin::Manual => "manual",
+                        WatchOrigin::Derived => "derived",
+                    },
+                );
+                blocks.push(Block::Item(self.i18n.text(
+                    language,
+                    "watching-line",
+                    Some(&values),
+                )));
+                stops.push(Action::command(
+                    format!("✕ {name}"),
+                    format!("/unwatch {id}"),
+                ));
+            }
+            actions.extend(stops.chunks(2).map(<[Action]>::to_vec));
+            let nav = display::pager(current, pages, |p| format!("/watching page {p}"));
+            if !nav.is_empty() {
+                actions.push(nav);
+            }
+            blocks.push(Block::Text(self.i18n.text(language, "watching-hint", None)));
         }
-        for (_, name, origin) in &watches {
-            let mut values = FluentArgs::new();
-            values.set("name", name.clone());
-            values.set(
-                "origin",
-                match origin {
-                    WatchOrigin::Manual => "manual",
-                    WatchOrigin::Derived => "derived",
-                },
-            );
-            blocks.push(Block::Item(self.i18n.text(
-                language,
-                "watching-line",
-                Some(&values),
-            )));
-        }
-        blocks.push(Block::Text(self.i18n.text(language, "watching-hint", None)));
-        let buttons: Vec<Action> = self
+        actions.push(vec![Action::command(
+            self.i18n.text(language, "button-watch-more", None),
+            "/watch".to_string(),
+        )]);
+        Ok(Message {
+            blocks,
+            actions,
+            replace: true,
+            generated_code: None,
+        })
+    }
+
+    /// `/watch` without a name: the catalog entries not watched yet, one page at a time.
+    async fn catalog_view(
+        &self,
+        subscriber: &Subscriber,
+        requested: usize,
+    ) -> Result<Message, StoreError> {
+        let language = &subscriber.language;
+        let watched: Vec<String> = self
+            .core
+            .watches
+            .list(subscriber.id)
+            .await?
+            .into_iter()
+            .map(|(id, _, _)| id)
+            .collect();
+        let mut available: Vec<_> = self
             .core
             .watches
             .taxonomy()
             .entities()
-            .map(|entity| {
-                if watches.iter().any(|(id, _, _)| *id == entity.id) {
-                    Action::command(
-                        format!("✓ {}", entity.name),
-                        format!("/unwatch {}", entity.name),
-                    )
-                } else {
-                    Action::command(entity.name.clone(), format!("/watch {}", entity.name))
-                }
-            })
+            .filter(|e| !watched.contains(&e.id))
             .collect();
-        let actions = buttons.chunks(3).map(<[Action]>::to_vec).collect();
+        available.sort_by_cached_key(|e| e.name.to_lowercase());
+        let mut blocks = vec![Block::Text(self.i18n.text(language, "watch-usage", None))];
+        if available.is_empty() {
+            blocks.push(Block::Text(self.i18n.text(language, "watch-all", None)));
+            return Ok(Message {
+                blocks,
+                replace: true,
+                ..Message::default()
+            });
+        }
+        let (current, pages, shown) = display::page(&available, requested, CATALOG_PAGE);
+        let buttons: Vec<Action> = shown
+            .iter()
+            .map(|e| Action::command(format!("➕ {}", e.name), format!("/watch {}", e.id)))
+            .collect();
+        let mut actions: Vec<Vec<Action>> = buttons.chunks(2).map(<[Action]>::to_vec).collect();
+        let nav = display::pager(current, pages, |p| format!("cat:{p}"));
+        if !nav.is_empty() {
+            actions.push(nav);
+        }
         Ok(Message {
             blocks,
             actions,

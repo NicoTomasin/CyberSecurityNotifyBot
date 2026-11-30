@@ -80,16 +80,15 @@ async fn uploads_add_derived_watches() {
     let watching = instance.send("alice", "/watching").await.unwrap();
     assert!(
         watching.starts_with(
-            "👀 You watch:\n\
+            "👀 You watch 3 things:\n\
              • JavaScript · from your uploads\n\
              • npm · from your uploads\n\
              • TypeScript · from your uploads\n"
         ),
         "{watching}"
     );
-    // The catalog as toggles: watched entries unwatch, the others watch.
-    assert!(watching.contains("[✓ npm] /unwatch npm"), "{watching}");
-    assert!(watching.contains("[Bun] /watch Bun"), "{watching}");
+    // Each watched entity has a stop button.
+    assert!(watching.contains("[✕ npm] /unwatch tech:npm"), "{watching}");
 }
 
 #[tokio::test]

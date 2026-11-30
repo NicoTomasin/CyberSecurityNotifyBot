@@ -40,6 +40,8 @@ button-mute-30d = Por 30 días
 button-mute-forever = Para siempre
 button-severity-off = Sin mínimo
 button-rules-reset = ↺ Volver a las reglas por defecto
+button-watch-more = ➕ Seguir más
+button-browse-catalog = 📚 Ver el catálogo
 
 ## /start
 
@@ -158,16 +160,22 @@ count-unknown = { $count } sin calificar
 
 watch-added = Ahora seguís { $name }.
 watch-already = Ya seguís { $name }.
-watch-unknown = “{ $query }” no está en el catálogo. Podés seguir: { $available }.
+watch-usage = Tocá una tecnología para seguirla, o mandá /watch <nombre>, por ejemplo /watch Node.js.
+watch-all = Ya seguís todo lo del catálogo.
+watch-unknown = “{ $query }” no está en el catálogo.
+watch-unknown-suggest = “{ $query }” no está en el catálogo. ¿Quisiste decir:
 unwatch-removed = Ya no seguís { $name }.
 unwatch-not-watched = No seguís { $name }.
 watching-none = Todavía no seguís nada.
-watching-header = 👀 Seguís:
+watching-header = 👀 { $count ->
+    [one] Seguís una cosa:
+   *[other] Seguís { $count } cosas:
+}
 watching-line = { $name }{ $origin ->
     [derived] {" "}· por tus archivos
    *[manual] {""}
 }
-watching-hint = Tocá una tecnología para seguirla o dejar de seguirla (✓ = la seguís).
+watching-hint = Tocá ✕ para dejar de seguir algo.
 
 ## /rules
 
