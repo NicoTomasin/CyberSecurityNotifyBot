@@ -130,20 +130,43 @@ pub trait ScanStore: Send + Sync {
     ) -> impl Future<Output = Result<Vec<ScanHit>, StoreError>> + Send;
 }
 
+/// Why a relevant story is held back (`/report held`, docs/architecture/platforms.md#command-set).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HeldBack {
+    /// Below the subscriber's minimum severity.
+    MinimumSeverity,
+    /// A rule ignores it, or its rule asks for a higher severity.
+    Rule,
+    /// One of the subscriber's mutes covers it.
+    Mute,
+}
+
+/// A relevant story the subscriber is not notified about, and why.
+pub type HeldStory = (StoryView, Reason, HeldBack);
+
+/// Most severe and exploited first.
+fn by_priority(a: &StoryView, b: &StoryView) -> std::cmp::Ordering {
+    (b.exploited, severity::rank(b.severity), b.id.0).cmp(&(
+        a.exploited,
+        severity::rank(a.severity),
+        a.id.0,
+    ))
+}
+
 /// Stories whose relevance comes from `entries` and that pass the subscriber's rules and mutes,
-/// most severe and exploited first, and how many relevant stories the rules and mutes held back.
+/// and the relevant stories held back with the reason, both most severe and exploited first.
 fn evaluate(
     entries: &[ParsedComponent],
     hits: Vec<ScanHit>,
     skip_delivered: bool,
-) -> (Vec<(StoryView, Reason)>, usize) {
+) -> (Vec<(StoryView, Reason)>, Vec<HeldStory>) {
     let defaults = default_rules();
     let pairs: Vec<(String, Option<String>)> = entries
         .iter()
         .map(|e| (e.purl.clone(), e.version.clone()))
         .collect();
     let mut stories = Vec::new();
-    let mut held_back = 0;
+    let mut held = Vec::new();
     for mut hit in hits {
         if skip_delivered && hit.candidate.delivered.is_some() {
             continue;
@@ -158,8 +181,9 @@ fn evaluate(
                 mutes: Vec::new(),
                 ..hit.candidate.clone()
             };
-            if relevance(hit.view.id, &hit.facts, &unmuted).is_some_and(|r| from_entries(&r)) {
-                held_back += 1;
+            if let Some(reason) = relevance(hit.view.id, &hit.facts, &unmuted).filter(from_entries)
+            {
+                held.push((hit.view, reason, HeldBack::Mute));
             }
             continue;
         };
@@ -170,18 +194,15 @@ fn evaluate(
         };
         if decide(rules, hit.candidate.min_severity, &hit.facts, &reason) {
             stories.push((hit.view, reason));
+        } else if decide(rules, None, &hit.facts, &reason) {
+            held.push((hit.view, reason, HeldBack::MinimumSeverity));
         } else {
-            held_back += 1;
+            held.push((hit.view, reason, HeldBack::Rule));
         }
     }
-    stories.sort_by(|(a, _), (b, _)| {
-        (b.exploited, severity::rank(b.severity), b.id.0).cmp(&(
-            a.exploited,
-            severity::rank(a.severity),
-            a.id.0,
-        ))
-    });
-    (stories, held_back)
+    stories.sort_by(|(a, _), (b, _)| by_priority(a, b));
+    held.sort_by(|(a, _, _), (b, _, _)| by_priority(a, b));
+    (stories, held)
 }
 
 /// What one scan reports: stories not yet delivered whose relevance comes from the scanned
@@ -205,17 +226,19 @@ pub struct FullReport {
     /// Stories affecting the inventory that pass the rules and mutes, most severe first.
     pub stories: Vec<(StoryView, Reason)>,
     /// Relevant inventory stories held back by the rules, the minimum severity, or mutes.
-    pub held_back: usize,
+    pub held: Vec<HeldStory>,
     /// The newest stories of watched technologies that pass the rules and mutes.
     pub watched: Vec<(StoryView, Reason)>,
 }
 
 impl FullReport {
     /// The report's story `id` and why it is relevant.
-    pub fn find(&self, id: StoryId) -> Option<&(StoryView, Reason)> {
+    pub fn find(&self, id: StoryId) -> Option<(&StoryView, &Reason)> {
         self.stories
             .iter()
             .chain(&self.watched)
+            .map(|(view, reason)| (view, reason))
+            .chain(self.held.iter().map(|(view, reason, _)| (view, reason)))
             .find(|(view, _)| view.id == id)
     }
 }
@@ -252,7 +275,7 @@ impl<S: ScanStore + crate::inventory::InventoryStore> Reports<S> {
             .into_iter()
             .collect();
         let hits = self.store.scan_input(subscriber, components, now).await?;
-        let (stories, held_back) = evaluate(&entries, hits, false);
+        let (stories, held) = evaluate(&entries, hits, false);
         let defaults = default_rules();
         let mut watched = Vec::new();
         for hit in self
@@ -282,7 +305,7 @@ impl<S: ScanStore + crate::inventory::InventoryStore> Reports<S> {
         Ok(FullReport {
             entries: entries.len(),
             stories,
-            held_back,
+            held,
             watched,
         })
     }

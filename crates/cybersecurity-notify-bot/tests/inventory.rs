@@ -198,14 +198,36 @@ async fn inventory_entries_are_removed_with_buttons() {
             .unwrap()
             .starts_with("That entry was already removed."),
     );
+    // Find lists each match once, with removal behind an explicit mode.
     let found = instance
         .send("alice", "/inventory find BABEL")
         .await
         .unwrap();
-    assert!(
-        found.starts_with("One entry matches “BABEL”. Tap it to remove it:\n• @babel/core 7.0.0"),
-        "{found}"
+    assert_eq!(
+        found,
+        "One entry matches “BABEL”:\n• @babel/core 7.0.0\n(✕ Remove entries)  (📦 Whole inventory)"
     );
+    let remove_mode = instance.send("alice", "inv:f:1:1:BABEL").await.unwrap();
+    assert!(
+        remove_mode.contains("(✕ @babel/core 7.0.0)"),
+        "{remove_mode}"
+    );
+    assert!(!remove_mode.contains("• @babel/core"), "{remove_mode}");
+    let babel = cybersecurity_notify_bot_conversation::display::entry_key(
+        "pkg:npm/%40babel/core",
+        Some("7.0.0"),
+    );
+    assert!(
+        instance
+            .send("alice", &format!("inv:frm:{babel}:1:BABEL"))
+            .await
+            .unwrap()
+            .starts_with("Removed @babel/core 7.0.0.\nNo entry matches “BABEL”."),
+    );
+    instance
+        .send("alice", "/inventory add @babel/core@7.0.0")
+        .await
+        .unwrap();
     let confirm = instance.send("alice", "inv:clear").await.unwrap();
     assert!(
         confirm.contains("[🗑 Yes, clear everything] /inventory clear"),
@@ -286,7 +308,8 @@ async fn rejected_uploads_get_an_explanation() {
     }
     assert_eq!(
         instance.send("alice", "/inventory").await.unwrap(),
-        "Your inventory is empty. Send a lock file or package.json here, or add a package with /inventory add <package> <version>."
+        "Your inventory is empty. Send a lock file or package.json here, or tap ➕ Add to type a package.
+(➕ Add)  [📤 Upload a file] /upload"
     );
 }
 
@@ -298,7 +321,7 @@ async fn manual_entries_and_removal() {
             .send("alice", "/inventory add pkg:npm/lodash 4.17.20")
             .await
             .unwrap(),
-        "Added pkg:npm/lodash 4.17.20."
+        "Added lodash 4.17.20. I’ll check it now and tell you if a known vulnerability affects it."
     );
     instance
         .send("alice", "/inventory add pkg:npm/lodash 4.17.21")
@@ -308,12 +331,23 @@ async fn manual_entries_and_removal() {
         .send("alice", "/inventory add pkg:npm/%40babel/core")
         .await
         .unwrap();
+    // npm names work without a package URL; anything else is explained.
+    for (typed, listed) in [
+        ("left-pad 1.3.0", "left-pad 1.3.0"),
+        ("@types/node@20.1.0", "@types/node 20.1.0"),
+    ] {
+        let added = instance
+            .send("alice", &format!("/inventory add {typed}"))
+            .await
+            .unwrap();
+        assert!(added.starts_with(&format!("Added {listed}.")), "{added}");
+    }
     assert!(
         instance
-            .send("alice", "/inventory add lodash 1.0.0")
+            .send("alice", "/inventory add lodash@1.0.0 2.0.0")
             .await
             .unwrap()
-            .contains("is not a package URL")
+            .starts_with("I could not read “lodash@1.0.0 2.0.0” as a package.")
     );
     assert_eq!(
         instance
@@ -328,7 +362,7 @@ async fn manual_entries_and_removal() {
     assert!(!listed.contains("4.17.20"), "{listed}");
     assert_eq!(
         instance.send("alice", "/inventory clear").await.unwrap(),
-        "Your inventory was cleared (2 entries removed)."
+        "Your inventory was cleared (4 entries removed)."
     );
 }
 

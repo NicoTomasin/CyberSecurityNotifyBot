@@ -69,7 +69,7 @@ async fn mutes_are_added_listed_and_removed() {
             .send("alice", "/mutes add story 12 7d")
             .await
             .unwrap(),
-        "🔕 Muted story #12 until 2026-12-04 12:00 UTC.\n\
+        "🔕 Muted alert #12 until 2026-12-04 12:00 UTC.\n\
          [For 30 days] /mutes add story 12 30d  [Forever] /mutes add story 12  \
          [↩ Undo] /mutes remove 1"
     );
@@ -93,7 +93,7 @@ async fn mutes_are_added_listed_and_removed() {
         .unwrap();
     let list = instance.send("alice", "/mutes").await.unwrap();
     assert!(
-        list.contains("• story #12 until 2026-12-04 12:00 UTC"),
+        list.contains("• alert #12 until 2026-12-04 12:00 UTC"),
         "{list}"
     );
     assert!(list.contains("• @babel/core 7.0.0"), "{list}");
@@ -106,7 +106,7 @@ async fn mutes_are_added_listed_and_removed() {
         removed.starts_with("Mute #1 removed.\n🔕 Your mutes"),
         "{removed}"
     );
-    assert!(!removed.contains("story #12"), "{removed}");
+    assert!(!removed.contains("alert #12"), "{removed}");
     assert!(
         instance
             .send("alice", "/mutes remove 1")

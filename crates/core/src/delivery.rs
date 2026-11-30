@@ -292,10 +292,12 @@ mod tests {
 }
 
 /// What the "Details" inline action shows (docs/architecture/delivery.md#inline-actions).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct StoryDetails {
     /// Title.
     pub title: String,
+    /// The story as notifications show it: link, severity, CVSS, EPSS.
+    pub view: StoryView,
     /// Identifiers as `kind:value`, URLs excluded.
     pub identifiers: Vec<String>,
     /// Sources reporting the story.

@@ -165,6 +165,25 @@ async fn the_scan_waits_for_the_first_synchronization_and_then_reports_once() {
 }
 
 #[tokio::test]
+async fn a_manual_entry_gets_an_initial_scan() {
+    // inventory.md#manual-entries: an entry added by hand is scanned like an upload.
+    let instance = Instance::with_admin().await;
+    instance.backfill_osv_fixtures().await;
+    let outbox = Captured::new(Ok(()));
+    let scanner = scanner(&instance, outbox.clone(), Vec::new());
+    instance
+        .send("alice", "/inventory add form-data 4.0.0")
+        .await
+        .unwrap();
+    assert_eq!(scanner.run_once().await.unwrap(), 1);
+    let report = outbox.take().remove(0);
+    assert_eq!(report.entries, 1);
+    assert_eq!(report.stories.len(), 1, "{:?}", report.stories);
+    // Scanned once: nothing is pending anymore.
+    assert_eq!(scanner.run_once().await.unwrap(), 0);
+}
+
+#[tokio::test]
 async fn without_a_mirror_in_its_first_synchronization_the_scan_is_immediate() {
     let instance = Instance::with_admin().await;
     instance.backfill_osv_fixtures().await;
@@ -274,15 +293,50 @@ async fn report_ignores_the_ledger_and_previews_notifications() {
         .send("alice", &format!("/mutes add story {follow}"))
         .await
         .unwrap();
+    // A muted story shows its title, not a number.
+    let mutes = instance.send("alice", "/mutes").await.unwrap();
+    assert!(mutes.contains("• “"), "{mutes}");
+    assert!(
+        mutes.contains("Follow Redirects improperly handles"),
+        "{mutes}"
+    );
     let report = instance.send("alice", "/report").await.unwrap();
     assert!(
         report.contains("One known issue affects your inventory:"),
         "{report}"
     );
     assert!(
-        report.contains("One more is held back by your rules, minimum severity, or mutes."),
+        report.contains(
+            "One more affects your inventory but is held back by your filter, rules, or mutes."
+        ),
         "{report}"
     );
+    assert!(
+        report.contains("[🙈 Held back (1)] /report held"),
+        "{report}"
+    );
+    // The held-back story is listed with the reason, and can be previewed too.
+    let held = instance.send("alice", "/report held").await.unwrap();
+    assert!(held.starts_with("🙈 Held back · one issue\n1. "), "{held}");
+    assert!(held.contains("follow-redirects"), "{held}");
+    assert!(held.contains(" · muted"), "{held}");
+    assert!(held.contains("(1)"), "number buttons preview: {held}");
+    assert!(
+        instance
+            .send("alice", &format!("/report show {follow}"))
+            .await
+            .unwrap()
+            .starts_with("👁 Preview from /report:"),
+    );
+    // A filter that holds the critical issue back says so.
+    instance.send("alice", "/mutes remove 1").await.unwrap();
+    instance
+        .send("alice", "/rules severity critical")
+        .await
+        .unwrap();
+    let held = instance.send("alice", "/report held").await.unwrap();
+    assert!(held.contains(" · below your filter"), "{held}");
+    instance.send("alice", "/rules severity off").await.unwrap();
 
     // The preview is the notification as it would be sent.
     let form_data = instance

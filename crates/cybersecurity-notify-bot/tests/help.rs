@@ -92,6 +92,13 @@ async fn unknown_commands_and_plain_text_get_an_answer() {
 async fn start_from_a_subscriber_opens_the_menu() {
     let instance = instance().await;
     let home = instance.send("bob", "/start").await.unwrap();
-    assert!(home.starts_with("🏠 What do you want to do?"), "{home}");
+    assert!(
+        home.starts_with(
+            "🏠 Your summary
+📦 0 packages · 👀 0 technologies watched · 🔕 no mutes · Filter: all alerts
+"
+        ),
+        "{home}"
+    );
     assert!(home.contains("[📋 Report] /report"), "{home}");
 }

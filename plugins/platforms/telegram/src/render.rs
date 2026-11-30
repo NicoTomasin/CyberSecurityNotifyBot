@@ -32,6 +32,8 @@ pub struct Rendered {
     pub parts: Vec<String>,
     /// Buttons, in rows.
     pub buttons: Vec<Vec<Button>>,
+    /// Placeholder of the reply field opened for a typed answer (`ForceReply`).
+    pub prompt: Option<String>,
 }
 
 /// Escapes text for Telegram HTML.
@@ -180,5 +182,9 @@ pub fn render(message: &Message) -> Rendered {
     if !current.is_empty() || parts.is_empty() {
         parts.push(current);
     }
-    Rendered { parts, buttons }
+    Rendered {
+        parts,
+        buttons,
+        prompt: message.prompt.clone(),
+    }
 }

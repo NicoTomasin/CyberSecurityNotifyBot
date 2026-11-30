@@ -132,7 +132,7 @@ impl<S: Store> Conversation<S> {
             blocks,
             actions: self.notice_actions(notice, language),
             replace: false,
-            generated_code: None,
+            ..Message::default()
         }
     }
 

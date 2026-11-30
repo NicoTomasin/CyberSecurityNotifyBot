@@ -23,8 +23,8 @@ use teloxide_core::payloads::setters::*;
 use teloxide_core::requests::Requester;
 use teloxide_core::types::{
     AllowedUpdate, BotCommand, BotCommandScope, CallbackQuery, ChatId, ChatMemberKind,
-    ChatMemberUpdated, InlineKeyboardButton, InlineKeyboardMarkup, LinkPreviewOptions, MessageId,
-    ParseMode, Recipient, Update, UpdateKind,
+    ChatMemberUpdated, ForceReply, InlineKeyboardButton, InlineKeyboardMarkup, LinkPreviewOptions,
+    MessageId, ParseMode, Recipient, Update, UpdateKind,
 };
 use teloxide_core::{Bot, net};
 
@@ -112,6 +112,13 @@ impl Telegram {
                 .disable_notification(false);
             if i == last && !rendered.buttons.is_empty() {
                 request = request.reply_markup(keyboard(rendered));
+            } else if i == last
+                && let Some(placeholder) = &rendered.prompt
+            {
+                // Opens the reply field, so the answer is one tap away.
+                request = request.reply_markup(
+                    ForceReply::new().input_field_placeholder(Some(placeholder.clone())),
+                );
             }
             request.await.map_err(|e| self.send_error(&e))?;
         }
@@ -122,7 +129,8 @@ impl Telegram {
     /// navigate or toggle. Returns `false` when the message cannot be edited, so the caller sends
     /// a new one instead.
     async fn edit_rendered(&self, chat: i64, message: MessageId, rendered: &Rendered) -> bool {
-        let [part] = rendered.parts.as_slice() else {
+        // A prompt needs a new message: edits cannot open the reply field.
+        let ([part], None) = (rendered.parts.as_slice(), &rendered.prompt) else {
             return false;
         };
         let request = self

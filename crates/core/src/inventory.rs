@@ -380,7 +380,8 @@ impl<S: InventoryStore + WatchStore + ScanStore + SourceStateStore> Inventory<S>
         self.store.inventory(subscriber).await
     }
 
-    /// `/inventory add <purl> [version]`.
+    /// `/inventory add <purl or npm name> [version]`; the entry gets an initial scan like an upload
+    /// (docs/architecture/inventory.md#manual-entries).
     pub async fn add(
         &self,
         subscriber: SubscriberId,
@@ -395,7 +396,10 @@ impl<S: InventoryStore + WatchStore + ScanStore + SourceStateStore> Inventory<S>
             version: version.map(str::to_string),
         };
         self.store
-            .merge_inventory(subscriber, vec![entry], self.clock.now())
+            .merge_inventory(subscriber, vec![entry.clone()], self.clock.now())
+            .await?;
+        self.store
+            .add_pending_scans(subscriber, vec![entry], self.clock.now())
             .await?;
         Ok(AddOutcome::Added)
     }
@@ -418,5 +422,73 @@ impl<S: InventoryStore + WatchStore + ScanStore + SourceStateStore> Inventory<S>
     /// `/inventory clear`.
     pub async fn clear(&self, subscriber: SubscriberId) -> Result<usize, StoreError> {
         self.store.clear_inventory(subscriber).await
+    }
+}
+
+/// What a person types after `/inventory add`, as a component and an optional version
+/// (docs/architecture/inventory.md#manual-entries): a package URL with an optional version, or an
+/// npm name written as `name version`, `name@version`, `@scope/name@version`, or without version.
+pub fn parse_manual_entry(args: &[&str]) -> Option<(String, Option<String>)> {
+    let (first, rest) = args.split_first()?;
+    let version = match rest {
+        [] => None,
+        [version] => Some((*version).to_string()),
+        _ => return None,
+    };
+    if first.starts_with("pkg:") {
+        return Some(((*first).to_string(), version));
+    }
+    // An `@` after the first character separates the version (`@scope/name@1.0.0`).
+    let (name, inline) = match first[1..].rfind('@') {
+        Some(at) => (&first[..=at], Some(first[at + 2..].to_string())),
+        None => (*first, None),
+    };
+    let version = match (inline, version) {
+        (Some(_), Some(_)) => return None,
+        (inline, version) => inline.or(version).filter(|v| !v.is_empty()),
+    };
+    if name.is_empty() || name.ends_with('/') || name == "@" {
+        return None;
+    }
+    Some((
+        cybersecurity_notify_bot_model::npm_purl(&name.to_lowercase()),
+        version,
+    ))
+}
+
+#[cfg(test)]
+mod manual_entry_tests {
+    use super::parse_manual_entry;
+
+    fn parsed(input: &str) -> Option<(String, Option<String>)> {
+        parse_manual_entry(&input.split_whitespace().collect::<Vec<_>>())
+    }
+
+    #[test]
+    fn npm_names_and_package_urls_are_accepted() {
+        let entry = |purl: &str, version: Option<&str>| {
+            Some((purl.to_string(), version.map(str::to_string)))
+        };
+        assert_eq!(parsed("lodash"), entry("pkg:npm/lodash", None));
+        assert_eq!(
+            parsed("lodash 4.17.21"),
+            entry("pkg:npm/lodash", Some("4.17.21"))
+        );
+        assert_eq!(
+            parsed("Lodash@4.17.21"),
+            entry("pkg:npm/lodash", Some("4.17.21"))
+        );
+        assert_eq!(
+            parsed("@babel/core@7.0.0"),
+            entry("pkg:npm/%40babel/core", Some("7.0.0"))
+        );
+        assert_eq!(parsed("@babel/core"), entry("pkg:npm/%40babel/core", None));
+        assert_eq!(
+            parsed("pkg:npm/lodash 1.0.0"),
+            entry("pkg:npm/lodash", Some("1.0.0"))
+        );
+        assert_eq!(parsed("lodash@1.0.0 2.0.0"), None);
+        assert_eq!(parsed("a b c"), None);
+        assert_eq!(parsed(""), None);
     }
 }

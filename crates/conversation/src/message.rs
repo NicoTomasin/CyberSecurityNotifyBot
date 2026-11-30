@@ -14,6 +14,10 @@ pub struct Message {
     /// When the message answers a button, platforms that can edit messages replace the message
     /// that carried the button instead of sending a new one (navigation, toggles).
     pub replace: bool,
+    /// Asks for a typed answer: platforms open the reply field with this placeholder (Telegram:
+    /// `ForceReply`). The next plain text the subscriber sends is the answer. Messages with a
+    /// prompt have no actions and are never edited in place.
+    pub prompt: Option<String>,
     /// A code the message hands out, so the console can offer it as `{pairing_code}`,
     /// `{invite_code}`, or `{link_code}`.
     pub generated_code: Option<GeneratedCode>,
@@ -180,6 +184,9 @@ pub fn render_plain(message: &Message) -> String {
         if !cells.is_empty() {
             lines.push(cells.join("  "));
         }
+    }
+    if let Some(prompt) = &message.prompt {
+        lines.push(format!("↩ {prompt}"));
     }
     lines.join("\n")
 }

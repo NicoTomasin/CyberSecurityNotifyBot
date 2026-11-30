@@ -55,7 +55,7 @@ fn notice() -> Message {
             command: "/mutes add story 1".to_string(),
         }]],
         replace: false,
-        generated_code: None,
+        ..Message::default()
     }
 }
 

@@ -69,6 +69,10 @@ Each plugin declares capabilities the core uses to adapt messages:
   command in one word gets the same suggestion; any other plain text gets a short hint and the main
   menu. Unregistered chats still get no reply (see
   [subscribers.md](subscribers.md#joining-an-instance)).
+- A message MAY ask for a typed answer: a prompt with a placeholder, shown by platforms that can
+  open the reply field (Telegram: `ForceReply`). The subscriber's next plain text within ten
+  minutes is the answer; any command abandons the prompt. Prompts are shortcuts for commands with
+  arguments (`/inventory add`, `/inventory find`, `/watch`), which stay available.
 - Command hints with arguments inside replies (`/inventory find <name>`) are shown as code, so
   platforms render them copyable instead of as links that would send the command without its
   arguments; commands without arguments stay plain, so they can be tapped.
@@ -117,7 +121,7 @@ documentation states those steps and costs.
 
 | Command | Who | Purpose |
 |---|---|---|
-| `/start [code]` | anyone | Pair (first admin), join with an invite, or join in open registration mode. From a subscriber, without a code: the main menu. |
+| `/start [code]` | anyone | Pair (first admin), join with an invite, or join in open registration mode. From a subscriber, without a code: a summary (inventory entries, watched technologies, mutes, filter) and the main menu. |
 | `/help [command]` | subscriber | Without an argument: the commands the subscriber can run, grouped by topic, each with a one-line description, and a button per command that opens its detailed help (navigation, button only). With a command, or a word close to one (a typo or a localized alias), that command's detailed help: what it does and how to use it, with examples. |
 | `/about` | subscriber | Attribution, license, version, source link (see [../product/licensing.md](../product/licensing.md)). |
 | `/link`, `/unlink` | subscriber (manager in teams) | Link and unlink endpoints (see [subscribers.md](subscribers.md)). |
@@ -125,15 +129,15 @@ documentation states those steps and costs.
 | `/upload` | subscriber | Prompt for a file (required in groups on some platforms); `/upload all`, `/upload direct`, and `/upload cancel` answer what to add from a parsed file (see [inventory.md](inventory.md#upload-flow)). |
 | `/inventory` | subscriber | List (paged), find, add, remove, or clear inventory entries (see [inventory.md](inventory.md#entries-and-maintenance)). |
 | `/identities` | subscriber | Manage watched identities (see [exposure-monitoring.md](exposure-monitoring.md)). |
-| `/rules` | subscriber | View rules in words, reset them, and set the minimum severity, as buttons where available (see [matching-and-rules.md](matching-and-rules.md)). |
+| `/rules` | subscriber | View in plain words which alerts reach the subscriber, one line per rule with its threshold, leaving out rules whose relevance levels are not computed yet (see [matching-and-rules.md](matching-and-rules.md#relevance)); reset them; and set the filter (the [minimum severity](matching-and-rules.md#minimum-severity)), as buttons where available. After a change it says how many of the issues currently known in the inventory would reach the subscriber. |
 | `/delivery` | subscriber | View and edit delivery modes and routing (see [delivery.md](delivery.md)). |
 | `/mutes` | subscriber | List, add (optionally time-limited), and remove mutes (see [delivery.md](delivery.md#inline-actions)). |
 | `/sources` | subscriber | List enabled sources; exclude one (creates an `ignore` rule). |
 | `/search <query>` | subscriber | Search stored stories by identifier, entity, or text. |
-| `/report` | subscriber | On-demand check of everything currently known to affect the subscriber: every story affecting the inventory and the newest stories of watched technologies that pass the rules and mutes, ignoring the delivery ledger and recording nothing. It shows counts by severity, how many relevant stories the rules and mutes hold back, and whether each source's data is current, then the stories in pages; each story can be previewed as the notification that would be sent. It doubles as an end-to-end check that sources, matching, and rendering work. |
+| `/report` | subscriber | On-demand check of everything currently known to affect the subscriber: every story affecting the inventory and the newest stories of watched technologies that pass the rules and mutes, ignoring the delivery ledger and recording nothing. It shows counts by severity, how many relevant stories the filter, rules, and mutes hold back (`/report held` lists them in pages, each with the reason: below the filter, not covered by the rules, or muted), and whether each source's data is current, then the stories in pages; each story can be previewed as the notification that would be sent. It doubles as an end-to-end check that sources, matching, and rendering work. |
 | `/panel` | subscriber | Get a one-time login link for the web panel, when enabled (see [web-panel.md](web-panel.md)). |
 | `/timezone`, `/language` | subscriber | Set timezone and bot language. |
-| `/invite`, `/subscribers`, `/remove`, `/registration` | admin | Manage access (see [subscribers.md](subscribers.md)). |
+| `/invite`, `/subscribers`, `/remove`, `/registration` | admin | Manage access (see [subscribers.md](subscribers.md)). On platforms with buttons, `/subscribers` offers a remove button for every other subscriber, which asks for confirmation before running `/remove`. |
 | `/status` | admin | Source, plugin, and content health; pending approvals; instance stats. |
 
 In groups, commands that change settings are limited to managers.
