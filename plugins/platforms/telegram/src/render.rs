@@ -102,6 +102,7 @@ fn spans_html(spans: &[Span]) -> String {
         .map(|span| match span {
             Span::Text(text) => visible(text),
             Span::Bold(text) => format!("<b>{}</b>", visible(text)),
+            Span::Code(text) => format!("<code>{}</code>", escape(text)),
             Span::Link { label, url } if is_safe_link(url) => {
                 format!("<a href=\"{}\">{}</a>", escape(url), visible(label))
             }

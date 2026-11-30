@@ -1,0 +1,32 @@
+---
+source: crates/secure-notify/tests/help.rs
+expression: summary
+---
+❓ Ayuda
+Tocá un comando de abajo para ver cómo se usa, o mandá /help <comando>.
+📦 Tu inventario
+• /upload — Mandar un lockfile o package.json para armar tu inventario
+• /inventory — Los paquetes que se revisan por vos: ver, buscar, agregar, quitar
+🔔 Alertas
+• /report — Qué te afecta ahora mismo y cómo arreglarlo
+• /rules — Elegir qué alertas te llegan (severidad mínima)
+• /mutes — Las alertas que silenciaste, y cómo deshacerlo
+👀 Tecnologías
+• /watch — Recibir novedades de una tecnología, como Node.js
+• /unwatch — Dejar de recibir novedades de una tecnología
+• /watching — Las tecnologías de las que recibís novedades
+⚙️ Este bot
+• /help — Qué hace cada comando; /help <comando> para el detalle
+• /about — Versión, licencia y código fuente
+• /language — Cambiar el idioma del bot
+🛡 Admins
+• /invite — Invitar a una persona a esta instancia (admins)
+• /status — Estado de las fuentes y contadores de la instancia (admins)
+• /subscribers — Quiénes usan esta instancia (admins)
+• /remove — Eliminar a una persona y sus datos (admins)
+(ℹ️ upload)  (ℹ️ inventory)  (ℹ️ report)
+(ℹ️ rules)  (ℹ️ mutes)  (ℹ️ watch)
+(ℹ️ unwatch)  (ℹ️ watching)  (ℹ️ help)
+(ℹ️ about)  (ℹ️ language)  (ℹ️ invite)
+(ℹ️ status)  (ℹ️ subscribers)  (ℹ️ remove)
+[🏠 Menú] /start
