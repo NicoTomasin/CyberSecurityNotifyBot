@@ -82,7 +82,12 @@ async fn private_chats_are_served_through_long_polling() {
         {"update_id": 5, "callback_query": {
             "id": "cb1", "from": alice(), "chat_instance": "c1", "data": "/mutes"
         }},
-        {"update_id": 6, "my_chat_member": {
+        // A button that asks for a typed answer, pressed on a message that could be edited.
+        {"update_id": 6, "callback_query": {
+            "id": "cb2", "from": alice(), "chat_instance": "c1", "data": "ask:inv-add",
+            "message": {"message_id": 101, "date": 1_764_201_600, "chat": chat(), "text": "ok"}
+        }},
+        {"update_id": 7, "my_chat_member": {
             "chat": chat(), "from": alice(), "date": 1_764_201_700,
             "old_chat_member": {"user": {"id": 7, "is_bot": true, "first_name": "Bot"}, "status": "member"},
             "new_chat_member": {"user": {"id": 7, "is_bot": true, "first_name": "Bot"}, "status": "kicked", "until_date": 0}
@@ -150,7 +155,7 @@ async fn private_chats_are_served_through_long_polling() {
     let mut texts = Vec::new();
     for _ in 0..100 {
         texts = sent_texts(&server).await;
-        if texts.len() >= 4 {
+        if texts.len() >= 5 {
             break;
         }
         tokio::time::sleep(Duration::from_millis(50)).await;
@@ -174,7 +179,7 @@ async fn private_chats_are_served_through_long_polling() {
         })
         .filter(|p| !p.contains("GetUpdates"))
         .collect();
-    assert_eq!(texts.len(), 4, "{texts:?} {paths:?}");
+    assert_eq!(texts.len(), 5, "{texts:?} {paths:?}");
     // Pairing, in the language Telegram reports for the user.
     assert!(texts[0].starts_with("Ahora sos"), "{}", texts[0]);
     // The upload, downloaded through getFile, asks what to add with buttons.
@@ -230,6 +235,19 @@ async fn private_chats_are_served_through_long_polling() {
         requests
             .iter()
             .any(|r| r.url.path().ends_with("/AnswerCallbackQuery"))
+    );
+    // The prompt is a new message that opens the reply field with a placeholder.
+    assert!(texts[4].starts_with("Mandá el paquete"), "{}", texts[4]);
+    let prompt: Value = requests
+        .iter()
+        .filter(|r| r.url.path().ends_with("/SendMessage"))
+        .map(|r| serde_json::from_slice(&r.body).unwrap())
+        .next_back()
+        .unwrap();
+    assert_eq!(prompt["reply_markup"]["force_reply"], true);
+    assert_eq!(
+        prompt["reply_markup"]["input_field_placeholder"],
+        "lodash 4.17.21"
     );
     // Blocking the bot deactivated the endpoint.
     let endpoint = EndpointRef {

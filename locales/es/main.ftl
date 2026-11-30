@@ -38,7 +38,6 @@ button-undo = ↩ Deshacer
 button-mute-7d = Por 7 días
 button-mute-30d = Por 30 días
 button-mute-forever = Para siempre
-button-severity-off = Sin mínimo
 button-rules-reset = ↺ Volver a lo de por defecto
 button-watch-more = ➕ Seguir más
 button-browse-catalog = 📚 Ver el catálogo
@@ -51,7 +50,7 @@ button-all-commands = ◀ Todos los comandos
 
 start-admin = Ahora sos admin de esta instancia.
 start-member = ¡Bienvenido! Te uniste a esta instancia.
-start-home = 🏠 ¿Qué querés hacer? Tocá un botón, o mandá /help para ver todos los comandos.
+start-home = Tocá un botón, o mandá /help para ver todos los comandos.
 onboarding =
     Qué guarda este bot sobre vos: tu ID de chat en esta plataforma, tu idioma, lo que seguís y el inventario que subís o agregás, reducido a nombres de componentes y versiones. Los archivos subidos nunca se guardan y el inventario no se agrupa por proyecto.
     Quien opera esta instancia puede leer esos datos. Empezá mandando un lockfile, o mandá /help.
@@ -81,14 +80,14 @@ help-upload =
 help-inventory =
     Tu inventario es la lista de paquetes y versiones que el bot revisa por vos. Se llena cuando mandás un archivo, y nada se quita solo.
     /inventory lo muestra por páginas; “✕ Quitar entradas” convierte cada entrada en un botón para quitarla.
-    `/inventory find <nombre>` busca entradas, por ejemplo `/inventory find lodash`.
-    `/inventory add <paquete> <versión>` agrega una a mano, por ejemplo `/inventory add pkg:npm/lodash 4.17.21`.
+    “🔎 Buscar” y `/inventory find <nombre>` buscan entradas, por ejemplo `/inventory find lodash`; los resultados tienen páginas y su propio modo para quitar.
+    “➕ Agregar” y `/inventory add <paquete> <versión>` agregan una a mano, por ejemplo `/inventory add lodash 4.17.21` o `/inventory add @babel/core@7.24.0`. La entrada nueva se revisa enseguida, como un archivo.
     `/inventory remove <paquete>` quita todas las versiones de un paquete; `/inventory clear` vacía el inventario después de preguntarte.
     Las alertas también tienen un botón “✕ Ya no uso …” que quita esa versión.
 help-report =
     /report revisa ahora mismo todo lo que se sabe que te afecta: vulnerabilidades de tu inventario, de la más grave a la menos, y lo último de las tecnologías que seguís.
     Cada línea dice qué versión tenés y qué versión lo arregla. Tocá un número para ver esa alerta tal como llegaría.
-    También dice cuántos problemas quedan retenidos por tu configuración de /rules y tus silencios, y si las fuentes de datos están al día.
+    También dice cuántos problemas retienen tu filtro, tus reglas y tus silencios; “🙈 Retenidas” (`/report held`) los lista con el motivo.
     El reporte no marca nada como enviado, así que podés pedirlo las veces que quieras.
 help-watch =
     Seguir una tecnología te trae sus novedades: lanzamientos de seguridad y vulnerabilidades de la tecnología misma, aunque no hayas mandado ningún archivo.
@@ -101,10 +100,9 @@ help-watching =
     Tocá ✕ para dejar de seguir una, o “➕ Seguir más” para abrir el catálogo.
 help-rules =
     /rules decide qué alertas te llegan. Cada alerta tiene una severidad: 🔴 crítica, 🟠 alta, 🟡 media, 🟢 baja, ⚪ sin calificar.
-    Por defecto te llegan: las vulnerabilidades que se sabe que están siendo explotadas, siempre; los paquetes de tu inventario con la versión afectada, desde media; los paquetes cuya versión no se conoce, desde alta; las novedades de las tecnologías que seguís, desde alta.
-    La severidad mínima sube ese piso para todo, salvo las vulnerabilidades explotadas. Elegila con los botones, o mandá `/rules severity high`; `/rules severity off` la quita.
-    `/rules reset` vuelve a la configuración por defecto.
-    /report muestra cuántos problemas retiene tu configuración.
+    Cada línea dice de qué se trata una alerta y desde qué severidad te llega. Por defecto: las vulnerabilidades que se sabe que están siendo explotadas, siempre; una versión que usás está afectada, desde media; un paquete que usás cuya versión no se conoce, desde alta; novedades de una tecnología que seguís, desde alta.
+    El filtro se aplica encima de esas líneas, salvo a las vulnerabilidades explotadas: “Todas”, “🟡 Media o más”, “🟠 Alta o más” o “🔴 Solo críticas”. Por comando: `/rules severity high`, `/rules severity off`.
+    Después de un cambio, la respuesta dice cuántos de los problemas de hoy te llegarían. `/rules reset` vuelve a la configuración por defecto.
 help-mutes =
     Un silencio calla alertas que no querés: una alerta, un paquete, una versión o una tecnología, por 7 días, 30 días o para siempre.
     Los silencios se crean con los botones 🔕 de cada alerta, y la respuesta te deja elegir la duración o deshacerlo.
@@ -116,6 +114,7 @@ help-invite =
     /invite crea un código para una persona. Esa persona manda `/start <código>` a este bot en un chat privado. El código sirve una sola vez y vence a los siete días.
 help-subscribers =
     /subscribers lista quiénes usan esta instancia: número, rol, idioma, fecha de alta y si el bot todavía les puede escribir.
+    Tocá ✕ al lado de un número para eliminar a esa persona y sus datos; el bot pregunta antes.
 help-remove =
     `/remove <número>` elimina a una persona y todos sus datos (inventario, seguidos, configuración). El número es el que muestra /subscribers. No podés eliminarte a vos.
 help-status =
@@ -172,25 +171,25 @@ upload-bun-binary = El lockfile binario de Bun (bun.lockb) no está soportado. B
 
 ## /inventory
 
-inventory-empty = Tu inventario está vacío. Mandá acá un lockfile o un package.json, o agregá un paquete con `/inventory add <paquete> <versión>`.
+inventory-empty = Tu inventario está vacío. Mandá acá un lockfile o un package.json, o tocá ➕ Agregar para escribir un paquete.
 inventory-header = 📦 { $count ->
     [one] Inventario · una entrada
    *[other] Inventario · { $count } entradas
 }
 inventory-no-version = (sin versión)
 inventory-more = …y { $count } más.
-inventory-usage = Buscá un paquete con `/inventory find <nombre>`; `/help inventory` explica el resto.
+inventory-usage = Tocá 🔎 Buscar para encontrar un paquete o ➕ Agregar para sumar uno; `/help inventory` explica el resto.
 inventory-edit-hint = Tocá una entrada para quitarla.
 inventory-find-header = { $count ->
-    [one] Una entrada coincide con “{ $query }”. Tocala para quitarla:
-   *[other] { $count } entradas coinciden con “{ $query }”. Tocá una para quitarla:
+    [one] Una entrada coincide con “{ $query }”:
+   *[other] { $count } entradas coinciden con “{ $query }”:
 }
 inventory-find-none = Ninguna entrada coincide con “{ $query }”.
 inventory-removed-entry = Se quitó { $entry }.
 inventory-entry-gone = Esa entrada ya se había quitado.
 inventory-clear-confirm = ¿Quitar las { $count } entradas de tu inventario? Vas a dejar de recibir alertas sobre ellas hasta que vuelvas a subir tus archivos.
-inventory-added = Se agregó { $component } { $version }.
-inventory-invalid = “{ $component }” no es una URL de paquete como pkg:npm/lodash.
+inventory-added = Se agregó { $component } { $version }. Lo reviso ahora y te aviso si lo afecta alguna vulnerabilidad conocida.
+inventory-invalid = No pude leer “{ $component }” como un paquete. Escribí el nombre y la versión, por ejemplo `lodash 4.17.21` o `@babel/core@7.24.0`.
 inventory-removed = { $count ->
     [0] No coincidió nada; no se quitó ninguna entrada.
     [one] Se quitó una entrada.
@@ -210,8 +209,8 @@ report-count = { $count ->
    *[other] { $count } problemas conocidos afectan tu inventario:
 }
 report-held-back = { $count ->
-    [one] Otro más queda retenido por tus reglas, la severidad mínima o tus silencios.
-   *[other] { $count } más quedan retenidos por tus reglas, la severidad mínima o tus silencios.
+    [one] Otro más afecta tu inventario pero queda retenido por tu filtro, tus reglas o tus silencios.
+   *[other] { $count } más afectan tu inventario pero quedan retenidos por tu filtro, tus reglas o tus silencios.
 }
 report-watched = Lo último de lo que seguís:
 report-sources = Datos: { $sources }
@@ -263,14 +262,9 @@ watching-hint = Tocá ✕ para dejar de seguir algo.
 
 ## /rules
 
-rules-header = 🔔 Qué alertas te llegan (tu configuración; decide la primera línea que aplica):
-rules-header-default = 🔔 Qué alertas te llegan (configuración por defecto):
-rule-notify = Avisar cuando { $conditions }.
-rule-notify-min = Avisar cuando { $conditions }, si es { $level } o más.
-rule-ignore = Ignorar cuando { $conditions }.
-rules-min-severity = Severidad mínima: { $level }. Las vulnerabilidades explotadas te llegan siempre.
-rules-min-severity-none = Severidad mínima: ninguna.
-rules-usage = Subí la severidad mínima con los botones de abajo. `/help rules` explica cómo funciona.
+rules-header = 🔔 Qué alertas te llegan (tus reglas; decide la primera línea que aplica):
+rules-header-default = 🔔 Qué alertas te llegan:
+rules-usage = Elegí un filtro con los botones de abajo. `/help rules` explica cómo funciona.
 rules-severity-set = ✅ Guardado.
 rules-severity-off = ✅ Guardado: sin severidad mínima.
 rules-severity-invalid = “{ $level }” no es un nivel. Usá critical, high, medium, low u off, por ejemplo `/rules severity high`.
@@ -389,13 +383,13 @@ mutes-added-until = 🔕 Silenciado: { $mute } hasta { $until }.
 mutes-invalid = Ese silencio no es válido.
 mutes-removed = Se quitó el silencio #{ $id }.
 mutes-not-found = No existe el silencio #{ $id }.
-mute-scope-story = historia #{ $value }
+mute-scope-story = “{ $value }”
 mute-scope-entity = { $value }
 mute-scope-component = { $value } (todas las versiones)
 mute-scope-version = { $value }
 action-details = ℹ️ Detalles
 details-gone = Esa historia ya no está disponible.
-details-identifiers = Identificadores: { $ids }
+details-identifiers = Identificadores:{" "}
 details-sources = Fuentes: { $sources }
 details-affected = Afectado: { $component } (corregido en { $fixed })
 details-affected-unfixed = Afectado: { $component } (todavía sin corrección)
@@ -433,3 +427,87 @@ status-source-first-sync = { $name }: primera sincronización pendiente o en cur
 status-source-healthy = { $name }: último éxito { $success } · { $items } ítems
 status-source-failing = { $name }: { $failures } ejecuciones fallidas seguidas, la última { $failed }: { $error } · último éxito { $success } · { $items } ítems
 alert-source-failing = La fuente { $name } falló { $failures } veces seguidas. Último error: { $error }. Sigue reintentando con espera creciente; mandá /status para ver el detalle.
+
+## Inicio (/start de un suscriptor)
+
+home-header = 🏠 Tu resumen
+home-summary = 📦 { $entries ->
+    [one] un paquete
+   *[other] { $entries } paquetes
+} · 👀 { $watches ->
+    [one] una tecnología seguida
+   *[other] { $watches } tecnologías seguidas
+} · 🔕 { $mutes ->
+    [0] sin silencios
+    [one] un silencio
+   *[other] { $mutes } silencios
+} · Filtro: { $filter }
+
+## Preguntas (una respuesta escrita)
+
+ask-inventory-add = Mandá el paquete y su versión, por ejemplo `lodash 4.17.21` o `@babel/core@7.24.0`.
+ask-inventory-add-placeholder = lodash 4.17.21
+ask-inventory-find = Mandá parte del nombre del paquete que buscás.
+ask-inventory-find-placeholder = lodash
+ask-watch = Mandá el nombre de la tecnología que querés seguir.
+ask-watch-placeholder = Node.js
+
+## Filtro (severidad mínima)
+
+filter-all = todas las alertas
+filter-critical = 🔴 solo críticas
+filter-high = 🟠 alta o más
+filter-medium = 🟡 media o más
+filter-low = 🟢 baja o más
+button-filter-all = Todas
+button-filter-medium = 🟡 Media o más
+button-filter-high = 🟠 Alta o más
+button-filter-critical = 🔴 Solo críticas
+rules-filter = Filtro: { $filter }. Se aplica encima de las líneas de arriba, salvo a las vulnerabilidades explotadas.
+rules-impact = Hoy te llegarían { $shown } de los { $total } problemas conocidos de tu inventario.
+rules-what-exploited = Se sabe que está siendo explotada
+rules-what-exact-version = Una versión que usás está afectada
+rules-what-component = Un paquete que usás puede estar afectado (versión desconocida)
+rules-what-technology = Novedades de una tecnología que seguís
+rules-what-identity = Una identidad que seguís aparece en una filtración
+rules-what-product = Un producto que seguís
+rules-what-organization = Una organización que seguís
+rules-what-custom = Cuando { $conditions }
+rules-line-always = { $what }: siempre
+rules-line-from = { $what }: { $badge } { $level } o más
+rules-line-ignore = { $what }: nunca
+
+## Más botones
+
+button-inventory-add = ➕ Agregar
+button-inventory-find = 🔎 Buscar
+button-all-inventory = 📦 Todo el inventario
+button-watch-search = 🔎 Buscar
+button-report-held = 🙈 Retenidas ({ $count })
+button-back-report = ◀ Reporte
+button-remove-confirm = ✕ Sí, eliminar
+
+## /report held
+
+report-held-header = 🙈 Retenidas · { $count ->
+    [one] un problema
+   *[other] { $count } problemas
+}
+report-held-none = No hay nada retenido: te llega cada problema conocido de tu inventario.
+report-held-hint = Estos afectan tu inventario pero no te avisan. Cambiá el filtro en /rules o quitá silencios en /mutes.
+held-minimum = debajo de tu filtro
+held-rule = fuera de tus reglas
+held-mute = silenciada
+
+## Detalles
+
+details-cvss = CVSS { $version }: { $score }
+details-epss = EPSS { $epss }
+details-exploited = 🔥 se sabe que está siendo explotada
+
+## /subscribers
+
+subscribers-hint = Tocá ✕ al lado de un número para eliminar a esa persona.
+subscribers-remove-confirm = ¿Eliminar al suscriptor #{ $id } y todos sus datos (inventario, seguidos, configuración)? No se puede deshacer.
+
+mute-scope-story-id = alerta #{ $value }

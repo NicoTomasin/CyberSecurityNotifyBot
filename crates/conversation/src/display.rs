@@ -59,6 +59,25 @@ pub fn severity_badge(level: SeverityLevel) -> &'static str {
     }
 }
 
+/// A stored identifier (`kind:value`) as people know it: the value alone, linked to its public
+/// record when the kind has one (GHSA to the GitHub advisory database, CVE to cve.org).
+pub fn identifier_span(identifier: &str) -> Span {
+    let (kind, value) = identifier.split_once(':').unwrap_or(("", identifier));
+    let url = match kind {
+        "ghsa" => Some(format!("https://github.com/advisories/{value}")),
+        "cve" => Some(format!("https://www.cve.org/CVERecord?id={value}")),
+        _ => None,
+    };
+    match url {
+        // Identifiers come from sources: only well-formed ones become links.
+        Some(url) if value.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') => Span::Link {
+            label: value.to_string(),
+            url,
+        },
+        _ => Span::Text(value.to_string()),
+    }
+}
+
 /// A short, stable key for an inventory entry, small enough for button data (FNV-1a, 64 bits).
 pub fn entry_key(component: &str, version: Option<&str>) -> String {
     let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
@@ -127,6 +146,33 @@ pub fn pager(current: usize, pages: usize, data: impl Fn(usize) -> String) -> Ve
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn identifiers_drop_the_kind_and_link_to_their_record() {
+        assert_eq!(
+            identifier_span("ghsa:GHSA-26w7-cxv4-gfx2"),
+            Span::Link {
+                label: "GHSA-26w7-cxv4-gfx2".to_string(),
+                url: "https://github.com/advisories/GHSA-26w7-cxv4-gfx2".to_string(),
+            }
+        );
+        assert_eq!(
+            identifier_span("cve:CVE-2026-1234"),
+            Span::Link {
+                label: "CVE-2026-1234".to_string(),
+                url: "https://www.cve.org/CVERecord?id=CVE-2026-1234".to_string(),
+            }
+        );
+        assert_eq!(
+            identifier_span("osv:MAL-2026-1"),
+            Span::Text("MAL-2026-1".to_string())
+        );
+        // A value that could change the URL stays text.
+        assert_eq!(
+            identifier_span("cve:CVE-1?x=\"y\""),
+            Span::Text("CVE-1?x=\"y\"".to_string())
+        );
+    }
 
     #[test]
     fn purls_are_shown_decoded() {

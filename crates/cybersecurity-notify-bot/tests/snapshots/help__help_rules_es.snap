@@ -4,8 +4,7 @@ expression: rules
 ---
 ℹ️ /rules — Elegir qué alertas te llegan (severidad mínima)
 /rules decide qué alertas te llegan. Cada alerta tiene una severidad: 🔴 crítica, 🟠 alta, 🟡 media, 🟢 baja, ⚪ sin calificar.
-Por defecto te llegan: las vulnerabilidades que se sabe que están siendo explotadas, siempre; los paquetes de tu inventario con la versión afectada, desde media; los paquetes cuya versión no se conoce, desde alta; las novedades de las tecnologías que seguís, desde alta.
-La severidad mínima sube ese piso para todo, salvo las vulnerabilidades explotadas. Elegila con los botones, o mandá /rules severity high; /rules severity off la quita.
-/rules reset vuelve a la configuración por defecto.
-/report muestra cuántos problemas retiene tu configuración.
+Cada línea dice de qué se trata una alerta y desde qué severidad te llega. Por defecto: las vulnerabilidades que se sabe que están siendo explotadas, siempre; una versión que usás está afectada, desde media; un paquete que usás cuya versión no se conoce, desde alta; novedades de una tecnología que seguís, desde alta.
+El filtro se aplica encima de esas líneas, salvo a las vulnerabilidades explotadas: “Todas”, “🟡 Media o más”, “🟠 Alta o más” o “🔴 Solo críticas”. Por comando: /rules severity high, /rules severity off.
+Después de un cambio, la respuesta dice cuántos de los problemas de hoy te llegarían. /rules reset vuelve a la configuración por defecto.
 [▶ /rules] /rules  (◀ Todos los comandos)

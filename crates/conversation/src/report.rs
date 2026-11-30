@@ -12,7 +12,7 @@ use cybersecurity_notify_bot_core::delivery::{Notice, StoryView};
 use cybersecurity_notify_bot_core::health::SourceHealth;
 use cybersecurity_notify_bot_core::matching::{MatchedEntry, NoticeKind, Reason};
 use cybersecurity_notify_bot_core::ports::StoreError;
-use cybersecurity_notify_bot_core::scan::ScanReport;
+use cybersecurity_notify_bot_core::scan::{HeldBack, ScanReport};
 use cybersecurity_notify_bot_core::subscribers::Subscriber;
 use cybersecurity_notify_bot_model::SeverityLevel;
 use fluent_bundle::FluentArgs;
@@ -167,6 +167,12 @@ impl<S: Store> Conversation<S> {
             [] => 1,
             ["page", page] => page.parse().unwrap_or(1),
             ["show", story] => return self.report_preview(subscriber, story).await,
+            ["held"] => return self.report_held(subscriber, 1).await,
+            ["held", "page", page] => {
+                return self
+                    .report_held(subscriber, page.parse().unwrap_or(1))
+                    .await;
+            }
             _ => {
                 return Ok(Message {
                     blocks: vec![self.note(language, "report-usage", None)],
@@ -194,9 +200,9 @@ impl<S: Store> Conversation<S> {
             )));
             blocks.push(Block::Text(self.severity_counts(language, &report.stories)));
         }
-        if report.held_back > 0 {
+        if !report.held.is_empty() {
             let mut args = FluentArgs::new();
-            args.set("count", report.held_back);
+            args.set("count", report.held.len());
             blocks.push(Block::Text(self.label(
                 language,
                 "report-held-back",
@@ -236,11 +242,92 @@ impl<S: Store> Conversation<S> {
         if !nav.is_empty() {
             actions.push(nav);
         }
+        if !report.held.is_empty() {
+            let mut args = FluentArgs::new();
+            args.set("count", report.held.len());
+            actions.push(vec![Action::command(
+                self.label(language, "button-report-held", Some(&args)),
+                "/report held".to_string(),
+            )]);
+        }
         Ok(Message {
             blocks,
             actions,
             replace: true,
-            generated_code: None,
+            ..Message::default()
+        })
+    }
+
+    /// `/report held [page <n>]`: the stories that affect the inventory but do not alert the
+    /// subscriber, each with the reason (docs/architecture/platforms.md#command-set).
+    async fn report_held(
+        &self,
+        subscriber: &Subscriber,
+        requested: usize,
+    ) -> Result<Message, StoreError> {
+        let language = &subscriber.language;
+        let report = self.core().reports.report(subscriber.id).await?;
+        let mut count = FluentArgs::new();
+        count.set("count", report.held.len());
+        let mut blocks = vec![Block::Heading(self.label(
+            language,
+            "report-held-header",
+            Some(&count),
+        ))];
+        if report.held.is_empty() {
+            blocks.push(Block::Text(self.label(language, "report-held-none", None)));
+        }
+        let (current, pages, shown) = display::page(&report.held, requested, REPORT_PAGE);
+        let first = (current - 1) * REPORT_PAGE;
+        let mut numbers = Vec::new();
+        for (i, (story, reason, why)) in shown.iter().enumerate() {
+            let mut line = self.story_line(language, Some(first + i + 1), story, reason);
+            if let Block::Line(spans) = &mut line {
+                let key = match why {
+                    HeldBack::MinimumSeverity => "held-minimum",
+                    HeldBack::Rule => "held-rule",
+                    HeldBack::Mute => "held-mute",
+                };
+                spans.push(Span::Text(format!(
+                    " · {}",
+                    self.label(language, key, None)
+                )));
+            }
+            blocks.push(line);
+            numbers.push(Action::button(
+                (first + i + 1).to_string(),
+                format!("/report show {}", story.id.0),
+            ));
+        }
+        blocks.push(Block::Line(display::marked(&self.label(
+            language,
+            "report-held-hint",
+            None,
+        ))));
+        let mut actions: Vec<Vec<Action>> = numbers.chunks(7).map(<[Action]>::to_vec).collect();
+        let nav = display::pager(current, pages, |p| format!("/report held page {p}"));
+        if !nav.is_empty() {
+            actions.push(nav);
+        }
+        actions.push(vec![
+            Action::command(
+                self.label(language, "button-rules", None),
+                "/rules".to_string(),
+            ),
+            Action::command(
+                self.label(language, "button-mutes", None),
+                "/mutes".to_string(),
+            ),
+            Action::button(
+                self.label(language, "button-back-report", None),
+                "/report".to_string(),
+            ),
+        ]);
+        Ok(Message {
+            blocks,
+            actions,
+            replace: true,
+            ..Message::default()
         })
     }
 

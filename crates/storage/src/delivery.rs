@@ -268,8 +268,12 @@ impl cybersecurity_notify_bot_core::delivery::DetailsStore for Database {
                         Ok((component, fixed))
                     })
                     .collect::<Result<Vec<_>, StorageError>>()?;
+                let Some(view) = story_view(conn, id)? else {
+                    return Ok(None);
+                };
                 Ok(Some(cybersecurity_notify_bot_core::delivery::StoryDetails {
                     title,
+                    view,
                     identifiers: strings(
                         "SELECT kind || ':' || value FROM story_identifiers \
                          WHERE story_id = ?1 AND kind != 'url' ORDER BY kind, value",

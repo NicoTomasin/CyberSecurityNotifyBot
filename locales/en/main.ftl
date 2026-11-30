@@ -38,7 +38,6 @@ button-undo = ↩ Undo
 button-mute-7d = For 7 days
 button-mute-30d = For 30 days
 button-mute-forever = Forever
-button-severity-off = Off
 button-rules-reset = ↺ Back to the defaults
 button-watch-more = ➕ Watch more
 button-browse-catalog = 📚 Browse the catalog
@@ -51,7 +50,7 @@ button-all-commands = ◀ All commands
 
 start-admin = You are now the admin of this instance.
 start-member = Welcome! You joined this instance.
-start-home = 🏠 What do you want to do? Tap a button, or send /help to see every command.
+start-home = Tap a button, or send /help to see every command.
 onboarding =
     What this bot stores about you: your chat ID on this platform, your language, what you watch, and the inventory you upload or add, reduced to component names and versions. Uploaded files are never stored, and the inventory is not grouped by project.
     The operator of this instance can read that data. Start by sending a lock file, or send /help.
@@ -84,14 +83,14 @@ help-upload =
 help-inventory =
     Your inventory is the list of packages and versions the bot checks for you. It fills up when you send a file, and nothing is removed automatically.
     /inventory shows it page by page; “✕ Remove entries” turns each entry into a remove button.
-    `/inventory find <name>` finds entries, for example `/inventory find lodash`.
-    `/inventory add <package> <version>` adds one by hand, for example `/inventory add pkg:npm/lodash 4.17.21`.
+    “🔎 Find” and `/inventory find <name>` find entries, for example `/inventory find lodash`; the results have pages and their own remove mode.
+    “➕ Add” and `/inventory add <package> <version>` add one by hand, for example `/inventory add lodash 4.17.21` or `/inventory add @babel/core@7.24.0`. The new entry is checked right away, like a file.
     `/inventory remove <package>` removes every version of a package; `/inventory clear` empties the inventory after asking.
     Alerts also have a “✕ I don’t use …” button that removes that version.
 help-report =
     /report checks right now everything known to affect you: vulnerabilities in your inventory, most severe first, and the latest news about technologies you watch.
     Each line says which version you have and which version fixes it. Tap a number to see that alert as it would arrive.
-    It also says how many problems your settings in /rules and your mutes hold back, and whether the data sources are up to date.
+    It also says how many problems your filter, rules, and mutes hold back; “🙈 Held back” (`/report held`) lists them with the reason.
     The report does not mark anything as sent, so you can run it as often as you like.
 help-watch =
     Watching a technology brings news about it: security releases and vulnerabilities of the technology itself, even without a file.
@@ -104,10 +103,9 @@ help-watching =
     Tap ✕ to stop watching one, or “➕ Watch more” to open the catalog.
 help-rules =
     /rules decides which alerts reach you. Every alert has a severity: 🔴 critical, 🟠 high, 🟡 medium, 🟢 low, ⚪ unrated.
-    By default you get: vulnerabilities known to be exploited, always; packages of your inventory whose version is affected, from medium; packages whose version is unknown, from high; news about technologies you watch, from high.
-    The minimum severity raises that floor for everything except exploited vulnerabilities. Choose it with the buttons, or send `/rules severity high`; `/rules severity off` removes it.
-    `/rules reset` goes back to the default settings.
-    /report shows how many problems your settings hold back.
+    Each line says what an alert is about and from which severity it reaches you. By default: vulnerabilities known to be exploited, always; a version you use is affected, from medium; a package you use whose version is unknown, from high; news about a technology you watch, from high.
+    The filter applies on top of those lines, except to exploited vulnerabilities: “All”, “🟡 Medium and up”, “🟠 High and up”, or “🔴 Critical only”. By command: `/rules severity high`, `/rules severity off`.
+    After a change, the reply says how many of today’s issues would reach you. `/rules reset` goes back to the defaults.
 help-mutes =
     A mute silences alerts you do not want: one alert, a package, a version, or a technology, for 7 days, 30 days, or forever.
     Mutes are created with the 🔕 buttons on each alert, and their reply lets you choose the duration or undo.
@@ -119,6 +117,7 @@ help-invite =
     /invite creates a code for one person. They send `/start <code>` to this bot in a private chat. The code works once and expires after seven days.
 help-subscribers =
     /subscribers lists who uses this instance: number, role, language, date joined, and whether the bot can still reach them.
+    Tap ✕ next to a number to remove that person and their data; the bot asks first.
 help-remove =
     `/remove <number>` removes a person and all their data (inventory, watches, settings). The number is the one shown by /subscribers. You cannot remove yourself.
 help-status =
@@ -177,25 +176,25 @@ upload-bun-binary = Bun’s binary lockfile (bun.lockb) is not supported. Bun 1.
 
 ## /inventory
 
-inventory-empty = Your inventory is empty. Send a lock file or package.json here, or add a package with `/inventory add <package> <version>`.
+inventory-empty = Your inventory is empty. Send a lock file or package.json here, or tap ➕ Add to type a package.
 inventory-header = 📦 { $count ->
     [one] Inventory · one entry
    *[other] Inventory · { $count } entries
 }
 inventory-no-version = (no version)
 inventory-more = …and { $count } more.
-inventory-usage = Find a package with `/inventory find <name>`; `/help inventory` explains the rest.
+inventory-usage = Tap 🔎 Find to search or ➕ Add to add a package; `/help inventory` explains the rest.
 inventory-edit-hint = Tap an entry to remove it.
 inventory-find-header = { $count ->
-    [one] One entry matches “{ $query }”. Tap it to remove it:
-   *[other] { $count } entries match “{ $query }”. Tap one to remove it:
+    [one] One entry matches “{ $query }”:
+   *[other] { $count } entries match “{ $query }”:
 }
 inventory-find-none = No entry matches “{ $query }”.
 inventory-removed-entry = Removed { $entry }.
 inventory-entry-gone = That entry was already removed.
 inventory-clear-confirm = Remove all { $count } entries from your inventory? You will stop getting alerts about them until you upload your files again.
-inventory-added = Added { $component } { $version }.
-inventory-invalid = “{ $component }” is not a package URL such as pkg:npm/lodash.
+inventory-added = Added { $component } { $version }. I’ll check it now and tell you if a known vulnerability affects it.
+inventory-invalid = I could not read “{ $component }” as a package. Write its name and version, for example `lodash 4.17.21` or `@babel/core@7.24.0`.
 inventory-removed = { $count ->
     [0] Nothing matched; no entry was removed.
     [one] Removed one entry.
@@ -215,8 +214,8 @@ report-count = { $count ->
    *[other] { $count } known issues affect your inventory:
 }
 report-held-back = { $count ->
-    [one] One more is held back by your rules, minimum severity, or mutes.
-   *[other] { $count } more are held back by your rules, minimum severity, or mutes.
+    [one] One more affects your inventory but is held back by your filter, rules, or mutes.
+   *[other] { $count } more affect your inventory but are held back by your filter, rules, or mutes.
 }
 report-watched = Latest for what you watch:
 report-sources = Data: { $sources }
@@ -256,14 +255,9 @@ watching-hint = Tap ✕ to stop watching something.
 
 ## /rules
 
-rules-header = 🔔 Which alerts reach you (your settings; the first line that fits decides):
-rules-header-default = 🔔 Which alerts reach you (default settings):
-rule-notify = Notify when { $conditions }.
-rule-notify-min = Notify when { $conditions }, if { $level } or higher.
-rule-ignore = Ignore when { $conditions }.
-rules-min-severity = Minimum severity: { $level }. Exploited vulnerabilities always reach you.
-rules-min-severity-none = Minimum severity: none.
-rules-usage = Raise the minimum severity with the buttons below. `/help rules` explains how this works.
+rules-header = 🔔 Which alerts reach you (your own rules; the first line that fits decides):
+rules-header-default = 🔔 Which alerts reach you:
+rules-usage = Choose a filter with the buttons below. `/help rules` explains how this works.
 rules-severity-set = ✅ Saved.
 rules-severity-off = ✅ Saved: no minimum severity.
 rules-severity-invalid = “{ $level }” is not a level. Use critical, high, medium, low, or off, for example `/rules severity high`.
@@ -382,13 +376,13 @@ mutes-added-until = 🔕 Muted { $mute } until { $until }.
 mutes-invalid = That mute is not valid.
 mutes-removed = Mute #{ $id } removed.
 mutes-not-found = There is no mute #{ $id }.
-mute-scope-story = story #{ $value }
+mute-scope-story = “{ $value }”
 mute-scope-entity = { $value }
 mute-scope-component = { $value } (every version)
 mute-scope-version = { $value }
 action-details = ℹ️ Details
 details-gone = That story is no longer available.
-details-identifiers = Identifiers: { $ids }
+details-identifiers = Identifiers:{" "}
 details-sources = Sources: { $sources }
 details-affected = Affected: { $component } (fixed in { $fixed })
 details-affected-unfixed = Affected: { $component } (no fix yet)
@@ -426,3 +420,87 @@ status-source-first-sync = { $name }: first synchronization pending or in progre
 status-source-healthy = { $name }: last success { $success } · { $items } items
 status-source-failing = { $name }: { $failures } failed runs in a row, last at { $failed }: { $error } · last success { $success } · { $items } items
 alert-source-failing = Source { $name } failed { $failures } times in a row. Last error: { $error }. It keeps retrying with backoff; send /status for details.
+
+## Home (/start from a subscriber)
+
+home-header = 🏠 Your summary
+home-summary = 📦 { $entries ->
+    [one] one package
+   *[other] { $entries } packages
+} · 👀 { $watches ->
+    [one] one technology watched
+   *[other] { $watches } technologies watched
+} · 🔕 { $mutes ->
+    [0] no mutes
+    [one] one mute
+   *[other] { $mutes } mutes
+} · Filter: { $filter }
+
+## Prompts (a typed answer)
+
+ask-inventory-add = Send the package and its version, for example `lodash 4.17.21` or `@babel/core@7.24.0`.
+ask-inventory-add-placeholder = lodash 4.17.21
+ask-inventory-find = Send part of the package name you are looking for.
+ask-inventory-find-placeholder = lodash
+ask-watch = Send the name of the technology you want to watch.
+ask-watch-placeholder = Node.js
+
+## Filter (minimum severity)
+
+filter-all = all alerts
+filter-critical = 🔴 critical only
+filter-high = 🟠 high and up
+filter-medium = 🟡 medium and up
+filter-low = 🟢 low and up
+button-filter-all = All
+button-filter-medium = 🟡 Medium and up
+button-filter-high = 🟠 High and up
+button-filter-critical = 🔴 Critical only
+rules-filter = Filter: { $filter }. It applies on top of the lines above, except to exploited vulnerabilities.
+rules-impact = Today { $shown } of the { $total } issues known in your inventory would reach you.
+rules-what-exploited = Known to be exploited
+rules-what-exact-version = A version you use is affected
+rules-what-component = A package you use may be affected (version unknown)
+rules-what-technology = News about a technology you watch
+rules-what-identity = A watched identity appears in a breach
+rules-what-product = A product you watch
+rules-what-organization = An organization you watch
+rules-what-custom = When { $conditions }
+rules-line-always = { $what }: always
+rules-line-from = { $what }: { $badge } { $level } or higher
+rules-line-ignore = { $what }: never
+
+## More buttons
+
+button-inventory-add = ➕ Add
+button-inventory-find = 🔎 Find
+button-all-inventory = 📦 Whole inventory
+button-watch-search = 🔎 Search
+button-report-held = 🙈 Held back ({ $count })
+button-back-report = ◀ Report
+button-remove-confirm = ✕ Yes, remove
+
+## /report held
+
+report-held-header = 🙈 Held back · { $count ->
+    [one] one issue
+   *[other] { $count } issues
+}
+report-held-none = Nothing is held back: every known issue in your inventory reaches you.
+report-held-hint = These affect your inventory but do not alert you. Change the filter in /rules or remove mutes in /mutes.
+held-minimum = below your filter
+held-rule = not covered by your rules
+held-mute = muted
+
+## Details
+
+details-cvss = CVSS { $version }: { $score }
+details-epss = EPSS { $epss }
+details-exploited = 🔥 known to be exploited
+
+## /subscribers
+
+subscribers-hint = Tap ✕ next to a number to remove that person.
+subscribers-remove-confirm = Remove subscriber #{ $id } and all their data (inventory, watches, settings)? This cannot be undone.
+
+mute-scope-story-id = alert #{ $value }
