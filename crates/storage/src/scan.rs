@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Pending initial scans and their ledger rows (docs/architecture/inventory.md#upload-flow).
 

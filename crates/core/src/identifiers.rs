@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Strong identifiers found in free text and links: CVE and GHSA IDs
 //! (docs/architecture/deduplication.md#correlation-signals, linked identifiers).

@@ -48,8 +48,7 @@ Response (`application/json`):
   retention.
 - `kinds` optionally filters by event kind (see [../product/scope.md](../product/scope.md)).
 - Publishers SHOULD support `ETag` / `If-None-Match` and MAY return `429` with `Retry-After`.
-- The response is validated against the JSON Schema in `schemas/` (MIT OR Apache-2.0, see
-  [../product/licensing.md](../product/licensing.md)).
+- The response is validated against the JSON Schema in `schemas/`.
 - `origin_instance` is a random identifier generated on first boot; it identifies an instance, not
   its operator.
 

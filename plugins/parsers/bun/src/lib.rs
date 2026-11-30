@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Parser for Bun's text lockfile, `bun.lock`. The binary lockfile `bun.lockb` is not parsed;
 //! the bot explains how to produce `bun.lock` instead (docs/architecture/inventory.md).

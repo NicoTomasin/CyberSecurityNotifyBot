@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! The matcher on real SQLite: grace window, inverted indexes, relevance, and queueing
 //! (docs/architecture/matching-and-rules.md, docs/architecture/delivery.md#queue-and-dispatcher).

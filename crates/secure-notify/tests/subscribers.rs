@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Pairing, invites, and admin commands through the conversation layer, on real SQLite with the
 //! real migrations (docs/architecture/subscribers.md).
@@ -152,8 +152,8 @@ async fn new_persons_get_the_client_language_when_a_locale_exists() {
 }
 
 #[tokio::test]
-async fn about_keeps_attribution_and_license_untranslated() {
-    // licensing.md#source-offer-and-about.
+async fn about_keeps_credit_and_license_untranslated() {
+    // licensing.md#about.
     let instance = Instance::new();
     let code = instance.pairing_code().await;
     instance
@@ -165,7 +165,7 @@ async fn about_keeps_attribution_and_license_untranslated() {
     assert!(about.contains(
         "Based on secure-notify (https://github.com/NicoTomasin/CyberSecurityNotifyBot)"
     ));
-    assert!(about.contains("AGPL-3.0-or-later"));
+    assert!(about.contains("Licencia: MIT"), "{about}");
     assert!(
         about.contains("https://example.org/source"),
         "SOURCE_URL is the source link"

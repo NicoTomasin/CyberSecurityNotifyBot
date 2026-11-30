@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Embeds the content files in `content/` (taxonomy, declarative sources, rules) into the binary
 //! (docs/architecture/content-registry.md#instance-behavior).

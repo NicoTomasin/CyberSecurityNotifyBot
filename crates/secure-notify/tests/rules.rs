@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! `/rules` through the conversation layer (docs/architecture/matching-and-rules.md#rules,
 //! #minimum-severity).

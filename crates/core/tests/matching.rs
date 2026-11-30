@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Relevance, mutes, rules, and the minimum severity (docs/architecture/matching-and-rules.md).
 //! The advisory is the real GHSA-35jh-r3h4-6jhm range for lodash (fixed in 4.17.21).

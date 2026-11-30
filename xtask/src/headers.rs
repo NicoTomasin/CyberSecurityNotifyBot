@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Every source file starts with the SPDX header of its path's license
 //! (docs/product/licensing.md#source-files-and-packages).
@@ -9,8 +9,8 @@ use std::process::Command;
 
 use crate::CheckResult;
 
-/// Paths licensed MIT OR Apache-2.0 (docs/product/licensing.md#permissively-licensed-parts).
-const PERMISSIVE_PATHS: &[&str] = &["sdk/", "schemas/", "crates/model/"];
+/// The license identifier every file declares (docs/product/licensing.md#license).
+const LICENSE: &str = "MIT";
 
 /// Comment prefix per file extension with an SPDX header.
 fn comment_prefix(path: &str) -> Option<&'static str> {
@@ -23,22 +23,10 @@ fn comment_prefix(path: &str) -> Option<&'static str> {
     }
 }
 
-/// The license identifier a file at `path` must declare.
-fn expected_license(path: &str) -> &'static str {
-    if PERMISSIVE_PATHS.iter().any(|p| path.starts_with(p)) {
-        "MIT OR Apache-2.0"
-    } else {
-        "AGPL-3.0-or-later"
-    }
-}
-
 /// The problem with the header of `path`, if any.
 fn header_problem(path: &str, text: &str) -> Option<String> {
     let prefix = comment_prefix(path)?;
-    let expected = format!(
-        "{prefix} SPDX-License-Identifier: {}",
-        expected_license(path)
-    );
+    let expected = format!("{prefix} SPDX-License-Identifier: {LICENSE}");
     // A shebang line may precede the header.
     let first = text
         .lines()
@@ -95,22 +83,25 @@ mod tests {
     use super::*;
 
     #[test]
-    fn permissive_paths_require_the_permissive_identifier() {
-        let agpl = "// SPDX-License-Identifier: AGPL-3.0-or-later\n";
-        assert!(header_problem("crates/model/src/lib.rs", agpl).is_some());
-        let permissive = "// SPDX-License-Identifier: MIT OR Apache-2.0\n";
-        assert_eq!(header_problem("crates/model/src/lib.rs", permissive), None);
+    fn any_other_identifier_is_reported() {
+        let other = "// SPDX-License-Identifier: Apache-2.0\n";
+        assert!(header_problem("crates/model/src/lib.rs", other).is_some());
+        let mit = "// SPDX-License-Identifier: MIT\n";
+        assert_eq!(header_problem("crates/core/src/lib.rs", mit), None);
     }
 
     #[test]
     fn files_without_a_header_are_reported() {
         let problem = header_problem("crates/core/src/lib.rs", "//! Docs\n").unwrap();
-        assert!(problem.contains("AGPL-3.0-or-later"), "{problem}");
+        assert!(
+            problem.contains("SPDX-License-Identifier: MIT`"),
+            "{problem}"
+        );
     }
 
     #[test]
     fn toml_and_fluent_files_use_hash_comments() {
-        let header = "# SPDX-License-Identifier: AGPL-3.0-or-later\nx = 1\n";
+        let header = "# SPDX-License-Identifier: MIT\nx = 1\n";
         assert_eq!(header_problem("content/feeds/a.toml", header), None);
         assert_eq!(header_problem("locales/en/main.ftl", header), None);
         assert!(header_problem("locales/en/main.ftl", "hello = Hello\n").is_some());

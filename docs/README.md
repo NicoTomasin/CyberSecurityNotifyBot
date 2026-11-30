@@ -24,7 +24,7 @@ docs/
 │   ├── scope.md                  # event kinds and watch targets (single definition)
 │   ├── sources-catalog.md        # candidate sources per category
 │   ├── glossary.md               # shared vocabulary
-│   └── licensing.md              # AGPL-3.0-or-later, permissive SDKs, attribution, repository URL, /about
+│   └── licensing.md              # MIT License, repository URL, /about
 ├── architecture/
 │   ├── overview.md               # pipeline, process model, tech stack, repository layout
 │   ├── data-model.md             # normalized event, story, persistence entities

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: MIT
 
 //! Canonical types of secure-notify, from which the JSON Schemas in `schemas/` are generated
 //! (docs/architecture/data-model.md#canonical-schema).

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT OR Apache-2.0
+# SPDX-License-Identifier: MIT
 
 [package]
 name = "secure-notify-model"
@@ -6,7 +6,7 @@ description = "Canonical types of secure-notify, from which the JSON Schemas are
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
-license = "MIT OR Apache-2.0"
+license.workspace = true
 repository.workspace = true
 publish.workspace = true
 

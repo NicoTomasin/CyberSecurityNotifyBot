@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Semantic Versioning 2.0.0 precedence, as used by npm and by OSV `SEMVER` ranges.
 

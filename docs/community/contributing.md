@@ -9,6 +9,23 @@ matching skill in the [skills index](../../.agents/skills/README.md). Bug report
 platform requests, and proposals not yet ready as a pull request start as issues (see
 [governance.md](governance.md#communication)).
 
+## Upstream first
+
+> Status: `Decided`
+
+The license allows private forks, and nobody needs permission to make one. The project still asks
+for the opposite: the goal is one complete bot that is free for everyone, and every private fork
+is an improvement the other instances never get.
+
+- Contributors SHOULD bring improvements upstream as pull requests instead of keeping them in a
+  private fork: new sources, parsers, platforms, and translations as modules (the paths below), and
+  core changes as pull requests that start with the docs.
+- When something cannot be done as a module, open an issue describing the extension point that is
+  missing (see [governance.md](governance.md#communication)), so the core grows the hook instead of
+  a fork growing a patch.
+- Maintainers keep this path cheap: small modules need no code (TOML feeds and taxonomy), plugin
+  contracts are documented and versioned, and reviews follow [Review](#review).
+
 ## Contribution paths
 
 > Status: `Proposed`
@@ -35,10 +52,11 @@ platform requests, and proposals not yet ready as a pull request start as issues
   [../engineering/workflow.md](../engineering/workflow.md#local-verification)).
 - Code plugins include fixtures and tests that follow [../engineering/testing.md](../engineering/testing.md);
   all content and manifests pass schema validation.
-- New files carry the SPDX header and plugins declare their license (see
+- New files carry the SPDX header (`MIT`) and plugins declare their license (see
   [../product/licensing.md](../product/licensing.md)).
 - CI passes (see [../engineering/conventions.md](../engineering/conventions.md)).
-- Contributions are accepted under the license of the path they touch; there is no CLA.
+- Contributions are accepted under the MIT License (see
+  [../product/licensing.md](../product/licensing.md#contributions)); there is no CLA.
 - Contributions made with AI assistants or agents are welcome under the conditions in
   [../engineering/workflow.md](../engineering/workflow.md#ai-assisted-and-agent-contributions).
 
@@ -68,6 +86,7 @@ platform requests, and proposals not yet ready as a pull request start as issues
 
 > Status: `Proposed`
 
-Plugins maintained outside this repository build on permissively licensed SDKs and, under the
-plugin interface exception, may use any license (see [../product/licensing.md](../product/licensing.md)).
+Plugins maintained outside this repository may use any license (see
+[../product/licensing.md](../product/licensing.md#license)); publishing them upstream is preferred
+(see [Upstream first](#upstream-first)).
 Operators enable external plugins explicitly; they are not reviewed by the project.

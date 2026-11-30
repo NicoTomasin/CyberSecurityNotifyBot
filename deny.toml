@@ -1,6 +1,6 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
-# Supply chain checks (docs/architecture/security.md#supply-chain). Licenses must be compatible
-# with AGPL-3.0-or-later (docs/product/licensing.md#source-files-and-packages).
+# SPDX-License-Identifier: MIT
+# Supply chain checks (docs/architecture/security.md#supply-chain). Dependency licenses must be
+# permissive (docs/product/licensing.md#source-files-and-packages).
 
 [graph]
 all-features = true
@@ -14,7 +14,6 @@ version = 2
 confidence-threshold = 0.9
 unused-allowed-license = "allow"
 allow = [
-    "AGPL-3.0-or-later",
     "Apache-2.0",
     "Apache-2.0 WITH LLVM-exception",
     "BSD-2-Clause",
@@ -25,7 +24,6 @@ allow = [
     "ISC",
     "MIT",
     "MIT-0",
-    "MPL-2.0",
     "Unicode-3.0",
     "Zlib",
 ]

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Initial scans after uploads, end to end over real SQLite with real OSV records normalized by
 //! the OSV source (docs/architecture/inventory.md#upload-flow,

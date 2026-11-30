@@ -1,3 +1,3 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Optional HTTP server of secure-notify: panel, canonical feed, health, and metrics.

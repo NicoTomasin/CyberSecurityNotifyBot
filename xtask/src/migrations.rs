@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Migration files are named `NNNN_<description>.sql`, numbered from 0001 with no gaps and no
 //! duplicates (docs/engineering/migrations.md#writing-a-migration).

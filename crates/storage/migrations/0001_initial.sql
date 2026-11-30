@@ -1,4 +1,4 @@
--- SPDX-License-Identifier: AGPL-3.0-or-later
+-- SPDX-License-Identifier: MIT
 -- MVP entities (docs/architecture/data-model.md#persistence-entities). Timestamps are RFC 3339
 -- strings in UTC; booleans are 0 or 1.
 

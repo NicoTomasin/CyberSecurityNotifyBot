@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: MIT
 # "npm" alone appears in almost every npm package advisory, so only "npm cli" is a keyword.
 
 id = "tech:npm"

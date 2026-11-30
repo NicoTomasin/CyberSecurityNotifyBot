@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! JSON Schemas in `schemas/` are generated from the canonical types in `crates/model`
 //! (docs/architecture/data-model.md#canonical-schema); CI fails when they are stale.

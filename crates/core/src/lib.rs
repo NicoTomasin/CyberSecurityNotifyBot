@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Domain logic of secure-notify: pipeline, scheduler, correlation, matching, and delivery, with
 //! the ports adapters implement (docs/architecture/overview.md).

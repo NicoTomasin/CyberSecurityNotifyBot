@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: MIT
 # Container image (docs/engineering/releases.md#artifacts): the static musl binary of the target
 # architecture, run as a non-root user with one data volume. The release workflow prepares the
 # build context: dist/<arch>/secure-notify for amd64, arm64, and arm (v7), and an empty dist/data.

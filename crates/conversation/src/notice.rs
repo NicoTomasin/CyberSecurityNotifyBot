@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Notifications as platform-neutral messages (docs/architecture/delivery.md#message-content,
 //! #inline-actions). Source content (titles, summaries, URLs) is passed through as published;

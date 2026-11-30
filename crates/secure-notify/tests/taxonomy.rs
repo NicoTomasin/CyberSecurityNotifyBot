@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Tagging with the repository's taxonomy (docs/architecture/taxonomy.md#tagging) and watches
 //! through the bot commands.

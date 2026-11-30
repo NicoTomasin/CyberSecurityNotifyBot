@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: MIT
 # Spanish translation of locales/en/main.ftl.
 
 language-name = Español
@@ -72,7 +72,7 @@ help-help =
     /help lista los comandos por tema. Tocá uno, o mandá `/help <comando>`, para leer cómo funciona.
     También podés mandar una palabra como `/help alertas`; se muestra el comando más parecido.
 help-about =
-    Muestra la versión que está corriendo, la licencia (AGPL-3.0-or-later) y dónde conseguir el código fuente de esta instancia.
+    Muestra la versión que está corriendo, la licencia (MIT) y dónde conseguir el código fuente de esta instancia.
 help-upload =
     Mandá un archivo en este chat para armar tu inventario: package-lock.json, npm-shrinkwrap.json, pnpm-lock.yaml, bun.lock o package.json.
     El archivo se lee una vez y nunca se guarda; solo se conservan nombres de paquetes y versiones.

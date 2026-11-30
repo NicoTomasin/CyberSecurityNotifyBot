@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Inventory entries: flat component and version pairs; an unknown version is stored as `''`.
 

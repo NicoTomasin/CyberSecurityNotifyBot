@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! The source runner with fakes at its ports (docs/architecture/plugins.md#sources,
 //! docs/architecture/deduplication.md#backfill).

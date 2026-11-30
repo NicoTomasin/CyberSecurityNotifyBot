@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Per-ecosystem version and range evaluation for secure-notify
 //! (docs/architecture/matching-and-rules.md#version-evaluation).

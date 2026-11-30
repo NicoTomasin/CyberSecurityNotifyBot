@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! The upload flow and `/inventory` through the conversation layer, with the real parsers on real
 //! fixtures (docs/architecture/inventory.md).

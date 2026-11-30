@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! `/report` and the initial scan report (docs/architecture/platforms.md#command-set,
 //! docs/architecture/inventory.md#upload-flow): a summary by severity first, then the stories

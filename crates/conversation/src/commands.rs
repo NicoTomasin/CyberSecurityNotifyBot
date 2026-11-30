@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! The command registry: every command is defined once, with its permission, availability, and
 //! localized help (docs/architecture/platforms.md#conversation-layer).

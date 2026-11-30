@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! The shared HTTP client against a local test server (docs/architecture/plugins.md#source-context,
 //! docs/architecture/security.md#threats-and-mitigations). The server listens on loopback, so

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! npm version evaluation against real OSV records (test vectors) and properties
 //! (docs/engineering/testing.md#test-layers: version ranges).

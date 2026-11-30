@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! SSRF protection: addresses the shared client never connects to
 //! (docs/architecture/security.md#threats-and-mitigations).

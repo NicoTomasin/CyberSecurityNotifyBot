@@ -54,8 +54,8 @@ as unset):
 | `TELEGRAM_BOT_TOKEN` | none | Telegram bot token (secret; `TELEGRAM_BOT_TOKEN_FILE` reads it from a file). |
 
 - At least one platform MUST be configured.
-- `SOURCE_URL` defaults to the canonical repository URL and MUST point to the operator's source if
-  they run a modified version (see [../product/licensing.md](../product/licensing.md)).
+- `SOURCE_URL` defaults to the canonical repository URL and SHOULD point to the operator's source
+  if they run a modified version (see [../product/licensing.md](../product/licensing.md)).
 - Settings for content updates are in [../architecture/content-registry.md](../architecture/content-registry.md);
   registration settings in [../architecture/subscribers.md](../architecture/subscribers.md).
 - Sources and plugins that require a missing secret are disabled and listed in `/status`.

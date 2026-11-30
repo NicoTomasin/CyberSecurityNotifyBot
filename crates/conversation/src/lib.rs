@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Commands, permissions, the platform-neutral message model, and i18n for secure-notify
 //! (docs/architecture/platforms.md#conversation-layer).

@@ -4,7 +4,7 @@
 [![Latest release](https://img.shields.io/github/v/release/NicoTomasin/CyberSecurityNotifyBot?sort=semver)](https://github.com/NicoTomasin/CyberSecurityNotifyBot/releases/latest)
 [![Container image](https://img.shields.io/badge/image-ghcr.io-blue?logo=docker&logoColor=white)](https://github.com/NicoTomasin/CyberSecurityNotifyBot/pkgs/container/cybersecuritynotifybot)
 [![Telegram](https://img.shields.io/badge/platform-Telegram-26A5E4?logo=telegram&logoColor=white)](#quick-start-with-docker-compose)
-[![License: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 An open-source, self-hosted notification bot that tells developers, sysadmins, and security teams
 early and without noise about vulnerabilities, exploits, and malicious packages that affect what
@@ -184,7 +184,9 @@ Please report vulnerabilities privately as described in [SECURITY.md](SECURITY.m
 
 ## License
 
-secure-notify is licensed under the [GNU Affero General Public License v3.0 or later](LICENSE),
-with an attribution requirement and a plugin interface exception described in [NOTICE](NOTICE).
-Plugin SDKs, interface definitions, and schemas are licensed MIT OR Apache-2.0, so plugins can use
-any license. Details: [docs/product/licensing.md](docs/product/licensing.md).
+secure-notify is licensed under the [MIT License](LICENSE): free for any use, including commercial
+use, modification, and redistribution. Details: [docs/product/licensing.md](docs/product/licensing.md).
+
+The license allows private forks, but the project asks for the opposite: bring your sources,
+parsers, platforms, and fixes upstream as modules and pull requests, so one complete bot stays free
+for everyone. See [docs/community/contributing.md](docs/community/contributing.md#upstream-first).
