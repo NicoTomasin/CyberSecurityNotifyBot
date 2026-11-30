@@ -150,7 +150,7 @@ and columns; entities not used by the MVP get their tables with the feature that
 | `mutes` | subscriber_id, scope (`story`/`entity`/`component`/`component-version`), value, until? | |
 | `delivery_prefs` | subscriber_id, per-severity mode and routing, quiet hours, update-notice triggers | See [delivery.md](delivery.md). |
 | `notification_queue` | subscriber_id, story_id, kind (`new`/`update`), due_at, status | |
-| `deliveries` | subscriber_id, story_id, kind, snapshot, sent_at | The delivery ledger. |
+| `deliveries` | subscriber_id, story_id, kind, snapshot, sent_at, reason | The delivery ledger. `reason` is the JSON relevance and matched entries the subscriber saw, for `/history`; it is empty for rows written before it was recorded. |
 | `delivery_attempts` | delivery or queue item, endpoint_id, attempt, status, error, at | Per-endpoint retries. |
 | `web_sessions` | id, subscriber_id, created_at, last_seen_at, expires_at | See [web-panel.md](web-panel.md). |
 | `content_state` | registry, installed_version, previous_version, applied_at | See [content-registry.md](content-registry.md). |

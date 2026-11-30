@@ -9,6 +9,7 @@ Tap a command below to learn how to use it, or send /help <command>.
 • /inventory — The packages checked for you: browse, find, add, remove
 🔔 Alerts
 • /report — What affects you right now, and how to fix it
+• /history — Alerts you received, and your last initial scan
 • /rules — Choose which alerts reach you (minimum severity)
 • /mutes — Alerts you silenced, and how to undo them
 👀 Technologies
@@ -25,8 +26,9 @@ Tap a command below to learn how to use it, or send /help <command>.
 • /subscribers — Who uses this instance (admins)
 • /remove — Remove a person and their data (admins)
 (ℹ️ upload)  (ℹ️ inventory)  (ℹ️ report)
-(ℹ️ rules)  (ℹ️ mutes)  (ℹ️ watch)
-(ℹ️ unwatch)  (ℹ️ watching)  (ℹ️ help)
-(ℹ️ about)  (ℹ️ language)  (ℹ️ invite)
-(ℹ️ status)  (ℹ️ subscribers)  (ℹ️ remove)
+(ℹ️ history)  (ℹ️ rules)  (ℹ️ mutes)
+(ℹ️ watch)  (ℹ️ unwatch)  (ℹ️ watching)
+(ℹ️ help)  (ℹ️ about)  (ℹ️ language)
+(ℹ️ invite)  (ℹ️ status)  (ℹ️ subscribers)
+(ℹ️ remove)
 [🏠 Menu] /start

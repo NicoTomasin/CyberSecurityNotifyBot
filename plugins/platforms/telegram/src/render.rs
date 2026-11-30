@@ -34,6 +34,8 @@ pub struct Rendered {
     pub buttons: Vec<Vec<Button>>,
     /// Placeholder of the reply field opened for a typed answer (`ForceReply`).
     pub prompt: Option<String>,
+    /// Documents sent after the text, as `(name, bytes)`.
+    pub files: Vec<(String, Vec<u8>)>,
 }
 
 /// Escapes text for Telegram HTML.
@@ -186,5 +188,10 @@ pub fn render(message: &Message) -> Rendered {
         parts,
         buttons,
         prompt: message.prompt.clone(),
+        files: message
+            .files
+            .iter()
+            .map(|f| (f.name.clone(), f.bytes.clone()))
+            .collect(),
     }
 }

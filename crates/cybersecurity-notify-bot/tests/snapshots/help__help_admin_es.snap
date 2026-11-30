@@ -9,6 +9,7 @@ Tocá un comando de abajo para ver cómo se usa, o mandá /help <comando>.
 • /inventory — Los paquetes que se revisan por vos: ver, buscar, agregar, quitar
 🔔 Alertas
 • /report — Qué te afecta ahora mismo y cómo arreglarlo
+• /history — Las alertas que recibiste y tu último escaneo inicial
 • /rules — Elegir qué alertas te llegan (severidad mínima)
 • /mutes — Las alertas que silenciaste, y cómo deshacerlo
 👀 Tecnologías
@@ -25,8 +26,9 @@ Tocá un comando de abajo para ver cómo se usa, o mandá /help <comando>.
 • /subscribers — Quiénes usan esta instancia (admins)
 • /remove — Eliminar a una persona y sus datos (admins)
 (ℹ️ upload)  (ℹ️ inventory)  (ℹ️ report)
-(ℹ️ rules)  (ℹ️ mutes)  (ℹ️ watch)
-(ℹ️ unwatch)  (ℹ️ watching)  (ℹ️ help)
-(ℹ️ about)  (ℹ️ language)  (ℹ️ invite)
-(ℹ️ status)  (ℹ️ subscribers)  (ℹ️ remove)
+(ℹ️ history)  (ℹ️ rules)  (ℹ️ mutes)
+(ℹ️ watch)  (ℹ️ unwatch)  (ℹ️ watching)
+(ℹ️ help)  (ℹ️ about)  (ℹ️ language)
+(ℹ️ invite)  (ℹ️ status)  (ℹ️ subscribers)
+(ℹ️ remove)
 [🏠 Menú] /start

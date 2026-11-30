@@ -23,8 +23,8 @@ use teloxide_core::payloads::setters::*;
 use teloxide_core::requests::Requester;
 use teloxide_core::types::{
     AllowedUpdate, BotCommand, BotCommandScope, CallbackQuery, ChatId, ChatMemberKind,
-    ChatMemberUpdated, ForceReply, InlineKeyboardButton, InlineKeyboardMarkup, LinkPreviewOptions,
-    MessageId, ParseMode, Recipient, Update, UpdateKind,
+    ChatMemberUpdated, ForceReply, InlineKeyboardButton, InlineKeyboardMarkup, InputFile,
+    LinkPreviewOptions, MessageId, ParseMode, Recipient, Update, UpdateKind,
 };
 use teloxide_core::{Bot, net};
 
@@ -122,6 +122,13 @@ impl Telegram {
             }
             request.await.map_err(|e| self.send_error(&e))?;
         }
+        for (name, bytes) in &rendered.files {
+            let file = InputFile::memory(bytes.clone()).file_name(name.clone());
+            self.bot
+                .send_document(ChatId(chat), file)
+                .await
+                .map_err(|e| self.send_error(&e))?;
+        }
         Ok(())
     }
 
@@ -129,8 +136,13 @@ impl Telegram {
     /// navigate or toggle. Returns `false` when the message cannot be edited, so the caller sends
     /// a new one instead.
     async fn edit_rendered(&self, chat: i64, message: MessageId, rendered: &Rendered) -> bool {
-        // A prompt needs a new message: edits cannot open the reply field.
-        let ([part], None) = (rendered.parts.as_slice(), &rendered.prompt) else {
+        // A prompt or a file needs a new message: edits can neither open the reply field nor
+        // attach documents.
+        let ([part], None, true) = (
+            rendered.parts.as_slice(),
+            &rendered.prompt,
+            rendered.files.is_empty(),
+        ) else {
             return false;
         };
         let request = self

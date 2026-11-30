@@ -261,3 +261,51 @@ async fn source_state_is_replaced_as_a_whole() {
     assert_eq!(db.source_state("osv").await.unwrap(), state);
     assert!(db.source_state("other").await.unwrap().is_empty());
 }
+
+#[test]
+fn a_database_of_the_previous_release_upgrades_and_keeps_its_ledger() {
+    // docs/engineering/migrations.md#testing-migrations: a database in the schema of the latest
+    // release (version 2), with synthetic data, migrated to the current schema.
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("cybersecurity-notify-bot.db");
+    {
+        let conn = Connection::open(&path).unwrap();
+        for migration in MIGRATIONS.iter().filter(|m| m.version <= 2) {
+            conn.execute_batch(migration.sql).unwrap();
+            conn.pragma_update(None, "user_version", migration.version)
+                .unwrap();
+        }
+        conn.execute_batch(
+            "INSERT INTO subscribers (id, kind, role, created_at) VALUES (1, 'person', 'admin', 'x');
+             INSERT INTO stories (id, kind, title, title_priority, severity_level, first_seen_at, updated_at, backfill)
+               VALUES (1, 'vulnerability', 'Old story', 2, 'high', 'x', 'x', 0);
+             INSERT INTO deliveries (subscriber_id, story_id, kind, snapshot, sent_at)
+               VALUES (1, 1, 'scan', '{}', '2026-11-27T12:00:00Z');",
+        )
+        .unwrap();
+    }
+    let db = open(dir.path());
+    db.close();
+    let conn = Connection::open(&path).unwrap();
+    let version: u32 = conn
+        .query_row("PRAGMA user_version", [], |r| r.get(0))
+        .unwrap();
+    assert_eq!(version, MIGRATIONS.last().unwrap().version);
+    let (kind, reason): (String, Option<String>) = conn
+        .query_row("SELECT kind, reason FROM deliveries", [], |r| {
+            Ok((r.get(0)?, r.get(1)?))
+        })
+        .unwrap();
+    assert_eq!(kind, "scan");
+    assert_eq!(
+        reason, None,
+        "rows from before the migration have no reason"
+    );
+    // The automatic backup was written before migrating.
+    assert_eq!(
+        std::fs::read_dir(dir.path().join("backups"))
+            .unwrap()
+            .count(),
+        1
+    );
+}

@@ -134,6 +134,13 @@ pub const COMMANDS: &[CommandSpec] = &[
         description: "command-report",
     },
     CommandSpec {
+        name: "history",
+        permission: Permission::Subscriber,
+        availability: Availability::Private,
+        group: Group::Alerts,
+        description: "command-history",
+    },
+    CommandSpec {
         name: "watch",
         permission: Permission::Subscriber,
         availability: Availability::Private,

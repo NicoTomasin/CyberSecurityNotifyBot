@@ -69,6 +69,8 @@ Each plugin declares capabilities the core uses to adapt messages:
   command in one word gets the same suggestion; any other plain text gets a short hint and the main
   menu. Unregistered chats still get no reply (see
   [subscribers.md](subscribers.md#joining-an-instance)).
+- A message MAY carry files, sent after its text (Telegram: documents). Platforms that cannot send
+  files say so in the text instead.
 - A message MAY ask for a typed answer: a prompt with a placeholder, shown by platforms that can
   open the reply field (Telegram: `ForceReply`). The subscriber's next plain text within ten
   minutes is the answer; any command abandons the prompt. Prompts are shortcuts for commands with
@@ -121,7 +123,7 @@ documentation states those steps and costs.
 
 | Command | Who | Purpose |
 |---|---|---|
-| `/start [code]` | anyone | Pair (first admin), join with an invite, or join in open registration mode. From a subscriber, without a code: a summary (inventory entries, watched technologies, mutes, filter) and the main menu. |
+| `/start [code]` | anyone | Pair (first admin), join with an invite, or join in open registration mode. From a subscriber, without a code: a summary (inventory entries, watched technologies, mutes, filter, time of the last alert) and the main menu. |
 | `/help [command]` | subscriber | Without an argument: the commands the subscriber can run, grouped by topic, each with a one-line description, and a button per command that opens its detailed help (navigation, button only). With a command, or a word close to one (a typo or a localized alias), that command's detailed help: what it does and how to use it, with examples. |
 | `/about` | subscriber | Attribution, license, version, source link (see [../product/licensing.md](../product/licensing.md)). |
 | `/link`, `/unlink` | subscriber (manager in teams) | Link and unlink endpoints (see [subscribers.md](subscribers.md)). |
@@ -134,7 +136,8 @@ documentation states those steps and costs.
 | `/mutes` | subscriber | List, add (optionally time-limited), and remove mutes (see [delivery.md](delivery.md#inline-actions)). |
 | `/sources` | subscriber | List enabled sources; exclude one (creates an `ignore` rule). |
 | `/search <query>` | subscriber | Search stored stories by identifier, entity, or text. |
-| `/report` | subscriber | On-demand check of everything currently known to affect the subscriber: every story affecting the inventory and the newest stories of watched technologies that pass the rules and mutes, ignoring the delivery ledger and recording nothing. It shows counts by severity, how many relevant stories the filter, rules, and mutes hold back (`/report held` lists them in pages, each with the reason: below the filter, not covered by the rules, or muted), and whether each source's data is current, then the stories in pages; each story can be previewed as the notification that would be sent. It doubles as an end-to-end check that sources, matching, and rendering work. |
+| `/report` | subscriber | On-demand check of everything currently known to affect the subscriber: every story affecting the inventory and the newest stories of watched technologies that pass the rules and mutes, ignoring the delivery ledger and recording nothing. It shows counts by severity, how many relevant stories the filter, rules, and mutes hold back (`/report held` lists them in pages, each with the reason: below the filter, not covered by the rules, or muted), and whether each source's data is current, then the stories in pages; each story can be previewed as the notification that would be sent. It doubles as an end-to-end check that sources, matching, and rendering work. `/report file pdf` and `/report file md` send the whole report, not paged, as a file (see [delivery.md](delivery.md#localization-i18n)). |
+| `/history` | subscriber | What the subscriber received, newest first: notifications, update notices, and the stories of initial scan reports, with the date and why each was relevant; each one can be opened again as the notification. `/history scan` shows the last initial scan report again with the time it was sent. Unlike `/report`, it reads the delivery ledger. |
 | `/panel` | subscriber | Get a one-time login link for the web panel, when enabled (see [web-panel.md](web-panel.md)). |
 | `/timezone`, `/language` | subscriber | Set timezone and bot language. |
 | `/invite`, `/subscribers`, `/remove`, `/registration` | admin | Manage access (see [subscribers.md](subscribers.md)). On platforms with buttons, `/subscribers` offers a remove button for every other subscriber, which asks for confirmation before running `/remove`. |

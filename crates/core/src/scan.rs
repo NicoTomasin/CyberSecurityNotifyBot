@@ -116,7 +116,7 @@ pub trait ScanStore: Send + Sync {
         &self,
         subscriber: SubscriberId,
         entries: Vec<ParsedComponent>,
-        reported: Vec<(StoryId, Snapshot)>,
+        reported: Vec<(StoryId, Snapshot, Reason)>,
         now: Timestamp,
     ) -> impl Future<Output = Result<(), StoreError>> + Send;
 
@@ -369,7 +369,13 @@ impl<S: ScanStore + DeliveryStore + SourceStateStore> Scanner<S> {
             let report = report(&ready, hits);
             let reported = facts
                 .into_iter()
-                .filter(|(id, _)| report.stories.iter().any(|(s, _)| s.id == *id))
+                .filter_map(|(id, snapshot)| {
+                    report
+                        .stories
+                        .iter()
+                        .find(|(s, _)| s.id == id)
+                        .map(|(_, reason)| (id, snapshot, reason.clone()))
+                })
                 .collect();
             match self
                 .outbox

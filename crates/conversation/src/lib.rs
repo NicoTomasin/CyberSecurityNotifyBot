@@ -8,7 +8,9 @@
 
 pub mod commands;
 pub mod display;
+mod export;
 mod handler;
+mod history;
 pub mod i18n;
 pub mod message;
 mod notice;
@@ -62,6 +64,30 @@ mod tests {
                     "{} has no {} in locales/en",
                     spec.name,
                     spec.help_key()
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn report_file_texts_fit_the_standard_pdf_fonts() {
+        // delivery.md#localization-i18n: the PDF uses the standard fonts with WinAnsi, so every
+        // text it prints must encode there; a translation into another script fails here until
+        // a font is embedded.
+        let i18n = I18n::load().unwrap();
+        let printed = |key: &str| {
+            ["export-", "level-", "count-", "held-", "scan-entry"]
+                .iter()
+                .any(|prefix| key.starts_with(prefix))
+                || key == "details-cvss"
+                || key == "details-epss"
+        };
+        for language in i18n.languages() {
+            for key in i18n.keys(language).into_iter().filter(|k| printed(k)) {
+                let text = i18n.text(language, &key, None);
+                assert!(
+                    export::pdf::fits_win_ansi(&text),
+                    "locales/{language} {key} does not fit WinAnsi: {text}"
                 );
             }
         }

@@ -11,6 +11,7 @@ mod correlation;
 mod database;
 mod delivery;
 mod health;
+mod history;
 mod instance;
 mod inventory;
 mod matching;
