@@ -77,3 +77,25 @@ fn workspace_and_git_packages_are_skipped() {
     assert_eq!(parsed.components.len(), 1);
     assert_eq!(parsed.components[0].purl, "pkg:npm/ok");
 }
+
+#[test]
+fn lock_files_name_the_direct_dependencies_of_the_project() {
+    // Read by hand from the `workspaces` map of the fixture.
+    let path = format!("{}/fixtures/bun.lock", env!("CARGO_MANIFEST_DIR"));
+    let parsed = BunParser
+        .parse("bun.lock", &std::fs::read(path).unwrap())
+        .unwrap();
+    let mut direct = parsed.direct;
+    direct.sort();
+    assert_eq!(
+        direct,
+        [
+            "pkg:npm/%40clack/prompts",
+            "pkg:npm/%40types/bun",
+            "pkg:npm/%40types/node",
+            "pkg:npm/chalk",
+            "pkg:npm/gray-matter",
+            "pkg:npm/typescript",
+        ]
+    );
+}

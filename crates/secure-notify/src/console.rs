@@ -59,6 +59,8 @@ struct Session {
     invite_code: Option<String>,
     link_code: Option<String>,
     last_output: String,
+    /// Buttons of the last reply, as `(label, data)`, for `:press`.
+    last_buttons: Vec<(String, String)>,
     failed: bool,
 }
 
@@ -92,6 +94,7 @@ pub(crate) async fn run(
         invite_code: None,
         link_code: None,
         last_output: String::new(),
+        last_buttons: Vec::new(),
         failed: false,
     };
     if let Some(path) = script {
@@ -169,6 +172,18 @@ async fn step(
                 }
                 Err(e) => fail(session, raw, &format!("cannot read {path}: {e}")),
             },
+            ("press", label) if !label.is_empty() => {
+                let data = session
+                    .last_buttons
+                    .iter()
+                    .find(|(l, _)| l == label)
+                    .or_else(|| session.last_buttons.iter().find(|(l, _)| l.contains(label)))
+                    .map(|(_, data)| data.clone());
+                match data {
+                    Some(data) => send(conversation, session, data, None).await,
+                    None => fail(session, raw, "no button with that label in the last reply"),
+                }
+            }
             ("ingest", path) if !path.is_empty() => match ingest(pipeline, path).await {
                 Ok(counts) => print(&format!(
                     "   ingested: {} new, {} changed, {} unchanged",
@@ -217,6 +232,10 @@ async fn send(
             Some((CodeKind::Link, code)) => session.link_code = Some(code),
             Some((CodeKind::Pairing, _)) | None => {}
         }
+        session.last_buttons = reply
+            .all_actions()
+            .map(|a| (a.label.clone(), a.data.clone()))
+            .collect();
         let text = render_plain(&reply);
         for (i, out) in text.lines().enumerate() {
             let prefix = if i == 0 { "<" } else { " " };

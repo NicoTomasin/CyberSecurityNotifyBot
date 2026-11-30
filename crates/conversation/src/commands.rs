@@ -67,6 +67,12 @@ pub const COMMANDS: &[CommandSpec] = &[
         description: "command-inventory",
     },
     CommandSpec {
+        name: "report",
+        permission: Permission::Subscriber,
+        availability: Availability::Private,
+        description: "command-report",
+    },
+    CommandSpec {
         name: "watch",
         permission: Permission::Subscriber,
         availability: Availability::Private,

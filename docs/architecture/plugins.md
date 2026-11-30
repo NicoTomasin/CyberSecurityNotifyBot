@@ -90,7 +90,9 @@ waits one interval, doubled for each consecutive failure, up to one day.
 - Parsers receive file bytes and the filename only. They MUST NOT execute file content, perform
   network calls, access the filesystem, or keep state.
 - Parsers MUST use safe parsing and respect size and complexity limits enforced by the core.
-- Output is limited to components (purl or CPE, optional version) and technologies. Parsers MUST
+- Output is limited to components (purl or CPE, optional version), technologies, and the names of
+  the project's direct dependencies when the file declares them (see [inventory.md: Upload
+  flow](inventory.md#upload-flow)). Parsers MUST
   NOT emit project names, file paths, or other identifying metadata (see "Privacy" in
   [inventory.md](inventory.md)).
 - Manifests with version ranges (`^1.2.0`) produce components without an exact version; lock

@@ -132,6 +132,48 @@ impl ScanStore for Database {
             .await?)
     }
 
+    async fn watch_input(
+        &self,
+        subscriber: SubscriberId,
+        limit: usize,
+        now: jiff::Timestamp,
+    ) -> Result<Vec<ScanHit>, StoreError> {
+        let now = to_text(now);
+        let limit = i64::try_from(limit).unwrap_or(i64::MAX);
+        Ok(self
+            .read(move |conn| {
+                let mut stmt = conn.prepare(
+                    "SELECT DISTINCT e.story_id FROM story_entities e \
+                     JOIN watches w ON w.entity_id = e.entity_id \
+                     WHERE w.subscriber_id = ?1 ORDER BY e.story_id DESC LIMIT ?2",
+                )?;
+                let stories: Vec<i64> = stmt
+                    .query_map(params![subscriber.0, limit], |r| r.get(0))?
+                    .collect::<Result<_, _>>()?;
+                let mut hits = Vec::new();
+                for story in stories {
+                    let (Some(view), Some(facts)) =
+                        (story_view(conn, story)?, story_facts(conn, story)?)
+                    else {
+                        continue;
+                    };
+                    let Some(candidate) = candidates(conn, story, &facts, &now)?
+                        .into_iter()
+                        .find(|c| c.subscriber == subscriber)
+                    else {
+                        continue;
+                    };
+                    hits.push(ScanHit {
+                        view,
+                        facts,
+                        candidate,
+                    });
+                }
+                Ok(hits)
+            })
+            .await?)
+    }
+
     async fn scan_recipient(
         &self,
         subscriber: SubscriberId,

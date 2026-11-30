@@ -31,7 +31,7 @@ async fn uploads_merge_as_a_union_and_refresh_known_entries() {
         .await
         .unwrap();
     assert!(
-        first.starts_with("Inventory updated from npm-shrinkwrap.json: 8 new, 0 already known."),
+        first.starts_with("✅ Inventory updated: 8 new, 0 already known."),
         "{first}"
     );
     // The bun.lock shares typescript 5.9.3 with the first file and adds 22 other pairs.
@@ -40,16 +40,13 @@ async fn uploads_merge_as_a_union_and_refresh_known_entries() {
         .await
         .unwrap();
     assert!(
-        second.starts_with("Inventory updated from bun.lock: 22 new, 1 already known."),
+        second.starts_with("✅ Inventory updated: 22 new, 1 already known."),
         "{second}"
     );
     let listed = instance.send("alice", "/inventory").await.unwrap();
-    assert!(listed.starts_with("30 entries:"), "{listed}");
-    assert!(
-        listed.contains("• pkg:npm/clipanion 4.0.0-rc.4"),
-        "{listed}"
-    );
-    assert!(listed.contains("• pkg:npm/chalk 5.6.2"), "{listed}");
+    assert!(listed.starts_with("📦 Inventory · 30 entries"), "{listed}");
+    assert!(listed.contains("• clipanion 4.0.0-rc.4"), "{listed}");
+    assert!(listed.contains("(▶)"), "a second page: {listed}");
 }
 
 #[tokio::test]
@@ -64,7 +61,7 @@ async fn uploads_add_derived_watches() {
         .await
         .unwrap();
     assert!(
-        reply.ends_with("Technologies detected, now watched: JavaScript, npm."),
+        reply.contains("Technologies detected, now watched: JavaScript, npm.\n"),
         "{reply}"
     );
     // typescript in a lock file maps to tech:typescript through the taxonomy.
@@ -77,15 +74,139 @@ async fn uploads_add_derived_watches() {
         .await
         .unwrap();
     assert!(
-        reply.ends_with("now watched: JavaScript, npm, TypeScript."),
+        reply.contains("now watched: JavaScript, npm, TypeScript.\n"),
         "{reply}"
     );
+    let watching = instance.send("alice", "/watching").await.unwrap();
+    assert!(
+        watching.starts_with(
+            "👀 You watch 3 things:\n\
+             • JavaScript · from your uploads\n\
+             • npm · from your uploads\n\
+             • TypeScript · from your uploads\n"
+        ),
+        "{watching}"
+    );
+    // Each watched entity has a stop button.
+    assert!(watching.contains("[✕ npm] /unwatch tech:npm"), "{watching}");
+}
+
+#[tokio::test]
+async fn lock_files_ask_whether_to_add_every_package_or_direct_ones() {
+    // inventory.md#upload-flow: nothing is merged until the subscriber chooses.
+    let instance = Instance::with_admin().await;
+    let ask = instance
+        .upload_raw(
+            "alice",
+            "npm-shrinkwrap.json",
+            fixture("npm", "npm-shrinkwrap-v3.json"),
+        )
+        .await
+        .unwrap();
+    assert!(ask.starts_with("📦 8 packages found\n4 of them"), "{ask}");
+    assert!(
+        ask.contains("[✓ All 8 (recommended)] /upload all  [Direct only (4)] /upload direct"),
+        "{ask}"
+    );
+    assert!(
+        instance
+            .send("alice", "/inventory")
+            .await
+            .unwrap()
+            .starts_with("Your inventory is empty"),
+        "nothing is merged before the choice"
+    );
+    let done = instance.send("alice", "/upload direct").await.unwrap();
+    assert!(
+        done.starts_with("✅ Inventory updated: 4 new, 0 already known."),
+        "{done}"
+    );
+    // The choice is consumed: a second answer finds nothing waiting.
+    assert!(
+        instance
+            .send("alice", "/upload all")
+            .await
+            .unwrap()
+            .starts_with("That upload is no longer waiting"),
+    );
+    // Cancelling adds nothing.
+    instance
+        .upload_raw("alice", "bun.lock", fixture("bun", "bun.lock"))
+        .await
+        .unwrap();
     assert_eq!(
-        instance.send("alice", "/watching").await.unwrap(),
-        "You watch:\n\
-         • JavaScript (tech:javascript) · from your uploads\n\
-         • npm (tech:npm) · from your uploads\n\
-         • TypeScript (tech:typescript) · from your uploads"
+        instance.send("alice", "/upload cancel").await.unwrap(),
+        "Upload cancelled; nothing was added."
+    );
+    let listed = instance.send("alice", "/inventory").await.unwrap();
+    assert!(listed.starts_with("📦 Inventory · 4 entries"), "{listed}");
+}
+
+#[tokio::test]
+async fn a_pending_upload_expires() {
+    let instance = Instance::with_admin().await;
+    instance
+        .upload_raw(
+            "alice",
+            "npm-shrinkwrap.json",
+            fixture("npm", "npm-shrinkwrap-v3.json"),
+        )
+        .await
+        .unwrap();
+    instance.advance(jiff::SignedDuration::from_mins(31));
+    assert!(
+        instance
+            .send("alice", "/upload all")
+            .await
+            .unwrap()
+            .starts_with("That upload is no longer waiting"),
+    );
+}
+
+#[tokio::test]
+async fn inventory_entries_are_removed_with_buttons() {
+    let instance = Instance::with_admin().await;
+    for (component, version) in [
+        ("pkg:npm/lodash", "4.17.20"),
+        ("pkg:npm/%40babel/core", "7.0.0"),
+    ] {
+        instance
+            .send("alice", &format!("/inventory add {component} {version}"))
+            .await
+            .unwrap();
+    }
+    let lodash = secure_notify_conversation::display::entry_key("pkg:npm/lodash", Some("4.17.20"));
+    let edit = instance.send("alice", "inv:edit:1").await.unwrap();
+    assert!(edit.contains("(✕ @babel/core 7.0.0)"), "{edit}");
+    assert!(edit.contains("(✕ lodash 4.17.20)"), "{edit}");
+    let after = instance
+        .send("alice", &format!("inv:rm:{lodash}:1"))
+        .await
+        .unwrap();
+    assert!(
+        after.starts_with("Removed lodash 4.17.20.\n📦 Inventory · one entry"),
+        "{after}"
+    );
+    // Pressing a stale button again removes nothing else.
+    assert!(
+        instance
+            .send("alice", &format!("inv:rm:{lodash}:1"))
+            .await
+            .unwrap()
+            .starts_with("That entry was already removed."),
+    );
+    let found = instance
+        .send("alice", "/inventory find BABEL")
+        .await
+        .unwrap();
+    assert!(
+        found.starts_with("One entry matches “BABEL”. Tap it to remove it:\n• @babel/core 7.0.0"),
+        "{found}"
+    );
+    let confirm = instance.send("alice", "inv:clear").await.unwrap();
+    assert!(
+        confirm.contains("[🗑 Yes, clear everything] /inventory clear"),
+        "{confirm}"
     );
 }
 
@@ -199,11 +320,8 @@ async fn manual_entries_and_removal() {
         "Removed one entry."
     );
     let listed = instance.send("alice", "/inventory").await.unwrap();
-    assert!(
-        listed.contains("• pkg:npm/%40babel/core (no version)"),
-        "{listed}"
-    );
-    assert!(listed.contains("• pkg:npm/lodash 4.17.21"), "{listed}");
+    assert!(listed.contains("• @babel/core (no version)"), "{listed}");
+    assert!(listed.contains("• lodash 4.17.21"), "{listed}");
     assert!(!listed.contains("4.17.20"), "{listed}");
     assert_eq!(
         instance.send("alice", "/inventory clear").await.unwrap(),

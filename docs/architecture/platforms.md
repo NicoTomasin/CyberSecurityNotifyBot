@@ -52,8 +52,18 @@ Each plugin declares capabilities the core uses to adapt messages:
   manager, admin), availability (private, group), and localized help texts.
 - Platform plugins render commands natively: Telegram bot commands, Discord and Slack slash
   commands, Matrix and Mattermost text commands with a prefix (e.g. `!sn watch php`).
-- Messages are built in a platform-neutral model (header, severity badge, fields, lists, links,
-  actions). Each plugin renders the model for its platform.
+- Messages are built in a platform-neutral model (header, severity badge, fields, lists, lines
+  mixing text and links, and actions in rows). Each plugin renders the model for its platform.
+- An action has a command equivalent, or is a button only (pages, confirmations, **Details**). On
+  platforms without buttons, actions are listed as their commands and button-only actions are
+  omitted, so every flow stays reachable by typing commands.
+- A reply to a button can be marked as replacing: platforms that can edit messages update the
+  message that carried the button (pages, toggles, confirmations) instead of sending a new one.
+  Replies to buttons on notifications never replace the notification.
+- Long lists are paged and show a summary first (counts by severity, most severe items), never
+  a truncated list. Nothing that grows with the content or with the subscriber's data (the
+  catalog, watches, inventory, mutes, stories) is sent whole in one message or keyboard: it is
+  paged or searched.
 - All content from sources (titles, summaries, URLs) MUST be escaped for the target format, and only
   `http`/`https` links are rendered (see [security.md](security.md)).
 
@@ -82,7 +92,7 @@ documentation states those steps and costs.
 
 | Platform | Mode | Connection | Notes |
 |---|---|---|---|
-| Telegram | interactive | Bot API long polling | Private chats and groups; 4096-character messages; uploads via the Bot API; privacy mode in groups requires uploads as replies to a bot prompt. Callback data is limited to 64 bytes: an inline action whose data does not fit is shown as its command instead of a button. |
+| Telegram | interactive | Bot API long polling | Private chats and groups; 4096-character messages; uploads via the Bot API; privacy mode in groups requires uploads as replies to a bot prompt. Callback data is limited to 64 bytes: an inline action whose data does not fit is shown as its command instead of a button. Replies to navigation and toggle buttons edit the message that carried the button (`editMessageText`). Link previews are disabled. Admins get the admin commands in their chat's command menu (`setMyCommands` with a chat scope); everyone else sees the subscriber commands. |
 | Email | delivery-only | SMTP (outbound) | Notifications, digests, and identity verification codes; multipart HTML and plain text. |
 | Webhook | delivery-only | Outbound HTTP POST | JSON payload with the message model and story data, signed with HMAC-SHA256; for custom integrations. |
 | Slack | interactive | Socket Mode WebSocket | Channels and DMs; slash commands and Block Kit; each operator creates their own Slack app. |
@@ -103,16 +113,16 @@ documentation states those steps and costs.
 | `/help` | subscriber | List commands. |
 | `/about` | subscriber | Attribution, license, version, source link (see [../product/licensing.md](../product/licensing.md)). |
 | `/link`, `/unlink` | subscriber (manager in teams) | Link and unlink endpoints (see [subscribers.md](subscribers.md)). |
-| `/watch`, `/unwatch`, `/watching` | subscriber | Manage watched entities (see [taxonomy.md](taxonomy.md)). |
-| `/upload` | subscriber | Prompt for a file (required in groups on some platforms). |
-| `/inventory` | subscriber | List, add, remove, or clear inventory entries (see [inventory.md](inventory.md)). |
+| `/watch`, `/unwatch`, `/watching` | subscriber | Manage watched entities (see [taxonomy.md](taxonomy.md)). `/watching` lists what is watched, in pages, each with a stop button; `/watch` without a name browses the catalog entries not watched yet, in pages; a name that is not in the catalog gets a few similar names as suggestions. |
+| `/upload` | subscriber | Prompt for a file (required in groups on some platforms); `/upload all`, `/upload direct`, and `/upload cancel` answer what to add from a parsed file (see [inventory.md](inventory.md#upload-flow)). |
+| `/inventory` | subscriber | List (paged), find, add, remove, or clear inventory entries (see [inventory.md](inventory.md#entries-and-maintenance)). |
 | `/identities` | subscriber | Manage watched identities (see [exposure-monitoring.md](exposure-monitoring.md)). |
-| `/rules` | subscriber | View, edit, and reset rules; set the minimum severity (see [matching-and-rules.md](matching-and-rules.md)). |
+| `/rules` | subscriber | View rules in words, reset them, and set the minimum severity, as buttons where available (see [matching-and-rules.md](matching-and-rules.md)). |
 | `/delivery` | subscriber | View and edit delivery modes and routing (see [delivery.md](delivery.md)). |
 | `/mutes` | subscriber | List, add (optionally time-limited), and remove mutes (see [delivery.md](delivery.md#inline-actions)). |
 | `/sources` | subscriber | List enabled sources; exclude one (creates an `ignore` rule). |
 | `/search <query>` | subscriber | Search stored stories by identifier, entity, or text. |
-| `/report` | subscriber | One-off report of everything currently known to affect the subscriber's inventory and watches. |
+| `/report` | subscriber | On-demand check of everything currently known to affect the subscriber: every story affecting the inventory and the newest stories of watched technologies that pass the rules and mutes, ignoring the delivery ledger and recording nothing. It shows counts by severity, how many relevant stories the rules and mutes hold back, and whether each source's data is current, then the stories in pages; each story can be previewed as the notification that would be sent. It doubles as an end-to-end check that sources, matching, and rendering work. |
 | `/panel` | subscriber | Get a one-time login link for the web panel, when enabled (see [web-panel.md](web-panel.md)). |
 | `/timezone`, `/language` | subscriber | Set timezone and bot language. |
 | `/invite`, `/subscribers`, `/remove`, `/registration` | admin | Manage access (see [subscribers.md](subscribers.md)). |

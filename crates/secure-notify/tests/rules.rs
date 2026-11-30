@@ -14,42 +14,48 @@ async fn rules_show_the_defaults_and_set_the_minimum_severity() {
     let instance = Instance::with_admin().await;
     let rules = instance.send("alice", "/rules").await.unwrap();
     assert!(
-        rules.starts_with("Your rules (the defaults), in order"),
+        rules.starts_with("⚙️ Your rules (the defaults), in order"),
         "{rules}"
     );
-    // The documented table: eight rows, the first notifies exploited stories at any severity.
+    // The documented table in words, without internal terms.
     assert!(
-        rules.contains("• 1. Notify when exploited = true."),
-        "{rules}"
-    );
-    assert!(
-        rules.contains(
-            "• 3. Notify when relevance = exact-version, if the severity is medium or higher."
-        ),
+        rules.contains("• Notify when it is known to be exploited.\n"),
         "{rules}"
     );
     assert!(
         rules.contains(
-            "• 8. Notify when relevance = technology, if the severity is high or higher."
+            "• Notify when a version in your inventory is affected, if medium or higher."
         ),
         "{rules}"
     );
+    assert!(
+        rules.contains("and it is reported as breach or attack, if medium or higher."),
+        "{rules}"
+    );
+    assert!(
+        rules.contains("• Notify when it concerns a technology you watch, if high or higher."),
+        "{rules}"
+    );
+    assert!(!rules.contains("relevance ="), "{rules}");
     assert!(rules.contains("No minimum severity is set."));
-
-    assert_eq!(
-        instance
-            .send("alice", "/rules severity HIGH")
-            .await
-            .unwrap(),
-        "Minimum severity set to high. Exploited stories are still notified."
-    );
+    // The minimum severity as buttons.
     assert!(
-        instance
-            .send("alice", "/rules")
-            .await
-            .unwrap()
-            .contains("Minimum severity: high.")
+        rules.contains("[🔴 critical] /rules severity critical  [🟠 high] /rules severity high"),
+        "{rules}"
     );
+
+    let set = instance
+        .send("alice", "/rules severity HIGH")
+        .await
+        .unwrap();
+    assert!(
+        set.starts_with(
+            "Minimum severity set to high. Exploited vulnerabilities are still notified.\n⚙️"
+        ),
+        "{set}"
+    );
+    assert!(set.contains("[✓ 🟠 high] /rules severity high"), "{set}");
+    assert!(set.contains("Minimum severity: high."), "{set}");
     // `unknown` is a stored level, not a threshold.
     assert!(
         instance
@@ -58,9 +64,12 @@ async fn rules_show_the_defaults_and_set_the_minimum_severity() {
             .unwrap()
             .contains("is not a level")
     );
-    assert_eq!(
-        instance.send("alice", "/rules severity off").await.unwrap(),
-        "Minimum severity removed."
+    assert!(
+        instance
+            .send("alice", "/rules severity off")
+            .await
+            .unwrap()
+            .starts_with("Minimum severity removed.")
     );
     assert!(
         instance
@@ -69,15 +78,18 @@ async fn rules_show_the_defaults_and_set_the_minimum_severity() {
             .unwrap()
             .contains("No minimum severity is set.")
     );
-    assert_eq!(
-        instance.send("alice", "/rules reset").await.unwrap(),
-        "Your rules were reset to the defaults."
+    assert!(
+        instance
+            .send("alice", "/rules reset")
+            .await
+            .unwrap()
+            .starts_with("Your rules were reset to the defaults.")
     );
     assert!(
         instance
             .send("alice", "/rules frobnicate")
             .await
             .unwrap()
-            .starts_with("Use /rules severity")
+            .starts_with("Choose a minimum severity below")
     );
 }

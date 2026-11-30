@@ -70,14 +70,19 @@ async fn private_chats_are_served_through_long_polling() {
             "file_id": "F1", "file_unique_id": "U1",
             "file_name": "npm-shrinkwrap.json", "file_size": common::shrinkwrap().len()
         }})),
-        message(3, json!({"document": {
+        // The choice, pressed on the message that asked for it.
+        {"update_id": 3, "callback_query": {
+            "id": "cb0", "from": alice(), "chat_instance": "c1", "data": "/upload all",
+            "message": {"message_id": 100, "date": 1_764_201_600, "chat": chat(), "text": "ok"}
+        }},
+        message(4, json!({"document": {
             "file_id": "F2", "file_unique_id": "U2",
             "file_name": "package-lock.json", "file_size": 30_000_000
         }})),
-        {"update_id": 4, "callback_query": {
+        {"update_id": 5, "callback_query": {
             "id": "cb1", "from": alice(), "chat_instance": "c1", "data": "/mutes"
         }},
-        {"update_id": 5, "my_chat_member": {
+        {"update_id": 6, "my_chat_member": {
             "chat": chat(), "from": alice(), "date": 1_764_201_700,
             "old_chat_member": {"user": {"id": 7, "is_bot": true, "first_name": "Bot"}, "status": "member"},
             "new_chat_member": {"user": {"id": 7, "is_bot": true, "first_name": "Bot"}, "status": "kicked", "until_date": 0}
@@ -121,6 +126,18 @@ async fn private_chats_are_served_through_long_polling() {
         .respond_with(ok(&json!(true)))
         .mount(&server)
         .await;
+    Mock::given(method("POST"))
+        .and(path(format!("/bot{TOKEN}/EditMessageText")))
+        .respond_with(ok(&json!({
+            "message_id": 100, "date": 1_764_201_600, "chat": chat(), "text": "ok"
+        })))
+        .mount(&server)
+        .await;
+    Mock::given(method("POST"))
+        .and(path(format!("/bot{TOKEN}/SetMyCommands")))
+        .respond_with(ok(&json!(true)))
+        .mount(&server)
+        .await;
 
     let database = instance.database.clone();
     let conversation = Arc::new(instance.conversation);
@@ -160,12 +177,45 @@ async fn private_chats_are_served_through_long_polling() {
     assert_eq!(texts.len(), 4, "{texts:?} {paths:?}");
     // Pairing, in the language Telegram reports for the user.
     assert!(texts[0].starts_with("Ahora sos"), "{}", texts[0]);
-    // The upload, downloaded through getFile.
+    // The upload, downloaded through getFile, asks what to add with buttons.
     assert!(
-        texts[1].starts_with("Inventario actualizado con npm-shrinkwrap.json: 8 nuevos"),
+        texts[1].starts_with("<b>📦 Encontré 8 paquetes</b>"),
         "{}",
         texts[1]
     );
+    let requests = server.received_requests().await.unwrap();
+    let ask: Value = requests
+        .iter()
+        .filter(|r| r.url.path().ends_with("/SendMessage"))
+        .map(|r| serde_json::from_slice(&r.body).unwrap())
+        .nth(1)
+        .unwrap();
+    assert_eq!(
+        ask["reply_markup"]["inline_keyboard"][0][0]["callback_data"],
+        "/upload all"
+    );
+    assert_eq!(ask["link_preview_options"]["is_disabled"], true);
+    // The button replaced that message in place instead of sending a new one.
+    let edits: Vec<Value> = requests
+        .iter()
+        .filter(|r| r.url.path().ends_with("/EditMessageText"))
+        .map(|r| serde_json::from_slice(&r.body).unwrap())
+        .collect();
+    assert_eq!(edits.len(), 1, "{edits:?}");
+    assert_eq!(edits[0]["message_id"], 100);
+    assert!(
+        edits[0]["text"]
+            .as_str()
+            .unwrap()
+            .starts_with("✅ Inventario actualizado: 8 nuevos"),
+        "{}",
+        edits[0]
+    );
+    // The admin got the admin commands in their chat's command menu.
+    assert!(requests.iter().any(|r| {
+        r.url.path().ends_with("/SetMyCommands")
+            && String::from_utf8_lossy(&r.body).contains("\"chat_id\":42")
+    }));
     // The 30 MB file is refused without downloading it.
     assert!(texts[2].contains("20 MB"), "{}", texts[2]);
     let requests = server.received_requests().await.unwrap();

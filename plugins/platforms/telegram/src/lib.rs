@@ -6,7 +6,8 @@
 
 pub mod render;
 
-use std::sync::Arc;
+use std::collections::HashSet;
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use secure_notify_conversation::commands::{COMMANDS, Permission};
@@ -19,8 +20,9 @@ use teloxide_core::errors::{ApiError, RequestError};
 use teloxide_core::payloads::setters::*;
 use teloxide_core::requests::Requester;
 use teloxide_core::types::{
-    AllowedUpdate, BotCommand, CallbackQuery, ChatId, ChatMemberKind, ChatMemberUpdated,
-    InlineKeyboardButton, InlineKeyboardMarkup, ParseMode, Update, UpdateKind,
+    AllowedUpdate, BotCommand, BotCommandScope, CallbackQuery, ChatId, ChatMemberKind,
+    ChatMemberUpdated, InlineKeyboardButton, InlineKeyboardMarkup, LinkPreviewOptions, MessageId,
+    ParseMode, Recipient, Update, UpdateKind,
 };
 use teloxide_core::{Bot, net};
 
@@ -39,6 +41,8 @@ const POLL_RETRY: Duration = Duration::from_secs(5);
 pub struct Telegram {
     bot: Bot,
     token: String,
+    /// Admin chats whose command menu was set in this run.
+    admin_menus: Mutex<HashSet<i64>>,
 }
 
 impl Telegram {
@@ -50,6 +54,7 @@ impl Telegram {
             .map_err(|e| format!("cannot build the Telegram HTTP client: {e}"))?;
         Ok(Self {
             bot: Bot::with_client(token, client),
+            admin_menus: Mutex::new(HashSet::new()),
             token: token.to_string(),
         })
     }
@@ -63,6 +68,7 @@ impl Telegram {
         Ok(Self {
             bot: self.bot.set_api_url(url),
             token: self.token,
+            admin_menus: self.admin_menus,
         })
     }
 
@@ -100,19 +106,76 @@ impl Telegram {
                 .bot
                 .send_message(ChatId(chat), part.clone())
                 .parse_mode(ParseMode::Html)
+                .link_preview_options(no_preview())
                 .disable_notification(false);
             if i == last && !rendered.buttons.is_empty() {
-                let rows = rendered.buttons.iter().map(|b| {
-                    vec![InlineKeyboardButton::callback(
-                        b.label.clone(),
-                        b.data.clone(),
-                    )]
-                });
-                request = request.reply_markup(InlineKeyboardMarkup::new(rows));
+                request = request.reply_markup(keyboard(rendered));
             }
             request.await.map_err(|e| self.send_error(&e))?;
         }
         Ok(())
+    }
+
+    /// Replaces the text and buttons of a message the bot sent, for replies to buttons that
+    /// navigate or toggle. Returns `false` when the message cannot be edited, so the caller sends
+    /// a new one instead.
+    async fn edit_rendered(&self, chat: i64, message: MessageId, rendered: &Rendered) -> bool {
+        let [part] = rendered.parts.as_slice() else {
+            return false;
+        };
+        let request = self
+            .bot
+            .edit_message_text(ChatId(chat), message, part.clone())
+            .parse_mode(ParseMode::Html)
+            .link_preview_options(no_preview())
+            .reply_markup(keyboard(rendered));
+        match request.await {
+            // Pressing the button of the page already shown changes nothing.
+            Ok(_) | Err(RequestError::Api(ApiError::MessageNotModified)) => true,
+            Err(error) => {
+                tracing::warn!(error = %self.describe(&error), "cannot edit a Telegram message");
+                false
+            }
+        }
+    }
+
+    /// Shows the admin commands in the command menu of an admin's chat, once per run.
+    async fn admin_menu<S: Store>(&self, conversation: &Conversation<S>, chat: i64) {
+        let known = self
+            .admin_menus
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .contains(&chat);
+        // Checked on every message until the chat is an admin's: pairing makes it one.
+        if known || !conversation.is_admin(&endpoint(&chat.to_string())).await {
+            return;
+        }
+        self.admin_menus
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .insert(chat);
+        let i18n = conversation.i18n();
+        for language in i18n.languages() {
+            let commands: Vec<BotCommand> = COMMANDS
+                .iter()
+                .filter(|c| c.permission != Permission::Anyone)
+                .map(|c| BotCommand::new(c.name, i18n.text(language, c.description, None)))
+                .collect();
+            let request = self
+                .bot
+                .set_my_commands(commands)
+                .scope(BotCommandScope::Chat {
+                    chat_id: Recipient::Id(ChatId(chat)),
+                });
+            let request = if language == secure_notify_conversation::i18n::REFERENCE_LANGUAGE {
+                request
+            } else {
+                request.language_code(language.to_string())
+            };
+            if let Err(error) = request.await {
+                tracing::warn!(error = %self.describe(&error), "cannot set the admin command menu");
+            }
+        }
     }
 
     /// Registers the commands subscribers can run, with descriptions per language, so Telegram
@@ -175,6 +238,7 @@ impl Telegram {
                 let address = message.chat.id.0.to_string();
                 let endpoint = endpoint(&address);
                 let language_hint = message.from.as_ref().and_then(|u| u.language_code.clone());
+                self.admin_menu(conversation, message.chat.id.0).await;
                 let mut attachment = None;
                 if let Some(document) = message.document() {
                     if u64::from(document.file.size) > MAX_UPLOAD_BYTES as u64 {
@@ -236,8 +300,20 @@ impl Telegram {
             language_hint: query.from.language_code.clone(),
             attachment: None,
         };
-        if let Some(reply) = conversation.handle(&incoming).await {
-            self.reply(&address, &reply).await;
+        let Some(reply) = conversation.handle(&incoming).await else {
+            return;
+        };
+        let rendered = render(&reply);
+        if reply.replace
+            && let Some(message) = &query.message
+            && self
+                .edit_rendered(query.from.id.0.cast_signed(), message.id(), &rendered)
+                .await
+        {
+            return;
+        }
+        if let Err(error) = self.send_rendered(&address, &rendered).await {
+            tracing::warn!(error = %error, "cannot send a Telegram reply");
         }
     }
 
@@ -314,6 +390,25 @@ impl Telegram {
             tracing::warn!(error = %error, "cannot send a Telegram reply");
         }
     }
+}
+
+/// Link previews are off: advisory pages add a large card that pushes the alert out of view.
+fn no_preview() -> LinkPreviewOptions {
+    LinkPreviewOptions {
+        is_disabled: true,
+        url: None,
+        prefer_small_media: false,
+        prefer_large_media: false,
+        show_above_text: false,
+    }
+}
+
+fn keyboard(rendered: &Rendered) -> InlineKeyboardMarkup {
+    InlineKeyboardMarkup::new(rendered.buttons.iter().map(|row| {
+        row.iter()
+            .map(|b| InlineKeyboardButton::callback(b.label.clone(), b.data.clone()))
+            .collect::<Vec<_>>()
+    }))
 }
 
 fn endpoint(address: &str) -> EndpointRef {

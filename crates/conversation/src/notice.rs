@@ -8,11 +8,11 @@ use fluent_bundle::FluentArgs;
 use secure_notify_core::app::Store;
 use secure_notify_core::delivery::Notice;
 use secure_notify_core::matching::{NoticeKind, Relevance};
-use secure_notify_core::scan::ScanReport;
 use secure_notify_core::severity;
 
+use crate::display::{component_name, severity_badge};
 use crate::handler::Conversation;
-use crate::message::{Action, Block, Message};
+use crate::message::{Action, Block, Message, Span};
 
 /// Longest summary shown in a notification.
 const MAX_SUMMARY_CHARS: usize = 300;
@@ -37,12 +37,15 @@ impl<S: Store> Conversation<S> {
             text(&format!("severity-{}", story.severity.as_str()), None),
         );
         header.set("kind", text(&format!("kind-{}", story.kind.as_str()), None));
-        header.set("title", story.title.clone());
+        header.set("badge", severity_badge(story.severity));
         let header_key = match notice.kind {
             NoticeKind::New => "notice-header",
             NoticeKind::Update => "notice-update-header",
         };
-        let mut blocks = vec![Block::Heading(text(header_key, Some(&header)))];
+        let mut blocks = vec![
+            Block::Heading(text(header_key, Some(&header))),
+            Block::Heading(story.title.clone()),
+        ];
         if story.exploited {
             blocks.push(Block::Text(text("notice-exploited", None)));
         } else if story.exploit_available {
@@ -75,7 +78,7 @@ impl<S: Store> Conversation<S> {
             Relevance::ExactVersion | Relevance::Component => {
                 for entry in &notice.reason.entries {
                     let mut args = FluentArgs::new();
-                    args.set("component", entry.component.clone());
+                    args.set("component", component_name(&entry.component));
                     let key = match (&entry.version, entry.fixed.is_empty()) {
                         (Some(version), false) => {
                             args.set("version", version.clone());
@@ -100,9 +103,7 @@ impl<S: Store> Conversation<S> {
             }
         }
         if let Some(summary) = &story.summary {
-            blocks.push(Block::Text(
-                summary.chars().take(MAX_SUMMARY_CHARS).collect(),
-            ));
+            blocks.push(Block::Text(shorten(summary, MAX_SUMMARY_CHARS)));
         }
         if let Some((version, score)) = &story.cvss {
             blocks.push(Block::Field {
@@ -118,126 +119,102 @@ impl<S: Store> Conversation<S> {
         }
         let mut sources = FluentArgs::new();
         sources.set("count", story.sources);
-        blocks.push(Block::Text(text("notice-sources", Some(&sources))));
+        let mut line = vec![Span::Text(text("notice-sources", Some(&sources)))];
         if let Some(url) = &story.url {
-            blocks.push(Block::Link {
+            line.push(Span::Text(" · ".to_string()));
+            line.push(Span::Link {
                 label: text("notice-link", None),
                 url: url.clone(),
             });
         }
+        blocks.push(Block::Line(line));
         Message {
             blocks,
             actions: self.notice_actions(notice, language),
+            replace: false,
             generated_code: None,
         }
     }
 
-    /// Inline actions; each one is a command, which platforms without buttons show as text.
-    fn notice_actions(&self, notice: &Notice, language: &str) -> Vec<Action> {
+    /// Inline actions in rows; each one is a command, which platforms without buttons show as
+    /// text, except **Details**, which is a button only.
+    fn notice_actions(&self, notice: &Notice, language: &str) -> Vec<Vec<Action>> {
         let i18n = self.i18n();
-        let action = |key: &str, args: Option<&FluentArgs<'_>>, command: String| Action {
-            label: i18n.text(language, key, args),
-            data: command.clone(),
-            command,
+        let action = |key: &str, args: Option<&FluentArgs<'_>>, command: String| {
+            Action::command(i18n.text(language, key, args), command)
         };
-        let mut actions = vec![action(
-            "action-mute-story",
-            None,
-            format!("/mutes add story {}", notice.story.id.0),
-        )];
+        let mut rows = vec![vec![
+            action(
+                "action-mute-story",
+                None,
+                format!("/mutes add story {}", notice.story.id.0),
+            ),
+            Action::button(
+                i18n.text(language, "action-details", None),
+                format!("details:{}", notice.story.id.0),
+            ),
+        ]];
         for entry in &notice.reason.entries {
             let mut args = FluentArgs::new();
-            args.set("component", entry.component.clone());
-            actions.push(action(
+            args.set("component", component_name(&entry.component));
+            let mut row = vec![action(
                 "action-mute-component",
                 Some(&args),
                 format!("/mutes add component {}", entry.component),
-            ));
+            )];
             if let Some(version) = &entry.version {
                 args.set("version", version.clone());
-                actions.push(action(
+                row.push(action(
                     "action-no-longer-used",
                     Some(&args),
                     format!("/inventory remove {}@{version}", entry.component),
                 ));
             }
+            rows.push(row);
         }
-        for entity in &notice.reason.entities {
-            let mut args = FluentArgs::new();
-            args.set("name", self.entity_name(entity));
-            actions.push(action(
-                "action-mute-entity",
-                Some(&args),
-                format!("/mutes add entity {entity}"),
-            ));
+        let entities: Vec<Action> = notice
+            .reason
+            .entities
+            .iter()
+            .map(|entity| {
+                let mut args = FluentArgs::new();
+                args.set("name", self.entity_name(entity));
+                action(
+                    "action-mute-entity",
+                    Some(&args),
+                    format!("/mutes add entity {entity}"),
+                )
+            })
+            .collect();
+        if !entities.is_empty() {
+            rows.push(entities);
         }
-        // Buttons only: no command equivalent, so platforms without buttons do not show it.
-        actions.push(Action {
-            label: i18n.text(language, "action-details", None),
-            data: format!("details:{}", notice.story.id.0),
-            command: String::new(),
-        });
-        actions
+        rows
     }
 }
 
-impl<S: Store> Conversation<S> {
-    /// Renders the report of an initial scan (docs/architecture/inventory.md#upload-flow).
-    pub fn render_scan_report(&self, report: &ScanReport, language: &str) -> Message {
-        let i18n = self.i18n();
-        let text = |key: &str, args: Option<&FluentArgs<'_>>| i18n.text(language, key, args);
-        let mut header = FluentArgs::new();
-        header.set("entries", report.entries);
-        header.set("count", report.stories.len());
-        if report.stories.is_empty() {
-            return Message::text([text("scan-none", Some(&header))]);
-        }
-        let mut blocks = vec![Block::Heading(text("scan-header", Some(&header)))];
-        for (story, reason) in &report.stories {
-            let entries: Vec<String> = reason
-                .entries
-                .iter()
-                .map(|entry| {
-                    let mut args = FluentArgs::new();
-                    args.set("component", entry.component.clone());
-                    let key = match (&entry.version, entry.fixed.is_empty()) {
-                        (Some(version), false) => {
-                            args.set("version", version.clone());
-                            args.set("fixed", entry.fixed.join(", "));
-                            "scan-entry-fixed"
-                        }
-                        (Some(version), true) => {
-                            args.set("version", version.clone());
-                            "scan-entry"
-                        }
-                        (None, _) => "scan-entry-unknown",
-                    };
-                    text(key, Some(&args))
-                })
-                .collect();
-            let mut args = FluentArgs::new();
-            args.set(
-                "severity",
-                text(&format!("severity-{}", story.severity.as_str()), None),
-            );
-            args.set("title", story.title.clone());
-            args.set("entries", entries.join("; "));
-            let key = if story.exploited {
-                "scan-story-exploited"
-            } else {
-                "scan-story"
-            };
-            blocks.push(Block::Item(text(key, Some(&args))));
-            if let Some(url) = &story.url {
-                blocks.push(Block::Link {
-                    label: text("notice-link", None),
-                    url: url.clone(),
-                });
-            }
-        }
-        Message {
-            blocks,
-            ..Message::default()
-        }
+/// `text` cut to at most `max` characters at a word boundary, with an ellipsis when cut.
+fn shorten(text: &str, max: usize) -> String {
+    let text = text.trim();
+    if text.chars().count() <= max {
+        return text.to_string();
+    }
+    let cut: String = text.chars().take(max).collect();
+    let at_word = cut
+        .rfind(char::is_whitespace)
+        .filter(|&i| i > max / 2)
+        .map_or(cut.as_str(), |i| &cut[..i]);
+    format!("{}…", at_word.trim_end_matches([',', ';', ':', '.', ' ']))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::shorten;
+
+    #[test]
+    fn summaries_are_cut_at_a_word_with_an_ellipsis() {
+        assert_eq!(shorten("short", 10), "short");
+        assert_eq!(shorten("one two three four", 12), "one two…");
+        assert_eq!(shorten("abcdefghijklmnop", 5), "abcde…");
     }
 }

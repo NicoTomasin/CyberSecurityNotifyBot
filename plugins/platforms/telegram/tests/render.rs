@@ -6,7 +6,7 @@
 
 #![allow(clippy::unwrap_used)]
 
-use secure_notify_conversation::{Action, Block, Message};
+use secure_notify_conversation::{Action, Block, Message, Span};
 use secure_notify_platform_telegram::render::{
     Button, MAX_CALLBACK_DATA, MAX_MESSAGE_LENGTH, render,
 };
@@ -50,39 +50,30 @@ fn source_text_is_escaped_and_only_web_links_are_links() {
 }
 
 #[test]
-fn actions_become_buttons_when_their_data_fits() {
+fn actions_become_buttons_in_rows_when_their_data_fits() {
     let long = format!("/inventory remove pkg:npm/{}@1.0.0", "a".repeat(60));
     let message = Message {
         blocks: vec![Block::Text("Notice".to_string())],
         actions: vec![
-            Action {
-                label: "Mute this story".to_string(),
-                data: "/mutes add story 1".to_string(),
-                command: "/mutes add story 1".to_string(),
-            },
-            Action {
-                label: "I no longer use it".to_string(),
-                data: long.clone(),
-                command: long.clone(),
-            },
-            Action {
-                label: "Details".to_string(),
-                data: "details:1".to_string(),
-                command: String::new(),
-            },
-            // Data too long and no command: nothing to show.
-            Action {
-                label: "Lost".to_string(),
-                data: "x".repeat(MAX_CALLBACK_DATA + 1),
-                command: String::new(),
-            },
+            vec![
+                Action::command(
+                    "Mute this story".to_string(),
+                    "/mutes add story 1".to_string(),
+                ),
+                Action::button("Details".to_string(), "details:1".to_string()),
+            ],
+            vec![
+                Action::command("I no longer use it".to_string(), long.clone()),
+                // Data too long and no command: nothing to show.
+                Action::button("Lost".to_string(), "x".repeat(MAX_CALLBACK_DATA + 1)),
+            ],
         ],
-        generated_code: None,
+        ..Message::default()
     };
     let rendered = render(&message);
     assert_eq!(
         rendered.buttons,
-        [
+        [vec![
             Button {
                 label: "Mute this story".to_string(),
                 data: "/mutes add story 1".to_string(),
@@ -91,11 +82,38 @@ fn actions_become_buttons_when_their_data_fits() {
                 label: "Details".to_string(),
                 data: "details:1".to_string(),
             },
-        ]
+        ]]
     );
     assert_eq!(
         rendered.parts,
         [format!("Notice\nI no longer use it: <code>{long}</code>")]
+    );
+}
+
+#[test]
+fn lines_escape_text_and_render_only_safe_links() {
+    let message = Message {
+        blocks: vec![Block::Line(vec![
+            Span::Text("1. 🔴 ".to_string()),
+            Span::Link {
+                label: "<script>".to_string(),
+                url: "https://example.org/?a=1&b=2".to_string(),
+            },
+            Span::Text(" — ".to_string()),
+            Span::Link {
+                label: "trap".to_string(),
+                url: "javascript:alert(1)".to_string(),
+            },
+            Span::Bold("a & b".to_string()),
+        ])],
+        ..Message::default()
+    };
+    assert_eq!(
+        render(&message).parts,
+        [concat!(
+            "1. 🔴 <a href=\"https://example.org/?a=1&amp;b=2\">&lt;script&gt;</a> — trap",
+            "<b>a &amp; b</b>"
+        )]
     );
 }
 
@@ -151,4 +169,17 @@ fn a_message_of_exactly_the_limit_is_sent_whole() {
     // Telegram counts characters, not bytes: 4096 two-byte characters fit in one message.
     let message = Message::text(["é".repeat(MAX_MESSAGE_LENGTH)]);
     assert_eq!(render(&message).parts.len(), 1);
+}
+
+#[test]
+fn scoped_package_names_do_not_become_mentions() {
+    // Telegram links `@word` to an account; `@astrojs/compiler` must stay a package name.
+    let message = Message {
+        blocks: vec![Block::Item("@astrojs/compiler 2.13.0 · a@b".to_string())],
+        ..Message::default()
+    };
+    assert_eq!(
+        render(&message).parts,
+        ["• @\u{2060}astrojs/compiler 2.13.0 · a@\u{2060}b"]
+    );
 }

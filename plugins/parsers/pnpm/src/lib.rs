@@ -24,11 +24,38 @@ enum LockfileVersion {
 #[derive(Deserialize)]
 struct Lockfile {
     #[serde(rename = "lockfileVersion")]
-    lockfile_version: LockfileVersion,
+    version: LockfileVersion,
     // Only the keys are read; values are skipped without being stored.
     #[allow(clippy::zero_sized_map_values)]
     #[serde(default)]
     packages: BTreeMap<String, IgnoredAny>,
+    /// Projects of the lock file (versions 6 and 9, and version 5 with workspaces).
+    #[serde(default)]
+    importers: BTreeMap<String, Importer>,
+    /// The single project of a version 5 lock file without workspaces.
+    #[serde(flatten)]
+    root: Importer,
+}
+
+/// The dependency sections of a project; only the names are read.
+#[allow(clippy::zero_sized_map_values)]
+#[derive(Deserialize, Default)]
+struct Importer {
+    #[serde(default)]
+    dependencies: BTreeMap<String, IgnoredAny>,
+    #[serde(default, rename = "devDependencies")]
+    dev_dependencies: BTreeMap<String, IgnoredAny>,
+    #[serde(default, rename = "optionalDependencies")]
+    optional_dependencies: BTreeMap<String, IgnoredAny>,
+}
+
+impl Importer {
+    fn names(&self) -> impl Iterator<Item = &String> {
+        self.dependencies
+            .keys()
+            .chain(self.dev_dependencies.keys())
+            .chain(self.optional_dependencies.keys())
+    }
 }
 
 /// Name and version from a `packages` key, or `None` for packages that are not from the
@@ -67,7 +94,7 @@ impl Parser for PnpmParser {
         // serde-saphyr enforces budgets on aliases and nesting, which defeats YAML bombs.
         let lockfile: Lockfile = serde_saphyr::from_str(text)
             .map_err(|_| ParseError::Malformed("not a pnpm lock file".to_string()))?;
-        let major = match &lockfile.lockfile_version {
+        let major = match &lockfile.version {
             LockfileVersion::Number(n) => *n,
             LockfileVersion::Text(t) => t.parse().unwrap_or(0.0),
         };
@@ -81,9 +108,17 @@ impl Parser for PnpmParser {
                 version: Some(version.to_string()),
             })
             .collect();
+        let direct = lockfile
+            .importers
+            .values()
+            .chain(std::iter::once(&lockfile.root))
+            .flat_map(Importer::names)
+            .map(|name| npm_purl(name))
+            .collect();
         Ok(Parsed {
             components,
             technologies: vec!["tech:pnpm".to_string(), "tech:javascript".to_string()],
+            direct,
         })
     }
 }

@@ -67,7 +67,9 @@ async fn mutes_are_added_listed_and_removed() {
             .send("alice", "/mutes add story 12 7d")
             .await
             .unwrap(),
-        "Muted story 12 until 2026-12-04 12:00 UTC."
+        "🔕 Muted story #12 until 2026-12-04 12:00 UTC.\n\
+         [For 30 days] /mutes add story 12 30d  [Forever] /mutes add story 12  \
+         [↩ Undo] /mutes remove 1"
     );
     assert!(
         instance
@@ -84,25 +86,31 @@ async fn mutes_are_added_listed_and_removed() {
             .starts_with("That mute is not valid.")
     );
     instance
-        .send("alice", "/mutes add version pkg:npm/lodash@4.17.20")
+        .send("alice", "/mutes add version pkg:npm/%40babel/core@7.0.0")
         .await
         .unwrap();
     let list = instance.send("alice", "/mutes").await.unwrap();
     assert!(
-        list.contains("• #1 · story 12 until 2026-12-04 12:00 UTC"),
+        list.contains("• story #12 until 2026-12-04 12:00 UTC"),
         "{list}"
     );
+    assert!(list.contains("• @babel/core 7.0.0"), "{list}");
     assert!(
-        list.contains("• #2 · component-version pkg:npm/lodash@4.17.20"),
-        "{list}"
+        list.contains("[✕ @babel/core 7.0.0] /mutes remove 2"),
+        "each mute has a remove button: {list}"
     );
-    assert_eq!(
-        instance.send("alice", "/mutes remove 1").await.unwrap(),
-        "Mute #1 removed."
+    let removed = instance.send("alice", "/mutes remove 1").await.unwrap();
+    assert!(
+        removed.starts_with("Mute #1 removed.\n🔕 Your mutes"),
+        "{removed}"
     );
-    assert_eq!(
-        instance.send("alice", "/mutes remove 1").await.unwrap(),
-        "There is no mute #1."
+    assert!(!removed.contains("story #12"), "{removed}");
+    assert!(
+        instance
+            .send("alice", "/mutes remove 1")
+            .await
+            .unwrap()
+            .starts_with("There is no mute #1.")
     );
 }
 

@@ -60,7 +60,7 @@ decision in the pull request.
   evaluation, correlation, parsing, and rendering.
 - A synthetic workload generator creates subscribers, inventories, and story streams of a given
   size for end-to-end measurements.
-- CI runs benchmarks on pull requests that touch hot paths and on the default branch, and flags
+- CI runs benchmarks on pull requests that touch hot paths and on `develop`, and flags
   regressions above a threshold (default 10 %).
 - Memory budgets are checked in a scheduled CI job that runs the binary against the synthetic
   workload under a memory limit equal to the target hardware.

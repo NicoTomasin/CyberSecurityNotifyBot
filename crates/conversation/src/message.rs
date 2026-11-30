@@ -9,8 +9,11 @@
 pub struct Message {
     /// Content, in order.
     pub blocks: Vec<Block>,
-    /// Inline actions; rendered as buttons or as command hints.
-    pub actions: Vec<Action>,
+    /// Inline actions in rows; rendered as buttons or as command hints.
+    pub actions: Vec<Vec<Action>>,
+    /// When the message answers a button, platforms that can edit messages replace the message
+    /// that carried the button instead of sending a new one (navigation, toggles).
+    pub replace: bool,
     /// A code the message hands out, so the console can offer it as `{pairing_code}`,
     /// `{invite_code}`, or `{link_code}`.
     pub generated_code: Option<GeneratedCode>,
@@ -39,6 +42,24 @@ pub enum Block {
         /// Target URL.
         url: String,
     },
+    /// A line of mixed content, such as a list item whose title is a link.
+    Line(Vec<Span>),
+}
+
+/// Part of a [`Block::Line`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Span {
+    /// Plain text.
+    Text(String),
+    /// Emphasized text.
+    Bold(String),
+    /// A link; renderers show only `http` and `https` URLs, and the label alone otherwise.
+    Link {
+        /// Link text.
+        label: String,
+        /// Target URL.
+        url: String,
+    },
 }
 
 /// An inline action.
@@ -48,8 +69,29 @@ pub struct Action {
     pub label: String,
     /// Opaque data the platform sends back when the button is pressed.
     pub data: String,
-    /// The equivalent command, for platforms without buttons.
+    /// The equivalent command, for platforms without buttons; empty for navigation buttons that
+    /// have no use without buttons.
     pub command: String,
+}
+
+impl Action {
+    /// An action whose data is its command.
+    pub fn command(label: String, command: String) -> Self {
+        Self {
+            label,
+            data: command.clone(),
+            command,
+        }
+    }
+
+    /// A button with no command equivalent (pages, confirmations, details).
+    pub fn button(label: String, data: String) -> Self {
+        Self {
+            label,
+            data,
+            command: String::new(),
+        }
+    }
 }
 
 /// A code handed out in a message.
@@ -80,6 +122,11 @@ impl Message {
             ..Self::default()
         }
     }
+
+    /// Every action, row by row.
+    pub fn all_actions(&self) -> impl Iterator<Item = &Action> {
+        self.actions.iter().flatten()
+    }
 }
 
 /// Whether `url` may be rendered as a link (docs/architecture/security.md).
@@ -88,7 +135,20 @@ pub fn is_safe_link(url: &str) -> bool {
     lower.starts_with("https://") || lower.starts_with("http://")
 }
 
-/// Renders a message as plain text.
+/// A line of spans as plain text; links show their URL in parentheses.
+pub fn plain_spans(spans: &[Span]) -> String {
+    spans
+        .iter()
+        .map(|span| match span {
+            Span::Text(text) | Span::Bold(text) => text.clone(),
+            Span::Link { label, url } if is_safe_link(url) => format!("{label} ({url})"),
+            Span::Link { label, .. } => label.clone(),
+        })
+        .collect()
+}
+
+/// Renders a message as plain text. Actions with a command are listed as `[label] command`;
+/// buttons without one are listed as `(label)` so the console can press them.
 pub fn render_plain(message: &Message) -> String {
     let mut lines = Vec::new();
     for block in &message.blocks {
@@ -100,10 +160,23 @@ pub fn render_plain(message: &Message) -> String {
                 lines.push(format!("{label}: {url}"));
             }
             Block::Link { label, .. } => lines.push(label.clone()),
+            Block::Line(spans) => lines.push(plain_spans(spans)),
         }
     }
-    for action in message.actions.iter().filter(|a| !a.command.is_empty()) {
-        lines.push(format!("[{}] {}", action.label, action.command));
+    for row in &message.actions {
+        let cells: Vec<String> = row
+            .iter()
+            .map(|action| {
+                if action.command.is_empty() {
+                    format!("({})", action.label)
+                } else {
+                    format!("[{}] {}", action.label, action.command)
+                }
+            })
+            .collect();
+        if !cells.is_empty() {
+            lines.push(cells.join("  "));
+        }
     }
     lines.join("\n")
 }
@@ -125,12 +198,19 @@ mod tests {
                     label: "Trap".to_string(),
                     url: "javascript:alert(1)".to_string(),
                 },
+                Block::Line(vec![
+                    Span::Text("• ".to_string()),
+                    Span::Link {
+                        label: "Inline trap".to_string(),
+                        url: "javascript:alert(1)".to_string(),
+                    },
+                ]),
             ],
             ..Message::default()
         };
         assert_eq!(
             render_plain(&message),
-            "Advisory: https://example.org/a\nTrap"
+            "Advisory: https://example.org/a\nTrap\n• Inline trap"
         );
     }
 
@@ -138,13 +218,15 @@ mod tests {
     fn actions_show_their_command_equivalent() {
         // delivery.md#inline-actions: without buttons, the equivalent commands are listed.
         let message = Message {
-            actions: vec![Action {
-                label: "Mute story".to_string(),
-                data: "mute:story:1".to_string(),
-                command: "/mutes add story 1".to_string(),
-            }],
+            actions: vec![vec![
+                Action::command("Mute story".to_string(), "/mutes add story 1".to_string()),
+                Action::button("Details".to_string(), "details:1".to_string()),
+            ]],
             ..Message::default()
         };
-        assert_eq!(render_plain(&message), "[Mute story] /mutes add story 1");
+        assert_eq!(
+            render_plain(&message),
+            "[Mute story] /mutes add story 1  (Details)"
+        );
     }
 }

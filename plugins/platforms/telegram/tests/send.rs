@@ -49,11 +49,12 @@ fn notice() -> Message {
         blocks: (0..400)
             .map(|i| Block::Item(format!("pkg:npm/package-{i:04} 1.0.{i}")))
             .collect(),
-        actions: vec![Action {
+        actions: vec![vec![Action {
             label: "Mute this story".to_string(),
             data: "/mutes add story 1".to_string(),
             command: "/mutes add story 1".to_string(),
-        }],
+        }]],
+        replace: false,
         generated_code: None,
     }
 }

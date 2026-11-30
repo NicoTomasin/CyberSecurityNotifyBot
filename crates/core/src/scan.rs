@@ -119,32 +119,50 @@ pub trait ScanStore: Send + Sync {
         reported: Vec<(StoryId, Snapshot)>,
         now: Timestamp,
     ) -> impl Future<Output = Result<(), StoreError>> + Send;
+
+    /// Stories tagged with an entity the subscriber watches, newest first, with the subscriber as
+    /// their candidate.
+    fn watch_input(
+        &self,
+        subscriber: SubscriberId,
+        limit: usize,
+        now: Timestamp,
+    ) -> impl Future<Output = Result<Vec<ScanHit>, StoreError>> + Send;
 }
 
-/// What one scan reports: stories not yet delivered whose relevance comes from the scanned
-/// entries and that pass the subscriber's rules, most severe and exploited first.
-pub fn report(entries: &[ParsedComponent], hits: Vec<ScanHit>) -> ScanReport {
+/// Stories whose relevance comes from `entries` and that pass the subscriber's rules and mutes,
+/// most severe and exploited first, and how many relevant stories the rules and mutes held back.
+fn evaluate(
+    entries: &[ParsedComponent],
+    hits: Vec<ScanHit>,
+    skip_delivered: bool,
+) -> (Vec<(StoryView, Reason)>, usize) {
     let defaults = default_rules();
     let pairs: Vec<(String, Option<String>)> = entries
         .iter()
         .map(|e| (e.purl.clone(), e.version.clone()))
         .collect();
     let mut stories = Vec::new();
+    let mut held_back = 0;
     for mut hit in hits {
-        if hit.candidate.delivered.is_some() {
+        if skip_delivered && hit.candidate.delivered.is_some() {
             continue;
         }
-        // Only the scanned entries count; watches are matched by the regular pipeline.
+        // Only the given entries count; watches are matched by the regular pipeline.
         hit.candidate.entries.clone_from(&pairs);
-        let Some(reason) = relevance(hit.view.id, &hit.facts, &hit.candidate) else {
+        let from_entries =
+            |r: &Reason| matches!(r.relevance, Relevance::ExactVersion | Relevance::Component);
+        let Some(reason) = relevance(hit.view.id, &hit.facts, &hit.candidate).filter(from_entries)
+        else {
+            let unmuted = Candidate {
+                mutes: Vec::new(),
+                ..hit.candidate.clone()
+            };
+            if relevance(hit.view.id, &hit.facts, &unmuted).is_some_and(|r| from_entries(&r)) {
+                held_back += 1;
+            }
             continue;
         };
-        if !matches!(
-            reason.relevance,
-            Relevance::ExactVersion | Relevance::Component
-        ) {
-            continue;
-        }
         let rules = if hit.candidate.rules.is_empty() {
             &defaults
         } else {
@@ -152,6 +170,8 @@ pub fn report(entries: &[ParsedComponent], hits: Vec<ScanHit>) -> ScanReport {
         };
         if decide(rules, hit.candidate.min_severity, &hit.facts, &reason) {
             stories.push((hit.view, reason));
+        } else {
+            held_back += 1;
         }
     }
     stories.sort_by(|(a, _), (b, _)| {
@@ -161,9 +181,110 @@ pub fn report(entries: &[ParsedComponent], hits: Vec<ScanHit>) -> ScanReport {
             a.id.0,
         ))
     });
+    (stories, held_back)
+}
+
+/// What one scan reports: stories not yet delivered whose relevance comes from the scanned
+/// entries and that pass the subscriber's rules, most severe and exploited first.
+pub fn report(entries: &[ParsedComponent], hits: Vec<ScanHit>) -> ScanReport {
     ScanReport {
         entries: entries.len(),
-        stories,
+        stories: evaluate(entries, hits, true).0,
+    }
+}
+
+/// Stories of watched technologies shown by `/report`.
+pub const REPORT_WATCHED: usize = 5;
+
+/// The on-demand report (`/report`, docs/architecture/platforms.md#command-set): everything
+/// currently known to affect the subscriber, ignoring the delivery ledger and recording nothing.
+#[derive(Debug, Clone, PartialEq)]
+pub struct FullReport {
+    /// Inventory entries checked.
+    pub entries: usize,
+    /// Stories affecting the inventory that pass the rules and mutes, most severe first.
+    pub stories: Vec<(StoryView, Reason)>,
+    /// Relevant inventory stories held back by the rules, the minimum severity, or mutes.
+    pub held_back: usize,
+    /// The newest stories of watched technologies that pass the rules and mutes.
+    pub watched: Vec<(StoryView, Reason)>,
+}
+
+impl FullReport {
+    /// The report's story `id` and why it is relevant.
+    pub fn find(&self, id: StoryId) -> Option<&(StoryView, Reason)> {
+        self.stories
+            .iter()
+            .chain(&self.watched)
+            .find(|(view, _)| view.id == id)
+    }
+}
+
+/// Builds on-demand reports.
+pub struct Reports<S> {
+    store: S,
+    clock: Arc<dyn Clock>,
+}
+
+impl<S: ScanStore + crate::inventory::InventoryStore> Reports<S> {
+    /// Creates the service.
+    pub fn new(store: S, clock: Arc<dyn Clock>) -> Self {
+        Self { store, clock }
+    }
+
+    /// The report for `subscriber`.
+    pub async fn report(&self, subscriber: SubscriberId) -> Result<FullReport, StoreError> {
+        let now = self.clock.now();
+        let entries: Vec<ParsedComponent> = self
+            .store
+            .inventory(subscriber)
+            .await?
+            .into_iter()
+            .map(|e| ParsedComponent {
+                purl: e.component,
+                version: e.version,
+            })
+            .collect();
+        let components: Vec<String> = entries
+            .iter()
+            .map(|e| e.purl.clone())
+            .collect::<BTreeSet<_>>()
+            .into_iter()
+            .collect();
+        let hits = self.store.scan_input(subscriber, components, now).await?;
+        let (stories, held_back) = evaluate(&entries, hits, false);
+        let defaults = default_rules();
+        let mut watched = Vec::new();
+        for hit in self
+            .store
+            .watch_input(subscriber, REPORT_WATCHED * 20, now)
+            .await?
+        {
+            if watched.len() == REPORT_WATCHED {
+                break;
+            }
+            let candidate = Candidate {
+                entries: Vec::new(),
+                ..hit.candidate
+            };
+            let Some(reason) = relevance(hit.view.id, &hit.facts, &candidate) else {
+                continue;
+            };
+            let rules = if candidate.rules.is_empty() {
+                &defaults
+            } else {
+                &candidate.rules
+            };
+            if decide(rules, candidate.min_severity, &hit.facts, &reason) {
+                watched.push((hit.view, reason));
+            }
+        }
+        Ok(FullReport {
+            entries: entries.len(),
+            stories,
+            held_back,
+            watched,
+        })
     }
 }
 

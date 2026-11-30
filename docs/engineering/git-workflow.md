@@ -24,14 +24,18 @@ What a release involves beyond branching is in [releases.md](releases.md).
 
 | Branch | Branches from | Merges into | Purpose |
 |---|---|---|---|
-| `main` | — | — | Released code. Every merge into it is an application release, tagged `vX.Y.Z`. |
-| `develop` | — | — | Integration of the next release and source of content bundles. Default branch of the repository and target of every contribution. |
+| `main` | — | — | Released code. Every merge into it is an application release, tagged `vX.Y.Z`. Default branch of the repository, so visitors see the released code and the README of the latest release. |
+| `develop` | — | — | Integration of the next release and source of content bundles. Target of every contribution. |
 | `feature/<topic>` | `develop` | `develop` | New behavior, content, refactors, docs, tests, tooling. |
 | `bugfix/<topic>` | `develop` | `develop` | Fixes for bugs that do not need an immediate release. |
 | `release/<X.Y.Z>` | `develop` | `main`, then back into `develop` | Stabilizing a release: version bump, release notes, and fixes only. Maintainers only. |
 | `hotfix/<X.Y.Z>` | `main` | `main`, then back into `develop` | Urgent fixes for the latest release, including security fixes. Maintainers only. |
 | `backmerge/<X.Y.Z>` | `main`, right after a release or hotfix merge | `develop` | Carries the back-merge, so that `main` itself is never the head branch of a pull request (merged head branches are deleted automatically). Maintainers only. |
 
+- Pull requests into `main` come only from `release/*` and `hotfix/*` branches; CI fails any other.
+  Because `main` is the default branch, GitHub proposes it as the target of new pull requests:
+  contributors pick `develop` instead. Closing keywords such as `Closes #N` act only on merges into
+  the default branch, so an issue fixed on `develop` is closed by hand when its pull request merges.
 - `<topic>` is short, lowercase, and kebab-case, optionally prefixed with an issue number
   (`feature/123-osv-mirror`).
 - Release candidates MAY be tagged on a release branch as `vX.Y.Z-rc.N`.

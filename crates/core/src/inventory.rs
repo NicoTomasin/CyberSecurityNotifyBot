@@ -6,9 +6,9 @@
 //! Uploaded files are parsed in memory and discarded; only flat component and version pairs are
 //! stored, with no grouping per upload (docs/architecture/inventory.md#privacy).
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashMap};
 use std::future::Future;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use jiff::Timestamp;
@@ -44,6 +44,9 @@ pub struct Parsed {
     pub components: Vec<ParsedComponent>,
     /// Technologies the file shows (`tech:npm` for an npm lock file).
     pub technologies: Vec<String>,
+    /// Purls (without version) of the project's direct dependencies, when the file tells them
+    /// apart from transitive ones; empty when it does not.
+    pub direct: Vec<String>,
 }
 
 /// Why a parser could not read a file.
@@ -146,6 +149,38 @@ pub enum UploadOutcome {
     Malformed,
     /// Bun's binary lockfile.
     BunBinaryLockfile,
+    /// The file tells direct dependencies apart: nothing is merged until the subscriber chooses
+    /// what to add with [`Inventory::choose`].
+    Choose {
+        /// Distinct components of the file.
+        total: usize,
+        /// Distinct components that are direct dependencies.
+        direct: usize,
+    },
+    /// The subscriber cancelled a pending upload.
+    Cancelled,
+}
+
+/// What to add from a pending upload (docs/architecture/inventory.md#upload-flow).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum UploadChoice {
+    /// Every component of the file.
+    All,
+    /// Only the project's direct dependencies.
+    Direct,
+    /// Nothing; the parsed file is dropped.
+    Cancel,
+}
+
+/// How long a parsed upload waits for the subscriber's choice; it is kept in memory only.
+pub const PENDING_UPLOAD_TTL: Duration = Duration::from_mins(30);
+
+/// A parsed file waiting for the subscriber's choice. Memory only: a restart drops it.
+struct PendingUpload {
+    components: Vec<ParsedComponent>,
+    direct: Vec<ParsedComponent>,
+    technologies: Vec<String>,
+    created_at: Timestamp,
 }
 
 /// Result of `/inventory add`.
@@ -164,6 +199,7 @@ pub struct Inventory<S> {
     mirrors: Arc<[Mirror]>,
     taxonomy: Arc<Taxonomy>,
     clock: Arc<dyn Clock>,
+    pending: Mutex<HashMap<SubscriberId, PendingUpload>>,
 }
 
 /// The base name of an uploaded file, without any directory part.
@@ -186,7 +222,14 @@ impl<S: InventoryStore + WatchStore + ScanStore + SourceStateStore> Inventory<S>
             mirrors,
             taxonomy,
             clock,
+            pending: Mutex::new(HashMap::new()),
         }
+    }
+
+    fn pending(&self) -> std::sync::MutexGuard<'_, HashMap<SubscriberId, PendingUpload>> {
+        self.pending
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 
     /// File names the parsers accept, for help texts.
@@ -200,9 +243,10 @@ impl<S: InventoryStore + WatchStore + ScanStore + SourceStateStore> Inventory<S>
         ]
     }
 
-    /// The upload flow: select the parser by name, enforce limits, parse off the async executor
-    /// with a timeout, merge as a union, and add derived watches. The bytes are dropped when this
-    /// returns.
+    /// The upload flow: select the parser by name, enforce limits, and parse off the async
+    /// executor with a timeout. When the file tells direct dependencies apart, the parsed result
+    /// waits in memory for [`Self::choose`]; otherwise it is merged as a union and derived watches
+    /// are added. The bytes are dropped when this returns.
     pub async fn upload(
         &self,
         subscriber: SubscriberId,
@@ -239,7 +283,68 @@ impl<S: InventoryStore + WatchStore + ScanStore + SourceStateStore> Inventory<S>
         if components.len() > MAX_COMPONENTS {
             return Ok(UploadOutcome::TooManyComponents);
         }
-        let mut technologies: BTreeSet<String> = parsed.technologies.into_iter().collect();
+        let direct_names: BTreeSet<String> = parsed.direct.into_iter().collect();
+        let direct: Vec<ParsedComponent> = components
+            .iter()
+            .filter(|c| direct_names.contains(&c.purl))
+            .cloned()
+            .collect();
+        // Ask only when the choice changes something.
+        if !direct.is_empty() && direct.len() < components.len() {
+            let outcome = UploadOutcome::Choose {
+                total: components.len(),
+                direct: direct.len(),
+            };
+            self.pending().insert(
+                subscriber,
+                PendingUpload {
+                    components,
+                    direct,
+                    technologies: parsed.technologies,
+                    created_at: self.clock.now(),
+                },
+            );
+            return Ok(outcome);
+        }
+        self.pending().remove(&subscriber);
+        self.merge(subscriber, watches, components, parsed.technologies)
+            .await
+    }
+
+    /// Completes a pending upload with the subscriber's choice; `None` when there is none or it
+    /// expired after [`PENDING_UPLOAD_TTL`].
+    pub async fn choose(
+        &self,
+        subscriber: SubscriberId,
+        watches: &Watches<S>,
+        choice: UploadChoice,
+    ) -> Result<Option<UploadOutcome>, StoreError> {
+        let Some(pending) = self.pending().remove(&subscriber) else {
+            return Ok(None);
+        };
+        let age = self.clock.now().duration_since(pending.created_at);
+        if age.unsigned_abs() > PENDING_UPLOAD_TTL {
+            return Ok(None);
+        }
+        let components = match choice {
+            UploadChoice::Cancel => return Ok(Some(UploadOutcome::Cancelled)),
+            UploadChoice::All => pending.components,
+            UploadChoice::Direct => pending.direct,
+        };
+        self.merge(subscriber, watches, components, pending.technologies)
+            .await
+            .map(Some)
+    }
+
+    /// Merges components as a union, adds derived watches, and records the initial scan.
+    async fn merge(
+        &self,
+        subscriber: SubscriberId,
+        watches: &Watches<S>,
+        components: Vec<ParsedComponent>,
+        file_technologies: Vec<String>,
+    ) -> Result<UploadOutcome, StoreError> {
+        let mut technologies: BTreeSet<String> = file_technologies.into_iter().collect();
         for component in &components {
             technologies.extend(
                 self.taxonomy
