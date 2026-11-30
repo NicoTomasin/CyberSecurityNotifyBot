@@ -16,7 +16,9 @@ uses locally mirrored data, so the inventory never leaves the instance.
   the derived watched technologies.
 - No project name, file name, file hash, repository identity, or grouping of entries per upload is
   stored. Entries from all uploads are merged into one flat inventory.
-- Uploading a file MUST NOT trigger follow-up questions (no "which project is this?").
+- Uploading a file MUST NOT trigger questions that identify the project or group its entries (no
+  "which project is this?"). The only question allowed is what to add from the file (see
+  [Upload flow](#upload-flow)), and its answer is not stored.
 - Threat model: a database leak reveals, per subscriber, which component versions and
   technologies they use, but not project names, file names, or which components belong together.
 - Logs MUST NOT contain uploaded file contents or inventory entries.
@@ -43,7 +45,8 @@ uses locally mirrored data, so the inventory never leaves the instance.
 
 - An entry is `(subscriber, component, version?, last_seen_at)`. `version` is empty when only a
   range is known (manifests such as `package.json`). Lock files and SBOMs give exact versions,
-  including transitive dependencies. Direct and transitive dependencies are not distinguished.
+  including transitive dependencies. Entries do not record whether a dependency is direct or
+  transitive; that distinction is used only while a file is uploaded (see [Upload flow](#upload-flow)).
 - New uploads are merged as a **union**: new pairs are added, and pairs already present get their
   `last_seen_at` refreshed. Nothing is removed automatically, because without grouping the bot
   cannot know whether another project still uses an older version.
@@ -53,8 +56,11 @@ uses locally mirrored data, so the inventory never leaves the instance.
 - Stale entries are removed by the subscriber:
   - an inline **"I no longer use this version"** action on every alert that matched an inventory
     entry,
-  - `/inventory` to list entries, `/inventory remove <component>[@version]`, and
-    `/inventory clear`.
+  - `/inventory` to list entries by readable name (`@astrojs/compiler 2.10.3`, not the
+    percent-encoded purl), one page at a time; on platforms with buttons, a remove mode turns each
+    entry of the page into a remove button, and clearing everything asks for confirmation;
+  - `/inventory find <name>` to list matching entries, each with a remove button;
+  - `/inventory remove <component>[@version]` and `/inventory clear`.
 - Alerts mention when the matched entry was last seen in an upload if that was long ago (threshold
   configurable), so stale entries are easy to spot.
 
@@ -65,18 +71,28 @@ uses locally mirrored data, so the inventory never leaves the instance.
 1. The subscriber sends a supported file (in groups: as a reply to a bot prompt, see
    [subscribers.md](subscribers.md)).
 2. The core selects a parser by filename (see [plugins.md](plugins.md)), enforces size and
-   complexity limits, and parses in memory.
-3. Entries are merged into the inventory, derived technologies are added as watches, and the file
-   is discarded.
-4. The bot replies with a summary: detected technologies, number of components added or refreshed,
+   complexity limits, and parses in memory. The file is discarded once parsed.
+3. **What to add:** when the parser tells the project's direct dependencies apart from transitive
+   ones (lock files) and some components are not direct, nothing is merged yet. The bot says how
+   many packages the file has and how many are direct, and asks what to add: **all of them**
+   (recommended, shown first, because vulnerabilities are often in transitive dependencies),
+   **direct dependencies only**, or **nothing**. On platforms without buttons the answers are
+   `/upload all`, `/upload direct`, and `/upload cancel`. The parsed result waits in memory only,
+   one per subscriber, for at most 30 minutes; a newer upload, a restart, or the timeout drops it
+   and nothing is added. Files without that distinction (`package.json`, npm lockfile version 1)
+   are merged without asking.
+4. The chosen entries are merged into the inventory and derived technologies are added as
+   watches.
+5. The bot replies with a summary: detected technologies, number of components added or refreshed,
    and any unsupported content.
-5. **Initial scan:** the entries of the file are checked once against the local vulnerability
+6. **Initial scan:** the merged entries are checked once against the local vulnerability
    data, including backfilled stories, and a single report is sent. The report lists the stories
    whose relevance comes from those entries (exact version or component), that pass the
    subscriber's rules and mutes, and that are not already in the subscriber's delivery ledger; it
-   says so when there are none. The stories in that report are recorded in the delivery ledger, so
-   they are not sent again later as new. The entries wait as pending scans until the report is
-   sent, so a restart does not lose it.
+   says so when there are none. It starts with the number of stories per severity, lists the most
+   severe ones, and links to `/report` for the rest. The stories in that report are recorded in the
+   delivery ledger, so they are not sent again later as new. The entries wait as pending scans
+   until the report is sent, so a restart does not lose it.
 
 Limits, enforced by the core: files larger than 20 MB are refused before parsing; a parser runs
 off the async executor and is abandoned after 10 seconds; a file that yields more than 100,000

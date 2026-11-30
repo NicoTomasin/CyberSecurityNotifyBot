@@ -195,8 +195,17 @@ impl Instance {
             .map(|m| render_plain(&m))
     }
 
-    /// Sends a file from a private chat.
+    /// Sends a file from a private chat and, when the bot asks what to add, answers "all".
     pub async fn upload(&self, user: &str, filename: &str, bytes: Vec<u8>) -> Option<String> {
+        let reply = self.upload_raw(user, filename, bytes).await?;
+        if reply.contains("/upload all") {
+            return self.send(user, "/upload all").await;
+        }
+        Some(reply)
+    }
+
+    /// Sends a file from a private chat and returns the first reply.
+    pub async fn upload_raw(&self, user: &str, filename: &str, bytes: Vec<u8>) -> Option<String> {
         let incoming = Incoming {
             endpoint: EndpointRef {
                 platform: "test".to_string(),

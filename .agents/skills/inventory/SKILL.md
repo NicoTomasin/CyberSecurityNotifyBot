@@ -20,20 +20,24 @@ how the initial scan works.
 
 1. **Privacy invariants are `Decided`:** files are never stored, in whole or in part; entries are
    flat component + version pairs with no grouping, project names, file names, or hashes; no
-   follow-up questions after an upload; no logging of contents or entries. Load
+   questions after an upload other than what to add from the file; no logging of contents or
+   entries. Load
    [security-sensitive-change](../security-sensitive-change/SKILL.md).
 2. **Before parsing:** select the parser by filename, enforce size and complexity limits, parse off
    the async executor with a timeout.
-3. **Merge as a union:** add new pairs, refresh `last_seen_at` on existing ones, remove nothing
+3. **Ask what to add** when the parser names direct dependencies and some components are not
+   direct; keep the parsed result in memory only until the choice or its timeout.
+4. **Merge as a union:** add new pairs, refresh `last_seen_at` on existing ones, remove nothing
    automatically.
-4. **Derived technologies** become watches with origin `derived`.
-5. **Initial scan:** check new entries once against local data, including backfilled stories; send a
+5. **Derived technologies** become watches with origin `derived`.
+6. **Initial scan:** check new entries once against local data, including backfilled stories; send a
    single report; record its stories in the ledger so they are not sent again as new.
-6. **Inventory stays local:** no entry is ever sent to a third party; matching indexes are updated
+7. **Inventory stays local:** no entry is ever sent to a third party; matching indexes are updated
    on every change ([matching](../matching/SKILL.md)).
-7. **Removal paths:** the inline "I no longer use this version" action, `/inventory remove`, and
+8. **Removal paths:** the inline "I no longer use this version" action, the paged `/inventory`
+   with remove buttons, `/inventory find`, `/inventory remove`, and
    `/inventory clear`.
-8. **Tests:** two uploads produce the union; the initial scan writes ledger rows and a later
+9. **Tests:** two uploads produce the union; the initial scan writes ledger rows and a later
    ingestion of the same story does not notify; after an upload, no file bytes exist in the database
    or data directory; group uploads by non-managers are refused.
 

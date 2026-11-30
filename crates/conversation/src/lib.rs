@@ -7,15 +7,17 @@
 //! incoming messages to [`Conversation::handle`].
 
 pub mod commands;
+pub mod display;
 mod handler;
 pub mod i18n;
 pub mod message;
 mod notice;
+mod report;
 mod status;
 
 pub use handler::{ATTRIBUTION, About, Attachment, ChatKind, Conversation, Incoming, LICENSE};
 pub use i18n::I18n;
-pub use message::{Action, Block, CodeKind, GeneratedCode, Message, render_plain};
+pub use message::{Action, Block, CodeKind, GeneratedCode, Message, Span, render_plain};
 
 #[cfg(test)]
 mod tests {

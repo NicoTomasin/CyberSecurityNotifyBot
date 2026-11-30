@@ -1,0 +1,136 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//! Presentation helpers shared by replies and notifications: readable component names, severity
+//! badges, stable keys for buttons, and pagination.
+
+use secure_notify_model::SeverityLevel;
+
+use crate::message::Action;
+
+/// A purl as people read it: `pkg:npm/%40astrojs/compiler` is `@astrojs/compiler`; other
+/// ecosystems keep their type, as in `tokio (cargo)`. Anything else is returned as given.
+pub fn component_name(purl: &str) -> String {
+    let Some((kind, path)) = purl.strip_prefix("pkg:").and_then(|p| p.split_once('/')) else {
+        return purl.to_string();
+    };
+    let name = percent_decode(path);
+    if kind == "npm" {
+        name
+    } else {
+        format!("{name} ({kind})")
+    }
+}
+
+fn percent_decode(text: &str) -> String {
+    let bytes = text.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        let hex = |b: u8| char::from(b).to_digit(16);
+        match (
+            bytes[i],
+            bytes.get(i + 1).copied(),
+            bytes.get(i + 2).copied(),
+        ) {
+            (b'%', Some(h), Some(l)) if hex(h).is_some() && hex(l).is_some() => {
+                // Two hex digits always fit in a byte.
+                out.push(
+                    u8::try_from(hex(h).unwrap_or(0) * 16 + hex(l).unwrap_or(0)).unwrap_or(b'?'),
+                );
+                i += 3;
+            }
+            (b, _, _) => {
+                out.push(b);
+                i += 1;
+            }
+        }
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
+/// The badge shown before a severity, the same in every language.
+pub fn severity_badge(level: SeverityLevel) -> &'static str {
+    match level {
+        SeverityLevel::Critical => "🔴",
+        SeverityLevel::High => "🟠",
+        SeverityLevel::Medium => "🟡",
+        SeverityLevel::Low => "🟢",
+        SeverityLevel::Unknown => "⚪",
+    }
+}
+
+/// A short, stable key for an inventory entry, small enough for button data (FNV-1a, 64 bits).
+pub fn entry_key(component: &str, version: Option<&str>) -> String {
+    let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
+    for byte in component
+        .bytes()
+        .chain(std::iter::once(b'@'))
+        .chain(version.unwrap_or_default().bytes())
+    {
+        hash ^= u64::from(byte);
+        hash = hash.wrapping_mul(0x0100_0000_01b3);
+    }
+    format!("{hash:016x}")
+}
+
+/// A page of a list: the 1-based page actually shown, the number of pages, and the slice.
+pub fn page<T>(items: &[T], requested: usize, size: usize) -> (usize, usize, &[T]) {
+    let pages = items.len().div_ceil(size).max(1);
+    let current = requested.clamp(1, pages);
+    let start = (current - 1) * size;
+    let end = (start + size).min(items.len());
+    (current, pages, &items[start.min(end)..end])
+}
+
+/// Previous and next buttons around a page indicator; empty when there is a single page.
+/// `data(page)` gives the button data of a page.
+pub fn pager(current: usize, pages: usize, data: impl Fn(usize) -> String) -> Vec<Action> {
+    if pages <= 1 {
+        return Vec::new();
+    }
+    let mut row = Vec::new();
+    if current > 1 {
+        row.push(Action::button("◀".to_string(), data(current - 1)));
+    }
+    row.push(Action::button(format!("{current}/{pages}"), data(current)));
+    if current < pages {
+        row.push(Action::button("▶".to_string(), data(current + 1)));
+    }
+    row
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn purls_are_shown_decoded() {
+        assert_eq!(
+            component_name("pkg:npm/%40astrojs/compiler"),
+            "@astrojs/compiler"
+        );
+        assert_eq!(component_name("pkg:npm/lodash"), "lodash");
+        assert_eq!(component_name("pkg:cargo/tokio"), "tokio (cargo)");
+        assert_eq!(component_name("product:x"), "product:x");
+        assert_eq!(component_name("pkg:npm/bad%zz"), "bad%zz");
+    }
+
+    #[test]
+    fn pages_are_clamped() {
+        let items: Vec<u32> = (1..=25).collect();
+        assert_eq!(page(&items, 3, 10), (3, 3, &items[20..]));
+        assert_eq!(page(&items, 9, 10).0, 3);
+        assert_eq!(page(&items, 0, 10), (1, 3, &items[..10]));
+        let empty: Vec<u32> = Vec::new();
+        assert_eq!(page(&empty, 1, 10), (1, 1, &empty[..]));
+    }
+
+    #[test]
+    fn entry_keys_differ_by_version() {
+        assert_ne!(
+            entry_key("pkg:npm/a", Some("1")),
+            entry_key("pkg:npm/a", None)
+        );
+        assert_eq!(entry_key("pkg:npm/a", Some("1")).len(), 16);
+    }
+}

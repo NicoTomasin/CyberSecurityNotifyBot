@@ -101,6 +101,7 @@ replaced; everything else is the real binary on a scratch database.
   | `:as <user>` | Act as a user (created on first use); following lines come from that user. |
   | `:private`, `:group <name>` | Send following lines from the user's private chat or from a group chat (created on first use). |
   | `:upload <path>` | Send a local file as an upload in the current chat. |
+  | `:press <label>` | Press a button of the last bot reply, by its exact label or a part of it. |
   | `:ingest <file>` | Ingest normalized events (canonical schema, see [../architecture/data-model.md](../architecture/data-model.md#canonical-schema)) from a JSON file as new, non-backfill events. |
   | `:advance <duration>` | Move the development clock forward (`90s`, `10m`, `1h`, `1d`). |
   | `:expect <text>` | Fail the script unless the last bot output contains the text. |
@@ -111,7 +112,9 @@ replaced; everything else is the real binary on a scratch database.
   third-party services.
 - Codes the bot generates (pairing, invite, link) can be referenced in later lines as
   `{pairing_code}`, `{invite_code}`, and `{link_code}`, so scripts do not depend on random values.
-- Bot output is printed with the plain-text renderer, prefixed by the destination chat. It contains
+- Bot output is printed with the plain-text renderer, prefixed by the destination chat. Buttons
+  are listed after the text: `[label] command` when the button has a command equivalent, `(label)`
+  when it is a button only (pages, confirmations, details). It contains
   no real personal data, so a transcript can be pasted into a pull request as verification evidence
   and the script attached for reviewers to rerun.
 - The console does not exercise platform-specific rendering or transport: changes to a real
@@ -124,7 +127,8 @@ Illustrative script:
 :as alice
 /start {pairing_code}
 :upload fixtures/package-lock.json
-:expect components
+:press All
+:expect new
 :ingest fixtures/advisory-event.json
 :advance 10m
 :expect lodash

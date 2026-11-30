@@ -225,7 +225,7 @@ async fn a_blocked_bot_deactivates_the_subscriber_until_it_is_unblocked() {
     );
     assert!(subscribers.resolve(&endpoint).await.unwrap().is_some());
     let inventory = instance.send("alice", "/inventory").await.unwrap();
-    assert!(inventory.contains("pkg:npm/lodash 4.17.20"), "{inventory}");
+    assert!(inventory.contains("• lodash 4.17.20"), "{inventory}");
     let unknown = secure_notify_core::subscribers::EndpointRef {
         platform: "test".to_string(),
         address: "nobody".to_string(),

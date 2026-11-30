@@ -151,7 +151,7 @@ async fn the_scan_waits_for_the_first_synchronization_and_then_reports_once() {
     let none = render_plain(&instance.conversation.render_scan_report(&reports[0], "en"));
     assert_eq!(
         none,
-        "Initial scan of 8 entries: no known issues that were not already reported to you."
+        "🔎 Initial scan of 8 entries: no known issues that were not already reported to you."
     );
     let now = *instance.clock.0.lock().unwrap();
     let hits = instance
@@ -218,8 +218,100 @@ async fn exploited_stories_are_marked_in_the_report() {
     report.stories[1].0.exploited = true;
     let text = render_plain(&instance.conversation.render_scan_report(&report, "en"));
     assert!(
-        text.contains("• [MEDIUM, exploited] Follow Redirects improperly handles URLs"),
+        text.contains("🟡 🔥 Follow Redirects improperly handles URLs"),
         "{text}"
     );
-    assert!(text.contains("• [CRITICAL] form-data"), "{text}");
+    assert!(text.contains("🔴 form-data"), "{text}");
+    assert!(text.ends_with("[📋 Full report] /report"), "{text}");
+}
+
+#[tokio::test]
+async fn report_ignores_the_ledger_and_previews_notifications() {
+    // platforms.md#command-set: `/report` shows everything currently known to affect the
+    // inventory, applies rules and mutes, and records nothing.
+    let instance = Instance::with_admin().await;
+    instance.backfill_osv_fixtures().await;
+    let outbox = Captured::new(Ok(()));
+    let scanner = scanner(&instance, outbox.clone(), Vec::new());
+    instance
+        .upload("alice", "npm-shrinkwrap.json", common::shrinkwrap())
+        .await
+        .unwrap();
+    // The initial scan records both stories in the ledger.
+    scanner.run_once().await.unwrap();
+    let report = instance.send("alice", "/report").await.unwrap();
+    assert!(
+        report.starts_with(
+            "📋 Report · 8 inventory entries checked\n\
+             2 known issues affect your inventory:\n\
+             🔴 1 critical · 🟡 1 medium\n\
+             1. 🔴 form-data uses unsafe random function"
+        ),
+        "{report}"
+    );
+    assert!(report.contains("2. 🟡 Follow Redirects"), "{report}");
+    assert!(report.contains("Data: "), "{report}");
+    assert!(report.contains("(1)  (2)"), "a button per story: {report}");
+    // Running it again gives the same report: nothing was recorded.
+    assert_eq!(instance.send("alice", "/report").await.unwrap(), report);
+
+    // A mute holds a story back, and the report says so.
+    let follow = instance
+        .database
+        .scan_input(
+            SubscriberId(1),
+            vec!["pkg:npm/follow-redirects".to_string()],
+            jiff::Timestamp::now(),
+        )
+        .await
+        .unwrap()[0]
+        .view
+        .id
+        .0;
+    instance
+        .send("alice", &format!("/mutes add story {follow}"))
+        .await
+        .unwrap();
+    let report = instance.send("alice", "/report").await.unwrap();
+    assert!(
+        report.contains("One known issue affects your inventory:"),
+        "{report}"
+    );
+    assert!(
+        report.contains("One more is held back by your rules, minimum severity, or mutes."),
+        "{report}"
+    );
+
+    // The preview is the notification as it would be sent.
+    let form_data = instance
+        .database
+        .scan_input(
+            SubscriberId(1),
+            vec!["pkg:npm/form-data".to_string()],
+            jiff::Timestamp::now(),
+        )
+        .await
+        .unwrap()[0]
+        .view
+        .id
+        .0;
+    let preview = instance
+        .send("alice", &format!("/report show {form_data}"))
+        .await
+        .unwrap();
+    assert!(
+        preview.starts_with("👁 Preview from /report:\n🔴 CRITICAL · Vulnerability\n"),
+        "{preview}"
+    );
+    assert!(
+        preview.contains("📦 In your inventory: form-data 4.0.0 → update to 4.0.4."),
+        "{preview}"
+    );
+    assert!(
+        instance
+            .send("alice", "/report show 999999")
+            .await
+            .unwrap()
+            .starts_with("That story is no longer available.")
+    );
 }
