@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! The taxonomy and deterministic tagging (docs/architecture/taxonomy.md#tagging).
 

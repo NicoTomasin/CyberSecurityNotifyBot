@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: MIT
 # The Bun runtime publishes its advisories for the npm package `bun`. The word "bun" alone is
 # ambiguous, so it is not a keyword.
 

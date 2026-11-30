@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Durations written as a number and a unit (`90s`, `10m`, `1h`, `7d`), used by the instance
 //! config and by the console's `:advance` directive.

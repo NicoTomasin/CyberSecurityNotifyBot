@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: MIT
 name: Platform request
 description: Propose a messaging platform for secure-notify to deliver on.
 labels: ["platform", "triage"]

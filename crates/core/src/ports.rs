@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Ports: what the core needs from the outside world. Adapter crates implement them and only the
 //! binary wires concrete implementations together

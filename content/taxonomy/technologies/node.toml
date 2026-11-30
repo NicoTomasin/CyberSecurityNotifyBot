@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: MIT
 # Node.js core advisories are tagged by their source (the Node.js security feed). The name is
 # also used in library names ("... Node.js SDK"), so it is not a keyword.
 

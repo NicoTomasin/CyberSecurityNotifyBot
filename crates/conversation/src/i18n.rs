@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Fluent translations embedded from `locales/`, with English as the reference and fallback
 //! (docs/architecture/delivery.md#localization-i18n).

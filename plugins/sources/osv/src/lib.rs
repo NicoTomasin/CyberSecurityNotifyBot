@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Mirror of the npm ecosystem of OSV (docs/architecture/inventory.md#inventory-stays-local).
 //!

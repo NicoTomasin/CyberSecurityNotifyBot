@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Parser for `pnpm-lock.yaml` (lockfile versions 5, 6, and 9): exact versions of every package,
 //! read from the keys of the `packages` map.

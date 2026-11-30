@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! `/rules`: the subscriber's rules and minimum severity
 //! (docs/architecture/matching-and-rules.md#rules, #minimum-severity).

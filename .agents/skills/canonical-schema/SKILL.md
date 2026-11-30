@@ -17,7 +17,6 @@ kinds, or the shape of canonical feed responses.
 - [releases.md: Versioning](../../../docs/engineering/releases.md#versioning)
 - [plugin-runtimes.md: WASM runtime](../../../docs/architecture/plugin-runtimes.md#wasm-runtime)
 - [feed-protocol.md: Versioning](../../../docs/architecture/feed-protocol.md#versioning)
-- [licensing.md: Permissively licensed parts](../../../docs/product/licensing.md#permissively-licensed-parts)
 
 ## Procedure
 
@@ -29,8 +28,8 @@ kinds, or the shape of canonical feed responses.
 2. **Docs first:** update the field rules in
    [data-model.md](../../../docs/architecture/data-model.md#normalized-event), or the kinds in
    [scope.md](../../../docs/product/scope.md#event-kinds).
-3. **Edit the Rust types** in `crates/model/`. The crate is MIT OR Apache-2.0: permissive
-   dependencies only, matching SPDX headers.
+3. **Edit the Rust types** in `crates/model/`. Its JSON Schemas are what external plugins and
+   feed consumers build against; keep its dependencies minimal.
 4. **Regenerate the JSON Schemas** with `cargo xtask gen-schemas` and commit the generated files;
    CI fails when they are stale.
 5. **WIT:** bump the package version for breaking changes; the host keeps supporting the previous

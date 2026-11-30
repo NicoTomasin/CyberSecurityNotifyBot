@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Telegram rendering: escaping, links, buttons, and splitting
 //! (docs/architecture/platforms.md#conversation-layer, #planned-platforms;

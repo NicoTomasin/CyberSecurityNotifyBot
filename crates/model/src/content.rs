@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: MIT
 
 //! Content files: taxonomy entities (docs/architecture/taxonomy.md#entity-files), validated by
 //! `content verify` and by CI (docs/architecture/taxonomy.md#contribution-rules).

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! What an initial scan reports (docs/architecture/inventory.md#upload-flow) and which entries
 //! wait for a mirror (docs/architecture/inventory.md#initial-scan-before-the-first-synchronization).

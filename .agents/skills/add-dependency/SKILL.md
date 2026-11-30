@@ -1,6 +1,6 @@
 ---
 name: add-dependency
-description: Add, upgrade, or remove a dependency in secure-notify. Check that it is needed, well maintained, and license-compatible (permissive only for the SDK, schemas, and model), declare it once in the workspace with minimal features, keep OpenSSL out, pass cargo-deny, and justify it in the pull request. Use whenever Cargo.toml dependencies or a guest SDK's dependencies change.
+description: Add, upgrade, or remove a dependency in secure-notify. Check that it is needed, well maintained, and permissively licensed, declare it once in the workspace with minimal features, keep OpenSSL out, pass cargo-deny, and justify it in the pull request. Use whenever Cargo.toml dependencies or a guest SDK's dependencies change.
 ---
 
 # Add or change a dependency
@@ -14,7 +14,6 @@ updates, or a guest SDK in `sdk/` gains a dependency.
 
 - [conventions.md: Dependencies](../../../docs/engineering/conventions.md#dependencies)
 - [licensing.md: Source files and packages](../../../docs/product/licensing.md#source-files-and-packages)
-  and [Permissively licensed parts](../../../docs/product/licensing.md#permissively-licensed-parts)
 - [security.md: Supply chain](../../../docs/architecture/security.md#supply-chain)
 - [performance.md: Budgets](../../../docs/architecture/performance.md#budgets) (binary size)
 
@@ -23,8 +22,7 @@ updates, or a guest SDK in `sdk/` gains a dependency.
 1. **Question the need.** Can the standard library, an existing dependency, or a few dozen lines of
    our own code do it? Prefer that.
 2. **Vet the candidate:** recent releases, active maintenance, wide use, no open unpatched
-   advisories, a license compatible with AGPL-3.0-or-later. For `crates/model/`, `sdk/`, and
-   `schemas/`, the dependency itself MUST be permissive.
+   advisories, a permissive license (no copyleft, not even MPL or LGPL).
 3. **Declare it once** in `[workspace.dependencies]` with `default-features = false` and only the
    needed features; member crates use `<name> = { workspace = true }` and add features locally only
    when needed.
@@ -43,5 +41,5 @@ updates, or a guest SDK in `sdk/` gains a dependency.
 ## Done when
 
 - [ ] The dependency is declared once, with minimal features, and passes cargo-deny.
-- [ ] License constraints of the touched paths are respected; no OpenSSL.
+- [ ] The license is permissive; no OpenSSL.
 - [ ] The pull request carries the justification and, if relevant, the size impact.

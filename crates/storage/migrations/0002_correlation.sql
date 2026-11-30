@@ -1,4 +1,4 @@
--- SPDX-License-Identifier: AGPL-3.0-or-later
+-- SPDX-License-Identifier: MIT
 -- Correlation details (docs/architecture/deduplication.md, docs/architecture/taxonomy.md#tagging).
 
 -- Tags added by the core are recorded separately from tags set by the source.

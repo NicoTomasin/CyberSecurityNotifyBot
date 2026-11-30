@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! The message model as Telegram HTML (docs/architecture/platforms.md#conversation-layer).
 //!

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Configuration, read once at the binary boundary (docs/engineering/configuration.md): the
 //! environment (a `.env` file locally) for secrets and runtime values, and the optional instance

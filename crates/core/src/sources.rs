@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Sources: the contract, the normalizer, and the runner that keeps state, backfills on the first
 //! synchronization, tracks health, and backs off on failures

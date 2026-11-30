@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Embeds the SQL migrations in `migrations/` into the binary, in sequence order. Naming and
 //! numbering rules are checked by `cargo xtask migrations` (docs/engineering/migrations.md).

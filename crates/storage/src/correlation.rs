@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! The correlation transaction: stories, events, identifiers, affected components, entities,
 //! relations, and story merges, all written in one write transaction.

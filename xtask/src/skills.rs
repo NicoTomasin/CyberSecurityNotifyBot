@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! The skills index lists exactly the skill folders that exist, and each skill's front matter
 //! names its folder (docs/engineering/workflow.md#agent-skills).

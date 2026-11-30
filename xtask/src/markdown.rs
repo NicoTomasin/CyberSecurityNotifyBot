@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Minimal Markdown scanning: inline links and heading anchors, outside code.
 
@@ -123,10 +123,7 @@ mod tests {
         // Headings from the docs and the anchors GitHub renders for them.
         let cases = [
             ("Source offer and `/about`", "source-offer-and-about"),
-            (
-                "Attribution (additional term, AGPL section 7(b))",
-                "attribution-additional-term-agpl-section-7b",
-            ),
+            ("`/about`", "about"),
             (
                 "AI-assisted and agent contributions",
                 "ai-assisted-and-agent-contributions",

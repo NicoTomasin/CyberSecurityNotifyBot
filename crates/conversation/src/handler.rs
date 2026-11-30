@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Command handling: resolves the chat, checks permissions, runs the command through core
 //! services, and replies with localized messages.
@@ -31,15 +31,14 @@ const CATALOG_PAGE: usize = 8;
 /// Most suggestions for a name that is not in the catalog.
 const SUGGESTIONS: usize = 6;
 
-/// Attribution required by the NOTICE file; never translated or removed
-/// (docs/product/licensing.md#source-offer-and-about).
+/// Credit line shown by `/about`; never translated (docs/product/licensing.md#about).
 pub const ATTRIBUTION: &str = concat!(
     "Based on secure-notify (",
     env!("CARGO_PKG_REPOSITORY"),
     ")"
 );
 /// License name shown by `/about`; never translated.
-pub const LICENSE: &str = "AGPL-3.0-or-later";
+pub const LICENSE: &str = "MIT";
 
 /// Kind of chat a message comes from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: MIT
 # CISA Known Exploited Vulnerabilities catalog (public; https://www.cisa.gov/robots.txt does not
 # disallow /sites/default/files/feeds/).
 
@@ -7,7 +7,7 @@ name = "CISA Known Exploited Vulnerabilities"
 kind = "source"
 runtime = "native"
 version = "0.1.0"
-license = "AGPL-3.0-or-later"
+license = "MIT"
 interval = "1h"
 default_enabled = true
 

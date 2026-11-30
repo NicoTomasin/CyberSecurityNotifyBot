@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Presentation helpers shared by replies and notifications: readable component names, severity
 //! badges, stable keys for buttons, and pagination.

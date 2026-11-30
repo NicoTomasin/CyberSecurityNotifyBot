@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Declarative source engine for secure-notify (docs/architecture/plugin-runtimes.md#declarative-runtime).
 //!

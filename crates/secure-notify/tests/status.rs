@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! `/status` and failure-streak alerts on real SQLite (docs/operations/self-hosting.md#operations).
 

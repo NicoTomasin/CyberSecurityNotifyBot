@@ -11,7 +11,7 @@ description: Add or change user-facing text in secure-notify through the Fluent 
 ## Read first
 
 - [delivery.md: Localization (i18n)](../../../docs/architecture/delivery.md#localization-i18n)
-- [licensing.md: Source offer and `/about`](../../../docs/product/licensing.md#source-offer-and-about)
+- [licensing.md: `/about`](../../../docs/product/licensing.md#about)
 
 ## Procedure
 
@@ -21,8 +21,7 @@ description: Add or change user-facing text in secure-notify through the Fluent 
    and variants. Never concatenate translated fragments; word order differs between languages.
 3. **Source content** (titles, summaries, URLs) is passed through as a variable, untranslated, and
    escaped by the platform renderer.
-4. **Attribution:** the attribution line and the license name in `/about` are never translated or
-   removed.
+4. **Credit line:** the credit line and the license name in `/about` are never translated.
 5. **Translations:** copy the keys from `locales/en/`, keep every variable, translate only the text.
    Missing keys fall back to English; a partial locale is acceptable.
 6. **Platform limits:** check that the longest translation still fits the message limits, or that
@@ -39,5 +38,5 @@ plurals, and fallback for a key missing in the target locale.
 ## Done when
 
 - [ ] Every new user-facing string is a Fluent message in `locales/en/`.
-- [ ] No concatenated translations; attribution untouched.
+- [ ] No concatenated translations; the `/about` credit line untouched.
 - [ ] Snapshots reviewed for the affected platforms and locales.

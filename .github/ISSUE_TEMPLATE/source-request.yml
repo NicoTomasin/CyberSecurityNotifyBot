@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: MIT
 name: Source request
 description: Propose a feed, API, page, or database for secure-notify to watch.
 labels: ["source", "triage"]

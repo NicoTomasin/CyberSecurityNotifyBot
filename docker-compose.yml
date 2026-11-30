@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: MIT
 # Example deployment (docs/operations/self-hosting.md#deployment-shape): one service, one volume,
 # a read-only root filesystem, and no published ports (every connection is outbound).
 #

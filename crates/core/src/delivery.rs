@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! The dispatcher (docs/architecture/delivery.md#queue-and-dispatcher): takes due queue items,
 //! runs the double check against the ledger, sends through the subscriber's primary endpoint, and

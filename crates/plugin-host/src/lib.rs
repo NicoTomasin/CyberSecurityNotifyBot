@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Plugin host services and capability enforcement for secure-notify plugins: the shared HTTP
 //! client, restricted per plugin to its declared hosts (docs/architecture/plugins.md#source-context).

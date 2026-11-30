@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: MIT
 # English: the reference locale (docs/architecture/delivery.md#localization-i18n).
 
 language-name = English
@@ -75,7 +75,7 @@ help-help =
     /help lists the commands by topic. Tap one, or send `/help <command>`, to read how it works.
     You can also send a word such as `/help alerts`; the closest command is shown.
 help-about =
-    Shows the running version, the license (AGPL-3.0-or-later), and where to get the source code of this instance.
+    Shows the running version, the license (MIT), and where to get the source code of this instance.
 help-upload =
     Send a file in this chat to fill your inventory: package-lock.json, npm-shrinkwrap.json, pnpm-lock.yaml, bun.lock, or package.json.
     The file is read once and never stored; only package names and versions are kept.

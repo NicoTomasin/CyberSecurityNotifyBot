@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Ledger, queue, endpoints, and mutes on real SQLite (docs/architecture/delivery.md,
 //! docs/architecture/deduplication.md#double-check-before-dispatch).

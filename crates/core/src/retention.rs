@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Retention and compaction (docs/architecture/deduplication.md#retention): detailed data expires
 //! after the retention period, a minimal deduplication record (identifiers, canonical URLs, kind,

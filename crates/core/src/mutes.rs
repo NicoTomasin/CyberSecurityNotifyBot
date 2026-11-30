@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Mutes: story, entity, component, or component version, optionally time-limited
 //! (docs/architecture/delivery.md#inline-actions, docs/architecture/matching-and-rules.md#rules).

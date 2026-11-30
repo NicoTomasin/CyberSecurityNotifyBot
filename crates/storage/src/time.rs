@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Stored timestamps: RFC 3339 in UTC with exactly six fractional digits, so that text order is
 //! time order and SQL can compare them.

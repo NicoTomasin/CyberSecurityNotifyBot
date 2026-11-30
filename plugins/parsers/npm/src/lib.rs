@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Parser for npm files: `package.json` (components without version), `package-lock.json` and
 //! `npm-shrinkwrap.json` (exact versions, transitive dependencies included; lockfile versions 1,

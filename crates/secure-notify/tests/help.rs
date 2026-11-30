@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! `/help`, `/help <command>`, suggestions for unknown commands, and replies to plain text
 //! (docs/architecture/platforms.md#conversation-layer, #command-set).
