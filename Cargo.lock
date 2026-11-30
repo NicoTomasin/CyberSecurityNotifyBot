@@ -291,7 +291,7 @@ dependencies = [
 
 [[package]]
 name = "cybersecurity-notify-bot"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "clap",
  "cybersecurity-notify-bot-conversation",
@@ -322,7 +322,7 @@ dependencies = [
 
 [[package]]
 name = "cybersecurity-notify-bot-conversation"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "cybersecurity-notify-bot-core",
  "cybersecurity-notify-bot-model",
@@ -337,7 +337,7 @@ dependencies = [
 
 [[package]]
 name = "cybersecurity-notify-bot-core"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "cybersecurity-notify-bot-model",
  "cybersecurity-notify-bot-versions",
@@ -352,7 +352,7 @@ dependencies = [
 
 [[package]]
 name = "cybersecurity-notify-bot-declarative"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "cybersecurity-notify-bot-core",
  "cybersecurity-notify-bot-model",
@@ -364,7 +364,7 @@ dependencies = [
 
 [[package]]
 name = "cybersecurity-notify-bot-model"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "jiff 0.2.46",
  "schemars 1.2.3",
@@ -376,7 +376,7 @@ dependencies = [
 
 [[package]]
 name = "cybersecurity-notify-bot-parser-bun"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "cybersecurity-notify-bot-core",
  "cybersecurity-notify-bot-model",
@@ -385,7 +385,7 @@ dependencies = [
 
 [[package]]
 name = "cybersecurity-notify-bot-parser-npm"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "cybersecurity-notify-bot-core",
  "cybersecurity-notify-bot-model",
@@ -394,7 +394,7 @@ dependencies = [
 
 [[package]]
 name = "cybersecurity-notify-bot-parser-pnpm"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "cybersecurity-notify-bot-core",
  "cybersecurity-notify-bot-model",
@@ -404,7 +404,7 @@ dependencies = [
 
 [[package]]
 name = "cybersecurity-notify-bot-platform-telegram"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "cybersecurity-notify-bot-conversation",
  "cybersecurity-notify-bot-core",
@@ -418,7 +418,7 @@ dependencies = [
 
 [[package]]
 name = "cybersecurity-notify-bot-plugin-host"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "cybersecurity-notify-bot-core",
  "reqwest",
@@ -430,7 +430,7 @@ dependencies = [
 
 [[package]]
 name = "cybersecurity-notify-bot-source-cisa-kev"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "cybersecurity-notify-bot-core",
  "cybersecurity-notify-bot-model",
@@ -441,7 +441,7 @@ dependencies = [
 
 [[package]]
 name = "cybersecurity-notify-bot-source-osv"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "cybersecurity-notify-bot-core",
  "cybersecurity-notify-bot-model",
@@ -453,7 +453,7 @@ dependencies = [
 
 [[package]]
 name = "cybersecurity-notify-bot-storage"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "cybersecurity-notify-bot-core",
  "cybersecurity-notify-bot-model",
@@ -468,7 +468,7 @@ dependencies = [
 
 [[package]]
 name = "cybersecurity-notify-bot-versions"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "cybersecurity-notify-bot-model",
  "proptest",
@@ -476,7 +476,7 @@ dependencies = [
 
 [[package]]
 name = "cybersecurity-notify-bot-web"
-version = "0.3.0"
+version = "0.4.0"
 
 [[package]]
 name = "darling"
@@ -2995,7 +2995,7 @@ checksum = "3ad82d2a33cdc9674dc7465672f271e096168fcdbe0f799d9e6db8c5892679dc"
 
 [[package]]
 name = "xtask"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "cybersecurity-notify-bot-model",
  "serde_json",
