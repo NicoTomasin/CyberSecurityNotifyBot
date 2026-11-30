@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! The database handle: one writer task that serializes every write in a transaction, and a pool
 //! of read connections, all running off the async executor

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! CISA's Known Exploited Vulnerabilities catalog: each entry becomes an `exploit` event with its
 //! CVE and `exploited = true`, which sets the `exploited` flag on the story of that CVE

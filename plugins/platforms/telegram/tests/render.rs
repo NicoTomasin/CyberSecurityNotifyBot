@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Telegram rendering: escaping, links, buttons, and splitting
 //! (docs/architecture/platforms.md#conversation-layer, #planned-platforms;
@@ -181,5 +181,20 @@ fn scoped_package_names_do_not_become_mentions() {
     assert_eq!(
         render(&message).parts,
         ["• @\u{2060}astrojs/compiler 2.13.0 · a@\u{2060}b"]
+    );
+}
+
+#[test]
+fn command_hints_are_code_and_escaped() {
+    let message = Message {
+        blocks: vec![Block::Line(vec![
+            Span::Text("Send ".to_string()),
+            Span::Code("/watch <name> & more".to_string()),
+        ])],
+        ..Message::default()
+    };
+    assert_eq!(
+        render(&message).parts,
+        ["Send <code>/watch &lt;name&gt; &amp; more</code>"]
     );
 }

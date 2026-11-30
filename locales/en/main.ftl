@@ -1,24 +1,24 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: MIT
 # English: the reference locale (docs/architecture/delivery.md#localization-i18n).
 
 language-name = English
 
 ## Command descriptions shown by /help
 
-command-start = Join this instance with a code
-command-help = List the commands you can use
-command-about = License, version, and source code
-command-upload = How to send a manifest or lock file
-command-inventory = Browse, add, or remove inventory entries
-command-report = Check now everything known to affect you
-command-watch = Watch a technology
-command-unwatch = Stop watching something
-command-watching = See and change what you watch
-command-rules = Show your rules and set a minimum severity
-command-language = Show or change the bot language
-command-invite = Create an invite code for a person (admins)
-command-subscribers = List subscribers (admins)
-command-remove = Remove a subscriber and their data (admins)
+command-start = Join this instance with a code, or open the main menu
+command-help = What each command does and how to use it
+command-about = Version, license, and source code
+command-upload = Send a lock file or package.json to fill your inventory
+command-inventory = The packages checked for you: browse, find, add, remove
+command-report = What affects you right now, and how to fix it
+command-watch = Get news about a technology, such as Node.js
+command-unwatch = Stop getting news about a technology
+command-watching = The technologies you get news about
+command-rules = Choose which alerts reach you (minimum severity)
+command-language = Change the bot language
+command-invite = Invite a person to this instance (admins)
+command-subscribers = Who uses this instance (admins)
+command-remove = Remove a person and their data (admins)
 
 ## Buttons
 
@@ -26,7 +26,7 @@ button-upload = 📤 Upload a file
 button-inventory = 📦 Inventory
 button-report = 📋 Report
 button-watching = 👀 Watching
-button-rules = ⚙️ Rules
+button-rules = 🔔 Alerts
 button-mutes = 🔕 Mutes
 button-full-report = 📋 Full report
 button-done = ✓ Done
@@ -39,23 +39,112 @@ button-mute-7d = For 7 days
 button-mute-30d = For 30 days
 button-mute-forever = Forever
 button-severity-off = Off
-button-rules-reset = ↺ Reset to defaults
+button-rules-reset = ↺ Back to the defaults
 button-watch-more = ➕ Watch more
 button-browse-catalog = 📚 Browse the catalog
+button-help = ❓ Help
+button-menu = 🏠 Menu
+button-run = ▶ /{ $command }
+button-all-commands = ◀ All commands
 
 ## /start
 
 start-admin = You are now the admin of this instance.
 start-member = Welcome! You joined this instance.
-start-already-registered = You are already registered. Send /help to see the commands.
+start-home = 🏠 What do you want to do? Tap a button, or send /help to see every command.
 onboarding =
     What this bot stores about you: your chat ID on this platform, your language, what you watch, and the inventory you upload or add, reduced to component names and versions. Uploaded files are never stored, and the inventory is not grouped by project.
     The operator of this instance can read that data. Start by sending a lock file, or send /help.
 
 ## /help
 
-help-header = Commands you can use:
+help-header = ❓ Help
+help-intro = Tap a command below to learn how to use it, or send `/help <command>`.
 help-line = /{ $command } — { $description }
+help-group-stack = 📦 Your inventory
+help-group-alerts = 🔔 Alerts
+help-group-watching = 👀 Technologies
+help-group-bot = ⚙️ This bot
+help-group-admin = 🛡 Admins
+help-unknown-topic = There is no command called “{ $topic }”.
+help-detail-header = ℹ️ /{ $command } — { $description }
+
+# Detailed help per command (`help-<command>`). Each line is a paragraph; commands with arguments
+# go between backticks so they are shown as code.
+help-help =
+    /help lists the commands by topic. Tap one, or send `/help <command>`, to read how it works.
+    You can also send a word such as `/help alerts`; the closest command is shown.
+help-about =
+    Shows the running version, the license (MIT), and where to get the source code of this instance.
+help-upload =
+    Send a file in this chat to fill your inventory: package-lock.json, npm-shrinkwrap.json, pnpm-lock.yaml, bun.lock, or package.json.
+    The file is read once and never stored; only package names and versions are kept.
+    Lock files list the packages you install directly and the ones they pull in; the bot asks whether to add all of them (recommended) or only the direct ones.
+    A few minutes later you get a first report with the known vulnerabilities that affect those versions. After that, new ones arrive as alerts.
+help-inventory =
+    Your inventory is the list of packages and versions the bot checks for you. It fills up when you send a file, and nothing is removed automatically.
+    /inventory shows it page by page; “✕ Remove entries” turns each entry into a remove button.
+    `/inventory find <name>` finds entries, for example `/inventory find lodash`.
+    `/inventory add <package> <version>` adds one by hand, for example `/inventory add pkg:npm/lodash 4.17.21`.
+    `/inventory remove <package>` removes every version of a package; `/inventory clear` empties the inventory after asking.
+    Alerts also have a “✕ I don’t use …” button that removes that version.
+help-report =
+    /report checks right now everything known to affect you: vulnerabilities in your inventory, most severe first, and the latest news about technologies you watch.
+    Each line says which version you have and which version fixes it. Tap a number to see that alert as it would arrive.
+    It also says how many problems your settings in /rules and your mutes hold back, and whether the data sources are up to date.
+    The report does not mark anything as sent, so you can run it as often as you like.
+help-watch =
+    Watching a technology brings news about it: security releases and vulnerabilities of the technology itself, even without a file.
+    /watch shows the catalog; tap one to watch it, or send `/watch <name>`, for example `/watch Node.js`.
+    Technologies found in your files are watched automatically.
+help-unwatch =
+    `/unwatch <name>` stops the news about a technology, for example `/unwatch Bun`. You can also tap ✕ in /watching.
+help-watching =
+    /watching lists the technologies you get news about, page by page. “from your files” marks the ones found in an upload.
+    Tap ✕ to stop watching one, or “➕ Watch more” to open the catalog.
+help-rules =
+    /rules decides which alerts reach you. Every alert has a severity: 🔴 critical, 🟠 high, 🟡 medium, 🟢 low, ⚪ unrated.
+    By default you get: vulnerabilities known to be exploited, always; packages of your inventory whose version is affected, from medium; packages whose version is unknown, from high; news about technologies you watch, from high.
+    The minimum severity raises that floor for everything except exploited vulnerabilities. Choose it with the buttons, or send `/rules severity high`; `/rules severity off` removes it.
+    `/rules reset` goes back to the default settings.
+    /report shows how many problems your settings hold back.
+help-mutes =
+    A mute silences alerts you do not want: one alert, a package, a version, or a technology, for 7 days, 30 days, or forever.
+    Mutes are created with the 🔕 buttons on each alert, and their reply lets you choose the duration or undo.
+    /mutes lists them; tap ✕ to remove one. By command: `/mutes add component pkg:npm/lodash 30d`, `/mutes remove <number>`.
+help-language =
+    /language shows the available languages as buttons. You can also send `/language es` or `/language en`.
+    News and advisory titles stay in the language they were published in.
+help-invite =
+    /invite creates a code for one person. They send `/start <code>` to this bot in a private chat. The code works once and expires after seven days.
+help-subscribers =
+    /subscribers lists who uses this instance: number, role, language, date joined, and whether the bot can still reach them.
+help-remove =
+    `/remove <number>` removes a person and all their data (inventory, watches, settings). The number is the one shown by /subscribers. You cannot remove yourself.
+help-status =
+    /status shows the version, counters (subscribers, stories, queued alerts, pending scans), and the health of each data source: when it last worked and why it fails, if it does.
+    Admins also get an alert when a source fails several times in a row.
+
+# Words people may type for a command, comma-separated (`alias-<command>`), used to suggest it.
+alias-help = commands, menu
+alias-upload = file, lockfile, send
+alias-inventory = packages, dependencies, entries
+alias-report = vulnerabilities, check, scan
+alias-watch = follow, subscribe
+alias-unwatch = unfollow, unsubscribe
+alias-watching = watches, technologies, following
+alias-rules = alerts, severity, filter, settings
+alias-mutes = mute, silence, unmute
+alias-language = lang
+alias-about = version, license, source
+alias-invite = code
+alias-subscribers = users, members
+alias-status = health, sources
+
+## Plain text
+
+plain-text-hint = I answer commands and files. Tap a button below, send a lock file, or send /help.
+plain-text-suggest = “{ $text }” is not a command. Did you mean:
 
 ## /about
 
@@ -84,18 +173,18 @@ upload-too-large = The file is larger than { $limit } MB.
 upload-too-many = The file lists more than { $limit } components.
 upload-timeout = Reading the file took too long. Try a smaller file.
 upload-malformed = { $file } could not be read; it does not look like a valid file of its kind.
-upload-bun-binary = Bun’s binary lockfile (bun.lockb) is not supported. Bun 1.2 and later write the text lockfile bun.lock; with older versions run “bun install --save-text-lockfile”. Then send bun.lock.
+upload-bun-binary = Bun’s binary lockfile (bun.lockb) is not supported. Bun 1.2 and later write the text lockfile bun.lock; with older versions run `bun install --save-text-lockfile`. Then send bun.lock.
 
 ## /inventory
 
-inventory-empty = Your inventory is empty. Send a lock file or use /inventory add <purl> <version>.
+inventory-empty = Your inventory is empty. Send a lock file or package.json here, or add a package with `/inventory add <package> <version>`.
 inventory-header = 📦 { $count ->
     [one] Inventory · one entry
    *[other] Inventory · { $count } entries
 }
 inventory-no-version = (no version)
 inventory-more = …and { $count } more.
-inventory-usage = Find entries with /inventory find <name>. Add with /inventory add <purl> [version].
+inventory-usage = Find a package with `/inventory find <name>`; `/help inventory` explains the rest.
 inventory-edit-hint = Tap an entry to remove it.
 inventory-find-header = { $count ->
     [one] One entry matches “{ $query }”. Tap it to remove it:
@@ -134,9 +223,9 @@ report-sources = Data: { $sources }
 report-source-ok = ✅ { $name } ({ $time })
 report-source-syncing = ⏳ { $name } (first synchronization)
 report-source-failing = ⚠️ { $name } (failing; see /status)
-report-hint = Tap a number to see that notification as it would be sent. This report ignores what you were already sent and records nothing.
-report-hint-empty = This report ignores what you were already sent and records nothing.
-report-usage = Use /report, /report page <number>, or /report show <story>.
+report-hint = Tap a number to see that alert as it would arrive. Running the report does not mark anything as sent.
+report-hint-empty = Running the report does not mark anything as sent.
+report-usage = Send /report to check what affects you; `/help report` explains the rest.
 report-preview = 👁 Preview from /report:
 count-critical = { $count } critical
 count-high = { $count } high
@@ -148,7 +237,7 @@ count-unknown = { $count } unrated
 
 watch-added = You now watch { $name }.
 watch-already = You already watch { $name }.
-watch-usage = Tap a technology to watch it, or send /watch <name>, for example /watch Node.js.
+watch-usage = Tap a technology to watch it, or send `/watch <name>`, for example `/watch Node.js`.
 watch-all = You already watch everything in the catalog.
 watch-unknown = “{ $query }” is not in the catalog.
 watch-unknown-suggest = “{ $query }” is not in the catalog. Did you mean:
@@ -167,18 +256,18 @@ watching-hint = Tap ✕ to stop watching something.
 
 ## /rules
 
-rules-header = ⚙️ Your rules, in order; the first that matches decides:
-rules-header-default = ⚙️ Your rules (the defaults), in order; the first that matches decides:
+rules-header = 🔔 Which alerts reach you (your settings; the first line that fits decides):
+rules-header-default = 🔔 Which alerts reach you (default settings):
 rule-notify = Notify when { $conditions }.
 rule-notify-min = Notify when { $conditions }, if { $level } or higher.
 rule-ignore = Ignore when { $conditions }.
-rules-min-severity = Minimum severity: { $level }. Exploited vulnerabilities are always notified.
-rules-min-severity-none = No minimum severity is set.
-rules-usage = Choose a minimum severity below, or use /rules severity <level> and /rules reset.
-rules-severity-set = Minimum severity set to { $level }. Exploited vulnerabilities are still notified.
-rules-severity-off = Minimum severity removed.
-rules-severity-invalid = “{ $level }” is not a level. Use critical, high, medium, low, or off.
-rules-reset = Your rules were reset to the defaults.
+rules-min-severity = Minimum severity: { $level }. Exploited vulnerabilities always reach you.
+rules-min-severity-none = Minimum severity: none.
+rules-usage = Raise the minimum severity with the buttons below. `/help rules` explains how this works.
+rules-severity-set = ✅ Saved.
+rules-severity-off = ✅ Saved: no minimum severity.
+rules-severity-invalid = “{ $level }” is not a level. Use critical, high, medium, low, or off, for example `/rules severity high`.
+rules-reset = ✅ Back to the default settings.
 level-critical = critical
 level-high = high
 level-medium = medium
@@ -204,7 +293,7 @@ relevance-technology = it concerns a technology you watch
 ## /language
 
 language-current = Current language: { $language }. Available: { $available }.
-language-usage = Tap a language, or use /language <code>, for example /language es.
+language-usage = Tap a language, or send `/language <code>`, for example `/language es`.
 language-changed = Language changed to { $language }.
 language-unknown = “{ $code }” is not an available language. Available: { $available }.
 
@@ -228,7 +317,7 @@ role-member = member
 
 ## /remove
 
-remove-usage = Usage: /remove <subscriber number>, as listed by /subscribers.
+remove-usage = Send `/remove <number>`, with the number shown by /subscribers.
 remove-done = Subscriber #{ $id } and their data were removed.
 remove-not-found = There is no subscriber #{ $id }.
 remove-self = You cannot remove yourself.
@@ -236,7 +325,8 @@ remove-self = You cannot remove yourself.
 ## Errors
 
 error-permission-denied = Only admins can use /{ $command }.
-error-unknown-command = Unknown command. Send /help to see the commands.
+error-unknown-command = There is no command /{ $command }. Send /help to see them all.
+error-unknown-command-suggest = There is no command /{ $command }. Did you mean:
 error-internal = Something went wrong. Please try again later.
 
 ## Notifications
@@ -281,12 +371,12 @@ action-mute-entity = 🔕 Mute { $name }
 
 ## /mutes
 
-command-mutes = See, add, and remove mutes
-mutes-none = You have no mutes.
+command-mutes = Alerts you silenced, and how to undo them
+mutes-none = You have not muted anything. To mute, tap 🔕 on an alert: you can mute that alert, a package, or a technology, for 7 days, 30 days, or forever.
 mutes-header = 🔕 Your mutes (tap one to remove it):
 mutes-line = { $mute }
 mutes-line-until = { $mute } until { $until }
-mutes-usage = Use /mutes add story <id>, entity <id>, component <purl>, or version <purl@version>, with an optional duration such as 7d; /mutes remove <number>.
+mutes-usage = Tap ✕ to unmute. Mutes are created with the 🔕 buttons on alerts; `/help mutes` lists the commands.
 mutes-added = 🔕 Muted { $mute }.
 mutes-added-until = 🔕 Muted { $mute } until { $until }.
 mutes-invalid = That mute is not valid.
@@ -325,7 +415,7 @@ scan-entry-unknown = { $component } (version unknown)
 
 ## /status
 
-command-status = Source health and instance counters
+command-status = Source health and instance counters (admins)
 status-header = Instance status
 status-version = Version { $version }, with the content embedded in the binary.
 status-stats = Subscribers: { $subscribers } · Stories: { $stories } · Events: { $events } · Queued notifications: { $queued } · Pending scans: { $scans }

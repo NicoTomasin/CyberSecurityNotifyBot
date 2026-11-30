@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Structured JSON logs on standard error (docs/engineering/conventions.md#logging). What must
 //! never be logged is defined in docs/architecture/security.md#logging: callers log endpoints by

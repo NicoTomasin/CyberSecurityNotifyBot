@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Inventory: the parser contract, the upload flow, and manual entries
 //! (docs/architecture/inventory.md, docs/architecture/plugins.md#parsers).

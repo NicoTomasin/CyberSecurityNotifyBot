@@ -1,11 +1,11 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Presentation helpers shared by replies and notifications: readable component names, severity
 //! badges, stable keys for buttons, and pagination.
 
 use secure_notify_model::SeverityLevel;
 
-use crate::message::Action;
+use crate::message::{Action, Block, Span};
 
 /// A purl as people read it: `pkg:npm/%40astrojs/compiler` is `@astrojs/compiler`; other
 /// ecosystems keep their type, as in `tokio (cargo)`. Anything else is returned as given.
@@ -73,6 +73,31 @@ pub fn entry_key(component: &str, version: Option<&str>) -> String {
     format!("{hash:016x}")
 }
 
+/// A translated text as spans: parts between backticks are commands or values to type, shown as
+/// code; the rest is plain text. Only for texts written in `locales/`, never for source content.
+pub fn marked(text: &str) -> Vec<Span> {
+    text.split('`')
+        .enumerate()
+        .filter(|(_, part)| !part.is_empty())
+        .map(|(i, part)| {
+            if i % 2 == 1 {
+                Span::Code(part.to_string())
+            } else {
+                Span::Text(part.to_string())
+            }
+        })
+        .collect()
+}
+
+/// A translated text as one block per line, with commands between backticks shown as code.
+pub fn marked_lines(text: &str) -> Vec<Block> {
+    text.lines()
+        .map(str::trim)
+        .filter(|line| !line.is_empty())
+        .map(|line| Block::Line(marked(line)))
+        .collect()
+}
+
 /// A page of a list: the 1-based page actually shown, the number of pages, and the slice.
 pub fn page<T>(items: &[T], requested: usize, size: usize) -> (usize, usize, &[T]) {
     let pages = items.len().div_ceil(size).max(1);
@@ -123,6 +148,29 @@ mod tests {
         assert_eq!(page(&items, 0, 10), (1, 3, &items[..10]));
         let empty: Vec<u32> = Vec::new();
         assert_eq!(page(&empty, 1, 10), (1, 1, &empty[..]));
+    }
+
+    #[test]
+    fn backticks_mark_code() {
+        assert_eq!(
+            marked("Send `/watch <name>`, for example `/watch Node.js`."),
+            vec![
+                Span::Text("Send ".to_string()),
+                Span::Code("/watch <name>".to_string()),
+                Span::Text(", for example ".to_string()),
+                Span::Code("/watch Node.js".to_string()),
+                Span::Text(".".to_string()),
+            ]
+        );
+        assert_eq!(
+            marked_lines(
+                "a
+
+ b "
+            )
+            .len(),
+            2
+        );
     }
 
     #[test]

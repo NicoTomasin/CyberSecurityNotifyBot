@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: MIT
 name: Feature or design change
 description: Propose a new feature or a change to a documented rule. Docs change first, then code.
 labels: ["design", "triage"]

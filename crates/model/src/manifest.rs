@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: MIT
 
 //! The plugin manifest, `plugin.toml` (docs/architecture/plugins.md#plugin-manifest).
 
@@ -161,7 +161,7 @@ pub fn load_manifest(
 mod tests {
     use super::*;
 
-    const PARSER: &str = "id = \"npm\"\nname = \"npm\"\nkind = \"parser\"\nruntime = \"native\"\nversion = \"0.1.0\"\nlicense = \"AGPL-3.0-or-later\"\n";
+    const PARSER: &str = "id = \"npm\"\nname = \"npm\"\nkind = \"parser\"\nruntime = \"native\"\nversion = \"0.1.0\"\nlicense = \"MIT\"\n";
 
     #[test]
     fn manifest_rules_are_enforced() {

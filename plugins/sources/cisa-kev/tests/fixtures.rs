@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! The KEV source against its recorded fixture (fixtures/README.md). Expected values were read by
 //! hand from the fixture.

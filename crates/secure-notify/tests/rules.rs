@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! `/rules` through the conversation layer (docs/architecture/matching-and-rules.md#rules,
 //! #minimum-severity).
@@ -14,7 +14,7 @@ async fn rules_show_the_defaults_and_set_the_minimum_severity() {
     let instance = Instance::with_admin().await;
     let rules = instance.send("alice", "/rules").await.unwrap();
     assert!(
-        rules.starts_with("⚙️ Your rules (the defaults), in order"),
+        rules.starts_with("🔔 Which alerts reach you (default settings):"),
         "{rules}"
     );
     // The documented table in words, without internal terms.
@@ -37,7 +37,7 @@ async fn rules_show_the_defaults_and_set_the_minimum_severity() {
         "{rules}"
     );
     assert!(!rules.contains("relevance ="), "{rules}");
-    assert!(rules.contains("No minimum severity is set."));
+    assert!(rules.contains("Minimum severity: none."));
     // The minimum severity as buttons.
     assert!(
         rules.contains("[🔴 critical] /rules severity critical  [🟠 high] /rules severity high"),
@@ -48,12 +48,7 @@ async fn rules_show_the_defaults_and_set_the_minimum_severity() {
         .send("alice", "/rules severity HIGH")
         .await
         .unwrap();
-    assert!(
-        set.starts_with(
-            "Minimum severity set to high. Exploited vulnerabilities are still notified.\n⚙️"
-        ),
-        "{set}"
-    );
+    assert!(set.starts_with("✅ Saved.\n🔔"), "{set}");
     assert!(set.contains("[✓ 🟠 high] /rules severity high"), "{set}");
     assert!(set.contains("Minimum severity: high."), "{set}");
     // `unknown` is a stored level, not a threshold.
@@ -69,27 +64,27 @@ async fn rules_show_the_defaults_and_set_the_minimum_severity() {
             .send("alice", "/rules severity off")
             .await
             .unwrap()
-            .starts_with("Minimum severity removed.")
+            .starts_with("✅ Saved: no minimum severity.")
     );
     assert!(
         instance
             .send("alice", "/rules")
             .await
             .unwrap()
-            .contains("No minimum severity is set.")
+            .contains("Minimum severity: none.")
     );
     assert!(
         instance
             .send("alice", "/rules reset")
             .await
             .unwrap()
-            .starts_with("Your rules were reset to the defaults.")
+            .starts_with("✅ Back to the default settings.")
     );
     assert!(
         instance
             .send("alice", "/rules frobnicate")
             .await
             .unwrap()
-            .starts_with("Choose a minimum severity below")
+            .starts_with("Raise the minimum severity with the buttons below.")
     );
 }

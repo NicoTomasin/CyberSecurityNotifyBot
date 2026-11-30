@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Fixture tests; provenance in fixtures/README.md. Expected components were read by hand from
 //! each fixture.

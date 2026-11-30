@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Commands, permissions, the platform-neutral message model, and i18n for secure-notify
 //! (docs/architecture/platforms.md#conversation-layer).
@@ -48,6 +48,22 @@ mod tests {
                 "{} has no description in locales/en",
                 spec.name
             );
+        }
+    }
+
+    #[test]
+    fn every_listed_command_has_detailed_help() {
+        let i18n = I18n::load().unwrap();
+        let reference = i18n.keys("en");
+        for spec in commands::COMMANDS {
+            if spec.group != commands::Group::Hidden {
+                assert!(
+                    reference.contains(&spec.help_key()),
+                    "{} has no {} in locales/en",
+                    spec.name,
+                    spec.help_key()
+                );
+            }
         }
     }
 

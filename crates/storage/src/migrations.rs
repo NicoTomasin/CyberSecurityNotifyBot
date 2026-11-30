@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Embedded, forward-only migrations applied at startup after an automatic backup
 //! (docs/engineering/migrations.md#migration-model).

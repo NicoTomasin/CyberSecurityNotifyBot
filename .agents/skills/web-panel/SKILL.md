@@ -14,7 +14,7 @@ webhooks.
 - [web-panel.md](../../../docs/architecture/web-panel.md) (all sections)
 - [security.md: Threats and mitigations](../../../docs/architecture/security.md#threats-and-mitigations)
 - [delivery.md: Localization (i18n)](../../../docs/architecture/delivery.md#localization-i18n)
-- [licensing.md: Source offer and `/about`](../../../docs/product/licensing.md#source-offer-and-about)
+- [licensing.md: `/about`](../../../docs/product/licensing.md#about)
   (footer)
 
 ## Procedure

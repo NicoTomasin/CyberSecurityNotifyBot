@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! The built-in sources, and `plugin test` and `plugin record`
 //! (docs/engineering/local-development.md#developer-commands).

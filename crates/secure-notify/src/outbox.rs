@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Delivery to endpoints: renders notices with the conversation layer and hands them to the
 //! platform of each endpoint.

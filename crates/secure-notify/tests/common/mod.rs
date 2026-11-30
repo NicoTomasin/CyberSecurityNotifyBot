@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! A test instance: the real conversation layer and core services on real SQLite with the real
 //! migrations and the repository's content, with a controllable clock.

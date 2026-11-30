@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Correlation and retention on real SQLite with the real migrations
 //! (docs/architecture/deduplication.md).

@@ -55,8 +55,8 @@ end of this file to find the governing doc, and consider adding a skill (see the
 2. **Person- and agent-agnostic.** This is an open-source project. Docs, playbooks, and skills
    MUST NOT reference a specific person, account, machine, local path, or AI vendor/tool. Write for
    "the maintainer", "a contributor", or "the agent". The only exception is the canonical
-   repository URL, which is written out only in [docs/product/licensing.md](docs/product/licensing.md),
-   [NOTICE](NOTICE), and the root README (badges, downloads, and the container image name).
+   repository URL, which is written out only in [docs/product/licensing.md](docs/product/licensing.md)
+   and the root README (badges, downloads, and the container image name).
 3. **Docs are the source of truth.** Before designing or implementing anything, read the relevant
    docs (index: [docs/README.md](docs/README.md)). If code and docs disagree, do not pick one
    silently: follow the contradiction protocol below.
@@ -133,7 +133,7 @@ Docs use RFC 2119 keywords: **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, 
 | Event kinds and watch targets | [docs/product/scope.md](docs/product/scope.md) |
 | Candidate sources | [docs/product/sources-catalog.md](docs/product/sources-catalog.md) |
 | Glossary | [docs/product/glossary.md](docs/product/glossary.md) |
-| License, permissive SDKs, attribution, repository URL, `/about` | [docs/product/licensing.md](docs/product/licensing.md) |
+| License (MIT), repository URL, `/about` | [docs/product/licensing.md](docs/product/licensing.md) |
 | System architecture, tech stack, repository layout, crate dependencies | [docs/architecture/overview.md](docs/architecture/overview.md) |
 | Data model | [docs/architecture/data-model.md](docs/architecture/data-model.md) |
 | Taxonomy (technologies, products, vendors, organizations) | [docs/architecture/taxonomy.md](docs/architecture/taxonomy.md) |

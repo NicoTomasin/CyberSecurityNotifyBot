@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! The `nodejs-security` declarative source against its recorded fixture
 //! (content/feeds/fixtures/nodejs-security/README.md).

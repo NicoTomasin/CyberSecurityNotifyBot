@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! `/report` and the initial scan report (docs/architecture/platforms.md#command-set,
 //! docs/architecture/inventory.md#upload-flow): a summary by severity first, then the stories
@@ -167,7 +167,12 @@ impl<S: Store> Conversation<S> {
             [] => 1,
             ["page", page] => page.parse().unwrap_or(1),
             ["show", story] => return self.report_preview(subscriber, story).await,
-            _ => return Ok(Message::text([self.label(language, "report-usage", None)])),
+            _ => {
+                return Ok(Message {
+                    blocks: vec![self.note(language, "report-usage", None)],
+                    ..Message::default()
+                });
+            }
         };
         let report = self.core().reports.report(subscriber.id).await?;
         let mut header = FluentArgs::new();

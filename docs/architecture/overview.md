@@ -91,14 +91,14 @@ Cargo.toml                    # workspace
 crates/
   secure-notify/              # the binary: CLI and wiring
   core/                       # pipeline, scheduler, correlation, matching, delivery
-  model/                      # canonical types; JSON Schema generation (MIT OR Apache-2.0)
+  model/                      # canonical types; JSON Schema generation
   storage/                    # SQLite persistence; migrations/ holds the embedded migrations
   plugin-host/                # WASM component host and capability enforcement
   declarative/                # declarative source engine
   conversation/               # commands, permissions, message model, i18n
   versions/                   # per-ecosystem version and range evaluation
   web/                        # optional HTTP server: panel, canonical feed, health, metrics
-sdk/                          # MIT OR Apache-2.0
+sdk/                          # plugin interfaces and guest SDKs
   wit/                        # WIT packages: the polyglot plugin contract
   rust/                       # Rust guest SDK (more languages added over time)
 plugins/
@@ -112,7 +112,7 @@ content/
   taxonomy/<kind>/<id>.toml   # technologies, products, vendors, organizations
   rules/                      # keyword rules for tagging and severity
 locales/<lang>/*.ftl          # bot translations (en is the reference)
-schemas/                      # generated JSON Schemas (MIT OR Apache-2.0)
+schemas/                      # generated JSON Schemas
 xtask/                        # development automation (cargo xtask), see engineering/local-development.md
 docs/                         # rules: the source of truth
 .agents/skills/               # procedures for agents and contributors, see engineering/workflow.md
@@ -142,8 +142,8 @@ implementations together.
 - `core` MUST NOT depend on adapter crates. Its public API exposes no SQL, HTTP-library, WASM, or
   platform types.
 - WASM plugins depend only on `sdk/`.
-- `model` and the other permissively licensed paths depend only on permissively licensed crates
-  (see [../product/licensing.md](../product/licensing.md#permissively-licensed-parts)).
+- Every crate depends only on permissively licensed crates (see
+  [../product/licensing.md](../product/licensing.md#source-files-and-packages)).
 - CI checks the workspace dependency graph against this table (part of `cargo xtask ci`, see
   [../engineering/local-development.md](../engineering/local-development.md#developer-commands)).
   A workspace dependency the table does not allow requires changing the table first.

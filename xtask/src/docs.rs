@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Link check over `docs/`, `.agents/`, and the root Markdown files
 //! (docs/engineering/conventions.md#continuous-integration).

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Command handling: resolves the chat, checks permissions, runs the command through core
 //! services, and replies with localized messages.
@@ -17,7 +17,7 @@ use secure_notify_core::subscribers::{
 use secure_notify_core::watches::{UnwatchOutcome, WatchOrigin, WatchOutcome};
 use secure_notify_model::SeverityLevel;
 
-use crate::commands::{self, Permission};
+use crate::commands::{self, CommandSpec, Group, Permission};
 use crate::display;
 use crate::i18n::{I18n, REFERENCE_LANGUAGE};
 use crate::message::{Action, Block, CodeKind, GeneratedCode, Message};
@@ -31,15 +31,14 @@ const CATALOG_PAGE: usize = 8;
 /// Most suggestions for a name that is not in the catalog.
 const SUGGESTIONS: usize = 6;
 
-/// Attribution required by the NOTICE file; never translated or removed
-/// (docs/product/licensing.md#source-offer-and-about).
+/// Credit line shown by `/about`; never translated (docs/product/licensing.md#about).
 pub const ATTRIBUTION: &str = concat!(
     "Based on secure-notify (",
     env!("CARGO_PKG_REPOSITORY"),
     ")"
 );
 /// License name shown by `/about`; never translated.
-pub const LICENSE: &str = "AGPL-3.0-or-later";
+pub const LICENSE: &str = "MIT";
 
 /// Kind of chat a message comes from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -197,14 +196,19 @@ impl<S: Store> Conversation<S> {
             return Ok(Some(self.catalog_view(subscriber, page).await?));
         }
         let Some(line) = commands::parse(&incoming.text) else {
-            return Ok(None);
+            // Registered subscribers always get an answer (platforms.md#conversation-layer).
+            let text = incoming.text.trim();
+            return Ok(match &resolved {
+                Some(subscriber) if !text.is_empty() => Some(self.plain_text(subscriber, text)),
+                _ => None,
+            });
         };
         let Some(subscriber) = resolved else {
             return self.unregistered(incoming, &line).await;
         };
         let language = subscriber.language.clone();
         let Some(spec) = commands::find(&line.name) else {
-            return Ok(Some(self.say(&language, "error-unknown-command", None)));
+            return Ok(Some(self.unknown_command(&subscriber, &line.name)));
         };
         if spec.permission == Permission::Admin && subscriber.role != Role::Admin {
             let mut args = FluentArgs::new();
@@ -216,8 +220,8 @@ impl<S: Store> Conversation<S> {
             )));
         }
         let reply = match spec.name {
-            "start" => self.say(&language, "start-already-registered", None),
-            "help" => self.help(&subscriber),
+            "start" => self.home(&language),
+            "help" => self.help(&subscriber, &line.args),
             "about" => self.about(&language),
             "language" => self.language(&subscriber, &line.args).await?,
             "upload" => match line.args.as_slice() {
@@ -283,40 +287,231 @@ impl<S: Store> Conversation<S> {
     }
 
     fn say(&self, language: &str, key: &str, args: Option<&FluentArgs<'_>>) -> Message {
-        Message::text([self.i18n.text(language, key, args)])
+        Message {
+            blocks: vec![self.note(language, key, args)],
+            ..Message::default()
+        }
     }
 
-    fn help(&self, subscriber: &Subscriber) -> Message {
+    /// A translated paragraph whose commands between backticks are shown as code.
+    pub(crate) fn note(&self, language: &str, key: &str, args: Option<&FluentArgs<'_>>) -> Block {
+        Block::Line(display::marked(&self.i18n.text(language, key, args)))
+    }
+
+    /// Whether `subscriber` may run `spec`, and so sees it in `/help` and in suggestions.
+    fn allowed(spec: &CommandSpec, subscriber: &Subscriber) -> bool {
+        match spec.permission {
+            Permission::Anyone => false,
+            Permission::Subscriber => true,
+            Permission::Admin => subscriber.role == Role::Admin,
+        }
+    }
+
+    /// The words people may type for `spec`, in every language (`alias-<name>`).
+    fn aliases(&self, spec: &CommandSpec) -> Vec<String> {
+        self.i18n
+            .languages()
+            .into_iter()
+            .filter_map(|language| self.i18n.own_text(language, &spec.alias_key()))
+            .flat_map(|text| {
+                text.split(',')
+                    .map(|alias| alias.trim().to_lowercase())
+                    .filter(|alias| !alias.is_empty())
+                    .collect::<Vec<_>>()
+            })
+            .collect()
+    }
+
+    /// The commands `subscriber` may run that are close to `word`, closest first; only the
+    /// command itself when `word` is a name or an alias.
+    fn closest(&self, subscriber: &Subscriber, word: &str) -> Vec<&'static CommandSpec> {
+        let mut found: Vec<(usize, &'static CommandSpec)> = commands::COMMANDS
+            .iter()
+            .filter(|spec| Self::allowed(spec, subscriber))
+            .filter_map(|spec| {
+                commands::closeness(word, spec.name, &self.aliases(spec)).map(|c| (c, spec))
+            })
+            .collect();
+        found.sort_by_key(|(closeness, _)| *closeness);
+        if found.first().is_some_and(|(closeness, _)| *closeness == 0) {
+            found.truncate(1);
+        }
+        found.into_iter().take(3).map(|(_, spec)| spec).collect()
+    }
+
+    /// `/name — description`, as listed by `/help` and in suggestions.
+    fn command_line(&self, language: &str, spec: &CommandSpec) -> Block {
+        let mut args = FluentArgs::new();
+        args.set("command", spec.name);
+        args.set(
+            "description",
+            self.i18n.text(language, spec.description, None),
+        );
+        Block::Item(self.i18n.text(language, "help-line", Some(&args)))
+    }
+
+    /// Suggested commands as lines and as buttons that run them.
+    fn suggestions_reply(
+        &self,
+        language: &str,
+        key: &str,
+        args: &FluentArgs<'_>,
+        found: &[&CommandSpec],
+    ) -> Message {
+        let mut blocks = vec![Block::Text(self.i18n.text(language, key, Some(args)))];
+        blocks.extend(found.iter().map(|spec| self.command_line(language, spec)));
+        let buttons: Vec<Action> = found
+            .iter()
+            .map(|spec| Action::command(format!("/{}", spec.name), format!("/{}", spec.name)))
+            .collect();
+        Message {
+            blocks,
+            actions: vec![buttons, vec![self.help_button(language)]],
+            ..Message::default()
+        }
+    }
+
+    fn help_button(&self, language: &str) -> Action {
+        Action::command(
+            self.i18n.text(language, "button-help", None),
+            "/help".to_string(),
+        )
+    }
+
+    /// The reply to a command that does not exist: the closest commands, if any.
+    fn unknown_command(&self, subscriber: &Subscriber, name: &str) -> Message {
         let language = &subscriber.language;
-        let mut blocks = vec![Block::Heading(self.i18n.text(
+        let mut args = FluentArgs::new();
+        args.set("command", name.to_string());
+        let found = self.closest(subscriber, name);
+        if found.is_empty() {
+            let mut reply = self.say(language, "error-unknown-command", Some(&args));
+            reply.actions = vec![vec![self.help_button(language)]];
+            return reply;
+        }
+        self.suggestions_reply(language, "error-unknown-command-suggest", &args, &found)
+    }
+
+    /// The reply to text that is not a command: the command it names, if it is one word close to
+    /// a command, otherwise a short hint and the main menu.
+    fn plain_text(&self, subscriber: &Subscriber, text: &str) -> Message {
+        let language = &subscriber.language;
+        let one_word = !text.contains(char::is_whitespace) && text.chars().count() <= 32;
+        let found = if one_word {
+            self.closest(subscriber, text)
+        } else {
+            Vec::new()
+        };
+        if !found.is_empty() {
+            let mut args = FluentArgs::new();
+            args.set("text", text.to_string());
+            return self.suggestions_reply(language, "plain-text-suggest", &args, &found);
+        }
+        let mut reply = self.say(language, "plain-text-hint", None);
+        reply.actions = self.menu(language);
+        reply
+    }
+
+    /// `/start` from a registered subscriber: the main menu.
+    fn home(&self, language: &str) -> Message {
+        let mut reply = self.say(language, "start-home", None);
+        reply.actions = self.menu(language);
+        reply
+    }
+
+    /// `/help`: the summary by topic; `/help <command>`: that command's detailed help. A topic
+    /// that is not a command but close to one shows the closest command.
+    fn help(&self, subscriber: &Subscriber, args: &[&str]) -> Message {
+        let language = &subscriber.language;
+        let Some(topic) = args.first() else {
+            return self.help_summary(subscriber, None);
+        };
+        if let Some(spec) = self.closest(subscriber, topic).first() {
+            return self.help_detail(language, spec);
+        }
+        let mut values = FluentArgs::new();
+        values.set("topic", (*topic).to_string());
+        let notice = self
+            .i18n
+            .text(language, "help-unknown-topic", Some(&values));
+        self.help_summary(subscriber, Some(notice))
+    }
+
+    fn help_summary(&self, subscriber: &Subscriber, notice: Option<String>) -> Message {
+        let language = &subscriber.language;
+        let mut blocks: Vec<Block> = notice.into_iter().map(Block::Text).collect();
+        blocks.push(Block::Heading(self.i18n.text(
             language,
             "help-header",
             None,
-        ))];
-        for spec in commands::COMMANDS {
-            let allowed = match spec.permission {
-                Permission::Anyone => false,
-                Permission::Subscriber => true,
-                Permission::Admin => subscriber.role == Role::Admin,
-            };
-            if allowed {
-                let mut args = FluentArgs::new();
-                args.set("command", spec.name);
-                args.set(
-                    "description",
-                    self.i18n.text(language, spec.description, None),
-                );
-                blocks.push(Block::Item(self.i18n.text(
-                    language,
-                    "help-line",
-                    Some(&args),
-                )));
+        )));
+        blocks.push(self.note(language, "help-intro", None));
+        let mut buttons = Vec::new();
+        for group in Group::LISTED {
+            let specs: Vec<&CommandSpec> = commands::COMMANDS
+                .iter()
+                .filter(|spec| spec.group == group && Self::allowed(spec, subscriber))
+                .collect();
+            if specs.is_empty() {
+                continue;
+            }
+            blocks.push(Block::Heading(self.i18n.text(
+                language,
+                group.heading(),
+                None,
+            )));
+            for spec in specs {
+                blocks.push(self.command_line(language, spec));
+                buttons.push(Action::button(
+                    format!("ℹ️ {}", spec.name),
+                    format!("/help {}", spec.name),
+                ));
             }
         }
+        let mut actions: Vec<Vec<Action>> = buttons.chunks(3).map(<[Action]>::to_vec).collect();
+        actions.push(vec![Action::command(
+            self.i18n.text(language, "button-menu", None),
+            "/start".to_string(),
+        )]);
         Message {
             blocks,
-            actions: self.menu(language),
-            ..Message::default()
+            actions,
+            replace: true,
+            generated_code: None,
+        }
+    }
+
+    fn help_detail(&self, language: &str, spec: &CommandSpec) -> Message {
+        let mut values = FluentArgs::new();
+        values.set("command", spec.name);
+        values.set(
+            "description",
+            self.i18n.text(language, spec.description, None),
+        );
+        let mut blocks = vec![Block::Heading(self.i18n.text(
+            language,
+            "help-detail-header",
+            Some(&values),
+        ))];
+        blocks.extend(display::marked_lines(&self.i18n.text(
+            language,
+            &spec.help_key(),
+            None,
+        )));
+        Message {
+            blocks,
+            actions: vec![vec![
+                Action::command(
+                    self.i18n.text(language, "button-run", Some(&values)),
+                    format!("/{}", spec.name),
+                ),
+                Action::button(
+                    self.i18n.text(language, "button-all-commands", None),
+                    "/help".to_string(),
+                ),
+            ]],
+            replace: true,
+            generated_code: None,
         }
     }
 
@@ -376,10 +571,13 @@ impl<S: Store> Conversation<S> {
             let mut values = FluentArgs::new();
             values.set("language", self.i18n.text(current, "language-name", None));
             values.set("available", available);
-            let mut reply = Message::text([
-                self.i18n.text(current, "language-current", Some(&values)),
-                self.i18n.text(current, "language-usage", None),
-            ]);
+            let mut reply = Message {
+                blocks: vec![
+                    Block::Text(self.i18n.text(current, "language-current", Some(&values))),
+                    self.note(current, "language-usage", None),
+                ],
+                ..Message::default()
+            };
             reply.actions = self.language_buttons(current);
             return Ok(reply);
         };
@@ -676,11 +874,7 @@ impl<S: Store> Conversation<S> {
             for entry in shown {
                 blocks.push(Block::Item(self.entry_label(language, entry)));
             }
-            blocks.push(Block::Text(self.i18n.text(
-                language,
-                "inventory-usage",
-                None,
-            )));
+            blocks.push(self.note(language, "inventory-usage", None));
         }
         let mode = if edit {
             "inv:edit:"
@@ -929,7 +1123,7 @@ impl<S: Store> Conversation<S> {
         let mutes = self.core().mutes.list(subscriber.id).await?;
         let mut blocks: Vec<Block> = notice.into_iter().map(Block::Text).collect();
         if mutes.is_empty() {
-            blocks.push(Block::Text(self.i18n.text(language, "mutes-none", None)));
+            blocks.push(self.note(language, "mutes-none", None));
             return Ok(Message {
                 blocks,
                 replace: true,
@@ -959,7 +1153,7 @@ impl<S: Store> Conversation<S> {
                 format!("/mutes remove {}", mute.id),
             )]);
         }
-        blocks.push(Block::Text(self.i18n.text(language, "mutes-usage", None)));
+        blocks.push(self.note(language, "mutes-usage", None));
         Ok(Message {
             blocks,
             actions,
@@ -989,10 +1183,13 @@ impl<S: Store> Conversation<S> {
                         "mutes-added-until"
                     }
                     Err(_) => {
-                        return Ok(Message::text([
-                            self.i18n.text(language, "mutes-invalid", None),
-                            self.i18n.text(language, "mutes-usage", None),
-                        ]));
+                        return Ok(Message {
+                            blocks: vec![
+                                Block::Text(self.i18n.text(language, "mutes-invalid", None)),
+                                self.note(language, "mutes-usage", None),
+                            ],
+                            ..Message::default()
+                        });
                     }
                 };
                 let mut reply = self.say(language, key, Some(&values));
@@ -1109,7 +1306,7 @@ impl<S: Store> Conversation<S> {
             None => "rules-min-severity-none",
         };
         blocks.push(Block::Text(self.i18n.text(language, key, Some(&values))));
-        blocks.push(Block::Text(self.i18n.text(language, "rules-usage", None)));
+        blocks.push(self.note(language, "rules-usage", None));
         let level_button = |level: Option<SeverityLevel>| {
             let (name, arg) = match level {
                 Some(level) => (
@@ -1381,7 +1578,7 @@ impl<S: Store> Conversation<S> {
             .filter(|e| !watched.contains(&e.id))
             .collect();
         available.sort_by_cached_key(|e| e.name.to_lowercase());
-        let mut blocks = vec![Block::Text(self.i18n.text(language, "watch-usage", None))];
+        let mut blocks = vec![self.note(language, "watch-usage", None)];
         if available.is_empty() {
             blocks.push(Block::Text(self.i18n.text(language, "watch-all", None)));
             return Ok(Message {

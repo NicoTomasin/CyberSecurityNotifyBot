@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: MIT
 
 //! Package URL helpers shared by parsers and sources, so both sides build identical purls.
 

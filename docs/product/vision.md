@@ -49,7 +49,7 @@ software, infrastructure, services, and identities.
   configuration. Instances are invite-only by default, with optional open registration. See
   [../architecture/subscribers.md](../architecture/subscribers.md).
 - **Open source, self-hosted, non-profit.** Anyone can run a private instance with minimal
-  configuration. Licensed AGPL-3.0-or-later with mandatory attribution. See
+  configuration. Licensed MIT: free for any use. See
   [licensing.md](licensing.md) and [../operations/self-hosting.md](../operations/self-hosting.md).
 - **Performance and low resource usage are first-class.** The core is written in Rust and MUST run
   well on small hardware. See [../architecture/performance.md](../architecture/performance.md).

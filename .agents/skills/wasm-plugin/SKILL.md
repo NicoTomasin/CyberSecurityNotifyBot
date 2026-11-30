@@ -17,7 +17,7 @@ Rust or any other language.
 
 - [plugin-runtimes.md: WASM runtime](../../../docs/architecture/plugin-runtimes.md#wasm-runtime)
 - [plugins.md: Plugin manifest](../../../docs/architecture/plugins.md#plugin-manifest)
-- [licensing.md: Plugin interface exception](../../../docs/product/licensing.md#plugin-interface-exception)
+- [licensing.md: License](../../../docs/product/licensing.md#license)
 
 ## Procedure
 
@@ -35,8 +35,7 @@ Rust or any other language.
 6. **Capabilities:** declare only the hosts, secrets, and state the plugin uses.
 7. **Build:** document the exact build command and toolchain version in the plugin's `README.md`;
    CI rebuilds the component with that toolchain.
-8. **License:** plugins in this repository are AGPL-3.0-or-later; external plugins that use only the
-   published interfaces may use any license.
+8. **License:** plugins in this repository are MIT; external plugins may use any license.
 9. **Tests** run through `plugin test <id>`, which loads the component in the real host, so the
    boundary, capabilities, and limits are exercised too.
 

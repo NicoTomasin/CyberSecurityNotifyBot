@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! The dispatcher with fakes at its ports (docs/architecture/delivery.md#queue-and-dispatcher,
 //! docs/architecture/deduplication.md#double-check-before-dispatch).

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! The upload flow and `/inventory` through the conversation layer, with the real parsers on real
 //! fixtures (docs/architecture/inventory.md).
@@ -283,7 +283,7 @@ async fn rejected_uploads_get_an_explanation() {
     }
     assert_eq!(
         instance.send("alice", "/inventory").await.unwrap(),
-        "Your inventory is empty. Send a lock file or use /inventory add <purl> <version>."
+        "Your inventory is empty. Send a lock file or package.json here, or add a package with /inventory add <package> <version>."
     );
 }
 

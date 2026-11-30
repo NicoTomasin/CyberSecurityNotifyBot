@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Fluent translations embedded from `locales/`, with English as the reference and fallback
 //! (docs/architecture/delivery.md#localization-i18n).
@@ -91,6 +91,16 @@ impl I18n {
         }
         tracing::warn!(key, "missing translation");
         key.to_string()
+    }
+
+    /// The message `key` in `language` only, without falling back, for optional messages such as
+    /// localized command aliases.
+    pub fn own_text(&self, language: &str, key: &str) -> Option<String> {
+        let bundle = self.bundle(language)?;
+        let pattern = bundle.get_message(key)?.value()?;
+        let mut errors = Vec::new();
+        let text = bundle.format_pattern(pattern, None, &mut errors);
+        errors.is_empty().then(|| text.into_owned())
     }
 
     /// Message IDs defined for `language`.

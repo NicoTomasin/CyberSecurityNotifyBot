@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! The shared HTTP client (docs/architecture/plugins.md#source-context): per-host rate limiting,
 //! conditional requests (the caller sends the validators), retries with backoff, timeouts,

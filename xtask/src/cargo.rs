@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Checks that run Cargo and Cargo tools.
 
@@ -67,23 +67,6 @@ pub(crate) fn deny(root: &Path) -> CheckResult {
         root,
         "cargo",
         &["deny", "--all-features", "--locked", "check"],
-    )?;
-    // The permissively licensed crates may only depend on permissively licensed crates
-    // (docs/product/licensing.md#source-files-and-packages).
-    run(
-        root,
-        "cargo",
-        &[
-            "deny",
-            "--manifest-path",
-            "crates/model/Cargo.toml",
-            "--all-features",
-            "--locked",
-            "--config",
-            "deny-permissive.toml",
-            "check",
-            "licenses",
-        ],
     )
 }
 

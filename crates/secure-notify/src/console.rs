@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! The console platform (docs/engineering/local-development.md#console-platform): runs the real
 //! instance on a scratch database and exchanges messages through standard input and output, so

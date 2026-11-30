@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! The platform-neutral message model and its plain-text rendering
 //! (docs/architecture/platforms.md#conversation-layer). Platform plugins render the model
@@ -53,6 +53,9 @@ pub enum Span {
     Text(String),
     /// Emphasized text.
     Bold(String),
+    /// A command or value to type, shown in monospace so it can be copied (a command hint must not
+    /// become a link that runs the command without its arguments).
+    Code(String),
     /// A link; renderers show only `http` and `https` URLs, and the label alone otherwise.
     Link {
         /// Link text.
@@ -140,7 +143,7 @@ pub fn plain_spans(spans: &[Span]) -> String {
     spans
         .iter()
         .map(|span| match span {
-            Span::Text(text) | Span::Bold(text) => text.clone(),
+            Span::Text(text) | Span::Bold(text) | Span::Code(text) => text.clone(),
             Span::Link { label, url } if is_safe_link(url) => format!("{label} ({url})"),
             Span::Link { label, .. } => label.clone(),
         })

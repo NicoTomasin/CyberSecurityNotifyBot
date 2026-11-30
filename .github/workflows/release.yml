@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: MIT
 # Release builds (docs/engineering/releases.md, docs/engineering/conventions.md#continuous-integration).
 # On pull requests: static musl binaries for every Tier 1 target, a check that they do not enable
 # the `dev` feature, and the multi-arch container image, built and smoke-tested but not published.

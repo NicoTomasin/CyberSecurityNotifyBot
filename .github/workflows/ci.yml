@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: MIT
 # Pull request checks (docs/engineering/conventions.md#continuous-integration). Every check runs
 # through `cargo xtask ci`, the same command contributors run locally.
 

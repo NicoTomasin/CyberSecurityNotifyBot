@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Delivery through the Bot API, against a local test double of the Bot API server
 //! (docs/architecture/platforms.md#platform-plugins; docs/architecture/subscribers.md for lost

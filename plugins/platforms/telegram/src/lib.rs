@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Telegram platform plugin: Bot API long polling (outbound connections only), private chats,
 //! commands, buttons, uploads, and endpoint lifecycle

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Checks the workspace dependency graph against the crate dependency table in
 //! docs/architecture/overview.md#crate-dependencies, which is parsed so the rule lives in one

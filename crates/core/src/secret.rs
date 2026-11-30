@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! A secret value whose `Debug` and `Display` output is redacted
 //! (docs/engineering/configuration.md#secrets-in-code).

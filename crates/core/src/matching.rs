@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 //! Matching: relevance, mutes, rules, and the minimum severity
 //! (docs/architecture/matching-and-rules.md). For each story that is new or materially changed

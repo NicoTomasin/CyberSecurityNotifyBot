@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: MIT
 
 //! Validation of normalized events against the field rules of
 //! docs/architecture/data-model.md#normalized-event. The JSON Schema describes the shape; these
