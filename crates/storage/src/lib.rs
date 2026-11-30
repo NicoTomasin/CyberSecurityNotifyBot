@@ -18,6 +18,7 @@ mod matching;
 mod migrations;
 mod retention;
 mod scan;
+mod search;
 mod source_state;
 mod subscribers;
 mod time;

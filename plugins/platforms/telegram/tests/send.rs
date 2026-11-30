@@ -54,6 +54,7 @@ fn notice() -> Message {
             data: "/mutes add story 1".to_string(),
             command: "/mutes add story 1".to_string(),
             kind: ActionKind::Callback,
+            style: cybersecurity_notify_bot_conversation::ButtonStyle::Plain,
         }]],
         replace: false,
         ..Message::default()

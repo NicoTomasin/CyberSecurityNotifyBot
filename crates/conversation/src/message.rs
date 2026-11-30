@@ -20,6 +20,10 @@ pub struct Message {
     pub prompt: Option<String>,
     /// Files sent with the message, after its text (Telegram: documents).
     pub files: Vec<OutgoingFile>,
+    /// A short confirmation for the button that caused this reply, shown briefly by platforms
+    /// that answer button presses (Telegram: the `answerCallbackQuery` text); others ignore it,
+    /// so the message itself still says what happened.
+    pub toast: Option<String>,
     /// A code the message hands out, so the console can offer it as `{pairing_code}`,
     /// `{invite_code}`, or `{link_code}`.
     pub generated_code: Option<GeneratedCode>,
@@ -91,6 +95,22 @@ pub struct Action {
     pub command: String,
     /// What pressing the button does.
     pub kind: ActionKind,
+    /// Color hint for platforms that can color buttons; others ignore it.
+    pub style: ButtonStyle,
+}
+
+/// How a button stands out.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum ButtonStyle {
+    /// The platform's usual look.
+    #[default]
+    Plain,
+    /// The recommended next step.
+    Primary,
+    /// A confirmation of something that went well, or finishing.
+    Success,
+    /// A destructive action, such as clearing or removing.
+    Danger,
 }
 
 /// What pressing an action's button does.
@@ -111,7 +131,15 @@ impl Action {
             data: command.clone(),
             command,
             kind: ActionKind::Callback,
+            style: ButtonStyle::Plain,
         }
+    }
+
+    /// The same action with a color hint.
+    #[must_use]
+    pub fn styled(mut self, style: ButtonStyle) -> Self {
+        self.style = style;
+        self
     }
 
     /// A button with no command equivalent (pages, confirmations, details).
@@ -121,6 +149,7 @@ impl Action {
             data,
             command: String::new(),
             kind: ActionKind::Callback,
+            style: ButtonStyle::Plain,
         }
     }
 
@@ -131,6 +160,7 @@ impl Action {
             data: String::new(),
             command: String::new(),
             kind: ActionKind::Copy(text),
+            style: ButtonStyle::Plain,
         }
     }
 }

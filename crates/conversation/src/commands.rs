@@ -134,6 +134,13 @@ pub const COMMANDS: &[CommandSpec] = &[
         description: "command-report",
     },
     CommandSpec {
+        name: "search",
+        permission: Permission::Subscriber,
+        availability: Availability::Private,
+        group: Group::Alerts,
+        description: "command-search",
+    },
+    CommandSpec {
         name: "history",
         permission: Permission::Subscriber,
         availability: Availability::Private,
@@ -181,6 +188,13 @@ pub const COMMANDS: &[CommandSpec] = &[
         availability: Availability::Private,
         group: Group::Bot,
         description: "command-language",
+    },
+    CommandSpec {
+        name: "timezone",
+        permission: Permission::Subscriber,
+        availability: Availability::Private,
+        group: Group::Bot,
+        description: "command-timezone",
     },
     CommandSpec {
         name: "invite",

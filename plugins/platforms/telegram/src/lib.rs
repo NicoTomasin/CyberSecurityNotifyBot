@@ -120,6 +120,27 @@ impl Telegram {
             if part.is_empty() {
                 continue;
             }
+            if i == last
+                && let Some(markup) = styled_keyboard(rendered)
+            {
+                let mut body = serde_json::json!({
+                    "chat_id": chat,
+                    "text": part,
+                    "parse_mode": "HTML",
+                    "link_preview_options": {"is_disabled": true},
+                    "reply_markup": markup,
+                });
+                if let (0, Some(message)) = (i, reply_to) {
+                    body["reply_parameters"] = serde_json::json!({
+                        "message_id": message.0,
+                        "allow_sending_without_reply": true,
+                    });
+                }
+                self.raw("sendMessage", &body)
+                    .await
+                    .map_err(|e| self.raw_send_error(&e))?;
+                continue;
+            }
             let mut request = self
                 .bot
                 .send_message(ChatId(chat), part.clone())
@@ -167,6 +188,23 @@ impl Telegram {
         ) else {
             return false;
         };
+        if let Some(markup) = styled_keyboard(rendered) {
+            let body = serde_json::json!({
+                "chat_id": chat,
+                "message_id": message.0,
+                "text": part,
+                "parse_mode": "HTML",
+                "link_preview_options": {"is_disabled": true},
+                "reply_markup": markup,
+            });
+            return match self.raw("editMessageText", &body).await {
+                Ok(()) | Err(RawError::Api(ApiError::MessageNotModified)) => true,
+                Err(error) => {
+                    tracing::warn!(error = %error, "cannot edit a Telegram message");
+                    false
+                }
+            };
+        }
         let request = self
             .bot
             .edit_message_text(ChatId(chat), message, part.clone())
@@ -371,10 +409,8 @@ impl Telegram {
 
     /// A pressed button: its data runs like a command typed in the private chat.
     async fn callback<S: Store>(&self, conversation: &Conversation<S>, query: CallbackQuery) {
-        if let Err(error) = self.bot.answer_callback_query(query.id.clone()).await {
-            tracing::warn!(error = %self.describe(&error), "cannot answer a Telegram button press");
-        }
-        let Some(data) = query.data else {
+        let Some(data) = query.data.clone() else {
+            self.answer(&query, None).await;
             return;
         };
         // In private chats the chat ID is the user ID.
@@ -387,8 +423,11 @@ impl Telegram {
             attachment: None,
         };
         let Some(reply) = conversation.handle(&incoming).await else {
+            self.answer(&query, None).await;
             return;
         };
+        // The press is answered with the reply's toast, shown briefly at the top of the chat.
+        self.answer(&query, reply.toast.as_deref()).await;
         self.chat_menu(conversation, query.from.id.0.cast_signed())
             .await;
         let rendered = self.prepare(&reply);
@@ -402,6 +441,58 @@ impl Telegram {
         }
         if let Err(error) = self.send_rendered(&address, &rendered).await {
             tracing::warn!(error = %error, "cannot send a Telegram reply");
+        }
+    }
+
+    /// Answers a button press, with a short text when there is one (Telegram allows 200 characters).
+    async fn answer(&self, query: &CallbackQuery, text: Option<&str>) {
+        let mut request = self.bot.answer_callback_query(query.id.clone());
+        if let Some(text) = text {
+            request = request.text(text.chars().take(MAX_TOAST).collect::<String>());
+        }
+        if let Err(error) = request.await {
+            tracing::warn!(error = %self.describe(&error), "cannot answer a Telegram button press");
+        }
+    }
+
+    /// Calls a Bot API method with a JSON body, for fields teloxide does not have yet (button
+    /// colors, Bot API 9.4).
+    async fn raw(&self, method: &str, body: &serde_json::Value) -> Result<(), RawError> {
+        let mut url = self.bot.api_url();
+        url.path_segments_mut()
+            .map_err(|()| RawError::Other("the Bot API URL cannot hold a path".to_string()))?
+            .pop_if_empty()
+            .push(&format!("bot{}", self.token))
+            .push(method);
+        let bytes = serde_json::to_vec(body).map_err(|e| RawError::Other(e.to_string()))?;
+        let response = self
+            .bot
+            .client()
+            .post(url)
+            .header(reqwest::header::CONTENT_TYPE, "application/json")
+            .body(bytes)
+            .send()
+            .await
+            .map_err(|e| RawError::Other(self.describe(&e.without_url())))?;
+        let text = response
+            .text()
+            .await
+            .map_err(|e| RawError::Other(self.describe(&e.without_url())))?;
+        let value: serde_json::Value =
+            serde_json::from_str(&text).map_err(|e| RawError::Other(e.to_string()))?;
+        if value["ok"] == serde_json::Value::Bool(true) {
+            return Ok(());
+        }
+        let description = value["description"].clone();
+        Err(serde_json::from_value::<ApiError>(description)
+            .map_or_else(|e| RawError::Other(e.to_string()), RawError::Api))
+    }
+
+    /// Maps a failed raw call to a delivery outcome, like [`Self::send_error`].
+    fn raw_send_error(&self, error: &RawError) -> SendError {
+        match error {
+            RawError::Api(api) => self.send_error(&RequestError::Api(api.clone())),
+            RawError::Other(message) => SendError::Temporary(self.describe(message)),
         }
     }
 
@@ -532,6 +623,43 @@ fn no_preview() -> LinkPreviewOptions {
         prefer_large_media: false,
         show_above_text: false,
     }
+}
+
+/// Telegram's limit on a button press answer, in characters.
+const MAX_TOAST: usize = 200;
+
+/// A failed raw Bot API call.
+#[derive(Debug)]
+enum RawError {
+    /// The Bot API refused it.
+    Api(ApiError),
+    /// The call did not complete.
+    Other(String),
+}
+
+impl std::fmt::Display for RawError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Api(error) => write!(f, "{error}"),
+            Self::Other(message) => f.write_str(message),
+        }
+    }
+}
+
+/// The keyboard as Bot API JSON with each button's `style`, when any button has one.
+fn styled_keyboard(rendered: &Rendered) -> Option<serde_json::Value> {
+    if rendered.buttons.iter().flatten().all(|b| b.style.is_none()) {
+        return None;
+    }
+    let mut value = serde_json::to_value(keyboard(rendered)).ok()?;
+    for (r, row) in rendered.buttons.iter().enumerate() {
+        for (c, button) in row.iter().enumerate() {
+            if let Some(style) = button.style {
+                value["inline_keyboard"][r][c]["style"] = style.into();
+            }
+        }
+    }
+    Some(value)
 }
 
 fn keyboard(rendered: &Rendered) -> InlineKeyboardMarkup {

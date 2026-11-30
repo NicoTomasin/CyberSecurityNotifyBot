@@ -21,7 +21,7 @@ use jiff::Timestamp;
 use crate::commands::{self, CommandSpec, Group, Permission};
 use crate::display;
 use crate::i18n::{I18n, REFERENCE_LANGUAGE};
-use crate::message::{Action, Block, CodeKind, GeneratedCode, Message, Span};
+use crate::message::{Action, Block, ButtonStyle, CodeKind, GeneratedCode, Message, Span};
 
 /// Inventory entries per page.
 const INVENTORY_PAGE: usize = 15;
@@ -100,6 +100,10 @@ pub(crate) enum Ask {
     InventoryFind,
     /// A technology for `/watch`.
     WatchSearch,
+    /// A city or zone for `/timezone`.
+    Timezone,
+    /// A query for `/search`.
+    Search,
 }
 
 impl Ask {
@@ -108,6 +112,8 @@ impl Ask {
             "inv-add" => Some(Self::InventoryAdd),
             "inv-find" => Some(Self::InventoryFind),
             "watch" => Some(Self::WatchSearch),
+            "tz" => Some(Self::Timezone),
+            "search" => Some(Self::Search),
             _ => None,
         }
     }
@@ -279,6 +285,8 @@ impl<S: Store> Conversation<S> {
             "help" => self.help(&subscriber, &line.args),
             "about" => self.about(&language),
             "language" => self.language(&subscriber, &line.args).await?,
+            "timezone" => self.timezone(&subscriber, &line.args.join(" ")).await?,
+            "search" => self.search(&subscriber, &line.args.join(" ")).await?,
             "upload" => match line.args.as_slice() {
                 [choice] => self.upload_choice(&subscriber, choice).await?,
                 _ => self.upload_prompt(&language),
@@ -288,7 +296,7 @@ impl<S: Store> Conversation<S> {
             "history" => self.history(&subscriber, &line.args).await?,
             "rules" => self.rules(&subscriber, &line.args).await?,
             "mutes" => self.mutes(&subscriber, &line.args).await?,
-            "status" => self.status(&language).await?,
+            "status" => self.status(&language, &subscriber.timezone).await?,
             "watch" => self.watch(&subscriber, &line.args.join(" ")).await?,
             "unwatch" => self.unwatch(&subscriber, &line.args.join(" ")).await?,
             "watching" => match line.args.as_slice() {
@@ -491,7 +499,7 @@ impl<S: Store> Conversation<S> {
                 Block::Text(match self.core.history.last_alert(subscriber.id).await? {
                     Some(time) => {
                         let mut values = FluentArgs::new();
-                        values.set("time", format_time(time));
+                        values.set("time", format_time(time, &subscriber.timezone));
                         self.i18n.text(language, "home-last-alert", Some(&values))
                     }
                     None => self.i18n.text(language, "home-no-alerts", None),
@@ -514,6 +522,8 @@ impl<S: Store> Conversation<S> {
             Ask::InventoryAdd => ("ask-inventory-add", "ask-inventory-add-placeholder"),
             Ask::InventoryFind => ("ask-inventory-find", "ask-inventory-find-placeholder"),
             Ask::WatchSearch => ("ask-watch", "ask-watch-placeholder"),
+            Ask::Timezone => ("ask-timezone", "ask-timezone-placeholder"),
+            Ask::Search => ("ask-search", "ask-search-placeholder"),
         };
         let language = &subscriber.language;
         Message {
@@ -548,6 +558,8 @@ impl<S: Store> Conversation<S> {
             }
             Ask::InventoryFind => self.inventory_find(subscriber, text, 1, false).await,
             Ask::WatchSearch => self.watch(subscriber, text).await,
+            Ask::Timezone => self.timezone(subscriber, text).await,
+            Ask::Search => self.search(subscriber, text).await,
         }
     }
 
@@ -740,6 +752,10 @@ impl<S: Store> Conversation<S> {
             self.i18n.text(&requested, "language-name", None),
         );
         let mut reply = self.say(&requested, "language-changed", Some(&values));
+        reply.toast = Some(
+            self.i18n
+                .text(&requested, "language-changed", Some(&values)),
+        );
         reply.actions = self.language_buttons(&requested);
         reply.replace = true;
         Ok(reply)
@@ -1002,7 +1018,8 @@ impl<S: Store> Conversation<S> {
                 Action::command(
                     self.i18n.text(language, "button-upload", None),
                     "/upload".to_string(),
-                ),
+                )
+                .styled(ButtonStyle::Primary),
             ]];
             reply.replace = true;
             return Ok(reply);
@@ -1219,8 +1236,11 @@ impl<S: Store> Conversation<S> {
             ["rm", key, page] => {
                 let notice = self.remove_by_key(subscriber, key).await?;
                 let page = page.parse::<usize>().unwrap_or(1).max(1);
-                self.inventory_view(subscriber, page, true, Some(notice))
-                    .await
+                let mut reply = self
+                    .inventory_view(subscriber, page, true, Some(notice.clone()))
+                    .await?;
+                reply.toast = Some(notice);
+                Ok(reply)
             }
             ["f", page, mode, query] => {
                 self.inventory_find(subscriber, query, page.parse().unwrap_or(1), *mode == "1")
@@ -1231,7 +1251,8 @@ impl<S: Store> Conversation<S> {
                 let mut reply = self
                     .inventory_find(subscriber, query, page.parse().unwrap_or(1), true)
                     .await?;
-                reply.blocks.insert(0, Block::Text(notice));
+                reply.blocks.insert(0, Block::Text(notice.clone()));
+                reply.toast = Some(notice);
                 Ok(reply)
             }
             ["clear"] => {
@@ -1243,7 +1264,8 @@ impl<S: Store> Conversation<S> {
                     Action::command(
                         self.i18n.text(language, "button-clear-confirm", None),
                         "/inventory clear".to_string(),
-                    ),
+                    )
+                    .styled(ButtonStyle::Danger),
                     Action::button(
                         self.i18n.text(language, "button-cancel", None),
                         "/inventory page 1".to_string(),
@@ -1436,7 +1458,7 @@ impl<S: Store> Conversation<S> {
             line.set("mute", label.clone());
             let key = match mute.until {
                 Some(until) => {
-                    line.set("until", format_time(until));
+                    line.set("until", format_time(until, &subscriber.timezone));
                     "mutes-line-until"
                 }
                 None => "mutes-line",
@@ -1473,7 +1495,7 @@ impl<S: Store> Conversation<S> {
                 let key = match service.add(subscriber.id, scope, value, duration).await? {
                     Ok(None) => "mutes-added",
                     Ok(Some(until)) => {
-                        values.set("until", format_time(until));
+                        values.set("until", format_time(until, &subscriber.timezone));
                         "mutes-added-until"
                     }
                     Err(_) => {
@@ -1487,6 +1509,7 @@ impl<S: Store> Conversation<S> {
                     }
                 };
                 let mut reply = self.say(language, key, Some(&values));
+                reply.toast = Some(self.i18n.text(language, key, Some(&values)));
                 // Durations and undo as buttons; data that does not fit falls back to commands.
                 let base = format!("/mutes add {scope} {value}");
                 let mut row: Vec<Action> = [("7d", "button-mute-7d"), ("30d", "button-mute-30d")]
@@ -1528,7 +1551,9 @@ impl<S: Store> Conversation<S> {
                     "mutes-not-found"
                 };
                 let notice = self.i18n.text(language, key, Some(&values));
-                self.mutes_view(subscriber, Some(notice)).await
+                let mut reply = self.mutes_view(subscriber, Some(notice.clone())).await?;
+                reply.toast = Some(notice);
+                Ok(reply)
             }
             _ => Ok(self.say(language, "mutes-usage", None)),
         }
@@ -1566,6 +1591,7 @@ impl<S: Store> Conversation<S> {
             _ => return Ok(self.say(language, "rules-usage", None)),
         };
         let mut blocks: Vec<Block> = Vec::new();
+        let toast = saved.clone();
         if let Some(saved) = saved {
             blocks.push(Block::Text(saved));
             // What the change means today, from the current report.
@@ -1634,6 +1660,7 @@ impl<S: Store> Conversation<S> {
             blocks,
             actions,
             replace: true,
+            toast,
             ..Message::default()
         })
     }
@@ -1800,7 +1827,9 @@ impl<S: Store> Conversation<S> {
             WatchOutcome::Unknown => return Ok(self.watch_unknown(language, query)),
         };
         let notice = self.i18n.text(language, key, Some(&values));
-        self.watching(subscriber, 1, Some(notice)).await
+        let mut reply = self.watching(subscriber, 1, Some(notice.clone())).await?;
+        reply.toast = Some(notice);
+        Ok(reply)
     }
 
     async fn unwatch(&self, subscriber: &Subscriber, query: &str) -> Result<Message, StoreError> {
@@ -1821,7 +1850,9 @@ impl<S: Store> Conversation<S> {
             UnwatchOutcome::Unknown => return Ok(self.watch_unknown(language, query)),
         };
         let notice = self.i18n.text(language, key, Some(&values));
-        self.watching(subscriber, 1, Some(notice)).await
+        let mut reply = self.watching(subscriber, 1, Some(notice.clone())).await?;
+        reply.toast = Some(notice);
+        Ok(reply)
     }
 
     /// What the subscriber watches, one page at a time, each with a stop button.
@@ -1945,7 +1976,7 @@ impl<S: Store> Conversation<S> {
         let language = &admin.language;
         let mut values = FluentArgs::new();
         values.set("code", code.clone());
-        values.set("expires", format_time(expires));
+        values.set("expires", format_time(expires, &admin.timezone));
         let mut message = Message::text([
             self.i18n.text(language, "invite-created", Some(&values)),
             self.i18n
@@ -2025,7 +2056,8 @@ impl<S: Store> Conversation<S> {
             Action::command(
                 self.i18n.text(language, "button-remove-confirm", None),
                 format!("/remove {id}"),
-            ),
+            )
+            .styled(ButtonStyle::Danger),
             Action::button(
                 self.i18n.text(language, "button-cancel", None),
                 "/subscribers".to_string(),
@@ -2060,9 +2092,38 @@ impl<S: Store> Conversation<S> {
     }
 }
 
-/// Times shown to subscribers; the MVP shows UTC.
-pub(crate) fn format_time(timestamp: Timestamp) -> String {
-    timestamp.strftime("%Y-%m-%d %H:%M UTC").to_string()
+/// A time as a subscriber reads it, in their time zone (`/timezone`): `2026-11-30 20:03 UTC`, or
+/// `2026-11-30 17:03 (Buenos Aires)` for another zone.
+pub(crate) fn format_time(timestamp: Timestamp, timezone: &str) -> String {
+    match zone(timezone) {
+        Some(tz) => format!(
+            "{} ({})",
+            timestamp.to_zoned(tz).strftime("%Y-%m-%d %H:%M"),
+            zone_label(timezone)
+        ),
+        None => timestamp.strftime("%Y-%m-%d %H:%M UTC").to_string(),
+    }
+}
+
+/// A date in the subscriber's time zone.
+pub(crate) fn format_date(timestamp: Timestamp, timezone: &str) -> String {
+    match zone(timezone) {
+        Some(tz) => timestamp.to_zoned(tz).strftime("%Y-%m-%d").to_string(),
+        None => timestamp.strftime("%Y-%m-%d").to_string(),
+    }
+}
+
+/// The IANA zone `name`, unless it is UTC or unknown.
+fn zone(name: &str) -> Option<jiff::tz::TimeZone> {
+    if name.eq_ignore_ascii_case("UTC") {
+        return None;
+    }
+    jiff::tz::TimeZone::get(name).ok()
+}
+
+/// `America/Argentina/Buenos_Aires` as `Buenos Aires`.
+pub(crate) fn zone_label(name: &str) -> String {
+    name.rsplit('/').next().unwrap_or(name).replace('_', " ")
 }
 
 /// Most bytes of a query carried in button data (Telegram allows 64 bytes in all).

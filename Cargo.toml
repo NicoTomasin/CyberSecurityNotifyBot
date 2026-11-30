@@ -70,7 +70,7 @@ insta = { version = "1" }
 rusqlite = { version = "0.43", default-features = false, features = ["bundled"] }
 tempfile = { version = "3" }
 tokio = { version = "1", default-features = false }
-jiff = { version = "0.2", default-features = false, features = ["std", "serde"] }
+jiff = { version = "0.2", default-features = false, features = ["std", "serde", "tzdb-bundle-always"] }
 schemars = { version = "1", default-features = false, features = ["std", "derive", "jiff02"] }
 serde = { version = "1", default-features = false, features = ["std", "derive"] }
 thiserror = { version = "2", default-features = false, features = ["std"] }

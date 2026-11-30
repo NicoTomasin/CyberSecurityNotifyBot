@@ -78,11 +78,13 @@ fn actions_become_buttons_in_rows_when_their_data_fits() {
                 label: "Mute this story".to_string(),
                 data: "/mutes add story 1".to_string(),
                 copy: None,
+                style: None,
             },
             Button {
                 label: "Details".to_string(),
                 data: "details:1".to_string(),
                 copy: None,
+                style: None,
             },
         ]]
     );
@@ -225,6 +227,7 @@ fn quotes_are_expandable_and_copy_buttons_carry_their_text() {
             label: "📋 Copy code".to_string(),
             data: String::new(),
             copy: Some("ABCD-1234".to_string()),
+            style: None,
         }]]
     );
 }

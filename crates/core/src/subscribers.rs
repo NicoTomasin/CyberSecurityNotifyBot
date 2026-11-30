@@ -54,6 +54,8 @@ pub struct Subscriber {
     pub role: Role,
     /// Bot language.
     pub language: String,
+    /// IANA time zone for times shown to the subscriber (`UTC` by default).
+    pub timezone: String,
     /// When the subscriber joined.
     pub created_at: Timestamp,
 }
@@ -143,6 +145,13 @@ pub trait SubscriberStore: Send + Sync {
         &self,
         id: SubscriberId,
         language: &str,
+    ) -> impl Future<Output = Result<(), StoreError>> + Send;
+
+    /// Sets the time zone of a subscriber.
+    fn set_timezone(
+        &self,
+        id: SubscriberId,
+        timezone: &str,
     ) -> impl Future<Output = Result<(), StoreError>> + Send;
 
     /// After a platform lifecycle event: deactivates an endpoint the bot lost access to (and its
@@ -288,6 +297,11 @@ impl<S: SubscriberStore + InstanceStore> Subscribers<S> {
     /// `/language <code>`.
     pub async fn set_language(&self, id: SubscriberId, language: &str) -> Result<(), StoreError> {
         self.store.set_language(id, language).await
+    }
+
+    /// `/timezone <name>`; the caller checks that `timezone` is a known IANA name.
+    pub async fn set_timezone(&self, id: SubscriberId, timezone: &str) -> Result<(), StoreError> {
+        self.store.set_timezone(id, timezone).await
     }
 
     /// The platform reported that the bot lost (`false`) or regained (`true`) access to an

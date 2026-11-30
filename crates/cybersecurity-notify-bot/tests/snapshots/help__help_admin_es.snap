@@ -9,6 +9,7 @@ Tocá un comando de abajo para ver cómo se usa, o mandá /help <comando>.
 • /inventory — Los paquetes que se revisan por vos: ver, buscar, agregar, quitar
 🔔 Alertas
 • /report — Qué te afecta ahora mismo y cómo arreglarlo
+• /search — Buscar una vulnerabilidad por CVE, paquete o palabras
 • /history — Las alertas que recibiste y tu último escaneo inicial
 • /rules — Elegir qué alertas te llegan (severidad mínima)
 • /mutes — Las alertas que silenciaste, y cómo deshacerlo
@@ -20,15 +21,16 @@ Tocá un comando de abajo para ver cómo se usa, o mandá /help <comando>.
 • /help — Qué hace cada comando y cómo se usa
 • /about — Versión, licencia y código fuente
 • /language — Cambiar el idioma del bot
+• /timezone — Ver las horas en tu zona horaria
 🛡 Admins
 • /invite — Invitar a una persona a esta instancia (admins)
 • /status — Estado de las fuentes y contadores de la instancia (admins)
 • /subscribers — Quiénes usan esta instancia (admins)
 • /remove — Eliminar a una persona y sus datos (admins)
 (ℹ️ upload)  (ℹ️ inventory)  (ℹ️ report)
-(ℹ️ history)  (ℹ️ rules)  (ℹ️ mutes)
-(ℹ️ watch)  (ℹ️ unwatch)  (ℹ️ watching)
-(ℹ️ help)  (ℹ️ about)  (ℹ️ language)
-(ℹ️ invite)  (ℹ️ status)  (ℹ️ subscribers)
-(ℹ️ remove)
+(ℹ️ search)  (ℹ️ history)  (ℹ️ rules)
+(ℹ️ mutes)  (ℹ️ watch)  (ℹ️ unwatch)
+(ℹ️ watching)  (ℹ️ help)  (ℹ️ about)
+(ℹ️ language)  (ℹ️ timezone)  (ℹ️ invite)
+(ℹ️ status)  (ℹ️ subscribers)  (ℹ️ remove)
 [🏠 Menú] /start
