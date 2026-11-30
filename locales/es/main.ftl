@@ -88,6 +88,7 @@ help-report =
     /report revisa ahora mismo todo lo que se sabe que te afecta: vulnerabilidades de tu inventario, de la más grave a la menos, y lo último de las tecnologías que seguís.
     Cada línea dice qué versión tenés y qué versión lo arregla. Tocá un número para ver esa alerta tal como llegaría.
     También dice cuántos problemas retienen tu filtro, tus reglas y tus silencios; “🙈 Retenidas” (`/report held`) los lista con el motivo.
+    “📥 PDF” y “📥 Markdown” (`/report file pdf`, `/report file md`) mandan el reporte completo como archivo, para guardarlo o compartirlo.
     El reporte no marca nada como enviado, así que podés pedirlo las veces que quieras.
 help-watch =
     Seguir una tecnología te trae sus novedades: lanzamientos de seguridad y vulnerabilidades de la tecnología misma, aunque no hayas mandado ningún archivo.
@@ -511,3 +512,54 @@ subscribers-hint = Tocá ✕ al lado de un número para eliminar a esa persona.
 subscribers-remove-confirm = ¿Eliminar al suscriptor #{ $id } y todos sus datos (inventario, seguidos, configuración)? No se puede deshacer.
 
 mute-scope-story-id = alerta #{ $value }
+
+## /history
+
+command-history = Las alertas que recibiste y tu último escaneo inicial
+help-history =
+    /history lista lo que te mandó el bot, de lo más nuevo a lo más viejo: alertas, avisos de actualización y los problemas de cada escaneo inicial, con la fecha.
+    Tocá un número para ver esa alerta de nuevo; “🔎 Último escaneo inicial” (`/history scan`) vuelve a mostrar el reporte de tu última subida o entrada manual.
+    /report es distinto: revisa lo que te afecta ahora mismo, se haya mandado o no.
+alias-history = historial, recibidas, enviadas, anteriores
+history-header = 🕘 { $count ->
+    [one] Lo que recibiste · una alerta
+   *[other] Lo que recibiste · { $count } alertas
+}
+history-empty = Todavía nada. Las alertas y los reportes de escaneo inicial aparecen acá cuando se mandan.
+history-hint = Tocá un número para ver esa alerta de nuevo.
+history-kind-update = actualización
+history-kind-scan = escaneo inicial
+history-usage = Mandá /history para ver lo que recibiste; `/help history` explica el resto.
+history-scan-header = 🔎 { $count ->
+    [one] Tu último escaneo inicial, enviado el { $time } · un problema
+   *[other] Tu último escaneo inicial, enviado el { $time } · { $count } problemas
+}
+history-scan-none = Ningún escaneo inicial te reportó nada todavía.
+history-sent = 🕘 Enviada el { $time }:
+home-last-alert = Última alerta: { $time }.
+home-no-alerts = Todavía no hubo alertas.
+button-history = 🕘 Historial
+button-last-scan = 🔎 Último escaneo inicial
+button-back-history = ◀ Historial
+button-download-pdf = 📥 PDF
+button-download-md = 📥 Markdown
+report-file-ready = 📥 Tu reporte en { $format }.
+
+## Archivos del reporte (sin emoji: el PDF usa las fuentes estándar)
+
+export-title = Reporte de seguridad
+export-generated = Generado el { $time } para { $entries ->
+    [one] una entrada del inventario
+   *[other] { $entries } entradas del inventario
+}
+export-filter = Filtro: { $level } o más, salvo vulnerabilidades explotadas
+export-filter-none = Filtro: ninguno
+export-section-affected = Problemas que afectan tu inventario
+export-section-held = Retenidos por tu filtro, tus reglas o tus silencios
+export-section-watched = Lo último de las tecnologías que seguís
+export-none = Ninguno.
+export-exploited = se sabe que está siendo explotada
+export-sources = Datos: { $sources }
+export-source-ok = { $name } actualizada el { $time }
+export-source-syncing = { $name } en su primera sincronización
+export-source-failing = { $name } con fallas

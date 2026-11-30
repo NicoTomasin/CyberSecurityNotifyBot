@@ -371,3 +371,82 @@ async fn report_ignores_the_ledger_and_previews_notifications() {
             .starts_with("That story is no longer available.")
     );
 }
+
+#[tokio::test]
+async fn history_lists_what_was_sent_and_the_last_initial_scan() {
+    // platforms.md#command-set: /history, /history scan, /history show.
+    let instance = Instance::with_admin().await;
+    let empty = instance.send("alice", "/history").await.unwrap();
+    assert!(
+        empty.starts_with("🕘 What you received · 0 alerts\nNothing yet."),
+        "{empty}"
+    );
+    assert!(
+        instance
+            .send("alice", "/history scan")
+            .await
+            .unwrap()
+            .starts_with("No initial scan has reported anything to you yet.")
+    );
+    assert!(
+        instance
+            .send("alice", "/start")
+            .await
+            .unwrap()
+            .contains("\nNo alerts yet.\n")
+    );
+    instance.backfill_osv_fixtures().await;
+    let outbox = Captured::new(Ok(()));
+    let scanner = scanner(&instance, outbox.clone(), Vec::new());
+    instance
+        .upload("alice", "npm-shrinkwrap.json", common::shrinkwrap())
+        .await
+        .unwrap();
+    assert_eq!(scanner.run_once().await.unwrap(), 1);
+
+    let history = instance.send("alice", "/history").await.unwrap();
+    assert!(
+        history.starts_with("🕘 What you received · 2 alerts\n1. "),
+        "{history}"
+    );
+    assert!(history.contains(" · initial scan"), "{history}");
+    assert!(history.contains("form-data 4.0.0 → 4.0.4"), "{history}");
+    assert!(
+        history.contains("[🔎 Last initial scan] /history scan"),
+        "{history}"
+    );
+
+    let scan = instance.send("alice", "/history scan").await.unwrap();
+    assert!(
+        scan.starts_with("🔎 Your last initial scan, sent "),
+        "{scan}"
+    );
+    assert!(scan.contains(" · 2 issues"), "{scan}");
+
+    // Each entry opens as the alert, with when it was sent (number buttons carry the ledger ID).
+    let id = {
+        use cybersecurity_notify_bot_core::history::HistoryStore;
+        instance
+            .database
+            .deliveries(SubscriberId(1), 1, 0)
+            .await
+            .unwrap()
+            .0[0]
+            .id
+    };
+    assert!(history.contains("(1)"), "{history}");
+    let shown = instance
+        .send("alice", &format!("/history show {id}"))
+        .await
+        .unwrap();
+    assert!(shown.starts_with("🕘 Sent "), "{shown}");
+    assert!(shown.contains("📦 In your inventory:"), "{shown}");
+    // Another subscriber's delivery is not visible.
+    assert!(
+        instance
+            .send("alice", "/history show 999999")
+            .await
+            .unwrap()
+            .starts_with("That story is no longer available.")
+    );
+}

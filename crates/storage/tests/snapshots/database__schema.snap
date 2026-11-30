@@ -9,9 +9,11 @@ CREATE TABLE deliveries (
     kind TEXT NOT NULL CHECK (kind IN ('new', 'update', 'scan')),
     snapshot TEXT NOT NULL,
     sent_at TEXT NOT NULL
-) STRICT;
+, reason TEXT) STRICT;
 
 CREATE INDEX deliveries_story ON deliveries (story_id);
+
+CREATE INDEX deliveries_subscriber_sent ON deliveries (subscriber_id, sent_at);
 
 CREATE INDEX deliveries_subscriber_story ON deliveries (subscriber_id, story_id);
 

@@ -108,6 +108,10 @@ Messages exceeding a platform's size limit are split (limits are platform capabi
   Each command has a detailed help text (`help-<command>`) and MAY have localized aliases
   (`alias-<command>`, comma-separated) that are used to suggest it.
 - Content coming from sources (titles, summaries) is shown as published, not translated.
+- Report files (`/report file`) use the same texts, without emoji. The PDF uses the standard PDF
+  fonts (Helvetica) with WinAnsi encoding, so no font file is embedded; characters outside it are
+  replaced. A locale whose report texts do not fit WinAnsi (a non-Latin script) needs an embedded
+  font first, and a test fails until then.
 
 ## Inline actions
 

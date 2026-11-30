@@ -19,6 +19,7 @@ fluent-bundle = { workspace = true }
 fluent-syntax = { workspace = true }
 jiff = { workspace = true }
 cybersecurity-notify-bot-core = { workspace = true }
+pdf-writer = { workspace = true }
 thiserror = { workspace = true }
 tracing = { workspace = true }
 unic-langid = { workspace = true }

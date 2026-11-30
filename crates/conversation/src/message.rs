@@ -18,6 +18,8 @@ pub struct Message {
     /// `ForceReply`). The next plain text the subscriber sends is the answer. Messages with a
     /// prompt have no actions and are never edited in place.
     pub prompt: Option<String>,
+    /// Files sent with the message, after its text (Telegram: documents).
+    pub files: Vec<OutgoingFile>,
     /// A code the message hands out, so the console can offer it as `{pairing_code}`,
     /// `{invite_code}`, or `{link_code}`.
     pub generated_code: Option<GeneratedCode>,
@@ -98,6 +100,23 @@ impl Action {
             data,
             command: String::new(),
         }
+    }
+}
+
+/// A file the bot sends.
+#[derive(Clone, PartialEq, Eq)]
+pub struct OutgoingFile {
+    /// File name shown to the subscriber.
+    pub name: String,
+    /// Media type, such as `application/pdf`.
+    pub media_type: String,
+    /// Content.
+    pub bytes: Vec<u8>,
+}
+
+impl std::fmt::Debug for OutgoingFile {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "OutgoingFile({}, {} bytes)", self.name, self.bytes.len())
     }
 }
 
@@ -187,6 +206,18 @@ pub fn render_plain(message: &Message) -> String {
     }
     if let Some(prompt) = &message.prompt {
         lines.push(format!("↩ {prompt}"));
+    }
+    for file in &message.files {
+        lines.push(format!(
+            "📎 {} ({}, {} bytes)",
+            file.name,
+            file.media_type,
+            file.bytes.len()
+        ));
+        // Text files are shown too, so console transcripts carry them.
+        if file.media_type.starts_with("text/") {
+            lines.push(String::from_utf8_lossy(&file.bytes).into_owned());
+        }
     }
     lines.join("\n")
 }

@@ -284,6 +284,7 @@ impl<S: Store> Conversation<S> {
             },
             "inventory" => self.inventory(&subscriber, &line.args).await?,
             "report" => self.report(&subscriber, &line.args).await?,
+            "history" => self.history(&subscriber, &line.args).await?,
             "rules" => self.rules(&subscriber, &line.args).await?,
             "mutes" => self.mutes(&subscriber, &line.args).await?,
             "status" => self.status(&language).await?,
@@ -486,6 +487,14 @@ impl<S: Store> Conversation<S> {
             blocks: vec![
                 Block::Heading(self.i18n.text(language, "home-header", None)),
                 Block::Text(self.i18n.text(language, "home-summary", Some(&values))),
+                Block::Text(match self.core.history.last_alert(subscriber.id).await? {
+                    Some(time) => {
+                        let mut values = FluentArgs::new();
+                        values.set("time", format_time(time));
+                        self.i18n.text(language, "home-last-alert", Some(&values))
+                    }
+                    None => self.i18n.text(language, "home-no-alerts", None),
+                }),
                 self.note(language, "start-home", None),
             ],
             ..Message::default()

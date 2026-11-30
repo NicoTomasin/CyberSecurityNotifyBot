@@ -91,6 +91,7 @@ help-report =
     /report checks right now everything known to affect you: vulnerabilities in your inventory, most severe first, and the latest news about technologies you watch.
     Each line says which version you have and which version fixes it. Tap a number to see that alert as it would arrive.
     It also says how many problems your filter, rules, and mutes hold back; “🙈 Held back” (`/report held`) lists them with the reason.
+    “📥 PDF” and “📥 Markdown” (`/report file pdf`, `/report file md`) send the whole report as a file, to keep or share.
     The report does not mark anything as sent, so you can run it as often as you like.
 help-watch =
     Watching a technology brings news about it: security releases and vulnerabilities of the technology itself, even without a file.
@@ -504,3 +505,54 @@ subscribers-hint = Tap ✕ next to a number to remove that person.
 subscribers-remove-confirm = Remove subscriber #{ $id } and all their data (inventory, watches, settings)? This cannot be undone.
 
 mute-scope-story-id = alert #{ $value }
+
+## /history
+
+command-history = Alerts you received, and your last initial scan
+help-history =
+    /history lists what the bot sent you, newest first: alerts, update notices, and the issues of each initial scan, with the date.
+    Tap a number to see that alert again; “🔎 Last initial scan” (`/history scan`) shows the report of your last upload or manual entry again.
+    /report is different: it checks what affects you right now, whether it was sent or not.
+alias-history = received, sent, past, alerts
+history-header = 🕘 { $count ->
+    [one] What you received · one alert
+   *[other] What you received · { $count } alerts
+}
+history-empty = Nothing yet. Alerts and initial scan reports appear here once they are sent.
+history-hint = Tap a number to see that alert again.
+history-kind-update = update
+history-kind-scan = initial scan
+history-usage = Send /history to see what you received; `/help history` explains the rest.
+history-scan-header = 🔎 { $count ->
+    [one] Your last initial scan, sent { $time } · one issue
+   *[other] Your last initial scan, sent { $time } · { $count } issues
+}
+history-scan-none = No initial scan has reported anything to you yet.
+history-sent = 🕘 Sent { $time }:
+home-last-alert = Last alert: { $time }.
+home-no-alerts = No alerts yet.
+button-history = 🕘 History
+button-last-scan = 🔎 Last initial scan
+button-back-history = ◀ History
+button-download-pdf = 📥 PDF
+button-download-md = 📥 Markdown
+report-file-ready = 📥 Your report as { $format }.
+
+## Report files (no emoji: the PDF uses the standard fonts)
+
+export-title = Security report
+export-generated = Generated { $time } for { $entries ->
+    [one] one inventory entry
+   *[other] { $entries } inventory entries
+}
+export-filter = Filter: { $level } or higher, except exploited vulnerabilities
+export-filter-none = Filter: none
+export-section-affected = Issues affecting your inventory
+export-section-held = Held back by your filter, rules, or mutes
+export-section-watched = Latest for technologies you watch
+export-none = None.
+export-exploited = known to be exploited
+export-sources = Data: { $sources }
+export-source-ok = { $name } updated { $time }
+export-source-syncing = { $name } in its first synchronization
+export-source-failing = { $name } failing

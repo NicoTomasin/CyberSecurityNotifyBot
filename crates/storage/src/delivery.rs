@@ -103,10 +103,11 @@ impl DeliveryStore for Database {
                 let record = !(item.kind == NoticeKind::New && delivered);
                 if record {
                     let snapshot = serde_json::to_string(&snapshot).map_err(corrupt)?;
+                    let reason = serde_json::to_string(&item.reason).map_err(corrupt)?;
                     tx.execute(
-                        "INSERT INTO deliveries (subscriber_id, story_id, kind, snapshot, sent_at) \
-                         VALUES (?1, ?2, ?3, ?4, ?5)",
-                        params![item.subscriber.0, item.story.0, item.kind.as_str(), snapshot, now],
+                        "INSERT INTO deliveries (subscriber_id, story_id, kind, snapshot, sent_at, reason) \
+                         VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+                        params![item.subscriber.0, item.story.0, item.kind.as_str(), snapshot, now, reason],
                     )?;
                 }
                 tx.execute(

@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 
 use cybersecurity_notify_bot_core::correlation::StoryId;
 use cybersecurity_notify_bot_core::inventory::ParsedComponent;
-use cybersecurity_notify_bot_core::matching::Snapshot;
+use cybersecurity_notify_bot_core::matching::{Reason, Snapshot};
 use cybersecurity_notify_bot_core::ports::StoreError;
 use cybersecurity_notify_bot_core::scan::{ScanHit, ScanStore};
 use cybersecurity_notify_bot_core::subscribers::{EndpointRef, SubscriberId};
@@ -185,13 +185,13 @@ impl ScanStore for Database {
         &self,
         subscriber: SubscriberId,
         entries: Vec<ParsedComponent>,
-        reported: Vec<(StoryId, Snapshot)>,
+        reported: Vec<(StoryId, Snapshot, Reason)>,
         now: jiff::Timestamp,
     ) -> Result<(), StoreError> {
         Ok(self
             .write(move |tx| {
                 let now = to_text(now);
-                for (story, snapshot) in &reported {
+                for (story, snapshot, reason) in &reported {
                     let delivered: bool = tx.query_row(
                         "SELECT EXISTS (SELECT 1 FROM deliveries WHERE subscriber_id = ?1 AND story_id = ?2)",
                         params![subscriber.0, story.0],
@@ -201,10 +201,11 @@ impl ScanStore for Database {
                         continue;
                     }
                     let snapshot = serde_json::to_string(snapshot).map_err(corrupt)?;
+                    let reason = serde_json::to_string(reason).map_err(corrupt)?;
                     tx.execute(
-                        "INSERT INTO deliveries (subscriber_id, story_id, kind, snapshot, sent_at) \
-                         VALUES (?1, ?2, 'scan', ?3, ?4)",
-                        params![subscriber.0, story.0, snapshot, now],
+                        "INSERT INTO deliveries (subscriber_id, story_id, kind, snapshot, sent_at, reason) \
+                         VALUES (?1, ?2, 'scan', ?3, ?4, ?5)",
+                        params![subscriber.0, story.0, snapshot, now, reason],
                     )?;
                 }
                 let mut stmt = tx.prepare(
