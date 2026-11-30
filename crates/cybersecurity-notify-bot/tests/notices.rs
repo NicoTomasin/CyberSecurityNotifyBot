@@ -151,3 +151,30 @@ async fn a_mute_needs_a_positive_duration() {
         .unwrap();
     assert!(reply.starts_with("That mute is not valid."), "{reply}");
 }
+
+#[tokio::test]
+async fn summaries_are_collapsed_quotes_without_markdown_backticks() {
+    // platforms.md#planned-platforms: long source summaries go in an expandable quote.
+    let instance = Instance::new();
+    let mut notice = notice();
+    notice.story.summary = Some(format!(
+        "The `libheif` decoder {}",
+        "overflows. ".repeat(60)
+    ));
+    let message = instance.conversation.render_notice(&notice, "en");
+    let quote = message
+        .blocks
+        .iter()
+        .find_map(|b| match b {
+            cybersecurity_notify_bot_conversation::Block::Quote { text, collapsed } => {
+                Some((text.clone(), *collapsed))
+            }
+            _ => None,
+        })
+        .unwrap();
+    assert!(quote.1, "collapsed");
+    assert!(quote.0.starts_with("The libheif decoder"), "{}", quote.0);
+    // Longer than the old 300 characters, still bounded.
+    assert!(quote.0.chars().count() > 300 && quote.0.chars().count() <= 1501);
+    assert!(render_plain(&message).contains("│ The libheif decoder"));
+}

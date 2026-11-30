@@ -50,6 +50,14 @@ pub enum Block {
     },
     /// A line of mixed content, such as a list item whose title is a link.
     Line(Vec<Span>),
+    /// Quoted text from a source, such as an advisory summary. Collapsed quotes show their
+    /// first lines and expand on demand where the platform can (Telegram: expandable quote).
+    Quote {
+        /// Text, as published.
+        text: String,
+        /// Shown collapsed.
+        collapsed: bool,
+    },
 }
 
 /// Part of a [`Block::Line`].
@@ -81,6 +89,18 @@ pub struct Action {
     /// The equivalent command, for platforms without buttons; empty for navigation buttons that
     /// have no use without buttons.
     pub command: String,
+    /// What pressing the button does.
+    pub kind: ActionKind,
+}
+
+/// What pressing an action's button does.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub enum ActionKind {
+    /// Sends its data back to the bot.
+    #[default]
+    Callback,
+    /// Copies this text to the clipboard (Telegram: copy button), without involving the bot.
+    Copy(String),
 }
 
 impl Action {
@@ -90,6 +110,7 @@ impl Action {
             label,
             data: command.clone(),
             command,
+            kind: ActionKind::Callback,
         }
     }
 
@@ -99,6 +120,17 @@ impl Action {
             label,
             data,
             command: String::new(),
+            kind: ActionKind::Callback,
+        }
+    }
+
+    /// A button that copies `text`; without buttons, the text is shown.
+    pub fn copy(label: String, text: String) -> Self {
+        Self {
+            label,
+            data: String::new(),
+            command: String::new(),
+            kind: ActionKind::Copy(text),
         }
     }
 }
@@ -187,13 +219,18 @@ pub fn render_plain(message: &Message) -> String {
             }
             Block::Link { label, .. } => lines.push(label.clone()),
             Block::Line(spans) => lines.push(plain_spans(spans)),
+            Block::Quote { text, .. } => {
+                lines.extend(text.lines().map(|line| format!("│ {line}")));
+            }
         }
     }
     for row in &message.actions {
         let cells: Vec<String> = row
             .iter()
             .map(|action| {
-                if action.command.is_empty() {
+                if let ActionKind::Copy(text) = &action.kind {
+                    format!("({}: {text})", action.label)
+                } else if action.command.is_empty() {
                     format!("({})", action.label)
                 } else {
                     format!("[{}] {}", action.label, action.command)

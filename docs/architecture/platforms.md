@@ -53,7 +53,9 @@ Each plugin declares capabilities the core uses to adapt messages:
 - Platform plugins render commands natively: Telegram bot commands, Discord and Slack slash
   commands, Matrix and Mattermost text commands with a prefix (e.g. `!sn watch php`).
 - Messages are built in a platform-neutral model (header, severity badge, fields, lists, lines
-  mixing text and links, and actions in rows). Each plugin renders the model for its platform.
+  mixing text and links, quotes of source text that may be collapsed, and actions in rows). Each
+  plugin renders the model for its platform. Besides actions that send data back, an action MAY
+  copy a text (an invite code); without buttons, that text is shown.
 - An action has a command equivalent, or is a button only (pages, confirmations, **Details**). On
   platforms without buttons, actions are listed as their commands and button-only actions are
   omitted, so every flow stays reachable by typing commands.
@@ -106,7 +108,7 @@ documentation states those steps and costs.
 
 | Platform | Mode | Connection | Notes |
 |---|---|---|---|
-| Telegram | interactive | Bot API long polling | Private chats and groups; 4096-character messages; uploads via the Bot API; privacy mode in groups requires uploads as replies to a bot prompt. Callback data is limited to 64 bytes: an inline action whose data does not fit is shown as its command instead of a button. Replies to navigation and toggle buttons edit the message that carried the button (`editMessageText`). Link previews are disabled. Admins get the admin commands in their chat's command menu (`setMyCommands` with a chat scope); everyone else sees the subscriber commands. |
+| Telegram | interactive | Bot API long polling | Private chats and groups; 4096-character messages; uploads via the Bot API; privacy mode in groups requires uploads as replies to a bot prompt. Callback data is limited to 64 bytes: an inline action whose data does not fit is shown as its command instead of a button. Replies to navigation and toggle buttons edit the message that carried the button (`editMessageText`). Link previews are disabled. Each subscriber's chat gets a command menu in the subscriber's language and with the commands of their role (`setMyCommands` with a chat scope and no language code, so it follows `/language` rather than the client language); chats that are not subscribers see the subscriber commands in the client language. The bot's description and short description, shown before `/start`, are set per language at startup. Invites carry the deep link `https://t.me/<bot>?start=<code>` and a copy button for the code. An uploaded file gets a 👀 reaction and a typing indicator while it is parsed, and the reply is anchored to it. Source summaries are expandable block quotes; files are sent as documents; prompts use `ForceReply` with a placeholder. |
 | Email | delivery-only | SMTP (outbound) | Notifications, digests, and identity verification codes; multipart HTML and plain text. |
 | Webhook | delivery-only | Outbound HTTP POST | JSON payload with the message model and story data, signed with HMAC-SHA256; for custom integrations. |
 | Slack | interactive | Socket Mode WebSocket | Channels and DMs; slash commands and Block Kit; each operator creates their own Slack app. |

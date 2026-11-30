@@ -141,12 +141,13 @@ impl<S: Store> Conversation<S> {
         &self.core
     }
 
-    /// Whether `endpoint` belongs to an admin, for platforms that show admins more commands.
-    pub async fn is_admin(&self, endpoint: &EndpointRef) -> bool {
-        matches!(
-            self.core.subscribers.resolve(endpoint).await,
-            Ok(Some(subscriber)) if subscriber.role == Role::Admin
-        )
+    /// Whether `endpoint` is an admin's and the subscriber's language, for platforms that set a
+    /// per-chat command menu; `None` for chats that are not registered.
+    pub async fn chat_profile(&self, endpoint: &EndpointRef) -> Option<(bool, String)> {
+        match self.core.subscribers.resolve(endpoint).await {
+            Ok(Some(subscriber)) => Some((subscriber.role == Role::Admin, subscriber.language)),
+            _ => None,
+        }
     }
 
     /// The subscriber service.
@@ -1950,6 +1951,10 @@ impl<S: Store> Conversation<S> {
             self.i18n
                 .text(language, "invite-instructions", Some(&values)),
         ]);
+        message.actions = vec![vec![Action::copy(
+            self.i18n.text(language, "button-copy-code", None),
+            code.clone(),
+        )]];
         message.generated_code = Some(GeneratedCode {
             kind: CodeKind::Invite,
             value: code,

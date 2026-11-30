@@ -92,7 +92,9 @@ async fn private_chats_are_served_through_long_polling() {
             "id": "cb3", "from": alice(), "chat_instance": "c1", "data": "/report file md",
             "message": {"message_id": 102, "date": 1_764_201_600, "chat": chat(), "text": "ok"}
         }},
-        {"update_id": 8, "my_chat_member": {
+        // An invite: a copy button and the deep link.
+        message(8, json!({"text": "/invite"})),
+        {"update_id": 9, "my_chat_member": {
             "chat": chat(), "from": alice(), "date": 1_764_201_700,
             "old_chat_member": {"user": {"id": 7, "is_bot": true, "first_name": "Bot"}, "status": "member"},
             "new_chat_member": {"user": {"id": 7, "is_bot": true, "first_name": "Bot"}, "status": "kicked", "until_date": 0}
@@ -118,6 +120,22 @@ async fn private_chats_are_served_through_long_polling() {
         })))
         .mount(&server)
         .await;
+    Mock::given(method("POST"))
+        .and(path(format!("/bot{TOKEN}/GetMe")))
+        .respond_with(ok(&json!({
+            "id": 7, "is_bot": true, "first_name": "Bot", "username": "test_bot",
+            "can_join_groups": false, "can_read_all_group_messages": false,
+            "supports_inline_queries": false, "has_main_web_app": false
+        })))
+        .mount(&server)
+        .await;
+    for request in ["SetMessageReaction", "SendChatAction"] {
+        Mock::given(method("POST"))
+            .and(path(format!("/bot{TOKEN}/{request}")))
+            .respond_with(ok(&json!(true)))
+            .mount(&server)
+            .await;
+    }
     Mock::given(method("POST"))
         .and(path(format!("/bot{TOKEN}/SendDocument")))
         .respond_with(ok(&json!({
@@ -168,7 +186,7 @@ async fn private_chats_are_served_through_long_polling() {
     let mut texts = Vec::new();
     for _ in 0..100 {
         texts = sent_texts(&server).await;
-        if texts.len() >= 6 {
+        if texts.len() >= 7 {
             break;
         }
         tokio::time::sleep(Duration::from_millis(50)).await;
@@ -192,7 +210,7 @@ async fn private_chats_are_served_through_long_polling() {
         })
         .filter(|p| !p.contains("GetUpdates"))
         .collect();
-    assert_eq!(texts.len(), 6, "{texts:?} {paths:?}");
+    assert_eq!(texts.len(), 7, "{texts:?} {paths:?}");
     // Pairing, in the language Telegram reports for the user.
     assert!(texts[0].starts_with("Ahora sos"), "{}", texts[0]);
     // The upload, downloaded through getFile, asks what to add with buttons.
@@ -229,11 +247,27 @@ async fn private_chats_are_served_through_long_polling() {
         "{}",
         edits[0]
     );
-    // The admin got the admin commands in their chat's command menu.
-    assert!(requests.iter().any(|r| {
-        r.url.path().ends_with("/SetMyCommands")
-            && String::from_utf8_lossy(&r.body).contains("\"chat_id\":42")
-    }));
+    // The admin got every command in their chat's menu, in their language and without a
+    // language code, so the menu follows /language rather than the client.
+    let menus: Vec<Value> = requests
+        .iter()
+        .filter(|r| r.url.path().ends_with("/SetMyCommands"))
+        .map(|r| serde_json::from_slice(&r.body).unwrap())
+        .collect();
+    assert_eq!(menus.len(), 1, "set once while nothing changes: {menus:?}");
+    assert_eq!(menus[0]["scope"]["chat_id"], 42);
+    assert!(menus[0].get("language_code").is_none(), "{}", menus[0]);
+    let menu = menus[0]["commands"].to_string();
+    assert!(menu.contains("\"invite\""), "{menu}");
+    assert!(menu.contains("Qué te afecta ahora mismo"), "{menu}");
+    // The upload was acknowledged with a reaction, and its reply anchored to the file.
+    assert!(
+        requests
+            .iter()
+            .any(|r| r.url.path().ends_with("/SetMessageReaction")
+                && String::from_utf8_lossy(&r.body).contains("👀"))
+    );
+    assert_eq!(ask["reply_parameters"]["message_id"], 2, "{ask}");
     // The 30 MB file is refused without downloading it.
     assert!(texts[2].contains("20 MB"), "{}", texts[2]);
     let requests = server.received_requests().await.unwrap();
@@ -279,6 +313,25 @@ async fn private_chats_are_served_through_long_polling() {
         documents[0].contains("# Reporte de seguridad"),
         "{}",
         documents[0]
+    );
+    // The invite has a copy button with the code and the deep link that opens the bot with it.
+    let invite: Value = requests
+        .iter()
+        .filter(|r| r.url.path().ends_with("/SendMessage"))
+        .map(|r| serde_json::from_slice(&r.body).unwrap())
+        .nth(6)
+        .unwrap();
+    let code = invite["reply_markup"]["inline_keyboard"][0][0]["copy_text"]["text"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    assert!(!code.is_empty(), "{invite}");
+    assert!(
+        invite["text"]
+            .as_str()
+            .unwrap()
+            .contains(&format!("https://t.me/test_bot?start={code}")),
+        "{invite}"
     );
     // Blocking the bot deactivated the endpoint.
     let endpoint = EndpointRef {
