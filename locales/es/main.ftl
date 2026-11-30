@@ -6,7 +6,7 @@ language-name = Español
 ## Command descriptions shown by /help
 
 command-start = Unirte a esta instancia con un código, o abrir el menú
-command-help = Qué hace cada comando; /help <comando> para el detalle
+command-help = Qué hace cada comando y cómo se usa
 command-about = Versión, licencia y código fuente
 command-upload = Mandar un lockfile o package.json para armar tu inventario
 command-inventory = Los paquetes que se revisan por vos: ver, buscar, agregar, quitar

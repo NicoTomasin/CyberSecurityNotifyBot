@@ -6,7 +6,7 @@ language-name = English
 ## Command descriptions shown by /help
 
 command-start = Join this instance with a code, or open the main menu
-command-help = What each command does; /help <command> for details
+command-help = What each command does and how to use it
 command-about = Version, license, and source code
 command-upload = Send a lock file or package.json to fill your inventory
 command-inventory = The packages checked for you: browse, find, add, remove
