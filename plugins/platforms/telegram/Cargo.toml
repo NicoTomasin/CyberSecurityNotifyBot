@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 
 [package]
-name = "secure-notify-platform-telegram"
+name = "cybersecurity-notify-bot-platform-telegram"
 description = "Telegram platform plugin: long polling, rendering, buttons, and uploads."
 version.workspace = true
 edition.workspace = true
@@ -11,8 +11,8 @@ repository.workspace = true
 publish.workspace = true
 
 [dependencies]
-secure-notify-conversation = { workspace = true }
-secure-notify-core = { workspace = true }
+cybersecurity-notify-bot-conversation = { workspace = true }
+cybersecurity-notify-bot-core = { workspace = true }
 reqwest = { workspace = true }
 teloxide-core = { workspace = true }
 tokio = { workspace = true, features = ["time"] }

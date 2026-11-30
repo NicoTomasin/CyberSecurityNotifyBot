@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-//! SQLite persistence for secure-notify, with the embedded migrations.
+//! SQLite persistence for CyberSecurityNotifyBot, with the embedded migrations.
 //!
 //! SQLite runs in WAL mode with a single writer task and a pool of read connections
 //! (docs/architecture/overview.md#process-model). Migrations in `migrations/` are embedded,

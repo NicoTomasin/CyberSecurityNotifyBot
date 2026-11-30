@@ -1,6 +1,6 @@
 # Documentation
 
-This folder is the source of truth for secure-notify's design. It is written to be consumed by
+This folder is the source of truth for CyberSecurityNotifyBot's design. It is written to be consumed by
 AI coding agents and humans alike: short sections, explicit rules, status labels, links instead of
 duplication.
 

@@ -1,6 +1,6 @@
 # Releases
 
-How secure-notify is versioned, built, signed, and distributed. The application, the plugin API,
+How CyberSecurityNotifyBot is versioned, built, signed, and distributed. The application, the plugin API,
 the canonical feed protocol, the event schema, and the content format each have their own version,
 so they can evolve at different speeds without surprising operators or plugin authors. Database
 schema changes follow [migrations.md](migrations.md); branches follow
@@ -30,7 +30,7 @@ schema changes follow [migrations.md](migrations.md); branches follow
 - The container image is published on GitHub Container Registry; it runs as a non-root user, with a
   read-only root filesystem and a single data volume. It contains only the static binary of its
   architecture (linux/amd64, linux/arm64, linux/arm/v7).
-- Each release page carries the Tier 1 binaries, named `secure-notify-<target>`, and a
+- Each release page carries the Tier 1 binaries, named `cybersecurity-notify-bot-<target>`, and a
   `SHA256SUMS` file.
 - Pull requests build every Tier 1 artifact and smoke-test the image without publishing; only a
   release tag publishes them.

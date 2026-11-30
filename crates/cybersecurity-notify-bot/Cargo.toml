@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: MIT
+
+[package]
+name = "cybersecurity-notify-bot"
+description = "Self-hosted notification bot for security and reliability events."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+# Development-only tools: the console platform and the development clock
+# (docs/engineering/local-development.md#development-only-features).
+dev = []
+
+[dependencies]
+clap = { workspace = true }
+dotenvy = { workspace = true }
+getrandom = { workspace = true }
+cybersecurity-notify-bot-conversation = { workspace = true }
+cybersecurity-notify-bot-declarative = { workspace = true }
+cybersecurity-notify-bot-plugin-host = { workspace = true }
+cybersecurity-notify-bot-source-cisa-kev = { workspace = true }
+cybersecurity-notify-bot-source-osv = { workspace = true }
+serde_json = { workspace = true }
+cybersecurity-notify-bot-parser-bun = { workspace = true }
+cybersecurity-notify-bot-parser-npm = { workspace = true }
+cybersecurity-notify-bot-parser-pnpm = { workspace = true }
+cybersecurity-notify-bot-platform-telegram = { workspace = true }
+cybersecurity-notify-bot-core = { workspace = true }
+cybersecurity-notify-bot-model = { workspace = true }
+serde = { workspace = true }
+toml = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+jiff = { workspace = true }
+cybersecurity-notify-bot-storage = { workspace = true }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "signal", "io-std", "io-util", "fs"] }
+
+[dev-dependencies]
+insta = { workspace = true }
+tempfile = { workspace = true }
+wiremock = { workspace = true }

@@ -3,8 +3,8 @@
 //! Parser for Bun's text lockfile, `bun.lock`. The binary lockfile `bun.lockb` is not parsed;
 //! the bot explains how to produce `bun.lock` instead (docs/architecture/inventory.md).
 
-use secure_notify_core::inventory::{ParseError, Parsed, ParsedComponent, Parser};
-use secure_notify_model::npm_purl;
+use cybersecurity_notify_bot_core::inventory::{ParseError, Parsed, ParsedComponent, Parser};
+use cybersecurity_notify_bot_model::npm_purl;
 use serde_json::Value;
 
 /// The Bun parser plugin.

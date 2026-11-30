@@ -3,19 +3,19 @@
 //! Command handling: resolves the chat, checks permissions, runs the command through core
 //! services, and replies with localized messages.
 
-use fluent_bundle::FluentArgs;
-use jiff::Timestamp;
-use secure_notify_core::app::{Core, Store};
-use secure_notify_core::inventory::{
+use cybersecurity_notify_bot_core::app::{Core, Store};
+use cybersecurity_notify_bot_core::inventory::{
     AddOutcome, InventoryEntry, MAX_COMPONENTS, MAX_UPLOAD_BYTES, UploadChoice, UploadOutcome,
 };
-use secure_notify_core::matching::{RuleAction, RuleMatch};
-use secure_notify_core::ports::StoreError;
-use secure_notify_core::subscribers::{
+use cybersecurity_notify_bot_core::matching::{RuleAction, RuleMatch};
+use cybersecurity_notify_bot_core::ports::StoreError;
+use cybersecurity_notify_bot_core::subscribers::{
     EndpointRef, Joined, RemoveOutcome, Role, Subscriber, SubscriberId, Subscribers,
 };
-use secure_notify_core::watches::{UnwatchOutcome, WatchOrigin, WatchOutcome};
-use secure_notify_model::SeverityLevel;
+use cybersecurity_notify_bot_core::watches::{UnwatchOutcome, WatchOrigin, WatchOutcome};
+use cybersecurity_notify_bot_model::SeverityLevel;
+use fluent_bundle::FluentArgs;
+use jiff::Timestamp;
 
 use crate::commands::{self, CommandSpec, Group, Permission};
 use crate::display;
@@ -33,7 +33,7 @@ const SUGGESTIONS: usize = 6;
 
 /// Credit line shown by `/about`; never translated (docs/product/licensing.md#about).
 pub const ATTRIBUTION: &str = concat!(
-    "Based on secure-notify (",
+    "Based on CyberSecurityNotifyBot (",
     env!("CARGO_PKG_REPOSITORY"),
     ")"
 );
@@ -1038,7 +1038,7 @@ impl<S: Store> Conversation<S> {
         };
         let database = self.core().subscribers.store();
         let Some(details) = database
-            .story_details(secure_notify_core::correlation::StoryId(id))
+            .story_details(cybersecurity_notify_bot_core::correlation::StoryId(id))
             .await?
         else {
             return Ok(self.say(language, "details-gone", None));

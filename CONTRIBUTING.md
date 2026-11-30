@@ -1,4 +1,4 @@
-# Contributing to secure-notify
+# Contributing to CyberSecurityNotifyBot
 
 Thank you for helping. The full contribution guide is in
 [docs/community/contributing.md](docs/community/contributing.md).

@@ -8,12 +8,12 @@
 
 use std::path::Path;
 
+use cybersecurity_notify_bot_storage::{Database, MIGRATIONS, OpenOptions, StorageError};
 use rusqlite::{Connection, params};
-use secure_notify_storage::{Database, MIGRATIONS, OpenOptions, StorageError};
 
 fn open(dir: &Path) -> Database {
     let options = OpenOptions {
-        path: dir.join("secure-notify.db"),
+        path: dir.join("cybersecurity-notify-bot.db"),
         backup_dir: dir.join("backups"),
         now: "2026-11-27T12:00:00Z".parse().unwrap(),
         readers: 2,
@@ -44,7 +44,7 @@ fn schema_matches_the_reviewed_snapshot() {
     let dir = tempfile::tempdir().unwrap();
     let db = open(dir.path());
     db.close();
-    let conn = Connection::open(dir.path().join("secure-notify.db")).unwrap();
+    let conn = Connection::open(dir.path().join("cybersecurity-notify-bot.db")).unwrap();
     let version: u32 = conn
         .query_row("PRAGMA user_version", [], |r| r.get(0))
         .unwrap();
@@ -69,7 +69,7 @@ fn schema_constraints_reject_invalid_rows() {
     let dir = tempfile::tempdir().unwrap();
     let db = open(dir.path());
     db.close();
-    let conn = Connection::open(dir.path().join("secure-notify.db")).unwrap();
+    let conn = Connection::open(dir.path().join("cybersecurity-notify-bot.db")).unwrap();
     conn.pragma_update(None, "foreign_keys", "ON").unwrap();
     let person = insert_person(&conn, "admin");
     conn.execute(
@@ -148,7 +148,7 @@ fn removing_a_subscriber_deletes_the_data_it_owns() {
     let dir = tempfile::tempdir().unwrap();
     let db = open(dir.path());
     db.close();
-    let conn = Connection::open(dir.path().join("secure-notify.db")).unwrap();
+    let conn = Connection::open(dir.path().join("cybersecurity-notify-bot.db")).unwrap();
     conn.pragma_update(None, "foreign_keys", "ON").unwrap();
     let person = insert_person(&conn, "member");
     let t = "2026-11-27T12:00:00Z";
@@ -230,7 +230,7 @@ async fn backup_is_a_consistent_copy_that_refuses_to_overwrite() {
 
 #[tokio::test]
 async fn instance_values_are_stored_and_replaced() {
-    use secure_notify_core::ports::InstanceStore;
+    use cybersecurity_notify_bot_core::ports::InstanceStore;
     let dir = tempfile::tempdir().unwrap();
     let db = open(dir.path());
     assert_eq!(db.instance_value("pairing_code").await.unwrap(), None);
@@ -248,7 +248,7 @@ async fn instance_values_are_stored_and_replaced() {
 
 #[tokio::test]
 async fn source_state_is_replaced_as_a_whole() {
-    use secure_notify_core::sources::{SourceState, SourceStateStore};
+    use cybersecurity_notify_bot_core::sources::{SourceState, SourceStateStore};
     let dir = tempfile::tempdir().unwrap();
     let db = open(dir.path());
     let mut state = SourceState::new();

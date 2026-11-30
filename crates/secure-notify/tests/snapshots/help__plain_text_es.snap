@@ -1,8 +1,0 @@
----
-source: crates/secure-notify/tests/help.rs
-expression: chat
----
-Respondo comandos y archivos. Tocá un botón de abajo, mandá un lockfile o mandá /help.
-[📤 Subir un archivo] /upload  [📦 Inventario] /inventory
-[📋 Reporte] /report  [👀 Seguidos] /watching
-[🔔 Alertas] /rules  [🔕 Silencios] /mutes

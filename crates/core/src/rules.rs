@@ -5,7 +5,7 @@
 
 use std::future::Future;
 
-use secure_notify_model::SeverityLevel;
+use cybersecurity_notify_bot_model::SeverityLevel;
 
 use crate::matching::{Rule, default_rules};
 use crate::ports::StoreError;

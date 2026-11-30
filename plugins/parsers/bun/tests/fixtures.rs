@@ -5,8 +5,8 @@
 
 #![allow(clippy::unwrap_used)]
 
-use secure_notify_core::inventory::{ParseError, Parser};
-use secure_notify_parser_bun::BunParser;
+use cybersecurity_notify_bot_core::inventory::{ParseError, Parser};
+use cybersecurity_notify_bot_parser_bun::BunParser;
 
 #[test]
 fn bun_lock_yields_every_package_version_including_nested_duplicates() {

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-//! Canonical types of secure-notify, from which the JSON Schemas in `schemas/` are generated
+//! Canonical types of CyberSecurityNotifyBot, from which the JSON Schemas in `schemas/` are generated
 //! (docs/architecture/data-model.md#canonical-schema).
 //!
 //! The normalized event is defined once, here. WASM plugins, declarative sources, and the

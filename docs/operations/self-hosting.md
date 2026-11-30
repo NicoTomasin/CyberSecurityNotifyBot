@@ -1,6 +1,6 @@
 # Self-hosting
 
-secure-notify is distributed as open-source software that anyone can run as a private instance.
+CyberSecurityNotifyBot is distributed as open-source software that anyone can run as a private instance.
 Running it MUST be simple: one binary or one container, one database file, a few secrets, and no
 inbound network exposure by default.
 
@@ -39,7 +39,7 @@ Three layers with distinct responsibilities:
 | Layer | Who | Contents |
 |---|---|---|
 | Environment variables (or secret files) | operator | Secrets and runtime: platform tokens (`TELEGRAM_BOT_TOKEN`, `DISCORD_BOT_TOKEN`, `SMTP_URL`, ...), `SECRET_KEY` (encryption key for watched identities), provider API keys (e.g. `NVD_API_KEY`), `DATA_DIR`, `LOG_LEVEL`, `CONFIG_FILE`, `SOURCE_URL`. |
-| Instance config file (`secure-notify.toml`, optional) | operator | Enabled platforms, enabled/disabled sources and interval overrides, external plugins, plugin resource limits, content registry settings, registration settings, grace window, similarity thresholds, HTTP server surfaces and `public_url`, federation feeds, retention. Sensible defaults when absent. |
+| Instance config file (`cybersecurity-notify-bot.toml`, optional) | operator | Enabled platforms, enabled/disabled sources and interval overrides, external plugins, plugin resource limits, content registry settings, registration settings, grace window, similarity thresholds, HTTP server surfaces and `public_url`, federation feeds, retention. Sensible defaults when absent. |
 | Bot commands and web panel | each subscriber | Watches, inventory, identities, rules, delivery, endpoints, timezone, language. |
 
 Environment variables read by the binary (every one is listed in `.env.example`; empty values count
@@ -49,7 +49,7 @@ as unset):
 |---|---|---|
 | `DATA_DIR` | `data` | Directory for the database and its backups. |
 | `LOG_LEVEL` | `info` | `error`, `warn`, `info`, `debug`, or `trace`. |
-| `CONFIG_FILE` | `secure-notify.toml` in `DATA_DIR`, when present | Instance config file; when set, the file MUST exist. |
+| `CONFIG_FILE` | `cybersecurity-notify-bot.toml` in `DATA_DIR`, when present | Instance config file; when set, the file MUST exist. |
 | `SOURCE_URL` | the canonical repository URL | Source link shown by `/about`. |
 | `TELEGRAM_BOT_TOKEN` | none | Telegram bot token (secret; `TELEGRAM_BOT_TOKEN_FILE` reads it from a file). |
 
@@ -76,10 +76,13 @@ as unset):
 
 > Status: `Proposed`
 
-- The data directory (`DATA_DIR`) holds the database file `secure-notify.db`, the `backups/`
-  directory, and `tmp/` for downloads in progress (deleted when closed).
-- `secure-notify backup <path>` writes a consistent online backup of the database. Copying the file
-  while the instance is stopped is also valid.
+- The data directory (`DATA_DIR`) holds the database file `cybersecurity-notify-bot.db`, the
+  `backups/` directory, and `tmp/` for downloads in progress (deleted when closed).
+- A database or instance config file that still has the project's previous technical name
+  (`secure-notify.db`, `secure-notify.toml`) is renamed to its current name on startup, once, when
+  no file with the current name exists. Until then the config file is read under its previous name.
+- `cybersecurity-notify-bot backup <path>` writes a consistent online backup of the database.
+  Copying the file while the instance is stopped is also valid.
 - Upgrading means replacing the binary or image; migrations run automatically after an automatic
   backup (see [../engineering/migrations.md](../engineering/migrations.md)). Automatic backups
   are written to `backups/` in the data directory, and the three most recent are kept.

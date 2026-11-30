@@ -1,6 +1,6 @@
 # Licensing
 
-secure-notify is free software under the MIT License. Anyone may use, copy, modify, merge,
+CyberSecurityNotifyBot is free software under the MIT License. Anyone may use, copy, modify, merge,
 publish, distribute, sublicense, and sell it, for any purpose, as long as the copyright notice and
 the license text travel with substantial copies. The project asks, but does not require, that
 improvements come back upstream as modules and pull requests, so that one complete bot stays free
@@ -42,7 +42,7 @@ for everyone (see [../community/contributing.md](../community/contributing.md#up
 > Status: `Proposed`
 
 - The bot MUST provide an `/about` command, available to every subscriber on every interactive
-  platform, that shows the project credit line `Based on secure-notify (<canonical repository
+  platform, that shows the project credit line `Based on CyberSecurityNotifyBot (<canonical repository
   URL>)`, the license (MIT), the running version, and a link to the source code. The web panel,
   when enabled, shows the same information in its footer.
 - The source link comes from the `SOURCE_URL` setting, which defaults to the canonical repository

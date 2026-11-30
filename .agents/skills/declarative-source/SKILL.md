@@ -1,6 +1,6 @@
 ---
 name: declarative-source
-description: Add or fix a no-code source in secure-notify as one TOML file in content/feeds/. Covers RSS/Atom/JSON Feed, JSON APIs, static HTML scraping with CSS selectors, status pages, and canonical feed subscriptions, including vetting the source's terms and robots rules, stable IDs, conservative defaults, and live checks. Use for feeds and simple scraping; use source-plugin when logic is needed.
+description: Add or fix a no-code source in CyberSecurityNotifyBot as one TOML file in content/feeds/. Covers RSS/Atom/JSON Feed, JSON APIs, static HTML scraping with CSS selectors, status pages, and canonical feed subscriptions, including vetting the source's terms and robots rules, stable IDs, conservative defaults, and live checks. Use for feeds and simple scraping; use source-plugin when logic is needed.
 ---
 
 # Declarative source

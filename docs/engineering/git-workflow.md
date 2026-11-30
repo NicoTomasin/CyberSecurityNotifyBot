@@ -1,6 +1,6 @@
 # Git workflow
 
-secure-notify uses gitflow: `main` holds what has been released, `develop` integrates the next
+CyberSecurityNotifyBot uses gitflow: `main` holds what has been released, `develop` integrates the next
 release, and short-lived branches carry each change. This doc defines the branch types, commit
 messages, pull requests, merge strategies, the merge queue, protected branches, and what agents may
 do with git.

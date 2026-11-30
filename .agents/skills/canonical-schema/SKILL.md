@@ -1,6 +1,6 @@
 ---
 name: canonical-schema
-description: Change secure-notify's canonical data contract, observed by plugins, declarative sources, and federated instances. Covers the normalized event and story types in crates/model, generated JSON Schemas in schemas/, WIT packages in sdk/wit, and the canonical feed shape. Classifies additive versus breaking changes and the version bumps they require. Use for any contract change.
+description: Change CyberSecurityNotifyBot's canonical data contract, observed by plugins, declarative sources, and federated instances. Covers the normalized event and story types in crates/model, generated JSON Schemas in schemas/, WIT packages in sdk/wit, and the canonical feed shape. Classifies additive versus breaking changes and the version bumps they require. Use for any contract change.
 ---
 
 # Canonical schema and plugin contract

@@ -1,6 +1,6 @@
 ---
 name: parser-plugin
-description: Support or fix a manifest, lock file, or SBOM format in secure-notify. A parser turns uploaded file bytes into anonymous components (purl or CPE, optional version) and technologies, with no network, filesystem, state, or code execution, within size and complexity limits, and without storing or logging file content. Use for anything under plugins/parsers/ or file format support.
+description: Support or fix a manifest, lock file, or SBOM format in CyberSecurityNotifyBot. A parser turns uploaded file bytes into anonymous components (purl or CPE, optional version) and technologies, with no network, filesystem, state, or code execution, within size and complexity limits, and without storing or logging file content. Use for anything under plugins/parsers/ or file format support.
 ---
 
 # Parser plugin

@@ -2,9 +2,9 @@
 
 //! Instance counters and admin recipients (docs/operations/self-hosting.md#operations).
 
-use secure_notify_core::health::{HealthStore, InstanceStats};
-use secure_notify_core::ports::StoreError;
-use secure_notify_core::subscribers::EndpointRef;
+use cybersecurity_notify_bot_core::health::{HealthStore, InstanceStats};
+use cybersecurity_notify_bot_core::ports::StoreError;
+use cybersecurity_notify_bot_core::subscribers::EndpointRef;
 
 use crate::Database;
 use crate::delivery::recipient;

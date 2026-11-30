@@ -1,6 +1,6 @@
 # Scope
 
-What secure-notify covers: the kinds of happenings it reports (event kinds) and the things a
+What CyberSecurityNotifyBot covers: the kinds of happenings it reports (event kinds) and the things a
 subscriber can watch (watch targets). This doc is the single definition of both lists; the data
 model, matching, and delivery docs link here instead of restating them.
 
@@ -8,7 +8,7 @@ model, matching, and delivery docs link here instead of restating them.
 
 > Status: `Decided`
 
-secure-notify aims to cover every category of security and reliability information that affects a
+CyberSecurityNotifyBot aims to cover every category of security and reliability information that affects a
 technical user's software, infrastructure, services, or identities, as completely as the available
 public sources allow.
 

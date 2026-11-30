@@ -2,10 +2,10 @@
 
 //! `/status` and failure-streak alerts (docs/operations/self-hosting.md#operations).
 
+use cybersecurity_notify_bot_core::app::Store;
+use cybersecurity_notify_bot_core::health::{SourceAlert, SourceHealth};
+use cybersecurity_notify_bot_core::ports::StoreError;
 use fluent_bundle::FluentArgs;
-use secure_notify_core::app::Store;
-use secure_notify_core::health::{SourceAlert, SourceHealth};
-use secure_notify_core::ports::StoreError;
 
 use crate::handler::{Conversation, format_time};
 use crate::message::{Block, Message};

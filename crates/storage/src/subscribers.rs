@@ -2,12 +2,12 @@
 
 //! Subscribers, endpoints, pairing, and invites.
 
-use rusqlite::{OptionalExtension, Transaction, params};
-use secure_notify_core::ports::StoreError;
-use secure_notify_core::subscribers::{
+use cybersecurity_notify_bot_core::ports::StoreError;
+use cybersecurity_notify_bot_core::subscribers::{
     EndpointRef, Joined, PAIRING_CODE_KEY, Role, Subscriber, SubscriberId, SubscriberStore,
     SubscriberSummary,
 };
+use rusqlite::{OptionalExtension, Transaction, params};
 
 use crate::time::{from_text, to_text};
 use crate::{Database, StorageError};

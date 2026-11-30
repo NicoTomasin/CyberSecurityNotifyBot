@@ -1,6 +1,6 @@
 ---
 name: ci
-description: Change secure-notify's GitHub Actions workflows safely. Pin actions by commit SHA, keep token permissions minimal, keep secrets in protected environments and away from untrusted pull request code, map triggers to gitflow branches and tags, and keep every pull request check runnable locally. Use for any change under .github/workflows/.
+description: Change CyberSecurityNotifyBot's GitHub Actions workflows safely. Pin actions by commit SHA, keep token permissions minimal, keep secrets in protected environments and away from untrusted pull request code, map triggers to gitflow branches and tags, and keep every pull request check runnable locally. Use for any change under .github/workflows/.
 ---
 
 # CI workflows

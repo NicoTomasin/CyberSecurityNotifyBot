@@ -3,7 +3,7 @@
 //! Presentation helpers shared by replies and notifications: readable component names, severity
 //! badges, stable keys for buttons, and pagination.
 
-use secure_notify_model::SeverityLevel;
+use cybersecurity_notify_bot_model::SeverityLevel;
 
 use crate::message::{Action, Block, Span};
 

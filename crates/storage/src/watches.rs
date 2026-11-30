@@ -2,10 +2,10 @@
 
 //! Watched entities.
 
+use cybersecurity_notify_bot_core::ports::StoreError;
+use cybersecurity_notify_bot_core::subscribers::SubscriberId;
+use cybersecurity_notify_bot_core::watches::{WatchOrigin, WatchStore};
 use rusqlite::{OptionalExtension, params};
-use secure_notify_core::ports::StoreError;
-use secure_notify_core::subscribers::SubscriberId;
-use secure_notify_core::watches::{WatchOrigin, WatchStore};
 
 use crate::time::to_text;
 use crate::{Database, StorageError};

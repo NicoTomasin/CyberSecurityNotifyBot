@@ -27,7 +27,7 @@ pub(crate) fn check(root: &Path) -> CheckResult {
     if taxonomy.is_dir() {
         collect(&taxonomy, &taxonomy, &mut files)?;
     }
-    let (entities, mut problems) = match secure_notify_model::load_taxonomy(&files) {
+    let (entities, mut problems) = match cybersecurity_notify_bot_model::load_taxonomy(&files) {
         Ok(entities) => (entities, Vec::new()),
         Err(problems) => (Vec::new(), problems),
     };
@@ -58,7 +58,8 @@ fn manifest_problems(plugins: &Path) -> Result<Vec<String>, String> {
             let shown = format!("plugins/{directory}/{name}/plugin.toml");
             match fs::read_to_string(plugin.path().join("plugin.toml")) {
                 Ok(text) => {
-                    if let Err(found) = secure_notify_model::load_manifest(&directory, &name, &text)
+                    if let Err(found) =
+                        cybersecurity_notify_bot_model::load_manifest(&directory, &name, &text)
                     {
                         problems.extend(found.into_iter().map(|p| format!("{shown}: {p}")));
                     }
@@ -74,7 +75,7 @@ fn manifest_problems(plugins: &Path) -> Result<Vec<String>, String> {
 /// (docs/architecture/plugin-runtimes.md#declarative-runtime).
 fn feed_problems(
     feeds: &Path,
-    entities: &[secure_notify_model::TaxonomyEntity],
+    entities: &[cybersecurity_notify_bot_model::TaxonomyEntity],
 ) -> Result<Vec<String>, String> {
     let mut problems = Vec::new();
     let Ok(files) = fs::read_dir(feeds) else {
@@ -90,7 +91,7 @@ fn feed_problems(
         };
         let shown = format!("content/feeds/{stem}.toml");
         let text = fs::read_to_string(&path).map_err(|e| format!("{shown}: {e}"))?;
-        match secure_notify_model::load_declarative_source(stem, &text) {
+        match cybersecurity_notify_bot_model::load_declarative_source(stem, &text) {
             Ok(definition) => {
                 for entity in &definition.defaults.entities {
                     if !entities.iter().any(|e| &e.id == entity) {

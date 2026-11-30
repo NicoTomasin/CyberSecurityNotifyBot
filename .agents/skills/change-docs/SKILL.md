@@ -1,6 +1,6 @@
 ---
 name: change-docs
-description: Change secure-notify's docs or rules correctly. Find the single home of a rule, apply the contradiction protocol, set status labels, add docs and glossary terms, resolve open questions, and keep links and dependent skills in sync. Use for any edit under docs/, AGENTS.md, or root community files, and before implementing a behavior change.
+description: Change CyberSecurityNotifyBot's docs or rules correctly. Find the single home of a rule, apply the contradiction protocol, set status labels, add docs and glossary terms, resolve open questions, and keep links and dependent skills in sync. Use for any edit under docs/, AGENTS.md, or root community files, and before implementing a behavior change.
 ---
 
 # Change docs and rules

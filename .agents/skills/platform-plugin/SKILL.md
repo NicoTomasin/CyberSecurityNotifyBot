@@ -1,6 +1,6 @@
 ---
 name: platform-plugin
-description: Build or change a secure-notify platform integration (Telegram first; then email, webhook, Slack, Discord, WhatsApp, and later others). Native plugin, outbound-only connections, delivery plus optional interaction, accurate capability flags, native rendering with escaping and splitting, uploads, group managers, endpoint lifecycle, and operator onboarding docs. Use for anything under plugins/platforms/.
+description: Build or change a CyberSecurityNotifyBot platform integration (Telegram first; then email, webhook, Slack, Discord, WhatsApp, and later others). Native plugin, outbound-only connections, delivery plus optional interaction, accurate capability flags, native rendering with escaping and splitting, uploads, group managers, endpoint lifecycle, and operator onboarding docs. Use for anything under plugins/platforms/.
 ---
 
 # Platform plugin

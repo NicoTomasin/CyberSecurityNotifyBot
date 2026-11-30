@@ -6,9 +6,9 @@
 
 #![allow(clippy::unwrap_used)]
 
-use secure_notify_conversation::{Action, Block, Message};
-use secure_notify_core::ports::{Platform, SendError};
-use secure_notify_platform_telegram::Telegram;
+use cybersecurity_notify_bot_conversation::{Action, Block, Message};
+use cybersecurity_notify_bot_core::ports::{Platform, SendError};
+use cybersecurity_notify_bot_platform_telegram::Telegram;
 use serde_json::{Value, json};
 use wiremock::matchers::{method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};

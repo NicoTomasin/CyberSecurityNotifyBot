@@ -15,7 +15,7 @@ reporter, and publish a security advisory with the fix.
 
 In scope:
 
-- the secure-notify code in this repository, including built-in plugins;
+- the CyberSecurityNotifyBot code in this repository, including built-in plugins;
 - content bundles and their signing and update process;
 - release artifacts and container images.
 

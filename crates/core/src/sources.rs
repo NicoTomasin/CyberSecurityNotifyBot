@@ -8,8 +8,8 @@ use std::collections::BTreeMap;
 use std::future::Future;
 use std::pin::Pin;
 
+use cybersecurity_notify_bot_model::NormalizedEvent;
 use jiff::{SignedDuration, Timestamp};
-use secure_notify_model::NormalizedEvent;
 
 use crate::ports::{HttpError, HttpRequest, HttpResponse, StoreError};
 

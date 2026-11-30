@@ -1,6 +1,6 @@
 ---
 name: write-tests
-description: Write or review tests and fixtures that actually protect behavior in secure-notify. Derive tests from documented rules, take expected values from docs or real data, use recorded fixtures, and prove each test fails when the behavior breaks (mutation check). Use whenever you add, change, or review tests, snapshots, or fixtures, especially tests written by an agent.
+description: Write or review tests and fixtures that actually protect behavior in CyberSecurityNotifyBot. Derive tests from documented rules, take expected values from docs or real data, use recorded fixtures, and prove each test fails when the behavior breaks (mutation check). Use whenever you add, change, or review tests, snapshots, or fixtures, especially tests written by an agent.
 ---
 
 # Write tests that are not slop

@@ -1,6 +1,6 @@
 ---
 name: enricher-plugin
-description: Write or change a secure-notify enricher that adds data to new or changed stories after correlation, such as EPSS scores, exploit availability, or entity tags. Enrichers answer from locally synchronized bulk data, only add the fields they declare, and must be accurate because their flags trigger update notices. Use for anything under plugins/enrichers/.
+description: Write or change a CyberSecurityNotifyBot enricher that adds data to new or changed stories after correlation, such as EPSS scores, exploit availability, or entity tags. Enrichers answer from locally synchronized bulk data, only add the fields they declare, and must be accurate because their flags trigger update notices. Use for anything under plugins/enrichers/.
 ---
 
 # Enricher plugin

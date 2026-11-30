@@ -7,8 +7,8 @@
 
 use std::fmt::Write as _;
 
-use secure_notify_core::inventory::{ParseError, Parsed, Parser};
-use secure_notify_parser_pnpm::PnpmParser;
+use cybersecurity_notify_bot_core::inventory::{ParseError, Parsed, Parser};
+use cybersecurity_notify_bot_parser_pnpm::PnpmParser;
 
 fn parse(fixture: &str) -> Parsed {
     let path = format!("{}/fixtures/{fixture}", env!("CARGO_MANIFEST_DIR"));

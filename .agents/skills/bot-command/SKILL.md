@@ -1,6 +1,6 @@
 ---
 name: bot-command
-description: Add or change a bot command in secure-notify's platform-agnostic conversation layer. Covers arguments, required permission (member, manager, admin), availability in private chats or groups, localized help and replies, inline-action equivalents, and calling core services through ports. Use for crates/conversation; platform-specific rendering belongs to platform-plugin.
+description: Add or change a bot command in CyberSecurityNotifyBot's platform-agnostic conversation layer. Covers arguments, required permission (member, manager, admin), availability in private chats or groups, localized help and replies, inline-action equivalents, and calling core services through ports. Use for crates/conversation; platform-specific rendering belongs to platform-plugin.
 ---
 
 # Bot command

@@ -1,6 +1,6 @@
 ---
 name: wasm-plugin
-description: Build a secure-notify plugin as a WebAssembly component in any language with component tooling. Pick the WIT world, use the guest SDK or bindings, rely only on host imports, exchange canonical JSON, respect resource limits, declare minimal capabilities, and test through the real host with plugin test. Load together with the skill for the plugin kind.
+description: Build a CyberSecurityNotifyBot plugin as a WebAssembly component in any language with component tooling. Pick the WIT world, use the guest SDK or bindings, rely only on host imports, exchange canonical JSON, respect resource limits, declare minimal capabilities, and test through the real host with plugin test. Load together with the skill for the plugin kind.
 ---
 
 # WASM plugin
@@ -21,7 +21,7 @@ Rust or any other language.
 
 ## Procedure
 
-1. **Pick the world** for the kind (`secure-notify:plugin/<kind>@<major>`) and set the same value in
+1. **Pick the world** for the kind (`cybersecurity-notify-bot:plugin/<kind>@<major>`) and set the same value in
    `api` in `plugin.toml`.
 2. **Language and bindings:** the Rust guest SDK in `sdk/rust/`; for other languages, the WIT
    bindings generator of that language's component tooling and the instructions in

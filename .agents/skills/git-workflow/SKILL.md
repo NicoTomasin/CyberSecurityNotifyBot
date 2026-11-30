@@ -1,6 +1,6 @@
 ---
 name: git-workflow
-description: Branch, commit, sync, and merge in secure-notify following gitflow (main, develop, feature/bugfix/release/hotfix branches) and Conventional Commits, including what agents may and may not do with git. Use whenever you create a branch, commit, update a branch from its base, or resolve conflicts.
+description: Branch, commit, sync, and merge in CyberSecurityNotifyBot following gitflow (main, develop, feature/bugfix/release/hotfix branches) and Conventional Commits, including what agents may and may not do with git. Use whenever you create a branch, commit, update a branch from its base, or resolve conflicts.
 ---
 
 # Git workflow

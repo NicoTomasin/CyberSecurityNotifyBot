@@ -387,7 +387,7 @@ impl<S: InventoryStore + WatchStore + ScanStore + SourceStateStore> Inventory<S>
         component: &str,
         version: Option<&str>,
     ) -> Result<AddOutcome, StoreError> {
-        if let Err(reason) = secure_notify_model::validate_purl(component) {
+        if let Err(reason) = cybersecurity_notify_bot_model::validate_purl(component) {
             return Ok(AddOutcome::InvalidComponent(reason));
         }
         let entry = ParsedComponent {

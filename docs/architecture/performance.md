@@ -1,6 +1,6 @@
 # Performance
 
-Performance and low resource usage are product features: secure-notify MUST run comfortably on
+Performance and low resource usage are product features: CyberSecurityNotifyBot MUST run comfortably on
 small, cheap hardware so that anyone can self-host it. This doc sets the target hardware, the
 budgets every change is measured against, the techniques that keep the core within them, and how
 regressions are caught.

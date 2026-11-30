@@ -7,13 +7,13 @@
 
 use std::sync::{Arc, Mutex};
 
+use cybersecurity_notify_bot_core::correlation::Correlator;
+use cybersecurity_notify_bot_core::matching::Matcher;
+use cybersecurity_notify_bot_core::ports::Clock;
+use cybersecurity_notify_bot_core::taxonomy::Taxonomy;
+use cybersecurity_notify_bot_storage::{Database, OpenOptions};
 use jiff::{SignedDuration, Timestamp};
 use rusqlite::Connection;
-use secure_notify_core::correlation::Correlator;
-use secure_notify_core::matching::Matcher;
-use secure_notify_core::ports::Clock;
-use secure_notify_core::taxonomy::Taxonomy;
-use secure_notify_storage::{Database, OpenOptions};
 
 struct TestClock(Mutex<Timestamp>);
 
@@ -62,7 +62,7 @@ async fn stories_reach_relevant_subscribers_after_the_grace_window() {
         clock.clone(),
         SignedDuration::from_mins(5),
     );
-    let event = secure_notify_model::parse_event(ADVISORY.as_bytes()).unwrap();
+    let event = cybersecurity_notify_bot_model::parse_event(ADVISORY.as_bytes()).unwrap();
     correlator
         .ingest_events(true, true, vec![event], false)
         .await

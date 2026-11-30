@@ -38,7 +38,7 @@ narrower one first.
 | [add-dependency](add-dependency/SKILL.md) | Adding, upgrading, or removing a dependency. | `Cargo.toml` dependency tables, `Cargo.lock` |
 | [database-migration](database-migration/SKILL.md) | Any change to the SQLite schema. | `crates/storage/migrations/**` |
 | [storage](storage/SKILL.md) | Repository-layer code: queries, transactions, the writer task. | `crates/storage/**` |
-| [config-and-secrets](config-and-secrets/SKILL.md) | Adding or changing a setting, environment variable, or secret. | `.env.example`, configuration code in `crates/secure-notify/` |
+| [config-and-secrets](config-and-secrets/SKILL.md) | Adding or changing a setting, environment variable, or secret. | `.env.example`, configuration code in `crates/cybersecurity-notify-bot/` |
 | [canonical-schema](canonical-schema/SKILL.md) | Changing the normalized event, canonical types, JSON Schemas, WIT packages, or the feed shape. | `crates/model/**`, `schemas/**`, `sdk/wit/**` |
 | [i18n](i18n/SKILL.md) | Adding or changing user-facing text, or a translation. | `locales/**` |
 | [security-sensitive-change](security-sensitive-change/SKILL.md) | Touching untrusted input, personal data, secrets, authentication, the HTTP client, or plugin capabilities. | — |
@@ -67,7 +67,7 @@ narrower one first.
 | [subscribers](subscribers/SKILL.md) | Pairing, invites, registration, endpoint linking, roles, group permissions. | `crates/core/` (subscribers) |
 | [exposure-monitoring](exposure-monitoring/SKILL.md) | Watched identities, ownership verification, encryption, exposure providers. | `plugins/exposure/**`, `crates/core/` (identities) |
 | [web-panel](web-panel/SKILL.md) | HTTP server, panel pages, sessions, platform webhooks, health, metrics. | `crates/web/**` |
-| [federation](federation/SKILL.md) | Publishing or consuming the canonical feed. | `crates/web/` (feed), `secure-notify-feed` sources |
+| [federation](federation/SKILL.md) | Publishing or consuming the canonical feed. | `crates/web/` (feed), `cybersecurity-notify-bot-feed` sources |
 | [content-bundles](content-bundles/SKILL.md) | Bundle format, signing, registry, the instance's content updater. | `crates/core/` (content updater), bundle CI jobs |
 
 ## Examples

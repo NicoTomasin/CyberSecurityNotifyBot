@@ -1,6 +1,6 @@
 # Platforms
 
-secure-notify talks to people through platform plugins: Telegram first, then other chat platforms
+CyberSecurityNotifyBot talks to people through platform plugins: Telegram first, then other chat platforms
 and delivery-only channels such as email and webhooks. A platform-agnostic **conversation layer**
 in the core defines commands, permissions, and messages once; each platform plugin renders them
 in its platform's native form and reports what it supports through capability flags.
@@ -9,7 +9,7 @@ in its platform's native form and reports what it supports through capability fl
 
 > Status: `Decided`
 
-- secure-notify supports multiple platforms; one subscriber can link endpoints on several of them
+- CyberSecurityNotifyBot supports multiple platforms; one subscriber can link endpoints on several of them
   (see [subscribers.md](subscribers.md)).
 - Telegram comes first because it is free to use for bots (full order below).
 

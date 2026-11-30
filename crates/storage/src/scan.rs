@@ -4,13 +4,13 @@
 
 use std::collections::BTreeMap;
 
+use cybersecurity_notify_bot_core::correlation::StoryId;
+use cybersecurity_notify_bot_core::inventory::ParsedComponent;
+use cybersecurity_notify_bot_core::matching::Snapshot;
+use cybersecurity_notify_bot_core::ports::StoreError;
+use cybersecurity_notify_bot_core::scan::{ScanHit, ScanStore};
+use cybersecurity_notify_bot_core::subscribers::{EndpointRef, SubscriberId};
 use rusqlite::{params, params_from_iter};
-use secure_notify_core::correlation::StoryId;
-use secure_notify_core::inventory::ParsedComponent;
-use secure_notify_core::matching::Snapshot;
-use secure_notify_core::ports::StoreError;
-use secure_notify_core::scan::{ScanHit, ScanStore};
-use secure_notify_core::subscribers::{EndpointRef, SubscriberId};
 
 use crate::delivery::{recipient, story_view};
 use crate::matching::{candidates, story_facts};

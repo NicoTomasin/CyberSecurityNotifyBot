@@ -32,11 +32,11 @@ enum Row {
     Plugins,
 }
 
-/// Package name of a crate named in the table (`core` is `secure-notify-core`).
+/// Package name of a crate named in the table (`core` is `cybersecurity-notify-bot-core`).
 fn package_name(short: &str) -> String {
     match short {
-        "secure-notify" | "xtask" => short.to_string(),
-        other => format!("secure-notify-{other}"),
+        "cybersecurity-notify-bot" | "xtask" => short.to_string(),
+        other => format!("cybersecurity-notify-bot-{other}"),
     }
 }
 
@@ -219,37 +219,47 @@ mod tests {
     fn core_must_not_depend_on_an_adapter_crate() {
         // overview.md: `core` may depend on `model` and `versions` only.
         let packages = [package(
-            "secure-notify-core",
+            "cybersecurity-notify-bot-core",
             "crates/core",
-            &["secure-notify-model", "secure-notify-storage"],
+            &[
+                "cybersecurity-notify-bot-model",
+                "cybersecurity-notify-bot-storage",
+            ],
         )];
         let problems = violations(&documented_table(), &packages);
         assert_eq!(problems.len(), 1, "{problems:?}");
-        assert!(problems[0].contains("must not depend on secure-notify-storage"));
+        assert!(problems[0].contains("must not depend on cybersecurity-notify-bot-storage"));
     }
 
     #[test]
     fn only_platform_plugins_may_depend_on_conversation() {
         let packages = [
             package(
-                "secure-notify-platform-x",
+                "cybersecurity-notify-bot-platform-x",
                 "plugins/platforms/x",
-                &["secure-notify-core", "secure-notify-conversation"],
+                &[
+                    "cybersecurity-notify-bot-core",
+                    "cybersecurity-notify-bot-conversation",
+                ],
             ),
             package(
-                "secure-notify-source-y",
+                "cybersecurity-notify-bot-source-y",
                 "plugins/sources/y",
-                &["secure-notify-conversation"],
+                &["cybersecurity-notify-bot-conversation"],
             ),
         ];
         let problems = violations(&documented_table(), &packages);
         assert_eq!(problems.len(), 1, "{problems:?}");
-        assert!(problems[0].starts_with("secure-notify-source-y must not depend"));
+        assert!(problems[0].starts_with("cybersecurity-notify-bot-source-y must not depend"));
     }
 
     #[test]
     fn a_crate_missing_from_the_table_is_reported() {
-        let packages = [package("secure-notify-extra", "crates/extra", &[])];
+        let packages = [package(
+            "cybersecurity-notify-bot-extra",
+            "crates/extra",
+            &[],
+        )];
         let problems = violations(&documented_table(), &packages);
         assert_eq!(problems.len(), 1, "{problems:?}");
         assert!(problems[0].contains("is not in the crate dependency table"));
@@ -258,9 +268,9 @@ mod tests {
     #[test]
     fn model_may_depend_on_no_workspace_crate() {
         let packages = [package(
-            "secure-notify-model",
+            "cybersecurity-notify-bot-model",
             "crates/model",
-            &["secure-notify-versions"],
+            &["cybersecurity-notify-bot-versions"],
         )];
         assert_eq!(violations(&documented_table(), &packages).len(), 1);
     }

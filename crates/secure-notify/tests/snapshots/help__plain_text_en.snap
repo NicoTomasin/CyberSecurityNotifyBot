@@ -1,8 +1,0 @@
----
-source: crates/secure-notify/tests/help.rs
-expression: chat
----
-I answer commands and files. Tap a button below, send a lock file, or send /help.
-[📤 Upload a file] /upload  [📦 Inventory] /inventory
-[📋 Report] /report  [👀 Watching] /watching
-[🔔 Alerts] /rules  [🔕 Mutes] /mutes

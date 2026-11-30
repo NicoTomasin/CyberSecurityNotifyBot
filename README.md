@@ -1,4 +1,4 @@
-# secure-notify
+# CyberSecurityNotifyBot
 
 [![CI](https://github.com/NicoTomasin/CyberSecurityNotifyBot/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/NicoTomasin/CyberSecurityNotifyBot/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/NicoTomasin/CyberSecurityNotifyBot?sort=semver)](https://github.com/NicoTomasin/CyberSecurityNotifyBot/releases/latest)
@@ -50,7 +50,7 @@ gigabytes of free disk for the vulnerability mirror. Images are published for `l
 ### 2. Get the compose file
 
 ```sh
-mkdir secure-notify && cd secure-notify
+mkdir cybersecurity-notify-bot && cd cybersecurity-notify-bot
 curl -fsSLO https://raw.githubusercontent.com/NicoTomasin/CyberSecurityNotifyBot/main/docker-compose.yml
 ```
 
@@ -64,7 +64,7 @@ Create a `.env` file next to `docker-compose.yml`, readable only by you:
 ```sh
 umask 077
 cat > .env <<'EOF'
-SECURE_NOTIFY_IMAGE=ghcr.io/nicotomasin/cybersecuritynotifybot:latest
+CYBERSECURITY_NOTIFY_BOT_IMAGE=ghcr.io/nicotomasin/cybersecuritynotifybot:latest
 TELEGRAM_BOT_TOKEN=paste-your-token-here
 EOF
 ```
@@ -126,7 +126,7 @@ The full command set is in [docs/architecture/platforms.md](docs/architecture/pl
 run automatically on start. Take a backup first:
 
 ```sh
-docker compose exec secure-notify secure-notify backup /data/backup-$(date +%Y%m%d).db
+docker compose exec cybersecurity-notify-bot cybersecurity-notify-bot backup /data/backup-$(date +%Y%m%d).db
 docker compose pull
 docker compose up -d
 ```
@@ -135,9 +135,9 @@ With a pinned version, change the tag in `.env` before `docker compose pull`.
 
 **Backups:** the command above writes a consistent copy of the database into the data volume while
 the bot keeps running. Copy it out with
-`docker compose cp secure-notify:/data/backup-YYYYMMDD.db .`.
+`docker compose cp cybersecurity-notify-bot:/data/backup-YYYYMMDD.db .`.
 
-**Settings:** environment variables and the optional instance file (`secure-notify.toml` in the
+**Settings:** environment variables and the optional instance file (`cybersecurity-notify-bot.toml` in the
 data directory: enabled sources, intervals, retention) are described in
 [docs/operations/self-hosting.md](docs/operations/self-hosting.md#configuration).
 
@@ -148,19 +148,19 @@ Each release also ships static Linux binaries for `x86_64`, `aarch64`, and `armv
 
 ```sh
 base=https://github.com/NicoTomasin/CyberSecurityNotifyBot/releases/latest/download
-curl -fsSLO "$base/secure-notify-x86_64-unknown-linux-musl"
+curl -fsSLO "$base/cybersecurity-notify-bot-x86_64-unknown-linux-musl"
 curl -fsSLO "$base/SHA256SUMS"
 sha256sum --check --ignore-missing SHA256SUMS
-sudo install -m 0755 secure-notify-x86_64-unknown-linux-musl /usr/local/bin/secure-notify
-secure-notify --version
+sudo install -m 0755 cybersecurity-notify-bot-x86_64-unknown-linux-musl /usr/local/bin/cybersecurity-notify-bot
+cybersecurity-notify-bot --version
 ```
 
 Run it as an unprivileged user with a data directory and the token in its environment:
 
 ```sh
-export DATA_DIR=/var/lib/secure-notify
+export DATA_DIR=/var/lib/cybersecurity-notify-bot
 export TELEGRAM_BOT_TOKEN=paste-your-token-here
-secure-notify run
+cybersecurity-notify-bot run
 ```
 
 Run only one instance per bot token: Telegram delivers each update to a single poller.
@@ -184,7 +184,7 @@ Please report vulnerabilities privately as described in [SECURITY.md](SECURITY.m
 
 ## License
 
-secure-notify is licensed under the [MIT License](LICENSE): free for any use, including commercial
+CyberSecurityNotifyBot is licensed under the [MIT License](LICENSE): free for any use, including commercial
 use, modification, and redistribution. Details: [docs/product/licensing.md](docs/product/licensing.md).
 
 The license allows private forks, but the project asks for the opposite: bring your sources,

@@ -1,6 +1,6 @@
 # Product vision
 
-secure-notify is an open-source, self-hosted, multi-platform notification bot (Telegram first) that
+CyberSecurityNotifyBot is an open-source, self-hosted, multi-platform notification bot (Telegram first) that
 tells technical users (developers, sysadmins, security teams) early and without noise about
 vulnerabilities, exploits, malicious packages, breaches, attacks, and outages that affect what they
 actually use: their dependencies, products, technologies, online services, and identities. It
@@ -81,7 +81,7 @@ software, infrastructure, services, and identities.
 
 > Status: `Proposed`
 
-- secure-notify MUST NOT collect, store, or redistribute leaked data. It reports that a breach
+- CyberSecurityNotifyBot MUST NOT collect, store, or redistribute leaked data. It reports that a breach
   happened and which kinds of data were exposed, never the data itself.
 - Sources MUST NOT connect directly to criminal leak sites, underground forums, or marketplaces.
   Breach and ransomware information comes from public reporting and public aggregators.

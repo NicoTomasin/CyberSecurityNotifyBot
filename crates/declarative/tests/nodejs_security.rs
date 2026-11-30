@@ -7,16 +7,16 @@
 
 use std::sync::Mutex;
 
-use secure_notify_core::ports::{HttpError, HttpRequest, HttpResponse};
-use secure_notify_core::sources::{
+use cybersecurity_notify_bot_core::ports::{HttpError, HttpRequest, HttpResponse};
+use cybersecurity_notify_bot_core::sources::{
     BoxFuture, Download, FetchOutput, RawItem, Source, SourceHttp, SourceState, normalize_items,
 };
 
 fn items(output: FetchOutput) -> Vec<RawItem> {
     output.batches.flat_map(Result::unwrap).collect()
 }
-use secure_notify_declarative::FeedSource;
-use secure_notify_model::{EventKind, SeverityLevel, load_declarative_source};
+use cybersecurity_notify_bot_declarative::FeedSource;
+use cybersecurity_notify_bot_model::{EventKind, SeverityLevel, load_declarative_source};
 
 const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../content/feeds");
 

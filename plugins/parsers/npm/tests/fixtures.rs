@@ -5,8 +5,8 @@
 
 #![allow(clippy::unwrap_used)]
 
-use secure_notify_core::inventory::{ParseError, Parsed, Parser};
-use secure_notify_parser_npm::NpmParser;
+use cybersecurity_notify_bot_core::inventory::{ParseError, Parsed, Parser};
+use cybersecurity_notify_bot_parser_npm::NpmParser;
 
 fn parse(name: &str, fixture: &str) -> Parsed {
     let path = format!("{}/fixtures/{fixture}", env!("CARGO_MANIFEST_DIR"));

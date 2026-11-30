@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        The docs in `docs/` define how secure-notify behaves, so every feature or design change
+        The docs in `docs/` define how CyberSecurityNotifyBot behaves, so every feature or design change
         starts as a change to them. A change to a `Decided` rule is approved in an issue or
         pull request before it is merged (`docs/community/governance.md`). For new sources or
         platforms, use their own forms.

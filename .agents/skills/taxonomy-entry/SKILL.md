@@ -1,6 +1,6 @@
 ---
 name: taxonomy-entry
-description: Add or fix a secure-notify taxonomy entity (technology, product, vendor, organization) or a keyword rule. One TOML file per entity with a stable ID, aliases, conservative keywords with qualifiers for ambiguous terms, and identifier mappings (CPE, purl, domains, status page) verified against authoritative sources. Use for content/taxonomy/ and content/rules/.
+description: Add or fix a CyberSecurityNotifyBot taxonomy entity (technology, product, vendor, organization) or a keyword rule. One TOML file per entity with a stable ID, aliases, conservative keywords with qualifiers for ambiguous terms, and identifier mappings (CPE, purl, domains, status page) verified against authoritative sources. Use for content/taxonomy/ and content/rules/.
 ---
 
 # Taxonomy entry or keyword rule

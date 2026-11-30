@@ -6,16 +6,16 @@
 
 use std::fmt::Write as _;
 
+use cybersecurity_notify_bot_core::app::Store;
+use cybersecurity_notify_bot_core::correlation::StoryId;
+use cybersecurity_notify_bot_core::delivery::{Notice, StoryView};
+use cybersecurity_notify_bot_core::health::SourceHealth;
+use cybersecurity_notify_bot_core::matching::{MatchedEntry, NoticeKind, Reason};
+use cybersecurity_notify_bot_core::ports::StoreError;
+use cybersecurity_notify_bot_core::scan::ScanReport;
+use cybersecurity_notify_bot_core::subscribers::Subscriber;
+use cybersecurity_notify_bot_model::SeverityLevel;
 use fluent_bundle::FluentArgs;
-use secure_notify_core::app::Store;
-use secure_notify_core::correlation::StoryId;
-use secure_notify_core::delivery::{Notice, StoryView};
-use secure_notify_core::health::SourceHealth;
-use secure_notify_core::matching::{MatchedEntry, NoticeKind, Reason};
-use secure_notify_core::ports::StoreError;
-use secure_notify_core::scan::ScanReport;
-use secure_notify_core::subscribers::Subscriber;
-use secure_notify_model::SeverityLevel;
 
 use crate::display::{self, component_name, severity_badge};
 use crate::handler::{Conversation, format_time};
