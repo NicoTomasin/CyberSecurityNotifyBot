@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 
 [package]
-name = "secure-notify-source-cisa-kev"
+name = "cybersecurity-notify-bot-source-cisa-kev"
 description = "Source plugin for the CISA Known Exploited Vulnerabilities catalog."
 version.workspace = true
 edition.workspace = true
@@ -12,8 +12,8 @@ publish.workspace = true
 
 [dependencies]
 jiff = { workspace = true }
-secure-notify-core = { workspace = true }
-secure-notify-model = { workspace = true }
+cybersecurity-notify-bot-core = { workspace = true }
+cybersecurity-notify-bot-model = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]

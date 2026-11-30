@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-//! Development automation for secure-notify, run as `cargo xtask <task>`.
+//! Development automation for CyberSecurityNotifyBot, run as `cargo xtask <task>`.
 //!
 //! Every pull request check runs locally through `cargo xtask ci`
 //! (docs/engineering/local-development.md#developer-commands). Automation lives here, in Rust,

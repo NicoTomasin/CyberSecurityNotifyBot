@@ -12,10 +12,10 @@ use std::collections::BTreeSet;
 use std::future::Future;
 use std::sync::Arc;
 
-use jiff::{SignedDuration, Timestamp};
-use secure_notify_model::{
+use cybersecurity_notify_bot_model::{
     Affected, EventKind, KindFamily, NormalizedEvent, RangeEvent, SeverityLevel,
 };
+use jiff::{SignedDuration, Timestamp};
 
 use crate::identifiers;
 use crate::ports::{Clock, StoreError};

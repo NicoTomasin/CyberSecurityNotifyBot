@@ -1,6 +1,6 @@
 ---
 name: content-bundles
-description: Change how secure-notify packages and ships content between releases. Covers the bundle format (tar.zst with bundle.toml), detached ed25519 signatures, embedded public keys and rotation, the registry index, CI publishing from main, and the instance's content updater with verification, validation, atomic apply, rollback, and operator settings. Use for content registry code and its CI jobs, not for adding feeds or taxonomy entries.
+description: Change how CyberSecurityNotifyBot packages and ships content between releases. Covers the bundle format (tar.zst with bundle.toml), detached ed25519 signatures, embedded public keys and rotation, the registry index, CI publishing from main, and the instance's content updater with verification, validation, atomic apply, rollback, and operator settings. Use for content registry code and its CI jobs, not for adding feeds or taxonomy entries.
 ---
 
 # Content bundles and registry

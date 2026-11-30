@@ -5,14 +5,14 @@
 
 #![allow(clippy::unwrap_used)]
 
+use cybersecurity_notify_bot_core::correlation::StoryId;
+use cybersecurity_notify_bot_core::delivery::{DeliveryStore, QueueItem};
+use cybersecurity_notify_bot_core::matching::{NoticeKind, Reason, Relevance, Snapshot};
+use cybersecurity_notify_bot_core::mutes::MuteStore;
+use cybersecurity_notify_bot_core::subscribers::SubscriberId;
+use cybersecurity_notify_bot_model::SeverityLevel;
+use cybersecurity_notify_bot_storage::{Database, OpenOptions};
 use rusqlite::Connection;
-use secure_notify_core::correlation::StoryId;
-use secure_notify_core::delivery::{DeliveryStore, QueueItem};
-use secure_notify_core::matching::{NoticeKind, Reason, Relevance, Snapshot};
-use secure_notify_core::mutes::MuteStore;
-use secure_notify_core::subscribers::SubscriberId;
-use secure_notify_model::SeverityLevel;
-use secure_notify_storage::{Database, OpenOptions};
 
 fn setup() -> (Database, tempfile::TempDir) {
     let dir = tempfile::tempdir().unwrap();
@@ -113,8 +113,8 @@ async fn expired_mutes_are_not_listed() {
 
 #[tokio::test]
 async fn completing_a_scan_records_each_story_once_and_clears_the_pending_entries() {
-    use secure_notify_core::inventory::ParsedComponent;
-    use secure_notify_core::scan::ScanStore;
+    use cybersecurity_notify_bot_core::inventory::ParsedComponent;
+    use cybersecurity_notify_bot_core::scan::ScanStore;
     let (db, dir) = setup();
     let now = "2026-11-27T12:01:00Z".parse().unwrap();
     let entry = ParsedComponent {

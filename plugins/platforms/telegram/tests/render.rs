@@ -6,8 +6,8 @@
 
 #![allow(clippy::unwrap_used)]
 
-use secure_notify_conversation::{Action, Block, Message, Span};
-use secure_notify_platform_telegram::render::{
+use cybersecurity_notify_bot_conversation::{Action, Block, Message, Span};
+use cybersecurity_notify_bot_platform_telegram::render::{
     Button, MAX_CALLBACK_DATA, MAX_MESSAGE_LENGTH, render,
 };
 

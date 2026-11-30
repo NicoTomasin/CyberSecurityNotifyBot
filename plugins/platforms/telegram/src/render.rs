@@ -6,8 +6,8 @@
 //! and messages are split below Telegram's 4096-character limit. Inline actions become buttons
 //! when their data fits Telegram's 64-byte callback data; otherwise their command is shown.
 
-use secure_notify_conversation::message::{Span, is_safe_link, plain_spans};
-use secure_notify_conversation::{Block, Message};
+use cybersecurity_notify_bot_conversation::message::{Span, is_safe_link, plain_spans};
+use cybersecurity_notify_bot_conversation::{Block, Message};
 
 /// Telegram's limit on a message's text, in characters after entity parsing. Lengths are measured
 /// on the HTML source in UTF-16 code units, which is never less than what Telegram counts.

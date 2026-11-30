@@ -1,6 +1,6 @@
 ---
 name: performance-sensitive-change
-description: Keep secure-notify within its resource budgets when touching hot paths such as matching, correlation, version evaluation, parsing, dispatching, storage, WASM calls, or bulk synchronization. Identify the budget, design for indexes and streaming, benchmark before and after, and report numbers. Use when a change could affect CPU, memory, startup time, or binary size.
+description: Keep CyberSecurityNotifyBot within its resource budgets when touching hot paths such as matching, correlation, version evaluation, parsing, dispatching, storage, WASM calls, or bulk synchronization. Identify the budget, design for indexes and streaming, benchmark before and after, and report numbers. Use when a change could affect CPU, memory, startup time, or binary size.
 ---
 
 # Performance-sensitive change

@@ -10,12 +10,14 @@ use std::collections::HashSet;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use secure_notify_conversation::commands::{COMMANDS, Permission};
-use secure_notify_conversation::{Attachment, ChatKind, Conversation, Incoming, Message};
-use secure_notify_core::app::Store;
-use secure_notify_core::inventory::MAX_UPLOAD_BYTES;
-use secure_notify_core::ports::{Platform, SendError};
-use secure_notify_core::subscribers::EndpointRef;
+use cybersecurity_notify_bot_conversation::commands::{COMMANDS, Permission};
+use cybersecurity_notify_bot_conversation::{
+    Attachment, ChatKind, Conversation, Incoming, Message,
+};
+use cybersecurity_notify_bot_core::app::Store;
+use cybersecurity_notify_bot_core::inventory::MAX_UPLOAD_BYTES;
+use cybersecurity_notify_bot_core::ports::{Platform, SendError};
+use cybersecurity_notify_bot_core::subscribers::EndpointRef;
 use teloxide_core::errors::{ApiError, RequestError};
 use teloxide_core::payloads::setters::*;
 use teloxide_core::requests::Requester;
@@ -167,11 +169,12 @@ impl Telegram {
                 .scope(BotCommandScope::Chat {
                     chat_id: Recipient::Id(ChatId(chat)),
                 });
-            let request = if language == secure_notify_conversation::i18n::REFERENCE_LANGUAGE {
-                request
-            } else {
-                request.language_code(language.to_string())
-            };
+            let request =
+                if language == cybersecurity_notify_bot_conversation::i18n::REFERENCE_LANGUAGE {
+                    request
+                } else {
+                    request.language_code(language.to_string())
+                };
             if let Err(error) = request.await {
                 tracing::warn!(error = %self.describe(&error), "cannot set the admin command menu");
             }
@@ -192,11 +195,12 @@ impl Telegram {
                 .map(|c| BotCommand::new(c.name, i18n.text(language, c.description, None)))
                 .collect();
             let request = self.bot.set_my_commands(commands);
-            let request = if language == secure_notify_conversation::i18n::REFERENCE_LANGUAGE {
-                request
-            } else {
-                request.language_code(language.to_string())
-            };
+            let request =
+                if language == cybersecurity_notify_bot_conversation::i18n::REFERENCE_LANGUAGE {
+                    request
+                } else {
+                    request.language_code(language.to_string())
+                };
             request.await.map_err(|e| self.describe(&e))?;
         }
         Ok(())

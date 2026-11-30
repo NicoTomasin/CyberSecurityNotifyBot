@@ -1,6 +1,6 @@
 ---
 name: verify-locally
-description: Run the changed flow end to end on your own machine before a secure-notify pull request is marked ready for review, and record sanitized evidence. Agents without platform access use the dev console in script mode (users, groups, uploads, event ingestion, development clock). Required for every contribution; passing tests do not replace it. Use after implementing and before opening or readying a pull request.
+description: Run the changed flow end to end on your own machine before a CyberSecurityNotifyBot pull request is marked ready for review, and record sanitized evidence. Agents without platform access use the dev console in script mode (users, groups, uploads, event ingestion, development clock). Required for every contribution; passing tests do not replace it. Use after implementing and before opening or readying a pull request.
 ---
 
 # Verify locally

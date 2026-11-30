@@ -2,13 +2,13 @@
 
 //! The queue, the delivery ledger, delivery attempts, and endpoint deactivation.
 
+use cybersecurity_notify_bot_core::correlation::StoryId;
+use cybersecurity_notify_bot_core::delivery::{DeliveryStore, Prepared, QueueItem, StoryView};
+use cybersecurity_notify_bot_core::matching::{NoticeKind, Reason, Snapshot};
+use cybersecurity_notify_bot_core::ports::StoreError;
+use cybersecurity_notify_bot_core::subscribers::{EndpointRef, SubscriberId};
+use cybersecurity_notify_bot_model::{EventKind, SeverityLevel};
 use rusqlite::{Connection, OptionalExtension, params};
-use secure_notify_core::correlation::StoryId;
-use secure_notify_core::delivery::{DeliveryStore, Prepared, QueueItem, StoryView};
-use secure_notify_core::matching::{NoticeKind, Reason, Snapshot};
-use secure_notify_core::ports::StoreError;
-use secure_notify_core::subscribers::{EndpointRef, SubscriberId};
-use secure_notify_model::{EventKind, SeverityLevel};
 
 use crate::time::to_text;
 use crate::{Database, StorageError};
@@ -162,7 +162,7 @@ impl DeliveryStore for Database {
     }
 }
 
-impl secure_notify_core::mutes::MuteStore for Database {
+impl cybersecurity_notify_bot_core::mutes::MuteStore for Database {
     async fn add_mute(
         &self,
         subscriber: SubscriberId,
@@ -189,7 +189,7 @@ impl secure_notify_core::mutes::MuteStore for Database {
         &self,
         subscriber: SubscriberId,
         now: jiff::Timestamp,
-    ) -> Result<Vec<secure_notify_core::mutes::MuteEntry>, StoreError> {
+    ) -> Result<Vec<cybersecurity_notify_bot_core::mutes::MuteEntry>, StoreError> {
         let now = to_text(now);
         Ok(self
             .read(move |conn| {
@@ -208,7 +208,7 @@ impl secure_notify_core::mutes::MuteStore for Database {
                 let mut list = Vec::new();
                 for row in rows {
                     let (id, scope, value, until) = row?;
-                    list.push(secure_notify_core::mutes::MuteEntry {
+                    list.push(cybersecurity_notify_bot_core::mutes::MuteEntry {
                         id,
                         scope,
                         value,
@@ -232,11 +232,11 @@ impl secure_notify_core::mutes::MuteStore for Database {
     }
 }
 
-impl secure_notify_core::delivery::DetailsStore for Database {
+impl cybersecurity_notify_bot_core::delivery::DetailsStore for Database {
     async fn story_details(
         &self,
         story: StoryId,
-    ) -> Result<Option<secure_notify_core::delivery::StoryDetails>, StoreError> {
+    ) -> Result<Option<cybersecurity_notify_bot_core::delivery::StoryDetails>, StoreError> {
         Ok(self
             .read(move |conn| {
                 let id: i64 = conn
@@ -268,7 +268,7 @@ impl secure_notify_core::delivery::DetailsStore for Database {
                         Ok((component, fixed))
                     })
                     .collect::<Result<Vec<_>, StorageError>>()?;
-                Ok(Some(secure_notify_core::delivery::StoryDetails {
+                Ok(Some(cybersecurity_notify_bot_core::delivery::StoryDetails {
                     title,
                     identifiers: strings(
                         "SELECT kind || ':' || value FROM story_identifiers \

@@ -1,6 +1,6 @@
 ---
 name: plugin-runtimes-core
-description: Work on secure-notify's plugin execution core. Covers the WASM component host and capability enforcement (crates/plugin-host), the declarative source engine (crates/declarative), the shared rate-limited HTTP client with SSRF protection, source scheduling, and failure isolation. Use for core runtime changes, not for writing individual plugins.
+description: Work on CyberSecurityNotifyBot's plugin execution core. Covers the WASM component host and capability enforcement (crates/plugin-host), the declarative source engine (crates/declarative), the shared rate-limited HTTP client with SSRF protection, source scheduling, and failure isolation. Use for core runtime changes, not for writing individual plugins.
 ---
 
 # Plugin runtimes (core)

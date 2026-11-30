@@ -1,0 +1,11 @@
+---
+source: crates/cybersecurity-notify-bot/tests/help.rs
+expression: rules
+---
+ℹ️ /rules — Choose which alerts reach you (minimum severity)
+/rules decides which alerts reach you. Every alert has a severity: 🔴 critical, 🟠 high, 🟡 medium, 🟢 low, ⚪ unrated.
+By default you get: vulnerabilities known to be exploited, always; packages of your inventory whose version is affected, from medium; packages whose version is unknown, from high; news about technologies you watch, from high.
+The minimum severity raises that floor for everything except exploited vulnerabilities. Choose it with the buttons, or send /rules severity high; /rules severity off removes it.
+/rules reset goes back to the default settings.
+/report shows how many problems your settings hold back.
+[▶ /rules] /rules  (◀ All commands)

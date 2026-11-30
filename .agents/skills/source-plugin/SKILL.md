@@ -1,6 +1,6 @@
 ---
 name: source-plugin
-description: Write a secure-notify source with code, native Rust or WASM. Covers scrapers that need logic, complex API clients, and bulk vulnerability database mirrors, with the fetch/normalize contract, stable source_item_id, cursors and backfill, minimal capabilities, recorded fixtures, and plugin test/record. Load wasm-plugin too when the runtime is WASM.
+description: Write a CyberSecurityNotifyBot source with code, native Rust or WASM. Covers scrapers that need logic, complex API clients, and bulk vulnerability database mirrors, with the fetch/normalize contract, stable source_item_id, cursors and backfill, minimal capabilities, recorded fixtures, and plugin test/record. Load wasm-plugin too when the runtime is WASM.
 ---
 
 # Source plugin (code)

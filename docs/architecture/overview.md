@@ -1,6 +1,6 @@
 # Architecture overview
 
-secure-notify is a single Rust binary organized as a pipeline: sources collect raw items, items
+CyberSecurityNotifyBot is a single Rust binary organized as a pipeline: sources collect raw items, items
 are normalized into events, events are correlated into stories, stories are enriched, matched
 against each subscriber's watches, inventory, identities, and rules, and matching stories are
 queued and delivered through platform plugins according to each subscriber's delivery
@@ -89,7 +89,7 @@ Sources ──▶ Normalizer ──▶ Correlator ──▶ Enrichers ──▶ 
 ```
 Cargo.toml                    # workspace
 crates/
-  secure-notify/              # the binary: CLI and wiring
+  cybersecurity-notify-bot/              # the binary: CLI and wiring
   core/                       # pipeline, scheduler, correlation, matching, delivery
   model/                      # canonical types; JSON Schema generation
   storage/                    # SQLite persistence; migrations/ holds the embedded migrations
@@ -136,7 +136,7 @@ implementations together.
 | `storage`, `plugin-host`, `declarative`, `conversation` | `core`, `model` |
 | `web` | `core`, `conversation`, `model` |
 | Native plugins in `plugins/` | `core`, `model`; platform plugins also `conversation` |
-| `secure-notify` (binary) | any |
+| `cybersecurity-notify-bot` (binary) | any |
 | `xtask` | `model` (schema generation) |
 
 - `core` MUST NOT depend on adapter crates. Its public API exposes no SQL, HTTP-library, WASM, or

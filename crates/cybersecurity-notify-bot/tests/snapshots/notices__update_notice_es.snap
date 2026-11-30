@@ -1,0 +1,13 @@
+---
+source: crates/cybersecurity-notify-bot/tests/notices.rs
+expression: text
+---
+🔄 Actualización · 🟠 Vulnerabilidad · ALTA
+Command Injection in lodash
+🔥 Se sabe que está siendo explotada.
+• Ahora se sabe que está siendo explotada.
+📦 En tu inventario: lodash 4.17.20 → actualizá a 4.17.21.
+CVSS: 7.2 (v3.1)
+Reportado por 2 fuentes · Aviso (https://osv.dev/vulnerability/GHSA-35jh-r3h4-6jhm)
+[🔕 Silenciar esto] /mutes add story 1  (ℹ️ Detalles)
+[🔕 Silenciar lodash] /mutes add component pkg:npm/lodash  [✕ Ya no uso lodash 4.17.20] /inventory remove pkg:npm/lodash@4.17.20

@@ -1,6 +1,6 @@
 ---
 name: release
-description: Cut a secure-notify application release or hotfix with gitflow (release/X.Y.Z or hotfix/X.Y.Z into main, tag vX.Y.Z, back-merge into develop), including the version bump, release notes, upgrade-path verification, and checking signed artifacts. Maintainers only; agents may prepare but never tag or publish.
+description: Cut a CyberSecurityNotifyBot application release or hotfix with gitflow (release/X.Y.Z or hotfix/X.Y.Z into main, tag vX.Y.Z, back-merge into develop), including the version bump, release notes, upgrade-path verification, and checking signed artifacts. Maintainers only; agents may prepare but never tag or publish.
 ---
 
 # Release or hotfix

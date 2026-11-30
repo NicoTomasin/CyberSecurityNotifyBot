@@ -1,6 +1,6 @@
 # Security
 
-secure-notify is a security tool, so its own security is part of the product. This doc is the
+CyberSecurityNotifyBot is a security tool, so its own security is part of the product. This doc is the
 threat model of an instance and of the project's supply chain: what is protected, from whom, and
 how. Rules about specific data (inventory, watched identities) live in their own docs and are
 linked from here.
@@ -63,12 +63,12 @@ only as internal IDs.
 - CI actions are pinned by commit SHA; CI tokens have minimal permissions.
 - Releases are built in CI, signed, and published with an SBOM and build provenance (see
   [../engineering/releases.md](../engineering/releases.md)).
-- **Dogfooding:** the project runs secure-notify against its own `Cargo.lock` and content, so it is
+- **Dogfooding:** the project runs CyberSecurityNotifyBot against its own `Cargo.lock` and content, so it is
   notified about its own vulnerable dependencies.
 
 ## Vulnerability disclosure
 
 > Status: `Proposed`
 
-Vulnerabilities in secure-notify are reported privately as described in
+Vulnerabilities in CyberSecurityNotifyBot are reported privately as described in
 [`../../SECURITY.md`](../../SECURITY.md).

@@ -4,14 +4,14 @@
 
 use std::collections::BTreeMap;
 
-use rusqlite::{Connection, params, params_from_iter};
-use secure_notify_core::correlation::StoryId;
-use secure_notify_core::matching::{
+use cybersecurity_notify_bot_core::correlation::StoryId;
+use cybersecurity_notify_bot_core::matching::{
     Candidate, Enqueue, MatchStore, Mute, Rule, RuleAction, RuleMatch, Snapshot, StoryFacts,
 };
-use secure_notify_core::ports::StoreError;
-use secure_notify_core::subscribers::SubscriberId;
-use secure_notify_model::{Affected, Component, EventKind, SeverityLevel};
+use cybersecurity_notify_bot_core::ports::StoreError;
+use cybersecurity_notify_bot_core::subscribers::SubscriberId;
+use cybersecurity_notify_bot_model::{Affected, Component, EventKind, SeverityLevel};
+use rusqlite::{Connection, params, params_from_iter};
 
 use crate::time::{from_text, to_text};
 use crate::{Database, StorageError};
@@ -147,7 +147,7 @@ pub(crate) fn candidates(
         }
     }
     let subscribers: Vec<i64> = entries.keys().chain(watched.keys()).copied().collect();
-    let subscribers = secure_notify_core::matching::distinct(&subscribers);
+    let subscribers = cybersecurity_notify_bot_core::matching::distinct(&subscribers);
     let mut candidates = Vec::with_capacity(subscribers.len());
     for subscriber in subscribers {
         let min_severity: Option<String> = conn.query_row(
@@ -299,7 +299,7 @@ impl MatchStore for Database {
     }
 }
 
-impl secure_notify_core::rules::RuleStore for Database {
+impl cybersecurity_notify_bot_core::rules::RuleStore for Database {
     async fn custom_rules(&self, subscriber: SubscriberId) -> Result<Vec<Rule>, StoreError> {
         Ok(self
             .read(move |conn| {

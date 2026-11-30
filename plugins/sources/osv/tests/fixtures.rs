@@ -8,12 +8,12 @@
 use std::collections::BTreeMap;
 use std::sync::Mutex;
 
-use secure_notify_core::ports::{HttpError, HttpRequest, HttpResponse};
-use secure_notify_core::sources::{
+use cybersecurity_notify_bot_core::ports::{HttpError, HttpRequest, HttpResponse};
+use cybersecurity_notify_bot_core::sources::{
     BoxFuture, Download, FetchOutput, RawItem, Source, SourceHttp, SourceState, normalize_items,
 };
-use secure_notify_model::{EventKind, RangeEvent, SeverityLevel};
-use secure_notify_source_osv::OsvSource;
+use cybersecurity_notify_bot_model::{EventKind, RangeEvent, SeverityLevel};
+use cybersecurity_notify_bot_source_osv::OsvSource;
 
 const FIXTURES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/fixtures");
 const BASE: &str = "https://osv-vulnerabilities.storage.googleapis.com/npm";
@@ -216,7 +216,7 @@ fn github_severities_map_to_the_five_levels() {
     for (github, expected) in cases {
         let mut record: serde_json::Value = serde_json::from_str(&text).unwrap();
         record["database_specific"]["severity"] = serde_json::json!(github);
-        let event = secure_notify_source_osv::normalize("osv", &record).unwrap();
+        let event = cybersecurity_notify_bot_source_osv::normalize("osv", &record).unwrap();
         assert_eq!(event.severity.level, expected, "{github}");
     }
 }

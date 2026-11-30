@@ -12,9 +12,9 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use cybersecurity_notify_bot_core::ports::{HttpError, HttpRequest, HttpResponse};
+use cybersecurity_notify_bot_core::sources::{BoxFuture, Download, SourceHttp};
 use reqwest::dns::{Addrs, Name, Resolve, Resolving};
-use secure_notify_core::ports::{HttpError, HttpRequest, HttpResponse};
-use secure_notify_core::sources::{BoxFuture, Download, SourceHttp};
 use tokio::time::Instant;
 use url::Url;
 
@@ -46,10 +46,10 @@ pub struct HttpSettings {
 }
 
 impl HttpSettings {
-    /// Defaults with the generic User-Agent `secure-notify/<version> (+<repository URL>)`.
+    /// Defaults with the generic User-Agent `cybersecurity-notify-bot/<version> (+<repository URL>)`.
     pub fn new(version: &str, repository_url: &str) -> Self {
         Self {
-            user_agent: format!("secure-notify/{version} (+{repository_url})"),
+            user_agent: format!("cybersecurity-notify-bot/{version} (+{repository_url})"),
             timeout: Duration::from_secs(60),
             download_timeout: Duration::from_mins(30),
             temp_dir: None,

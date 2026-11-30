@@ -7,7 +7,7 @@ elsewhere.
 
 | Term | Definition |
 |---|---|
-| **Instance** | One running deployment of secure-notify, serving one or more subscribers. |
+| **Instance** | One running deployment of CyberSecurityNotifyBot, serving one or more subscribers. |
 | **Operator** | Whoever deploys and runs an instance. Has access to its host, configuration, and database. |
 | **Admin** | A person subscriber with instance-level permissions in the bot (invites, registration, source and plugin health). The first paired person becomes admin. |
 | **User** | A person who uses an instance. Each user is represented by one person subscriber. |
@@ -45,7 +45,7 @@ elsewhere.
 | **Enricher** | A plugin that adds data to stories after correlation (e.g. EPSS score, exploit availability). |
 | **Exposure provider** | A plugin that checks watched identities against a breach data provider. |
 | **Platform plugin** | A plugin that delivers messages to a platform and, optionally, receives commands from it. |
-| **Content** | Community-maintained data shipped with secure-notify: declarative sources, taxonomy, keyword rules, and WASM plugins. |
+| **Content** | Community-maintained data shipped with cybersecurity-notify-bot: declarative sources, taxonomy, keyword rules, and WASM plugins. |
 | **Content bundle** | A signed, versioned archive of content. |
 | **Content registry** | The location from which an instance downloads newer content bundles. |
 | **Canonical feed** | The HTTP protocol through which an instance or any external system exposes normalized events for other instances to ingest. |

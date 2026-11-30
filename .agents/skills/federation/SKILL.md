@@ -1,6 +1,6 @@
 ---
 name: federation
-description: Change secure-notify's canonical feed protocol. Covers publishing normalized events over /feed/v1 with opaque cursors, tokens, and ETags; consuming another instance's or an external system's feed as a secure-notify-feed declarative source; loop prevention with via; republishing; and protocol versioning. The feed never exposes subscriber data. Use for feed publisher code in crates/web or the secure-notify-feed source type.
+description: Change CyberSecurityNotifyBot's canonical feed protocol. Covers publishing normalized events over /feed/v1 with opaque cursors, tokens, and ETags; consuming another instance's or an external system's feed as a cybersecurity-notify-bot-feed declarative source; loop prevention with via; republishing; and protocol versioning. The feed never exposes subscriber data. Use for feed publisher code in crates/web or the cybersecurity-notify-bot-feed source type.
 ---
 
 # Federation and the canonical feed
@@ -37,7 +37,7 @@ feed's shape or semantics.
 ## Verify
 
 Run two local instances with separate scratch data directories and ports. Instance A publishes;
-instance B consumes A's feed as a `secure-notify-feed` source. Check that events reach B with the
+instance B consumes A's feed as a `cybersecurity-notify-bot-feed` source. Check that events reach B with the
 expected `source` and `source_item_id`, correlate with B's own sources, and that A, consuming B in
 turn, does not re-ingest its own events.
 

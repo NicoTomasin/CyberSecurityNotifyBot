@@ -9,8 +9,8 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use secure_notify_core::ports::{HttpError, HttpRequest};
-use secure_notify_plugin_host::{HttpSettings, SharedHttpClient};
+use cybersecurity_notify_bot_core::ports::{HttpError, HttpRequest};
+use cybersecurity_notify_bot_plugin_host::{HttpSettings, SharedHttpClient};
 use wiremock::matchers::{header, method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
@@ -37,7 +37,7 @@ async fn requests_carry_the_generic_user_agent_and_conditional_validators() {
         .and(path("/feed"))
         .and(header(
             "user-agent",
-            "secure-notify/0.0.0-test (+https://example.org/source)",
+            "cybersecurity-notify-bot/0.0.0-test (+https://example.org/source)",
         ))
         .and(header("if-none-match", "\"v1\""))
         .respond_with(ResponseTemplate::new(304))

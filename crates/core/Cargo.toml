@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: MIT
 
 [package]
-name = "secure-notify-core"
-description = "Domain logic of secure-notify: pipeline, scheduler, correlation, matching, and delivery, with the ports adapters implement."
+name = "cybersecurity-notify-bot-core"
+description = "Domain logic of cybersecurity-notify-bot: pipeline, scheduler, correlation, matching, and delivery, with the ports adapters implement."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -18,8 +18,8 @@ tokio = { workspace = true, features = ["rt", "macros"] }
 
 [dependencies]
 jiff = { workspace = true }
-secure-notify-model = { workspace = true }
-secure-notify-versions = { workspace = true }
+cybersecurity-notify-bot-model = { workspace = true }
+cybersecurity-notify-bot-versions = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }

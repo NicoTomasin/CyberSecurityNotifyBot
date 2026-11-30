@@ -13,7 +13,7 @@ operator configures an exposure provider.
 - Ownership MUST be verified before an identity is watched.
 - Watched identities MUST be encrypted at rest and MUST NOT appear in logs.
 - The feature is disabled unless the operator enables at least one exposure provider.
-- secure-notify reports that an identity appears in a breach and which kinds of data were exposed,
+- CyberSecurityNotifyBot reports that an identity appears in a breach and which kinds of data were exposed,
   never the leaked values (see the ethical boundaries in [../product/vision.md](../product/vision.md)).
 
 ## Identity kinds
@@ -23,7 +23,7 @@ operator configures an exposure provider.
 | Kind | Who can watch it | Verification |
 |---|---|---|
 | Email address | Person subscribers only | A code sent to the address, entered in the bot. Requires the email platform to be configured (see [platforms.md](platforms.md)). |
-| Domain | Person and team subscribers | A DNS TXT record `secure-notify-verify=<token>` on the domain, checked by the core. |
+| Domain | Person and team subscribers | A DNS TXT record `cybersecurity-notify-bot-verify=<token>` on the domain, checked by the core. |
 
 - Verification codes are single-use and expire after 15 minutes. DNS verification tokens expire
   after 7 days if not confirmed.

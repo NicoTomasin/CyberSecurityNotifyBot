@@ -8,8 +8,8 @@
 use std::future::Future;
 use std::sync::Arc;
 
+use cybersecurity_notify_bot_model::{EventKind, SeverityLevel};
 use jiff::{SignedDuration, Timestamp};
-use secure_notify_model::{EventKind, SeverityLevel};
 
 use crate::correlation::StoryId;
 use crate::matching::{NoticeKind, Reason, Snapshot, update_due};

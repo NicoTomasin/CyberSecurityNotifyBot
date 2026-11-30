@@ -1,6 +1,6 @@
 # Testing
 
-How secure-notify is tested, and what is not accepted as a test. Tests exist to catch regressions
+How CyberSecurityNotifyBot is tested, and what is not accepted as a test. Tests exist to catch regressions
 in documented behavior; a test that would still pass if that behavior broke is worse than no test,
 because it creates false confidence and maintenance cost. This doc defines the test layers, how a
 test is written and proven useful, the patterns that are rejected, and the rules for fixtures,

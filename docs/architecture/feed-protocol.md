@@ -3,7 +3,7 @@
 The canonical feed is a small, read-only HTTP protocol for exposing normalized events. An instance
 can publish its events through it, and another instance can ingest them as a source
 (federation). Any external system, written in any language, can implement the same endpoint to
-connect itself to secure-notify without writing a plugin. The protocol never carries subscriber
+connect itself to CyberSecurityNotifyBot without writing a plugin. The protocol never carries subscriber
 data.
 
 ## Requirements
@@ -67,13 +67,13 @@ Response (`application/json`):
 
 > Status: `Proposed`
 
-- A consumer adds a declarative source with `type = "secure-notify-feed"` (see
+- A consumer adds a declarative source with `type = "cybersecurity-notify-bot-feed"` (see
   [plugin-runtimes.md](plugin-runtimes.md)):
 
   ```toml
   id = "community-hub"
   name = "Community instance feed"
-  type = "secure-notify-feed"
+  type = "cybersecurity-notify-bot-feed"
   url = "https://hub.example.org"
   interval = "15m"
   secret = "COMMUNITY_HUB_TOKEN"

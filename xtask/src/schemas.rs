@@ -10,7 +10,7 @@ use crate::CheckResult;
 
 /// Rendered schema files: name and content, with a trailing newline.
 fn rendered() -> Result<Vec<(&'static str, String)>, String> {
-    secure_notify_model::json_schemas()
+    cybersecurity_notify_bot_model::json_schemas()
         .into_iter()
         .map(|(name, schema)| {
             serde_json::to_string_pretty(&schema)

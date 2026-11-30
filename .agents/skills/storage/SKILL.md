@@ -1,6 +1,6 @@
 ---
 name: storage
-description: Write secure-notify's repository-layer code over SQLite. Implement core's storage traits, route writes through the single writer task, batch in transactions, rely on schema constraints for idempotency, keep the ledger and queue updates atomic, index hot lookups, and test against real SQLite. Use when adding or changing persistence code in crates/storage.
+description: Write CyberSecurityNotifyBot's repository-layer code over SQLite. Implement core's storage traits, route writes through the single writer task, batch in transactions, rely on schema constraints for idempotency, keep the ledger and queue updates atomic, index hot lookups, and test against real SQLite. Use when adding or changing persistence code in crates/storage.
 ---
 
 # Storage code

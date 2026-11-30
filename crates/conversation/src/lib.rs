@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-//! Commands, permissions, the platform-neutral message model, and i18n for secure-notify
+//! Commands, permissions, the platform-neutral message model, and i18n for CyberSecurityNotifyBot
 //! (docs/architecture/platforms.md#conversation-layer).
 //!
 //! Commands are defined once here; platform plugins render the message model natively and pass

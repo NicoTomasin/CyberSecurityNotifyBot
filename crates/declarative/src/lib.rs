@@ -1,22 +1,22 @@
 // SPDX-License-Identifier: MIT
 
-//! Declarative source engine for secure-notify (docs/architecture/plugin-runtimes.md#declarative-runtime).
+//! Declarative source engine for CyberSecurityNotifyBot (docs/architecture/plugin-runtimes.md#declarative-runtime).
 //!
 //! A declarative source is one TOML file in `content/feeds/`; no code. The engine fetches through
 //! the shared HTTP client, uses conditional requests, and turns each feed entry into a raw item
 //! that `normalize` maps to an event with the source's defaults and the identifiers found in its
 //! text and link.
 
-use jiff::Timestamp;
-use secure_notify_core::identifiers;
-use secure_notify_core::ports::HttpRequest;
-use secure_notify_core::sources::{
+use cybersecurity_notify_bot_core::identifiers;
+use cybersecurity_notify_bot_core::ports::HttpRequest;
+use cybersecurity_notify_bot_core::sources::{
     BoxFuture, FetchOutput, RawItem, Source, SourceError, SourceHttp, SourceInfo, SourceState,
 };
-use secure_notify_core::time::parse_duration;
-use secure_notify_model::{
+use cybersecurity_notify_bot_core::time::parse_duration;
+use cybersecurity_notify_bot_model::{
     DeclarativeSource, Entities, EventKind, Identifiers, NormalizedEvent, SCHEMA_VERSION, Severity,
 };
+use jiff::Timestamp;
 use serde_json::json;
 
 /// State keys for conditional requests.

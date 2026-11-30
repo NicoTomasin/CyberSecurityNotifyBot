@@ -7,16 +7,16 @@
 
 use std::sync::{Arc, Mutex};
 
-use jiff::Timestamp;
-use secure_notify_core::correlation::StoryId;
-use secure_notify_core::delivery::{
+use cybersecurity_notify_bot_core::correlation::StoryId;
+use cybersecurity_notify_bot_core::delivery::{
     DeliveryStore, Dispatcher, Notice, Outbox, Prepared, QueueItem, StoryView,
 };
-use secure_notify_core::matching::{NoticeKind, Reason, Relevance, Snapshot};
-use secure_notify_core::ports::{Clock, SendError, StoreError};
-use secure_notify_core::sources::BoxFuture;
-use secure_notify_core::subscribers::{EndpointRef, SubscriberId};
-use secure_notify_model::{EventKind, SeverityLevel};
+use cybersecurity_notify_bot_core::matching::{NoticeKind, Reason, Relevance, Snapshot};
+use cybersecurity_notify_bot_core::ports::{Clock, SendError, StoreError};
+use cybersecurity_notify_bot_core::sources::BoxFuture;
+use cybersecurity_notify_bot_core::subscribers::{EndpointRef, SubscriberId};
+use cybersecurity_notify_bot_model::{EventKind, SeverityLevel};
+use jiff::Timestamp;
 
 struct Fixed;
 
@@ -120,7 +120,7 @@ impl Outbox for FakeOutbox {
         &'a self,
         _: &'a EndpointRef,
         _: &'a str,
-        _: &'a secure_notify_core::scan::ScanReport,
+        _: &'a cybersecurity_notify_bot_core::scan::ScanReport,
     ) -> BoxFuture<'a, Result<(), SendError>> {
         Box::pin(async move { self.result.clone() })
     }
@@ -129,7 +129,7 @@ impl Outbox for FakeOutbox {
         &'a self,
         _: &'a EndpointRef,
         _: &'a str,
-        _: &'a secure_notify_core::health::SourceAlert,
+        _: &'a cybersecurity_notify_bot_core::health::SourceAlert,
     ) -> BoxFuture<'a, Result<(), SendError>> {
         Box::pin(async move { self.result.clone() })
     }

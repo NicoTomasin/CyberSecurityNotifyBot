@@ -4,11 +4,11 @@
 //! #inline-actions). Source content (titles, summaries, URLs) is passed through as published;
 //! platform renderers escape it.
 
+use cybersecurity_notify_bot_core::app::Store;
+use cybersecurity_notify_bot_core::delivery::Notice;
+use cybersecurity_notify_bot_core::matching::{NoticeKind, Relevance};
+use cybersecurity_notify_bot_core::severity;
 use fluent_bundle::FluentArgs;
-use secure_notify_core::app::Store;
-use secure_notify_core::delivery::Notice;
-use secure_notify_core::matching::{NoticeKind, Relevance};
-use secure_notify_core::severity;
 
 use crate::display::{component_name, severity_badge};
 use crate::handler::Conversation;

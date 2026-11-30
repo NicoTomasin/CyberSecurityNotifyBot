@@ -1,6 +1,6 @@
 ---
 name: deployment
-description: Change how operators get and run secure-notify. Covers the container image, the docker-compose example, release binaries and targets, startup, upgrade and backup behavior, and the self-hosting docs, while keeping the one-binary, one-volume, outbound-only deployment shape. Use when touching Dockerfile, compose files, release artifact definitions, or operator-facing setup.
+description: Change how operators get and run CyberSecurityNotifyBot. Covers the container image, the docker-compose example, release binaries and targets, startup, upgrade and backup behavior, and the self-hosting docs, while keeping the one-binary, one-volume, outbound-only deployment shape. Use when touching Dockerfile, compose files, release artifact definitions, or operator-facing setup.
 ---
 
 # Deployment and packaging

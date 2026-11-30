@@ -1,6 +1,6 @@
 ---
 name: add-dependency
-description: Add, upgrade, or remove a dependency in secure-notify. Check that it is needed, well maintained, and permissively licensed, declare it once in the workspace with minimal features, keep OpenSSL out, pass cargo-deny, and justify it in the pull request. Use whenever Cargo.toml dependencies or a guest SDK's dependencies change.
+description: Add, upgrade, or remove a dependency in CyberSecurityNotifyBot. Check that it is needed, well maintained, and permissively licensed, declare it once in the workspace with minimal features, keep OpenSSL out, pass cargo-deny, and justify it in the pull request. Use whenever Cargo.toml dependencies or a guest SDK's dependencies change.
 ---
 
 # Add or change a dependency

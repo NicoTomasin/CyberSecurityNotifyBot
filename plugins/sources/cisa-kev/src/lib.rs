@@ -4,12 +4,14 @@
 //! CVE and `exploited = true`, which sets the `exploited` flag on the story of that CVE
 //! (docs/architecture/data-model.md#story).
 
-use jiff::Timestamp;
-use secure_notify_core::ports::HttpRequest;
-use secure_notify_core::sources::{
+use cybersecurity_notify_bot_core::ports::HttpRequest;
+use cybersecurity_notify_bot_core::sources::{
     BoxFuture, FetchOutput, RawItem, Source, SourceError, SourceHttp, SourceInfo, SourceState,
 };
-use secure_notify_model::{EventKind, Identifiers, NormalizedEvent, SCHEMA_VERSION, Severity};
+use cybersecurity_notify_bot_model::{
+    EventKind, Identifiers, NormalizedEvent, SCHEMA_VERSION, Severity,
+};
+use jiff::Timestamp;
 use serde_json::Value;
 
 /// The catalog in JSON.
@@ -148,7 +150,7 @@ pub fn normalize(source: &str, entry: &Value) -> Result<NormalizedEvent, String>
         },
         links,
         affected: Vec::new(),
-        entities: secure_notify_model::Entities::default(),
+        entities: cybersecurity_notify_bot_model::Entities::default(),
         severity: Severity {
             exploited: true,
             ..Severity::default()

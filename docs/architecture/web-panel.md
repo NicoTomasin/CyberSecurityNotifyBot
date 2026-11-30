@@ -1,7 +1,7 @@
 # Web panel and HTTP surfaces
 
 Chat is the primary interface, but rules, routing, and linked endpoints are easier to edit in a
-browser. secure-notify therefore includes one optional HTTP server that can expose independent
+browser. CyberSecurityNotifyBot therefore includes one optional HTTP server that can expose independent
 surfaces: the web panel, the canonical feed for federation, inbound webhooks for platforms that
 need them, a health endpoint, and a metrics endpoint. All of them are disabled by default, so a default instance needs no inbound
 exposure.

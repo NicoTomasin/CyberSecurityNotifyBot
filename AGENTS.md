@@ -1,11 +1,11 @@
 # AGENTS.md
 
-Entry point for AI coding agents and human contributors working on **secure-notify**.
+Entry point for AI coding agents and human contributors working on **CyberSecurityNotifyBot**.
 Read this file first, then load only what your current task needs (see "Loading context").
 
 ## What this project is
 
-secure-notify is an open-source, non-profit, self-hosted notification bot written in Rust. Each
+CyberSecurityNotifyBot is an open-source, non-profit, self-hosted notification bot written in Rust. Each
 person or organization that runs it gets a private instance that watches security and reliability
 sources (vulnerability databases, exploit signals, vendor advisories, breach and attack reports,
 status pages, feeds, scraped pages) and notifies its subscribers, on the platforms they choose

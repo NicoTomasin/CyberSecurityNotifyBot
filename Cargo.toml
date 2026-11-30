@@ -3,7 +3,7 @@
 [workspace]
 resolver = "3"
 members = [
-    "crates/secure-notify",
+    "crates/cybersecurity-notify-bot",
     "crates/core",
     "crates/model",
     "crates/storage",
@@ -20,7 +20,7 @@ members = [
     "plugins/sources/osv",
     "xtask",
 ]
-default-members = ["crates/secure-notify"]
+default-members = ["crates/cybersecurity-notify-bot"]
 
 [workspace.package]
 version = "0.3.0"
@@ -33,19 +33,19 @@ publish = false
 
 [workspace.dependencies]
 # Workspace crates
-secure-notify-source-cisa-kev = { path = "plugins/sources/cisa-kev" }
-secure-notify-source-osv = { path = "plugins/sources/osv" }
-secure-notify-declarative = { path = "crates/declarative" }
-secure-notify-plugin-host = { path = "crates/plugin-host" }
-secure-notify-parser-bun = { path = "plugins/parsers/bun" }
-secure-notify-parser-npm = { path = "plugins/parsers/npm" }
-secure-notify-parser-pnpm = { path = "plugins/parsers/pnpm" }
-secure-notify-platform-telegram = { path = "plugins/platforms/telegram" }
-secure-notify-conversation = { path = "crates/conversation" }
-secure-notify-core = { path = "crates/core" }
-secure-notify-model = { path = "crates/model" }
-secure-notify-storage = { path = "crates/storage" }
-secure-notify-versions = { path = "crates/versions" }
+cybersecurity-notify-bot-source-cisa-kev = { path = "plugins/sources/cisa-kev" }
+cybersecurity-notify-bot-source-osv = { path = "plugins/sources/osv" }
+cybersecurity-notify-bot-declarative = { path = "crates/declarative" }
+cybersecurity-notify-bot-plugin-host = { path = "crates/plugin-host" }
+cybersecurity-notify-bot-parser-bun = { path = "plugins/parsers/bun" }
+cybersecurity-notify-bot-parser-npm = { path = "plugins/parsers/npm" }
+cybersecurity-notify-bot-parser-pnpm = { path = "plugins/parsers/pnpm" }
+cybersecurity-notify-bot-platform-telegram = { path = "plugins/platforms/telegram" }
+cybersecurity-notify-bot-conversation = { path = "crates/conversation" }
+cybersecurity-notify-bot-core = { path = "crates/core" }
+cybersecurity-notify-bot-model = { path = "crates/model" }
+cybersecurity-notify-bot-storage = { path = "crates/storage" }
+cybersecurity-notify-bot-versions = { path = "crates/versions" }
 
 # Third-party crates
 teloxide-core = { version = "0.13", default-features = false, features = ["rustls"] }

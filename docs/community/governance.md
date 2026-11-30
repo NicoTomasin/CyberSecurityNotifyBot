@@ -1,7 +1,7 @@
 # Governance
 
-How decisions are made in secure-notify, who makes them, how people gain responsibility, and how
-the project is funded. secure-notify is a non-profit community project: it starts led by its
+How decisions are made in CyberSecurityNotifyBot, who makes them, how people gain responsibility, and how
+the project is funded. CyberSecurityNotifyBot is a non-profit community project: it starts led by its
 founding maintainer and moves to a maintainer team as sustained contributors join.
 
 ## Decision model

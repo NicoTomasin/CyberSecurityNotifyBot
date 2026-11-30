@@ -4,7 +4,9 @@
 
 use std::collections::BTreeSet;
 
-use secure_notify_model::{NormalizedEvent, TaxonomyEntity, load_taxonomy, normalize_text};
+use cybersecurity_notify_bot_model::{
+    NormalizedEvent, TaxonomyEntity, load_taxonomy, normalize_text,
+};
 
 /// The loaded taxonomy.
 #[derive(Debug, Clone, Default)]

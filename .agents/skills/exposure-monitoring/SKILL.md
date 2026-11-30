@@ -1,6 +1,6 @@
 ---
 name: exposure-monitoring
-description: Change secure-notify's exposure monitoring of watched email addresses and domains. Covers opt-in and ownership verification (email codes, DNS TXT records), authenticated encryption and keyed hashing at rest, scheduled checks, exposure provider plugins with a single declared host and no state, identity notifications, and immediate deletion. Use for anything that handles watched identities or lives under plugins/exposure/.
+description: Change CyberSecurityNotifyBot's exposure monitoring of watched email addresses and domains. Covers opt-in and ownership verification (email codes, DNS TXT records), authenticated encryption and keyed hashing at rest, scheduled checks, exposure provider plugins with a single declared host and no state, identity notifications, and immediate deletion. Use for anything that handles watched identities or lives under plugins/exposure/.
 ---
 
 # Exposure monitoring

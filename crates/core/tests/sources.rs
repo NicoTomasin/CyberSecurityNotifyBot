@@ -9,14 +9,14 @@
 use std::collections::HashMap;
 use std::sync::Mutex;
 
-use jiff::{SignedDuration, Timestamp};
-use secure_notify_core::ports::{HttpError, HttpRequest, HttpResponse, StoreError};
-use secure_notify_core::sources::{
+use cybersecurity_notify_bot_core::ports::{HttpError, HttpRequest, HttpResponse, StoreError};
+use cybersecurity_notify_bot_core::sources::{
     BACKFILL_DONE, BoxFuture, Download, EventSink, FAILURE_STREAK, FAILURES, FetchOutput,
     LAST_ERROR, RawItem, Source, SourceError, SourceHttp, SourceInfo, SourceState,
     SourceStateStore, next_run, run_once, streak_reached,
 };
-use secure_notify_model::NormalizedEvent;
+use cybersecurity_notify_bot_model::NormalizedEvent;
+use jiff::{SignedDuration, Timestamp};
 use serde_json::json;
 
 struct NoHttp;

@@ -1,6 +1,6 @@
 ---
 name: inventory
-description: Change secure-notify's inventory core. Covers the upload flow (parser selection, limits, in-memory parsing), flat anonymous component entries merged as a union, manual entries, stale-entry removal, derived technology watches, the initial scan and its ledger records, and the privacy guarantees. Use for inventory code in crates/core and upload handling; file formats belong to parser-plugin.
+description: Change CyberSecurityNotifyBot's inventory core. Covers the upload flow (parser selection, limits, in-memory parsing), flat anonymous component entries merged as a union, manual entries, stale-entry removal, derived technology watches, the initial scan and its ledger records, and the privacy guarantees. Use for inventory code in crates/core and upload handling; file formats belong to parser-plugin.
 ---
 
 # Inventory and uploads
