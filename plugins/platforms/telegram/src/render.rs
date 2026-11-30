@@ -6,6 +6,7 @@
 //! and messages are split below Telegram's 4096-character limit. Inline actions become buttons
 //! when their data fits Telegram's 64-byte callback data; otherwise their command is shown.
 
+use cybersecurity_notify_bot_conversation::ActionKind;
 use cybersecurity_notify_bot_conversation::message::{Span, is_safe_link, plain_spans};
 use cybersecurity_notify_bot_conversation::{Block, Message};
 
@@ -16,6 +17,9 @@ pub const MAX_MESSAGE_LENGTH: usize = 4096;
 /// Telegram's limit on callback data, in bytes.
 pub const MAX_CALLBACK_DATA: usize = 64;
 
+/// Telegram's limit on the text of a copy button, in characters.
+pub const MAX_COPY_TEXT: usize = 256;
+
 /// An inline keyboard button.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Button {
@@ -23,6 +27,8 @@ pub struct Button {
     pub label: String,
     /// Callback data sent back when pressed.
     pub data: String,
+    /// Text copied to the clipboard instead of a callback (copy buttons).
+    pub copy: Option<String>,
 }
 
 /// A message ready to send: HTML parts in order, buttons attached to the last part.
@@ -96,6 +102,14 @@ fn block(block: &Block) -> (String, String) {
         ),
         Block::Link { label, .. } => (visible(label), label.clone()),
         Block::Line(spans) => (spans_html(spans), plain_spans(spans)),
+        Block::Quote { text, collapsed } => {
+            let tag = if *collapsed {
+                "<blockquote expandable>"
+            } else {
+                "<blockquote>"
+            };
+            (format!("{tag}{}</blockquote>", visible(text)), text.clone())
+        }
     }
 }
 
@@ -139,10 +153,19 @@ pub fn render(message: &Message) -> Rendered {
     for row in &message.actions {
         let mut cells = Vec::new();
         for action in row {
+            if let ActionKind::Copy(text) = &action.kind {
+                cells.push(Button {
+                    label: action.label.clone(),
+                    data: String::new(),
+                    copy: Some(text.chars().take(MAX_COPY_TEXT).collect()),
+                });
+                continue;
+            }
             if !action.data.is_empty() && action.data.len() <= MAX_CALLBACK_DATA {
                 cells.push(Button {
                     label: action.label.clone(),
                     data: action.data.clone(),
+                    copy: None,
                 });
                 continue;
             }

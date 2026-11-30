@@ -563,3 +563,9 @@ export-sources = Datos: { $sources }
 export-source-ok = { $name } actualizada el { $time }
 export-source-syncing = { $name } en su primera sincronización
 export-source-failing = { $name } con fallas
+
+## Perfil del bot (se ve antes de /start; descripción de hasta 512 caracteres, corta de hasta 120)
+
+bot-description = Un bot privado de alertas de seguridad. Mandale tus lockfiles y te avisa, sin ruido, de vulnerabilidades, exploits y paquetes maliciosos que afectan lo que usás. Esta instancia es privada: entrás con una invitación de su admin y después mandás /start con tu código.
+bot-short-description = Alertas de vulnerabilidades que afectan lo que usás. Instancia privada: entrás con invitación.
+button-copy-code = 📋 Copiar código

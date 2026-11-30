@@ -556,3 +556,9 @@ export-sources = Data: { $sources }
 export-source-ok = { $name } updated { $time }
 export-source-syncing = { $name } in its first synchronization
 export-source-failing = { $name } failing
+
+## Bot profile (shown before /start; description up to 512 characters, short description up to 120)
+
+bot-description = A private security notification bot. Send it your lock files and it tells you, without noise, about vulnerabilities, exploits, and malicious packages that affect what you use. This instance is private: you join with an invite from its admin, then send /start with your code.
+bot-short-description = Alerts about vulnerabilities that affect what you use. Private instance: join with an invite.
+button-copy-code = 📋 Copy code

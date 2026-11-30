@@ -6,7 +6,7 @@
 
 #![allow(clippy::unwrap_used)]
 
-use cybersecurity_notify_bot_conversation::{Action, Block, Message};
+use cybersecurity_notify_bot_conversation::{Action, ActionKind, Block, Message};
 use cybersecurity_notify_bot_core::ports::{Platform, SendError};
 use cybersecurity_notify_bot_platform_telegram::Telegram;
 use serde_json::{Value, json};
@@ -53,6 +53,7 @@ fn notice() -> Message {
             label: "Mute this story".to_string(),
             data: "/mutes add story 1".to_string(),
             command: "/mutes add story 1".to_string(),
+            kind: ActionKind::Callback,
         }]],
         replace: false,
         ..Message::default()
