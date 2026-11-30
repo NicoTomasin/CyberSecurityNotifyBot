@@ -15,12 +15,15 @@ pub mod i18n;
 pub mod message;
 mod notice;
 mod report;
+mod search;
 mod status;
+mod timezone;
 
 pub use handler::{ATTRIBUTION, About, Attachment, ChatKind, Conversation, Incoming, LICENSE};
 pub use i18n::I18n;
 pub use message::{
-    Action, ActionKind, Block, CodeKind, GeneratedCode, Message, OutgoingFile, Span, render_plain,
+    Action, ActionKind, Block, ButtonStyle, CodeKind, GeneratedCode, Message, OutgoingFile, Span,
+    render_plain,
 };
 
 #[cfg(test)]

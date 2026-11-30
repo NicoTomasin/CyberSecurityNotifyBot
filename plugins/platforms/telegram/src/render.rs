@@ -6,8 +6,8 @@
 //! and messages are split below Telegram's 4096-character limit. Inline actions become buttons
 //! when their data fits Telegram's 64-byte callback data; otherwise their command is shown.
 
-use cybersecurity_notify_bot_conversation::ActionKind;
 use cybersecurity_notify_bot_conversation::message::{Span, is_safe_link, plain_spans};
+use cybersecurity_notify_bot_conversation::{ActionKind, ButtonStyle};
 use cybersecurity_notify_bot_conversation::{Block, Message};
 
 /// Telegram's limit on a message's text, in characters after entity parsing. Lengths are measured
@@ -29,6 +29,18 @@ pub struct Button {
     pub data: String,
     /// Text copied to the clipboard instead of a callback (copy buttons).
     pub copy: Option<String>,
+    /// Bot API button color (`danger`, `success`, `primary`), if any.
+    pub style: Option<&'static str>,
+}
+
+/// The Bot API `style` of a button.
+fn style(style: ButtonStyle) -> Option<&'static str> {
+    match style {
+        ButtonStyle::Plain => None,
+        ButtonStyle::Primary => Some("primary"),
+        ButtonStyle::Success => Some("success"),
+        ButtonStyle::Danger => Some("danger"),
+    }
 }
 
 /// A message ready to send: HTML parts in order, buttons attached to the last part.
@@ -158,6 +170,7 @@ pub fn render(message: &Message) -> Rendered {
                     label: action.label.clone(),
                     data: String::new(),
                     copy: Some(text.chars().take(MAX_COPY_TEXT).collect()),
+                    style: style(action.style),
                 });
                 continue;
             }
@@ -166,6 +179,7 @@ pub fn render(message: &Message) -> Rendered {
                     label: action.label.clone(),
                     data: action.data.clone(),
                     copy: None,
+                    style: style(action.style),
                 });
                 continue;
             }

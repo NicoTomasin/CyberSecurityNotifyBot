@@ -133,7 +133,7 @@ impl<S: Store> Conversation<S> {
     }
 
     /// One line per source: whether its data is current.
-    async fn sources_line(&self, language: &str) -> Result<String, StoreError> {
+    async fn sources_line(&self, language: &str, timezone: &str) -> Result<String, StoreError> {
         let (sources, _) = self.core().status.report().await?;
         let parts: Vec<String> = sources
             .into_iter()
@@ -144,7 +144,7 @@ impl<S: Store> Conversation<S> {
                     SourceHealth::Disabled => return None,
                     SourceHealth::FirstSync => "report-source-syncing",
                     SourceHealth::Healthy { last_success } => {
-                        args.set("time", format_time(last_success));
+                        args.set("time", format_time(last_success, timezone));
                         "report-source-ok"
                     }
                     SourceHealth::Failing { .. } => "report-source-failing",
@@ -232,7 +232,9 @@ impl<S: Store> Conversation<S> {
                 ));
             }
         }
-        blocks.push(Block::Text(self.sources_line(language).await?));
+        blocks.push(Block::Text(
+            self.sources_line(language, &subscriber.timezone).await?,
+        ));
         let hint = if numbers.is_empty() {
             "report-hint-empty"
         } else {
@@ -361,7 +363,7 @@ impl<S: Store> Conversation<S> {
             }
         };
         let mut meta = FluentArgs::new();
-        meta.set("time", format_time(self.core().now()));
+        meta.set("time", format_time(self.core().now(), &subscriber.timezone));
         meta.set("entries", report.entries);
         let min = self.core().rules.min_severity(subscriber.id).await?;
         let filter = match min {
@@ -397,7 +399,7 @@ impl<S: Store> Conversation<S> {
                     SourceHealth::Disabled => return None,
                     SourceHealth::FirstSync => "export-source-syncing",
                     SourceHealth::Healthy { last_success } => {
-                        args.set("time", format_time(last_success));
+                        args.set("time", format_time(last_success, &subscriber.timezone));
                         "export-source-ok"
                     }
                     SourceHealth::Failing { .. } => "export-source-failing",

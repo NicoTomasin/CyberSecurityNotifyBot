@@ -12,7 +12,7 @@ use cybersecurity_notify_bot_core::subscribers::Subscriber;
 use fluent_bundle::FluentArgs;
 
 use crate::display;
-use crate::handler::{Conversation, format_time};
+use crate::handler::{Conversation, format_date, format_time};
 use crate::message::{Action, Block, Message, Span};
 
 /// Deliveries per page.
@@ -50,11 +50,12 @@ impl<S: Store> Conversation<S> {
     }
 
     /// One delivery as a list line: number, date, the story line, and how it was sent.
-    fn delivery_line(&self, language: &str, number: usize, delivery: &Delivery) -> Block {
+    fn delivery_line(&self, subscriber: &Subscriber, number: usize, delivery: &Delivery) -> Block {
+        let language = &subscriber.language;
         let reason = delivery.reason.clone().unwrap_or_else(unknown_reason);
         let mut line = self.story_line(language, Some(number), &delivery.story, &reason);
         if let Block::Line(spans) = &mut line {
-            let date = delivery.sent_at.strftime("%Y-%m-%d").to_string();
+            let date = format_date(delivery.sent_at, &subscriber.timezone);
             spans.insert(1, Span::Text(format!("{date} · ")));
             let tag = match delivery.kind {
                 DeliveryKind::New => None,
@@ -103,7 +104,7 @@ impl<S: Store> Conversation<S> {
             let first = (current - 1) * HISTORY_PAGE;
             let mut numbers = Vec::new();
             for (i, delivery) in page.iter().enumerate() {
-                blocks.push(self.delivery_line(language, first + i + 1, delivery));
+                blocks.push(self.delivery_line(subscriber, first + i + 1, delivery));
                 numbers.push(Action::button(
                     (first + i + 1).to_string(),
                     format!("/history show {}", delivery.id),
@@ -158,7 +159,7 @@ impl<S: Store> Conversation<S> {
             });
         };
         let mut args = FluentArgs::new();
-        args.set("time", format_time(first.sent_at));
+        args.set("time", format_time(first.sent_at, &subscriber.timezone));
         args.set("count", rows.len());
         let mut blocks = vec![Block::Heading(self.i18n().text(
             language,
@@ -220,7 +221,7 @@ impl<S: Store> Conversation<S> {
         };
         let mut message = self.render_notice(&notice, language);
         let mut args = FluentArgs::new();
-        args.set("time", format_time(delivery.sent_at));
+        args.set("time", format_time(delivery.sent_at, &subscriber.timezone));
         message.blocks.insert(
             0,
             Block::Text(self.i18n().text(language, "history-sent", Some(&args))),

@@ -94,7 +94,17 @@ async fn private_chats_are_served_through_long_polling() {
         }},
         // An invite: a copy button and the deep link.
         message(8, json!({"text": "/invite"})),
-        {"update_id": 9, "my_chat_member": {
+        // A confirmation with a red button (Bot API 9.4 colors, sent as raw JSON).
+        {"update_id": 9, "callback_query": {
+            "id": "cb4", "from": alice(), "chat_instance": "c1", "data": "inv:clear",
+            "message": {"message_id": 104, "date": 1_764_201_600, "chat": chat(), "text": "ok"}
+        }},
+        // A small action answered with a toast.
+        {"update_id": 10, "callback_query": {
+            "id": "cb5", "from": alice(), "chat_instance": "c1", "data": "/rules severity high",
+            "message": {"message_id": 105, "date": 1_764_201_600, "chat": chat(), "text": "ok"}
+        }},
+        {"update_id": 11, "my_chat_member": {
             "chat": chat(), "from": alice(), "date": 1_764_201_700,
             "old_chat_member": {"user": {"id": 7, "is_bot": true, "first_name": "Bot"}, "status": "member"},
             "new_chat_member": {"user": {"id": 7, "is_bot": true, "first_name": "Bot"}, "status": "kicked", "until_date": 0}
@@ -117,6 +127,13 @@ async fn private_chats_are_served_through_long_polling() {
         .and(path(format!("/bot{TOKEN}/SendMessage")))
         .respond_with(ok(&json!({
             "message_id": 100, "date": 1_764_201_600, "chat": chat(), "text": "ok"
+        })))
+        .mount(&server)
+        .await;
+    Mock::given(method("POST"))
+        .and(path(format!("/bot{TOKEN}/editMessageText")))
+        .respond_with(ok(&json!({
+            "message_id": 104, "date": 1_764_201_600, "chat": chat(), "text": "ok"
         })))
         .mount(&server)
         .await;
@@ -237,7 +254,11 @@ async fn private_chats_are_served_through_long_polling() {
         .filter(|r| r.url.path().ends_with("/EditMessageText"))
         .map(|r| serde_json::from_slice(&r.body).unwrap())
         .collect();
-    assert_eq!(edits.len(), 1, "{edits:?}");
+    assert_eq!(
+        edits.len(),
+        2,
+        "the upload choice and the filter: {edits:?}"
+    );
     assert_eq!(edits[0]["message_id"], 100);
     assert!(
         edits[0]["text"]
@@ -332,6 +353,38 @@ async fn private_chats_are_served_through_long_polling() {
             .unwrap()
             .contains(&format!("https://t.me/test_bot?start={code}")),
         "{invite}"
+    );
+    // The clear confirmation was edited in place with a red confirm button.
+    let styled: Vec<Value> = requests
+        .iter()
+        .filter(|r| r.url.path().ends_with("/editMessageText"))
+        .map(|r| serde_json::from_slice(&r.body).unwrap())
+        .collect();
+    assert_eq!(styled.len(), 1, "{styled:?}");
+    assert_eq!(styled[0]["message_id"], 104);
+    assert_eq!(
+        styled[0]["reply_markup"]["inline_keyboard"][0][0]["style"], "danger",
+        "{}",
+        styled[0]
+    );
+    assert_eq!(styled[0]["parse_mode"], "HTML");
+    // The filter change was answered with a toast.
+    let answers: Vec<Value> = requests
+        .iter()
+        .filter(|r| r.url.path().ends_with("/AnswerCallbackQuery"))
+        .map(|r| serde_json::from_slice(&r.body).unwrap())
+        .collect();
+    assert!(
+        answers
+            .iter()
+            .any(|a| a["callback_query_id"] == "cb5" && a["text"] == "✅ Guardado."),
+        "{answers:?}"
+    );
+    assert!(
+        answers
+            .iter()
+            .any(|a| a["callback_query_id"] == "cb1" && a.get("text").is_none()),
+        "views have no toast: {answers:?}"
     );
     // Blocking the bot deactivated the endpoint.
     let endpoint = EndpointRef {

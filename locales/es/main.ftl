@@ -569,3 +569,43 @@ export-source-failing = { $name } con fallas
 bot-description = Un bot privado de alertas de seguridad. Mandale tus lockfiles y te avisa, sin ruido, de vulnerabilidades, exploits y paquetes maliciosos que afectan lo que usás. Esta instancia es privada: entrás con una invitación de su admin y después mandás /start con tu código.
 bot-short-description = Alertas de vulnerabilidades que afectan lo que usás. Instancia privada: entrás con invitación.
 button-copy-code = 📋 Copiar código
+
+## /search
+
+command-search = Buscar una vulnerabilidad por CVE, paquete o palabras
+help-search =
+    `/search <búsqueda>` encuentra historias que guarda el bot: por identificador (`/search CVE-2021-23337`, `/search GHSA-35jh-r3h4-6jhm`), por paquete (`/search lodash`) o por palabras del título.
+    Cada resultado dice si te afecta, si tu configuración lo retiene, si es de algo que seguís o si no afecta tu inventario. Tocá un número para ver los detalles.
+    El bot solo sabe lo que reportaron sus fuentes; que algo no aparezca no significa que sea seguro.
+alias-search = buscar, busqueda, búsqueda, cve
+search-usage = Mandá `/search <búsqueda>`: un CVE o GHSA, un paquete como `lodash` o palabras de un título.
+search-header = 🔎 { $count ->
+    [one] Un resultado para “{ $query }”:
+   *[other] { $count } resultados para “{ $query }”:
+}
+search-none = Nada guardado coincide con “{ $query }”. El bot guarda lo que reportaron sus fuentes; probá con un CVE, un GHSA o el nombre de un paquete.
+search-hint = Tocá un número para ver los detalles.
+search-affects = ✅ te afecta
+search-held = 🙈 te afecta, retenida por tu configuración
+search-watched = 👀 de algo que seguís
+search-not-affected = no afecta tu inventario
+button-search = 🔎 Buscar
+button-search-again = 🔎 Buscar otra vez
+ask-search = Mandá un CVE, un GHSA, el nombre de un paquete o palabras de un título.
+ask-search-placeholder = CVE-2021-23337
+
+## /timezone
+
+command-timezone = Ver las horas en tu zona horaria
+help-timezone =
+    /timezone muestra tu zona horaria y la hora ahí. Todas las horas que te muestra el bot la usan: silencios, invitaciones, historial y actualización de los datos.
+    Mandá `/timezone <ciudad o zona>`, por ejemplo `/timezone Buenos Aires` o `/timezone Europe/Madrid`; si coinciden varias zonas, tocá la tuya. `/timezone UTC` vuelve a UTC.
+alias-timezone = hora, zona, horario
+timezone-current = 🕐 Tu zona horaria: { $zone } · ahora { $now }
+timezone-usage = Tocá “🔎 Buscar la mía” o mandá `/timezone <ciudad>`, por ejemplo `/timezone Madrid`.
+timezone-set = ✅ Zona horaria: { $zone }.
+timezone-choose = Varias zonas coinciden con “{ $query }”. Tocá la tuya:
+timezone-unknown = Ninguna zona horaria coincide con “{ $query }”. Probá con una ciudad grande cerca tuyo, o con una zona como `Europe/Madrid`.
+button-timezone-find = 🔎 Buscar la mía
+ask-timezone = Mandá tu ciudad o tu zona horaria, por ejemplo Buenos Aires o Europe/Madrid.
+ask-timezone-placeholder = Buenos Aires

@@ -12,6 +12,7 @@ use crate::mutes::{MuteStore, Mutes};
 use crate::ports::{Clock, InstanceStore, Random};
 use crate::rules::{RuleStore, Rules};
 use crate::scan::{Reports, ScanStore};
+use crate::search::SearchStore;
 use crate::sources::SourceStateStore;
 use crate::subscribers::{SubscriberStore, Subscribers};
 use crate::taxonomy::Taxonomy;
@@ -30,6 +31,7 @@ pub trait Store:
     + SourceStateStore
     + HealthStore
     + HistoryStore
+    + SearchStore
     + Clone
     + Send
     + Sync
@@ -49,6 +51,7 @@ impl<T> Store for T where
         + SourceStateStore
         + HealthStore
         + HistoryStore
+        + SearchStore
         + Clone
         + Send
         + Sync

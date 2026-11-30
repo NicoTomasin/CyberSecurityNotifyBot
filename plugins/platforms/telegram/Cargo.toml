@@ -14,6 +14,7 @@ publish.workspace = true
 cybersecurity-notify-bot-conversation = { workspace = true }
 cybersecurity-notify-bot-core = { workspace = true }
 reqwest = { workspace = true }
+serde_json = { workspace = true }
 teloxide-core = { workspace = true }
 tokio = { workspace = true, features = ["time"] }
 tracing = { workspace = true }

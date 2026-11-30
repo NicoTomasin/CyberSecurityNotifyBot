@@ -562,3 +562,43 @@ export-source-failing = { $name } failing
 bot-description = A private security notification bot. Send it your lock files and it tells you, without noise, about vulnerabilities, exploits, and malicious packages that affect what you use. This instance is private: you join with an invite from its admin, then send /start with your code.
 bot-short-description = Alerts about vulnerabilities that affect what you use. Private instance: join with an invite.
 button-copy-code = 📋 Copy code
+
+## /search
+
+command-search = Find a vulnerability by CVE, package, or words
+help-search =
+    `/search <query>` finds stories the bot keeps: by identifier (`/search CVE-2021-23337`, `/search GHSA-35jh-r3h4-6jhm`), by package (`/search lodash`), or by words in the title.
+    Each result says whether it affects you, is held back by your settings, concerns what you watch, or does not affect your inventory. Tap a number for the details.
+    The bot only knows what its sources reported; a missing result does not mean that something is safe.
+alias-search = find, lookup, cve
+search-usage = Send `/search <query>`: a CVE or GHSA, a package such as `lodash`, or words from a title.
+search-header = 🔎 { $count ->
+    [one] One result for “{ $query }”:
+   *[other] { $count } results for “{ $query }”:
+}
+search-none = Nothing stored matches “{ $query }”. The bot keeps what its sources reported; try a CVE, a GHSA, or a package name.
+search-hint = Tap a number for the details.
+search-affects = ✅ affects you
+search-held = 🙈 affects you, held back by your settings
+search-watched = 👀 about what you watch
+search-not-affected = does not affect your inventory
+button-search = 🔎 Search
+button-search-again = 🔎 Search again
+ask-search = Send a CVE, a GHSA, a package name, or words from a title.
+ask-search-placeholder = CVE-2021-23337
+
+## /timezone
+
+command-timezone = Show times in your time zone
+help-timezone =
+    /timezone shows your time zone and the time there. Every time the bot shows you uses it: mutes, invites, history, and data freshness.
+    Send `/timezone <city or zone>`, for example `/timezone Buenos Aires` or `/timezone Europe/Madrid`; when several zones match, tap yours. `/timezone UTC` goes back to UTC.
+alias-timezone = time, zone, clock
+timezone-current = 🕐 Your time zone: { $zone } · now { $now }
+timezone-usage = Tap “🔎 Find mine” or send `/timezone <city>`, for example `/timezone Madrid`.
+timezone-set = ✅ Time zone: { $zone }.
+timezone-choose = Several zones match “{ $query }”. Tap yours:
+timezone-unknown = No time zone matches “{ $query }”. Try a big city near you, or a zone such as `Europe/Madrid`.
+button-timezone-find = 🔎 Find mine
+ask-timezone = Send your city or time zone, for example Buenos Aires or Europe/Madrid.
+ask-timezone-placeholder = Buenos Aires
