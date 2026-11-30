@@ -146,7 +146,7 @@ async fn private_chats_are_served_through_long_polling() {
         })))
         .mount(&server)
         .await;
-    for request in ["SetMessageReaction", "SendChatAction"] {
+    for request in ["SetMessageReaction", "SendChatAction", "DeleteMyCommands"] {
         Mock::given(method("POST"))
             .and(path(format!("/bot{TOKEN}/{request}")))
             .respond_with(ok(&json!(true)))
@@ -278,6 +278,19 @@ async fn private_chats_are_served_through_long_polling() {
     assert_eq!(menus.len(), 1, "set once while nothing changes: {menus:?}");
     assert_eq!(menus[0]["scope"]["chat_id"], 42);
     assert!(menus[0].get("language_code").is_none(), "{}", menus[0]);
+    // Chat menus with a language code, set by earlier versions, are cleared first: they would
+    // win over the menu without a code.
+    let cleared: Vec<Value> = requests
+        .iter()
+        .filter(|r| r.url.path().ends_with("/DeleteMyCommands"))
+        .map(|r| serde_json::from_slice(&r.body).unwrap())
+        .collect();
+    assert_eq!(cleared.len(), 2, "{cleared:?}");
+    assert!(cleared.iter().all(|c| c["scope"]["chat_id"] == 42));
+    assert!(
+        cleared.iter().any(|c| c["language_code"] == "es"),
+        "{cleared:?}"
+    );
     let menu = menus[0]["commands"].to_string();
     assert!(menu.contains("\"invite\""), "{menu}");
     assert!(menu.contains("Qué te afecta ahora mismo"), "{menu}");

@@ -242,6 +242,22 @@ impl Telegram {
         }
         let (admin, language) = &profile;
         let i18n = conversation.i18n();
+        if current.is_none() {
+            // Chat menus with a language code take precedence over the one set here; earlier
+            // versions set them, so they are cleared once per run.
+            for code in i18n.languages() {
+                let request = self
+                    .bot
+                    .delete_my_commands()
+                    .scope(BotCommandScope::Chat {
+                        chat_id: Recipient::Id(ChatId(chat)),
+                    })
+                    .language_code(code.to_string());
+                if let Err(error) = request.await {
+                    tracing::warn!(error = %self.describe(&error), "cannot clear an old chat menu");
+                }
+            }
+        }
         let commands: Vec<BotCommand> = COMMANDS
             .iter()
             .filter(|c| c.permission != Permission::Anyone)
