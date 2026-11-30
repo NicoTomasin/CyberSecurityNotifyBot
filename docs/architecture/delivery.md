@@ -103,6 +103,10 @@ Messages exceeding a platform's size limit are split (limits are platform capabi
 - Each subscriber has a language. Default for persons: the platform's reported client language
   when a matching locale exists, otherwise English. Default for teams: English. It can be changed
   with `/language`.
+- In translated texts, commands with arguments are written between backticks (`` `/watch <name>` ``);
+  the conversation layer shows them as code (see [platforms.md](platforms.md#conversation-layer)).
+  Each command has a detailed help text (`help-<command>`) and MAY have localized aliases
+  (`alias-<command>`, comma-separated) that are used to suggest it.
 - Content coming from sources (titles, summaries) is shown as published, not translated.
 
 ## Inline actions

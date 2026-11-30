@@ -52,6 +52,22 @@ mod tests {
     }
 
     #[test]
+    fn every_listed_command_has_detailed_help() {
+        let i18n = I18n::load().unwrap();
+        let reference = i18n.keys("en");
+        for spec in commands::COMMANDS {
+            if spec.group != commands::Group::Hidden {
+                assert!(
+                    reference.contains(&spec.help_key()),
+                    "{} has no {} in locales/en",
+                    spec.name,
+                    spec.help_key()
+                );
+            }
+        }
+    }
+
+    #[test]
     fn missing_keys_fall_back_to_english() {
         let i18n = I18n::load().unwrap();
         // `language-name` exists everywhere; an unknown language falls back to English.

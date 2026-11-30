@@ -64,6 +64,14 @@ Each plugin declares capabilities the core uses to adapt messages:
   a truncated list. Nothing that grows with the content or with the subscriber's data (the
   catalog, watches, inventory, mutes, stories) is sent whole in one message or keyboard: it is
   paged or searched.
+- Registered subscribers always get an answer. An unknown command suggests the closest commands
+  the subscriber can run, by spelling and by localized aliases, as buttons; plain text that names a
+  command in one word gets the same suggestion; any other plain text gets a short hint and the main
+  menu. Unregistered chats still get no reply (see
+  [subscribers.md](subscribers.md#joining-an-instance)).
+- Command hints with arguments inside replies (`/inventory find <name>`) are shown as code, so
+  platforms render them copyable instead of as links that would send the command without its
+  arguments; commands without arguments stay plain, so they can be tapped.
 - All content from sources (titles, summaries, URLs) MUST be escaped for the target format, and only
   `http`/`https` links are rendered (see [security.md](security.md)).
 
@@ -109,8 +117,8 @@ documentation states those steps and costs.
 
 | Command | Who | Purpose |
 |---|---|---|
-| `/start [code]` | anyone | Pair (first admin), join with an invite, or join in open registration mode. |
-| `/help` | subscriber | List commands. |
+| `/start [code]` | anyone | Pair (first admin), join with an invite, or join in open registration mode. From a subscriber, without a code: the main menu. |
+| `/help [command]` | subscriber | Without an argument: the commands the subscriber can run, grouped by topic, each with a one-line description, and a button per command that opens its detailed help (navigation, button only). With a command, or a word close to one (a typo or a localized alias), that command's detailed help: what it does and how to use it, with examples. |
 | `/about` | subscriber | Attribution, license, version, source link (see [../product/licensing.md](../product/licensing.md)). |
 | `/link`, `/unlink` | subscriber (manager in teams) | Link and unlink endpoints (see [subscribers.md](subscribers.md)). |
 | `/watch`, `/unwatch`, `/watching` | subscriber | Manage watched entities (see [taxonomy.md](taxonomy.md)). `/watching` lists what is watched, in pages, each with a stop button; `/watch` without a name browses the catalog entries not watched yet, in pages; a name that is not in the catalog gets a few similar names as suggestions. |

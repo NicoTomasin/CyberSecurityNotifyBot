@@ -225,7 +225,7 @@ async fn private_chats_are_served_through_long_polling() {
         .collect();
     assert_eq!(get_file.len(), 1);
     // The button ran its command and was answered.
-    assert_eq!(texts[3], "No tenés silencios.");
+    assert!(texts[3].starts_with("No silenciaste nada."), "{}", texts[3]);
     assert!(
         requests
             .iter()

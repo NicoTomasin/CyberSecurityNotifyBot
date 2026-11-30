@@ -283,7 +283,7 @@ async fn rejected_uploads_get_an_explanation() {
     }
     assert_eq!(
         instance.send("alice", "/inventory").await.unwrap(),
-        "Your inventory is empty. Send a lock file or use /inventory add <purl> <version>."
+        "Your inventory is empty. Send a lock file or package.json here, or add a package with /inventory add <package> <version>."
     );
 }
 
