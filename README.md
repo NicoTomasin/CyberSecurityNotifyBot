@@ -22,9 +22,8 @@ The project is in its first releases (`0.x`); the [roadmap](docs/roadmap.md) lis
 - **Inventory from your files:** `package.json`, `package-lock.json`, `npm-shrinkwrap.json`,
   `pnpm-lock.yaml`, and `bun.lock`, or components added by hand. After each upload the bot sends
   one report of everything already known to affect the uploaded versions.
-- **Sources:** a local mirror of the [OSV](https://osv.dev) database for npm (exact-version
-  matching without sending your inventory anywhere), the CISA Known Exploited Vulnerabilities
-  catalog, and Node.js security releases.
+- **Sources:** vulnerability databases, exploitation signals, and vendor announcements; see
+  [Sources](#sources).
 - **Deduplication:** reports from several sources about the same vulnerability become one story,
   notified once.
 - **Telegram:** private chats, commands, buttons ("mute this story", "I no longer use this
@@ -33,6 +32,21 @@ The project is in its first releases (`0.x`); the [roadmap](docs/roadmap.md) lis
   `/status` for admins, who are also told when a source keeps failing.
 - **Small footprint:** one static binary or one small container image, one SQLite file, no
   inbound ports.
+
+## Sources
+
+Where the bot gets its information today. All of them are public, enabled by default, and polled
+by your instance directly; your inventory is never sent to any of them.
+
+| Source | What it provides | Checked every |
+|---|---|---|
+| [OSV](https://osv.dev) (npm ecosystem) | Vulnerabilities and malicious packages for npm, with affected versions. Kept as a local mirror, so matching against your exact versions happens on your instance. | 1 hour |
+| [CISA Known Exploited Vulnerabilities](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) | Vulnerabilities known to be exploited in the wild; marks the matching story as exploited. | 1 hour |
+| [Node.js security releases](https://nodejs.org/en/feed/vulnerability.xml) | Security release announcements for Node.js, for subscribers who watch it. | 30 minutes |
+
+Sources can be disabled or given other intervals in the instance file (see
+[docs/operations/self-hosting.md](docs/operations/self-hosting.md#configuration)). The
+[sources catalog](docs/product/sources-catalog.md) lists the candidates for future releases.
 
 ## Quick start with Docker Compose
 
@@ -112,7 +126,10 @@ The first person to pair becomes the admin. Then:
 | `/watch`, `/watching` | Follow technologies such as Node.js without an inventory. |
 | `/rules` | Choose what gets notified and the minimum severity. |
 | `/mutes` | List, add, and remove mutes; notification buttons create them too. |
-| `/language` | Switch between English and Spanish. |
+| `/report` | Everything currently known to affect you, with PDF and Markdown downloads. |
+| `/history` | What you received, newest first; `/history scan` shows the last upload report again. |
+| `/search` | Find stories by CVE, GHSA, package name, or words in the title. |
+| `/language`, `/timezone` | Switch between English and Spanish; set the time zone used in every time shown. |
 | `/invite`, `/subscribers`, `/remove` | Manage who uses your instance (admins). |
 | `/status` | Source health and instance counters (admins). |
 

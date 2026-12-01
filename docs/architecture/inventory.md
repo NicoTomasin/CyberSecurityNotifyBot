@@ -31,9 +31,9 @@ uses locally mirrored data, so the inventory never leaves the instance.
 - Exact-version matching uses vulnerability data mirrored locally by sources (see
   [matching-and-rules.md](matching-and-rules.md)). Bulk databases are mirrored only for the
   ecosystems present in at least one inventory, then kept current incrementally. While an instance
-  supports a single ecosystem for uploads (the MVP, see [../roadmap.md](../roadmap.md#phase-1-mvp)),
+  supports a single ecosystem for uploads (npm today, see [Planned file support](#planned-file-support)),
   that ecosystem is mirrored from the first start, so its data is ready before the first upload.
-- The MVP mirror is the `osv` source (`plugins/sources/osv/`), the npm ecosystem of OSV. Its first
+- The npm mirror is the `osv` source (`plugins/sources/osv/`), the npm ecosystem of OSV. Its first
   synchronization downloads `npm/all.zip` from the public OSV bucket to a temporary file in the data
   directory and reads it in batches; later runs read `npm/modified_id.csv` and fetch only records
   modified since the last synchronization, or the whole archive again when more than 2,000 changed.
@@ -69,7 +69,7 @@ uses locally mirrored data, so the inventory never leaves the instance.
 - `/inventory add <component> [version]` adds one entry. The component is a purl
   (`pkg:cargo/tokio 1.40.0`), a product resolved through the taxonomy
   (`product:fortinet/fortios 7.2.3`, see [taxonomy.md](taxonomy.md)), or an npm package name, the
-  MVP ecosystem: `lodash 4.17.21`, `lodash@4.17.21`, `@scope/name@1.2.3`, or a name without
+  supported upload ecosystem: `lodash 4.17.21`, `lodash@4.17.21`, `@scope/name@1.2.3`, or a name without
   version. Names are lowercased and turned into their purl.
 - A manual entry gets the same initial scan as an upload (see [Upload flow](#upload-flow)), so the
   subscriber learns at once whether a known story affects it.
@@ -145,6 +145,6 @@ because the stories that synchronization backfills are never notified as new (se
 | SBOM | CycloneDX (JSON, XML), SPDX (JSON, tag-value) |
 | Containers and tools | `Dockerfile` (base image → OS and runtime), `docker-compose.yml` (service images such as postgres or redis), `.nvmrc`, `.tool-versions` |
 
-The MVP supports the JavaScript formats for npm, pnpm, and Bun (see [../roadmap.md](../roadmap.md)).
+Uploads support the JavaScript formats for npm, pnpm, and Bun today (see [../roadmap.md](../roadmap.md)).
 Bun's binary lockfile (`bun.lockb`) is not parsed; the bot replies with how to produce the text
-lockfile (`bun.lock`) instead. Other formats are added after the MVP.
+lockfile (`bun.lock`) instead. The other formats are not supported yet.

@@ -123,7 +123,7 @@ A story aggregates its events:
 > Status: `Proposed`
 
 Entities and their key fields. The migrations in `crates/storage/migrations/` hold the exact tables
-and columns; entities not used by the MVP get their tables with the feature that needs them.
+and columns; entities not used yet get their tables with the feature that needs them.
 
 | Entity | Key fields | Notes |
 |---|---|---|
