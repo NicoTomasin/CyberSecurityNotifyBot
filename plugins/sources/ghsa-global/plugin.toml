@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: MIT
+# Global security advisories of the GitHub Advisory Database (public data, CC-BY 4.0), through the
+# REST API. The key is optional: without it the API allows 60 requests per hour, with it 5000.
+# One rate is declared, the strictest, so the same limit holds either way. The operator's token
+# needs no scope: it only raises the limit for public data.
+
+id = "ghsa-global"
+name = "GitHub Advisory Database"
+kind = "source"
+runtime = "native"
+version = "0.1.0"
+license = "MIT"
+interval = "1h"
+default_enabled = true
+rate = "60/1h"
+
+[capabilities]
+hosts = ["api.github.com"]
+state = true
+secrets = ["GITHUB_API_KEY"]
+
+[secret]
+name = "GITHUB_API_KEY"
+required = false
+header = "Authorization"
+prefix = "Bearer "

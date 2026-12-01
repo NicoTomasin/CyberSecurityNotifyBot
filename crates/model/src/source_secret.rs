@@ -48,6 +48,10 @@ pub struct SourceSecret {
     pub required: bool,
     /// How the value is added to requests.
     pub placement: SecretPlacement,
+    /// The declared hosts that receive the value; empty means all of them. A source that follows
+    /// a pre-signed URL to another host lists only the API host here, so the key never reaches
+    /// the other one.
+    pub hosts: Vec<String>,
 }
 
 /// The `[secret]` table of a declarative source.
@@ -69,6 +73,10 @@ struct RawSourceSecret {
     /// Text placed before the value (header only), such as `Bearer `.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     prefix: Option<String>,
+    /// Hosts that receive the value, a subset of the source's declared hosts (native and WASM
+    /// sources). Default: all declared hosts.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    hosts: Vec<String>,
 }
 
 fn yes() -> bool {
@@ -82,6 +90,24 @@ fn is_true(value: &bool) -> bool {
 }
 
 impl SourceSecret {
+    /// The hosts that receive the value: the secret's own, else every declared host.
+    pub fn target_hosts<'a>(&'a self, declared: &'a [String]) -> &'a [String] {
+        if self.hosts.is_empty() {
+            declared
+        } else {
+            &self.hosts
+        }
+    }
+
+    /// Checks that every host the secret is scoped to is one the source declares.
+    pub fn validate_hosts(&self, declared: &[String]) -> Vec<String> {
+        self.hosts
+            .iter()
+            .filter(|h| !declared.iter().any(|d| d.eq_ignore_ascii_case(h)))
+            .map(|h| format!("secret host `{h}` must also be one of the declared hosts"))
+            .collect()
+    }
+
     /// Checks the declaration; returns every problem.
     pub fn validate(&self) -> Vec<String> {
         let mut problems = Vec::new();
@@ -161,6 +187,7 @@ impl TryFrom<RawSourceSecret> for SourceSecret {
             name: raw.name,
             required: raw.required,
             placement,
+            hosts: raw.hosts,
         };
         match secret.validate().into_iter().next() {
             Some(problem) => Err(problem),
@@ -171,6 +198,7 @@ impl TryFrom<RawSourceSecret> for SourceSecret {
 
 impl From<SourceSecret> for RawSourceSecret {
     fn from(secret: SourceSecret) -> Self {
+        let hosts = secret.hosts;
         let (header, query, prefix) = match secret.placement {
             SecretPlacement::Header { name, prefix } => (Some(name), None, prefix),
             SecretPlacement::Query { param } => (None, Some(param), None),
@@ -181,6 +209,7 @@ impl From<SourceSecret> for RawSourceSecret {
             header,
             query,
             prefix,
+            hosts,
         }
     }
 }
@@ -210,6 +239,21 @@ mod tests {
                 prefix: Some("Bearer ".to_string())
             }
         );
+    }
+
+    #[test]
+    fn a_secret_can_be_scoped_to_declared_hosts() {
+        let secret =
+            parse("name = \"A_KEY\"\nheader = \"x\"\nhosts = [\"api.example.com\"]\n").unwrap();
+        let declared = [
+            "api.example.com".to_string(),
+            "files.example.com".to_string(),
+        ];
+        assert_eq!(secret.target_hosts(&declared), ["api.example.com"]);
+        assert!(secret.validate_hosts(&declared).is_empty());
+        assert_eq!(secret.validate_hosts(&declared[1..]).len(), 1);
+        let unscoped = parse("name = \"A_KEY\"\nheader = \"x\"\n").unwrap();
+        assert_eq!(unscoped.target_hosts(&declared), declared);
     }
 
     #[test]

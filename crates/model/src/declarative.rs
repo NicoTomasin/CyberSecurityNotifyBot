@@ -413,6 +413,12 @@ pub fn load_declarative_source(
     }
     if let Some(secret) = &source.secret {
         problems.extend(secret.validate());
+        if !secret.hosts.is_empty() {
+            problems.push(
+                "secret `hosts` is for native and WASM sources; a declarative source has one host"
+                    .to_string(),
+            );
+        }
     }
     if let Some(rate) = &source.rate
         && let Err(problem) = RateLimit::parse(rate)

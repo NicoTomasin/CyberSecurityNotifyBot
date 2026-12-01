@@ -116,6 +116,13 @@ pub trait InventoryStore: Send + Sync {
         version: Option<Option<String>>,
     ) -> impl Future<Output = Result<usize, StoreError>> + Send;
 
+    /// Whether any inventory has a component of the purl type (`pypi`): a cheap, indexed check
+    /// the scheduler runs before every run of a mirror ([`crate::mirror_gate`]).
+    fn inventory_has_ecosystem(
+        &self,
+        purl_type: &str,
+    ) -> impl Future<Output = Result<bool, StoreError>> + Send;
+
     /// Removes every entry of a subscriber. Returns how many were removed.
     fn clear_inventory(
         &self,

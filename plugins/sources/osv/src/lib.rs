@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: MIT
 
-//! Mirror of the npm ecosystem of OSV (docs/architecture/inventory.md#inventory-stays-local).
+//! Mirrors of ecosystems of OSV (docs/architecture/inventory.md#inventory-stays-local): npm
+//! (`osv`), `PyPI`, crates.io, Go, `RubyGems`, Packagist, Maven, and `NuGet`. Each ecosystem is its own
+//! source, with its own plugin manifest, state, cursor, and health, over the code of this crate
+//! (docs/architecture/plugins.md#plugin-manifest).
 //!
-//! The first synchronization (a backfill) streams `npm/all.zip` through a temporary file and
-//! yields its records in batches, so memory stays within the bulk synchronization budget. Later
-//! runs read `npm/modified_id.csv` (newest first) and fetch only the records modified since the
-//! cursor; records with `withdrawn` are reported as withdrawn and removed. Aliases (CVE, GHSA,
-//! `MAL-`) become identifiers.
+//! The first synchronization (a backfill) streams `<ecosystem>/all.zip` through a temporary file
+//! and yields its records in batches, so memory stays within the bulk synchronization budget.
+//! Later runs read `<ecosystem>/modified_id.csv` (newest first) and fetch only the records
+//! modified since the cursor; records with `withdrawn` are reported as withdrawn and removed.
+//! Aliases (CVE, GHSA, `MAL-`) become identifiers.
 
 use std::io::{BufRead, BufReader, Read};
 
@@ -17,13 +20,14 @@ use cybersecurity_notify_bot_core::sources::{
 };
 use cybersecurity_notify_bot_model::{
     Affected, Component, EventKind, Identifiers, NormalizedEvent, Range, RangeEvent, RangeType,
-    SCHEMA_VERSION, Severity, SeverityLevel, npm_purl,
+    SCHEMA_VERSION, Severity, SeverityLevel, cargo_purl, composer_purl, gem_purl, golang_purl,
+    maven_purl, npm_purl, nuget_purl, pypi_purl,
 };
 use jiff::Timestamp;
 use serde_json::Value;
 
 /// The OSV bucket.
-const BASE: &str = "https://osv-vulnerabilities.storage.googleapis.com/npm";
+const BUCKET: &str = "https://osv-vulnerabilities.storage.googleapis.com";
 /// State key: modification time of the newest record already synchronized.
 const CURSOR: &str = "cursor";
 /// Records per batch during the bulk synchronization.
@@ -38,20 +42,132 @@ const MAX_SUMMARY_CHARS: usize = 1000;
 /// Most references kept as links.
 const MAX_LINKS: usize = 20;
 
-/// The OSV npm mirror.
-pub struct OsvSource {
-    info: SourceInfo,
+/// An ecosystem of OSV a source mirrors.
+struct Ecosystem {
+    /// Source (and plugin) ID; the name of the directory holding its `plugin.toml`.
+    id: &'static str,
+    /// The plugin's `plugin.toml`, the single source of truth for its [`SourceInfo`].
+    manifest: &'static str,
+    /// The ecosystem's folder in the bucket.
+    folder: &'static str,
+    /// The `package.ecosystem` of its records.
+    osv_name: &'static str,
+    /// Range type of an explicit version list.
+    versions: RangeType,
+    /// The purl of a package name, or `None` for a name this ecosystem cannot have.
+    purl: fn(&str) -> Option<String>,
 }
 
-/// The plugin's `plugin.toml`, the single source of truth for its [`SourceInfo`].
-pub const MANIFEST: &str = include_str!("../plugin.toml");
+fn maven_package(name: &str) -> Option<String> {
+    // OSV names Maven packages `<group>:<artifact>`.
+    let (group, artifact) = name.split_once(':')?;
+    (!group.is_empty() && !artifact.is_empty()).then(|| maven_purl(group, artifact))
+}
+
+/// Every ecosystem mirrored, npm first.
+const ECOSYSTEMS: [Ecosystem; 8] = [
+    Ecosystem {
+        id: "osv",
+        manifest: include_str!("../plugin.toml"),
+        folder: "npm",
+        osv_name: "npm",
+        versions: RangeType::Semver,
+        purl: |n| Some(npm_purl(n)),
+    },
+    Ecosystem {
+        id: "osv-pypi",
+        manifest: include_str!("../../osv-pypi/plugin.toml"),
+        folder: "PyPI",
+        osv_name: "PyPI",
+        versions: RangeType::Ecosystem,
+        purl: |n| Some(pypi_purl(n)),
+    },
+    Ecosystem {
+        id: "osv-crates-io",
+        manifest: include_str!("../../osv-crates-io/plugin.toml"),
+        folder: "crates.io",
+        osv_name: "crates.io",
+        versions: RangeType::Ecosystem,
+        purl: |n| Some(cargo_purl(n)),
+    },
+    Ecosystem {
+        id: "osv-go",
+        manifest: include_str!("../../osv-go/plugin.toml"),
+        folder: "Go",
+        osv_name: "Go",
+        versions: RangeType::Ecosystem,
+        purl: |n| Some(golang_purl(n)),
+    },
+    Ecosystem {
+        id: "osv-rubygems",
+        manifest: include_str!("../../osv-rubygems/plugin.toml"),
+        folder: "RubyGems",
+        osv_name: "RubyGems",
+        versions: RangeType::Ecosystem,
+        purl: |n| Some(gem_purl(n)),
+    },
+    Ecosystem {
+        id: "osv-packagist",
+        manifest: include_str!("../../osv-packagist/plugin.toml"),
+        folder: "Packagist",
+        osv_name: "Packagist",
+        versions: RangeType::Ecosystem,
+        purl: |n| Some(composer_purl(n)),
+    },
+    Ecosystem {
+        id: "osv-maven",
+        manifest: include_str!("../../osv-maven/plugin.toml"),
+        folder: "Maven",
+        osv_name: "Maven",
+        versions: RangeType::Ecosystem,
+        purl: maven_package,
+    },
+    Ecosystem {
+        id: "osv-nuget",
+        manifest: include_str!("../../osv-nuget/plugin.toml"),
+        folder: "NuGet",
+        osv_name: "NuGet",
+        versions: RangeType::Ecosystem,
+        purl: |n| Some(nuget_purl(n)),
+    },
+];
+
+/// The OSV mirror of one ecosystem.
+pub struct OsvSource {
+    info: SourceInfo,
+    ecosystem: &'static Ecosystem,
+}
 
 impl OsvSource {
-    /// Creates the source from its embedded manifest; a malformed manifest is an error.
+    /// The npm mirror, `osv`, from its embedded manifest; a malformed manifest is an error.
     pub fn new() -> Result<Self, String> {
+        Self::from_ecosystem(&ECOSYSTEMS[0])
+    }
+
+    /// The mirror with source ID `id` (`osv`, `osv-pypi`, ...).
+    pub fn for_id(id: &str) -> Result<Self, String> {
+        let ecosystem = ECOSYSTEMS
+            .iter()
+            .find(|e| e.id == id)
+            .ok_or_else(|| format!("no OSV mirror with id `{id}`"))?;
+        Self::from_ecosystem(ecosystem)
+    }
+
+    /// Every OSV mirror, npm first.
+    pub fn all() -> Result<Vec<Self>, String> {
+        ECOSYSTEMS.iter().map(Self::from_ecosystem).collect()
+    }
+
+    fn from_ecosystem(ecosystem: &'static Ecosystem) -> Result<Self, String> {
         Ok(Self {
-            info: SourceInfo::from_manifest("osv", MANIFEST, true)?,
+            info: SourceInfo::from_manifest(ecosystem.id, ecosystem.manifest, true)?,
+            ecosystem,
         })
+    }
+
+    /// The ecosystem's folder in the bucket.
+    fn base(&self) -> String {
+        format!("{BUCKET}/{}", self.ecosystem.folder)
     }
 }
 
@@ -120,7 +236,7 @@ impl OsvSource {
         let download = http
             .download(
                 HttpRequest {
-                    url: format!("{BASE}/all.zip"),
+                    url: format!("{}/all.zip", self.base()),
                     headers: Vec::new(),
                 },
                 MAX_ARCHIVE_BYTES,
@@ -153,7 +269,7 @@ impl OsvSource {
         let index = http
             .download(
                 HttpRequest {
-                    url: format!("{BASE}/modified_id.csv"),
+                    url: format!("{}/modified_id.csv", self.base()),
                     headers: Vec::new(),
                 },
                 MAX_INDEX_BYTES,
@@ -192,7 +308,7 @@ impl OsvSource {
         for id in changed {
             let response = http
                 .get(HttpRequest {
-                    url: format!("{BASE}/{id}.json"),
+                    url: format!("{}/{id}.json", self.base()),
                     headers: Vec::new(),
                 })
                 .await?;
@@ -237,7 +353,7 @@ impl Source for OsvSource {
     }
 
     fn normalize(&self, item: &RawItem) -> Result<NormalizedEvent, String> {
-        normalize(&self.info.id, &item.data)
+        normalize_with(self.ecosystem, &self.info.id, &item.data)
     }
 }
 
@@ -270,12 +386,12 @@ fn range_event(event: &Value) -> Option<RangeEvent> {
     }
 }
 
-fn affected_entry(entry: &Value) -> Option<Affected> {
+fn affected_entry(ecosystem: &Ecosystem, entry: &Value) -> Option<Affected> {
     let package = entry.get("package")?;
-    if text(package, "ecosystem") != Some("npm") {
+    if text(package, "ecosystem") != Some(ecosystem.osv_name) {
         return None;
     }
-    let name = text(package, "name")?;
+    let purl = (ecosystem.purl)(text(package, "name")?)?;
     let mut ranges = Vec::new();
     let mut fixed = Vec::new();
     for range in entry
@@ -317,7 +433,7 @@ fn affected_entry(entry: &Value) -> Option<Affected> {
     {
         if let Some(version) = version.as_str() {
             ranges.push(Range {
-                kind: RangeType::Semver,
+                kind: ecosystem.versions,
                 events: vec![
                     RangeEvent::Introduced(version.to_string()),
                     RangeEvent::LastAffected(version.to_string()),
@@ -327,7 +443,7 @@ fn affected_entry(entry: &Value) -> Option<Affected> {
     }
     Some(Affected {
         component: Component {
-            purl: Some(npm_purl(name)),
+            purl: Some(purl),
             cpe: None,
         },
         ranges,
@@ -335,8 +451,21 @@ fn affected_entry(entry: &Value) -> Option<Affected> {
     })
 }
 
-/// Maps one OSV record to a normalized event; a pure function of the record.
+/// Maps one OSV record of the ecosystem mirrored by source `source` (`osv`, `osv-pypi`, ...) to a
+/// normalized event; a pure function of the record.
 pub fn normalize(source: &str, data: &Value) -> Result<NormalizedEvent, String> {
+    let ecosystem = ECOSYSTEMS
+        .iter()
+        .find(|e| e.id == source)
+        .ok_or_else(|| format!("no OSV mirror with id `{source}`"))?;
+    normalize_with(ecosystem, source, data)
+}
+
+fn normalize_with(
+    ecosystem: &Ecosystem,
+    source: &str,
+    data: &Value,
+) -> Result<NormalizedEvent, String> {
     let id = text(data, "id").ok_or("record without id")?;
     let mut identifiers = Identifiers::default();
     let aliases = data.get("aliases").and_then(Value::as_array);
@@ -359,10 +488,10 @@ pub fn normalize(source: &str, data: &Value) -> Result<NormalizedEvent, String> 
         .and_then(Value::as_array)
         .into_iter()
         .flatten()
-        .filter_map(affected_entry)
+        .filter_map(|entry| affected_entry(ecosystem, entry))
         .collect();
     if affected.is_empty() {
-        return Err(format!("{id} has no npm package"));
+        return Err(format!("{id} has no {} package", ecosystem.osv_name));
     }
     let level = data
         .get("database_specific")

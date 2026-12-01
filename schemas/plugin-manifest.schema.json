@@ -84,6 +84,13 @@
             "null"
           ]
         },
+        "hosts": {
+          "description": "Hosts that receive the value, a subset of the source's declared hosts (native and WASM\nsources). Default: all declared hosts.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
         "name": {
           "description": "Environment variable name (`UPPER_SNAKE_CASE`, e.g. `NVD_API_KEY`).",
           "type": "string"

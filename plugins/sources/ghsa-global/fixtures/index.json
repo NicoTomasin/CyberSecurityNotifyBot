@@ -1,0 +1,6 @@
+{
+  "https://api.github.com/advisories?per_page=100&sort=updated&direction=desc": "response-0.body",
+  "https://api.github.com/advisories?per_page=100&sort=updated&direction=desc&after=Y3Vyc29yOnYyOpK0MjAyNi0xMS0yNVQxOTo0MTo1NVrOAAhCpA%3D%3D": "response-1.body",
+  "https://api.github.com/advisories?per_page=100&sort=updated&direction=desc&type=malware": "response-2.body",
+  "https://api.github.com/advisories?per_page=100&sort=updated&direction=desc&type=malware&after=Y3Vyc29yOnYyOpK0MjAyNi0xMi0wMVQxMTozNzo0OFrOAAhPcQ%3D%3D": "response-3.body"
+}

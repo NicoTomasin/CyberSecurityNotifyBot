@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: MIT
+# Local mirror of the Go ecosystem of OSV (docs/architecture/inventory.md#inventory-stays-local),
+# implemented by the code of plugins/sources/osv. It runs only while some inventory has a
+# component of this ecosystem. The data is public (CC-BY 4.0 and source licenses) and served from
+# a public bucket.
+
+id = "osv-go"
+name = "OSV (Go)"
+kind = "source"
+runtime = "native"
+version = "0.1.0"
+license = "MIT"
+interval = "1h"
+default_enabled = true
+mirror = true
+ecosystems = ["golang"]
+
+[capabilities]
+hosts = ["osv-vulnerabilities.storage.googleapis.com"]
+state = true

@@ -14,7 +14,13 @@ use cybersecurity_notify_bot_core::sources::{
 use cybersecurity_notify_bot_declarative::FeedSource;
 use cybersecurity_notify_bot_plugin_host::{HttpSettings, SharedHttpClient};
 use cybersecurity_notify_bot_source_cisa_kev::KevSource;
+use cybersecurity_notify_bot_source_cvelist_v5_deltalog::DeltaLogSource;
+use cybersecurity_notify_bot_source_ghsa_global::GhsaSource;
+use cybersecurity_notify_bot_source_msrc_cvrf::MsrcSource;
+use cybersecurity_notify_bot_source_nvd_cves::NvdSource;
 use cybersecurity_notify_bot_source_osv::OsvSource;
+use cybersecurity_notify_bot_source_vulncheck_kev::VulncheckKevSource;
+use cybersecurity_notify_bot_source_wordfence_production::WordfenceSource;
 
 use crate::content;
 
@@ -24,8 +30,16 @@ pub(crate) fn registry() -> Result<Vec<Arc<dyn Source>>, String> {
     for definition in content::embedded_feeds()? {
         sources.push(Arc::new(FeedSource::new(definition)?));
     }
-    sources.push(Arc::new(OsvSource::new()?));
+    for mirror in OsvSource::all()? {
+        sources.push(Arc::new(mirror));
+    }
     sources.push(Arc::new(KevSource::new()?));
+    sources.push(Arc::new(MsrcSource::new()?));
+    sources.push(Arc::new(VulncheckKevSource::new()?));
+    sources.push(Arc::new(WordfenceSource::new()?));
+    sources.push(Arc::new(NvdSource::new()?));
+    sources.push(Arc::new(DeltaLogSource::new()?));
+    sources.push(Arc::new(GhsaSource::new()?));
     Ok(sources)
 }
 
@@ -52,25 +66,71 @@ fn fixture_dir(id: &str) -> PathBuf {
 /// Recorded responses, `fixtures/.../index.json`: URL → body file.
 type FixtureIndex = BTreeMap<String, String>;
 
+/// The part of a URL fixtures are matched on: the query without time-window parameters (names
+/// ending in `Date`, such as the NVD `lastModStartDate`), which change on every run.
+fn fixture_key(url: &str) -> String {
+    let Some((base, query)) = url.split_once('?') else {
+        return url.to_string();
+    };
+    let kept: Vec<&str> = query
+        .split('&')
+        .filter(|param| !param.split('=').next().is_some_and(|n| n.ends_with("Date")))
+        .collect();
+    if kept.is_empty() {
+        base.to_string()
+    } else {
+        format!("{base}?{}", kept.join("&"))
+    }
+}
+
+/// The response headers a fixture keeps (`response-N.headers.json`, a list of name and value
+/// pairs): only those a source reads to continue, such as `link` for pagination.
+const KEPT_HEADERS: [&str; 1] = ["link"];
+
+fn headers_file(body_file: &str) -> String {
+    format!(
+        "{}.headers.json",
+        body_file.strip_suffix(".body").unwrap_or(body_file)
+    )
+}
+
 /// Serves recorded responses; any other URL is refused, so tests never reach the network.
 struct FixtureHttp {
     dir: PathBuf,
     index: FixtureIndex,
 }
 
+impl FixtureHttp {
+    /// The body file recorded for `url`: an exact match, else one that differs only in
+    /// time-window parameters.
+    fn file_for(&self, url: &str) -> Option<&String> {
+        self.index.get(url).or_else(|| {
+            let wanted = fixture_key(url);
+            self.index
+                .iter()
+                .find(|(recorded, _)| fixture_key(recorded) == wanted)
+                .map(|(_, file)| file)
+        })
+    }
+}
+
 impl SourceHttp for FixtureHttp {
     fn get(&self, request: HttpRequest) -> BoxFuture<'_, Result<HttpResponse, HttpError>> {
         Box::pin(async move {
             let file = self
-                .index
-                .get(&request.url)
+                .file_for(&request.url)
                 .ok_or_else(|| HttpError::Refused(format!("no fixture for {}", request.url)))?;
             let body = tokio::fs::read(self.dir.join(file))
                 .await
                 .map_err(|e| HttpError::Transport(format!("{file}: {e}")))?;
+            let headers = match tokio::fs::read(self.dir.join(headers_file(file))).await {
+                Ok(text) => serde_json::from_slice(&text)
+                    .map_err(|e| HttpError::Transport(format!("{file} headers: {e}")))?,
+                Err(_) => Vec::new(),
+            };
             Ok(HttpResponse {
                 status: 200,
-                headers: Vec::new(),
+                headers,
                 body,
             })
         })
@@ -83,8 +143,7 @@ impl SourceHttp for FixtureHttp {
     ) -> BoxFuture<'_, Result<Download, HttpError>> {
         Box::pin(async move {
             let file = self
-                .index
-                .get(&request.url)
+                .file_for(&request.url)
                 .ok_or_else(|| HttpError::Refused(format!("no fixture for {}", request.url)))?;
             let opened = std::fs::File::open(self.dir.join(file))
                 .map_err(|e| HttpError::Transport(format!("{file}: {e}")))?;
@@ -102,8 +161,11 @@ impl SourceHttp for FixtureHttp {
 /// Records every successful response of the live client.
 struct RecordingHttp<'a> {
     inner: &'a dyn SourceHttp,
-    recorded: Mutex<Vec<(String, Vec<u8>)>>,
+    recorded: Mutex<Vec<Recorded>>,
 }
+
+/// One recorded response: URL, body, and the kept headers.
+type Recorded = (String, Vec<u8>, Vec<(String, String)>);
 
 impl SourceHttp for RecordingHttp<'_> {
     fn get(&self, request: HttpRequest) -> BoxFuture<'_, Result<HttpResponse, HttpError>> {
@@ -114,7 +176,16 @@ impl SourceHttp for RecordingHttp<'_> {
                 self.recorded
                     .lock()
                     .unwrap_or_else(std::sync::PoisonError::into_inner)
-                    .push((url, response.body.clone()));
+                    .push((
+                        url,
+                        response.body.clone(),
+                        response
+                            .headers
+                            .iter()
+                            .filter(|(n, _)| KEPT_HEADERS.contains(&n.as_str()))
+                            .cloned()
+                            .collect(),
+                    ));
             }
             Ok(response)
         })
@@ -212,9 +283,14 @@ pub(crate) async fn record(id: &str) -> Result<(), String> {
         .recorded
         .into_inner()
         .unwrap_or_else(std::sync::PoisonError::into_inner);
-    for (n, (url, body)) in recorded.into_iter().enumerate() {
+    for (n, (url, body, headers)) in recorded.into_iter().enumerate() {
         let file = format!("response-{n}.body");
         std::fs::write(dir.join(&file), body).map_err(|e| format!("{file}: {e}"))?;
+        if !headers.is_empty() {
+            let text = serde_json::to_string_pretty(&headers).map_err(|e| e.to_string())?;
+            std::fs::write(dir.join(headers_file(&file)), format!("{text}\n"))
+                .map_err(|e| format!("{file} headers: {e}"))?;
+        }
         index.insert(url, file);
     }
     let text = serde_json::to_string_pretty(&index).map_err(|e| e.to_string())?;
@@ -227,4 +303,25 @@ pub(crate) async fn record(id: &str) -> Result<(), String> {
         "fixtures recorded; trim them and write their provenance in README.md"
     );
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn fixtures_match_regardless_of_time_window_parameters() {
+        let recorded = "https://h/api?lastModStartDate=2026-11-24T14:00:00.000Z&lastModEndDate=2026-12-01T14:00:00.000Z&resultsPerPage=2000&startIndex=2";
+        let later = "https://h/api?lastModStartDate=2027-01-01T00:00:00.000Z&lastModEndDate=2027-01-08T00:00:00.000Z&resultsPerPage=2000&startIndex=2";
+        let other_page = later.replace("startIndex=2", "startIndex=0");
+        assert_eq!(fixture_key(recorded), fixture_key(later));
+        assert_ne!(fixture_key(recorded), fixture_key(&other_page));
+        assert_eq!(fixture_key("https://h/feed.xml"), "https://h/feed.xml");
+        assert_eq!(fixture_key("https://h/x?fromDate=1"), "https://h/x");
+    }
+
+    #[test]
+    fn a_recorded_body_has_its_headers_in_a_sidecar_file() {
+        assert_eq!(headers_file("response-3.body"), "response-3.headers.json");
+    }
 }

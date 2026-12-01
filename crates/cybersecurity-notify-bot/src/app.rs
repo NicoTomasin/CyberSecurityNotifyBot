@@ -13,6 +13,7 @@ use cybersecurity_notify_bot_core::delivery::{DispatchCounts, Dispatcher, Outbox
 use cybersecurity_notify_bot_core::health::{Alerter, SourceEntry, mirrors};
 use cybersecurity_notify_bot_core::inventory::Parser;
 use cybersecurity_notify_bot_core::matching::Matcher;
+use cybersecurity_notify_bot_core::mirror_gate::{InventoryGate, MirrorGate};
 use cybersecurity_notify_bot_core::ports::{Clock, Random};
 use cybersecurity_notify_bot_core::scan::Scanner;
 use cybersecurity_notify_bot_core::secret_http::SecretHttp;
@@ -78,7 +79,7 @@ fn secured_http(
             http,
             value.clone(),
             declared.placement.clone(),
-            info.hosts.clone(),
+            declared.target_hosts(&info.hosts).to_vec(),
         )),
         None => http,
     }
@@ -256,6 +257,7 @@ pub(crate) fn start_pipeline(
         }
     }
     let fetch_limit = Arc::new(tokio::sync::Semaphore::new(FETCH_CONCURRENCY));
+    let gate: Arc<dyn MirrorGate> = Arc::new(InventoryGate::new(database.clone()));
     for source in enabled_sources {
         let scoped: Arc<dyn SourceHttp> = secured_http(
             &settings.source_secrets,
@@ -269,6 +271,7 @@ pub(crate) fn start_pipeline(
             Arc::clone(&correlator),
             Arc::clone(&alerter),
             Arc::clone(&fetch_limit),
+            Arc::clone(&gate),
         ));
     }
     let (store, retention, retention_clock) = (
@@ -397,6 +400,7 @@ mod tests {
                     name: "apiKey".to_string(),
                     prefix: None,
                 },
+                hosts: Vec::new(),
             }),
         }
     }
@@ -454,5 +458,20 @@ mod tests {
         assert_eq!(sent_headers(with.as_ref()).await, "apiKey=value");
         let without = secured_http(&BTreeMap::new(), &info(false), Arc::new(Echo));
         assert_eq!(sent_headers(without.as_ref()).await, "");
+    }
+
+    #[tokio::test]
+    async fn a_scoped_secret_is_not_sent_to_the_other_declared_hosts() {
+        let mut scoped = info(false);
+        scoped.hosts.push("files.example.com".to_string());
+        scoped.secret.as_mut().unwrap().hosts = vec!["api.example.com".to_string()];
+        let http = secured_http(&provided(), &scoped, Arc::new(Echo));
+        assert_eq!(sent_headers(http.as_ref()).await, "apiKey=value");
+        let request = HttpRequest {
+            url: "https://files.example.com/archive.zip".to_string(),
+            headers: Vec::new(),
+        };
+        let body = http.get(request).await.unwrap().body;
+        assert!(body.is_empty(), "the key must not reach files.example.com");
     }
 }

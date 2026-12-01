@@ -530,6 +530,7 @@ async fn scheduled_sources_fetch_within_the_concurrency_limit() {
             store.0.clone(),
             Arc::new(Quiet),
             limit.clone(),
+            Arc::new(cybersecurity_notify_bot_core::mirror_gate::AlwaysOpen),
         )));
     }
     tokio::time::sleep(std::time::Duration::from_millis(300)).await;
@@ -541,4 +542,55 @@ async fn scheduled_sources_fetch_within_the_concurrency_limit() {
         2,
         "six sources due at once, two permits"
     );
+}
+
+/// A gate the test opens by hand.
+struct Switch(std::sync::atomic::AtomicBool);
+
+impl cybersecurity_notify_bot_core::mirror_gate::MirrorGate for Switch {
+    fn is_open<'a>(&'a self, _: &'a SourceInfo) -> BoxFuture<'a, Result<bool, StoreError>> {
+        Box::pin(async { Ok(self.0.load(Ordering::SeqCst)) })
+    }
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_mirror_held_by_its_gate_does_not_run_until_the_gate_opens() {
+    let running = Arc::new(AtomicUsize::new(0));
+    let peak = Arc::new(AtomicUsize::new(0));
+    let mut mirror = info();
+    mirror.mirror = true;
+    mirror.ecosystems = vec!["pypi".to_string()];
+    let source: Arc<dyn Source> = Arc::new(Probe {
+        info: mirror,
+        running,
+        peak: peak.clone(),
+    });
+    let gate = Arc::new(Switch(std::sync::atomic::AtomicBool::new(false)));
+    let store = Shared::default();
+    let task = tokio::spawn(schedule(
+        source,
+        Arc::new(NoHttp),
+        store.clone(),
+        store.0.clone(),
+        Arc::new(Quiet),
+        Arc::new(tokio::sync::Semaphore::new(1)),
+        gate.clone(),
+    ));
+    // Several rechecks pass with the gate closed: nothing runs and no state is written.
+    tokio::time::sleep(cybersecurity_notify_bot_core::sources::GATE_RECHECK * 5).await;
+    assert_eq!(peak.load(Ordering::SeqCst), 0, "held back");
+    assert!(store.0.source_state("fake").await.unwrap().is_empty());
+    // The first inventory entry of the ecosystem arrives: the next recheck lets it run.
+    gate.0.store(true, Ordering::SeqCst);
+    tokio::time::sleep(cybersecurity_notify_bot_core::sources::GATE_RECHECK * 2).await;
+    assert_eq!(peak.load(Ordering::SeqCst), 1, "runs once the gate opens");
+    assert!(
+        store
+            .0
+            .source_state("fake")
+            .await
+            .unwrap()
+            .contains_key(BACKFILL_DONE)
+    );
+    task.abort();
 }

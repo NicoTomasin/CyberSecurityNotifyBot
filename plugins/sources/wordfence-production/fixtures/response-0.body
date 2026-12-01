@@ -1,0 +1,144 @@
+{
+    "0b6f7c1e-3f1a-4c53-9a0e-6a1d2f5b9c01": {
+        "id": "0b6f7c1e-3f1a-4c53-9a0e-6a1d2f5b9c01",
+        "title": "Example Gallery <= 2.3.2 - Authenticated (Contributor+) Stored Cross-Site Scripting via Shortcode",
+        "software": [
+            {
+                "type": "plugin",
+                "name": "Example Gallery",
+                "slug": "example-gallery",
+                "affected_versions": {
+                    "* - 2.3.2": {
+                        "from_version": "*",
+                        "from_inclusive": true,
+                        "to_version": "2.3.2",
+                        "to_inclusive": true
+                    }
+                },
+                "patched": true,
+                "patched_versions": ["2.3.3"]
+            }
+        ],
+        "informational": false,
+        "description": "The Example Gallery plugin for WordPress is vulnerable to Stored Cross-Site Scripting via the plugin's shortcode in all versions up to, and including, 2.3.2 due to insufficient input sanitization and output escaping on user supplied attributes.",
+        "references": [
+            "https://example.org/changeset/example-gallery/2.3.3",
+            "https://www.wordfence.com/threat-intel/vulnerabilities/id/0b6f7c1e-3f1a-4c53-9a0e-6a1d2f5b9c01"
+        ],
+        "cwe": {"id": 79, "name": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')", "description": "The product does not neutralize or incorrectly neutralizes user-controllable input before it is placed in output."},
+        "cvss": {"vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:L/I:L/A:N", "score": 6.4, "rating": "Medium"},
+        "cve": "CVE-2025-90001",
+        "cve_link": "https://www.cve.org/CVERecord?id=CVE-2025-90001",
+        "researchers": ["Example Researcher"],
+        "published": "2025-11-20T00:00:00Z",
+        "updated": "2025-11-24T09:15:30Z"
+    },
+    "5d9a2e84-7c3b-41f0-8e6d-2b4c1a7f0d02": {
+        "id": "5d9a2e84-7c3b-41f0-8e6d-2b4c1a7f0d02",
+        "title": "Example Theme <= 1.4.0 - Unauthenticated Arbitrary File Upload",
+        "software": [
+            {
+                "type": "theme",
+                "name": "Example Theme",
+                "slug": "example-theme",
+                "affected_versions": {
+                    "1.0.0 - 1.4.0": {
+                        "from_version": "1.0.0",
+                        "from_inclusive": true,
+                        "to_version": "1.4.0",
+                        "to_inclusive": true
+                    }
+                },
+                "patched": false,
+                "patched_versions": []
+            },
+            {
+                "type": "plugin",
+                "name": "Example Theme Companion",
+                "slug": "example-theme-companion",
+                "affected_versions": {
+                    "* - 1.4.0": {
+                        "from_version": "*",
+                        "from_inclusive": true,
+                        "to_version": "1.4.0",
+                        "to_inclusive": false
+                    }
+                },
+                "patched": true,
+                "patched_versions": ["1.4.0"]
+            }
+        ],
+        "informational": false,
+        "description": "The Example Theme for WordPress is vulnerable to arbitrary file uploads due to missing file type validation in all versions up to, and including, 1.4.0.",
+        "references": ["https://example.org/advisories/example-theme"],
+        "cwe": {"id": 434, "name": "Unrestricted Upload of File with Dangerous Type", "description": "The product allows the upload of dangerous files."},
+        "cvss": {"vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", "score": 9.8, "rating": "Critical"},
+        "cve": "CVE-2025-90002",
+        "cve_link": "https://www.cve.org/CVERecord?id=CVE-2025-90002",
+        "researchers": [],
+        "published": "2025-11-22T00:00:00Z",
+        "updated": "2025-11-22T12:00:00Z"
+    },
+    "c1e8f3a7-92d4-4b6a-a7c5-0e3d9b8f4a03": {
+        "id": "c1e8f3a7-92d4-4b6a-a7c5-0e3d9b8f4a03",
+        "title": "WordPress Core < 6.9.9 - Example Information Exposure",
+        "software": [
+            {
+                "type": "core",
+                "name": "WordPress",
+                "slug": "wordpress",
+                "affected_versions": {
+                    "* - 6.9.8": {
+                        "from_version": "*",
+                        "from_inclusive": true,
+                        "to_version": "6.9.8",
+                        "to_inclusive": true
+                    }
+                },
+                "patched": true,
+                "patched_versions": ["6.9.9"]
+            }
+        ],
+        "informational": false,
+        "description": "WordPress core is vulnerable to information exposure in versions before 6.9.9.",
+        "references": [],
+        "cwe": null,
+        "cvss": null,
+        "cve": null,
+        "cve_link": null,
+        "researchers": [],
+        "published": "2025-11-25T00:00:00Z",
+        "updated": "2025-11-25T08:00:00Z"
+    },
+    "e7a4b2d0-18c6-4f9e-b3a1-7d5c6e2f9b04": {
+        "id": "e7a4b2d0-18c6-4f9e-b3a1-7d5c6e2f9b04",
+        "title": "Example Old Plugin <= 0.9 - Missing Authorization",
+        "software": [
+            {
+                "type": "plugin",
+                "name": "Example Old Plugin",
+                "slug": "example-old-plugin",
+                "affected_versions": {
+                    "* - 0.9": {
+                        "from_version": "*",
+                        "from_inclusive": true,
+                        "to_version": "0.9",
+                        "to_inclusive": true
+                    }
+                },
+                "patched": false,
+                "patched_versions": []
+            }
+        ],
+        "informational": false,
+        "description": "An old record, outside the window of the first run.",
+        "references": ["https://example.org/old"],
+        "cwe": null,
+        "cvss": {"vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N", "score": 5.3, "rating": "Medium"},
+        "cve": "CVE-2023-90003",
+        "cve_link": "https://www.cve.org/CVERecord?id=CVE-2023-90003",
+        "researchers": [],
+        "published": "2023-06-01T00:00:00Z",
+        "updated": "2023-06-02T00:00:00Z"
+    }
+}

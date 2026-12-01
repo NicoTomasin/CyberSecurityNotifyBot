@@ -51,10 +51,10 @@ runtimes are named by source type (`rss`, `atom`, `json-feed`, `json-api`); see
 
 | Candidate | Access | Key | Likely runtime |
 |---|---|---|---|
-| OSV (aggregates GitHub Advisory Database, PyPA, RustSec, Go vulnerability database, RubySec, and other ecosystem databases) | Per-ecosystem bulk dump | none | native |
+| OSV (aggregates GitHub Advisory Database, PyPA, RustSec, Go vulnerability database, RubySec, and other ecosystem databases); implemented for npm, PyPI, crates.io, Go, RubyGems, Packagist, Maven, and NuGet | Per-ecosystem bulk dump | none | native |
 | GitHub Advisory Database | REST API (global advisories, incremental by publish date) | optional key | native |
 | NVD API 2.0 | REST API | optional key | native |
-| CVE Program records (cvelistV5) | `deltaLog` JSON file, polled and diffed | none | native |
+| CVE Program records (cvelistV5); implemented as `cvelist-v5-deltalog` | `deltaLog` JSON file, polled and diffed | none | native |
 | EU Vulnerability Database (EUVD) | API or feed (to be checked) | none | native |
 | CIRCL Vulnerability-Lookup | REST API: latest CVEs, CSAF advisories per publisher | optional key | native or `json-api` |
 | VulnCheck KEV (extended KEV) | REST API | free key | `json-api` or native |
@@ -94,7 +94,7 @@ runtimes are named by source type (`rss`, `atom`, `json-feed`, `json-api`); see
 | Candidate | Access | Key | Likely runtime |
 |---|---|---|---|
 | Microsoft Security Update Guide | RSS | none | `rss` |
-| Microsoft MSRC CVRF (Patch Tuesday) | REST API | none | `json-api` or native |
+| Microsoft MSRC CVRF (Patch Tuesday); implemented as `msrc-cvrf` | REST API | none | native |
 | Cisco | RSS | none | `rss` |
 | Palo Alto Networks | RSS | none | `rss` |
 | Fortinet PSIRT | RSS | none | `rss` |

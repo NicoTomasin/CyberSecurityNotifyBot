@@ -130,7 +130,9 @@ entities = ["vendor:example"]
 
 > Status: `Proposed`
 
-The `[json]` table of a `json-api` source maps a JSON response to events.
+The `[json]` table of a `json-api` source maps a JSON response to events. The engine parses the
+whole response into memory, so it is meant for responses of a few MB; large datasets use a native
+source that streams them.
 
 ```toml
 # content/feeds/example-breaches.toml (type = "json-api")
@@ -167,7 +169,7 @@ kind = "breach"
   date-time, read as UTC.
 - **Stable IDs:** an item without an `id` is dropped and reported. Items that share an `id`
   within one fetch collapse to the first in path order, so list the paths whose entries carry the
-  freshest data first (for the CVE List `deltaLog.json`, `["$[*].updated[*]", "$[*].new[*]"]`).
+  freshest data first (for example `["$[*].updated[*]", "$[*].new[*]"]` when a response lists `updated` before `new` entries).
 - **Identifiers:** `cve` and `ghsa` values that are not valid IDs are ignored, and CVE and GHSA
   IDs in the title, summary, and link follow the [feed identifiers rule](#declarative-runtime). Each `other` entry becomes
   `<namespace>:<prefix><value>` under the `[[identifiers]]` namespace rules; values with
@@ -211,10 +213,15 @@ prefix = "Bearer "         # optional, header only (e.g. header = "Authorization
 - `required = true` (the default): while the value is missing the source is not scheduled and
   `/status` shows it as missing that secret. `required = false`: the source runs without the key
   (for example at a lower rate limit).
-- The value is added only to requests whose host is one of the source's declared hosts, replacing
+- The value is added only to requests whose host is one of the source's declared hosts (or, when
+  a native or WASM source sets `hosts = [...]` in `[secret]`, one of those, which MUST be declared
+  hosts too), replacing
   any header or query parameter of the same name, and only over `https`. It is never stored in
   source state, logged, shown in errors (a URL query secret included), or exposed in `Debug`
   output.
+- `hosts` keeps the key from a host that is declared only to be fetched from: a source that
+  follows a pre-signed download URL to a storage host lists its API host alone. Declarative
+  sources have one host and cannot set it.
 - Native and WASM sources write the same `[secret]` table in their `plugin.toml`, and list its name
   in `capabilities.secrets` ([plugins.md](plugins.md#plugin-manifest)).
 
