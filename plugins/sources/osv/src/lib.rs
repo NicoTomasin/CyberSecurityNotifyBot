@@ -43,29 +43,15 @@ pub struct OsvSource {
     info: SourceInfo,
 }
 
-impl OsvSource {
-    /// Creates the source with its manifest values.
-    pub fn new() -> Self {
-        Self {
-            info: SourceInfo {
-                id: "osv".to_string(),
-                name: "OSV (npm)".to_string(),
-                interval: jiff::SignedDuration::from_hours(1),
-                mirror: true,
-                ecosystems: vec!["npm".to_string()],
-                default_enabled: true,
-                structured: true,
-                hosts: vec!["osv-vulnerabilities.storage.googleapis.com".to_string()],
-                secret: None,
-                rate: None,
-            },
-        }
-    }
-}
+/// The plugin's `plugin.toml`, the single source of truth for its [`SourceInfo`].
+pub const MANIFEST: &str = include_str!("../plugin.toml");
 
-impl Default for OsvSource {
-    fn default() -> Self {
-        Self::new()
+impl OsvSource {
+    /// Creates the source from its embedded manifest; a malformed manifest is an error.
+    pub fn new() -> Result<Self, String> {
+        Ok(Self {
+            info: SourceInfo::from_manifest("osv", MANIFEST, true)?,
+        })
     }
 }
 

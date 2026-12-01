@@ -27,29 +27,15 @@ pub struct KevSource {
     info: SourceInfo,
 }
 
-impl KevSource {
-    /// Creates the source with its manifest values.
-    pub fn new() -> Self {
-        Self {
-            info: SourceInfo {
-                id: "cisa-kev".to_string(),
-                name: "CISA Known Exploited Vulnerabilities".to_string(),
-                interval: jiff::SignedDuration::from_hours(1),
-                mirror: false,
-                ecosystems: Vec::new(),
-                default_enabled: true,
-                structured: true,
-                hosts: vec!["www.cisa.gov".to_string()],
-                secret: None,
-                rate: None,
-            },
-        }
-    }
-}
+/// The plugin's `plugin.toml`, the single source of truth for its [`SourceInfo`].
+pub const MANIFEST: &str = include_str!("../plugin.toml");
 
-impl Default for KevSource {
-    fn default() -> Self {
-        Self::new()
+impl KevSource {
+    /// Creates the source from its embedded manifest; a malformed manifest is an error.
+    pub fn new() -> Result<Self, String> {
+        Ok(Self {
+            info: SourceInfo::from_manifest("cisa-kev", MANIFEST, true)?,
+        })
     }
 }
 

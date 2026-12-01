@@ -114,9 +114,8 @@ prefix = "Bearer "         # optional, header only (e.g. header = "Authorization
   any header or query parameter of the same name, and only over `https`. It is never stored in
   source state, logged, shown in errors (a URL query secret included), or exposed in `Debug`
   output.
-- Native sources set the same declaration in their `SourceInfo`; the manifest's
-  `capabilities.secrets` lists the names a plugin may receive
-  ([plugins.md](plugins.md#plugin-manifest)).
+- Native and WASM sources write the same `[secret]` table in their `plugin.toml`, and list its name
+  in `capabilities.secrets` ([plugins.md](plugins.md#plugin-manifest)).
 
 ## WASM runtime
 

@@ -8,10 +8,13 @@ use std::collections::BTreeMap;
 use std::future::Future;
 use std::pin::Pin;
 
-use cybersecurity_notify_bot_model::{NormalizedEvent, RateLimit, SourceSecret};
+use cybersecurity_notify_bot_model::{
+    NormalizedEvent, PluginKind, RateLimit, SourceSecret, load_manifest,
+};
 use jiff::{SignedDuration, Timestamp};
 
 use crate::ports::{HttpError, HttpRequest, HttpResponse, StoreError};
+use crate::time::parse_duration;
 
 /// A boxed future, for the object-safe source contract.
 pub type BoxFuture<'a, T> = Pin<Box<dyn Future<Output = T> + Send + 'a>>;
@@ -85,6 +88,43 @@ pub struct SourceInfo {
     pub secret: Option<SourceSecret>,
     /// Request limit to its hosts, stricter than the default when set.
     pub rate: Option<RateLimit>,
+}
+
+impl SourceInfo {
+    /// Builds the info of a native source from its embedded `plugin.toml`, the single source of
+    /// truth for what the instance reads (docs/architecture/plugins.md#plugin-manifest).
+    /// `id` is the plugin's directory name under `plugins/sources/`.
+    pub fn from_manifest(id: &str, text: &str, structured: bool) -> Result<Self, String> {
+        let manifest = load_manifest("sources", id, text)
+            .map_err(|problems| format!("plugin manifest of `{id}`: {}", problems.join("; ")))?;
+        let bad = |what: &str| format!("plugin manifest of `{id}`: {what}");
+        if manifest.kind != PluginKind::Source {
+            return Err(bad("is not a source"));
+        }
+        let interval = manifest
+            .interval
+            .as_deref()
+            .ok_or_else(|| bad("a source needs an `interval`"))
+            .and_then(|text| parse_duration(text).map_err(|e| bad(&e)))?;
+        let rate = manifest
+            .rate
+            .as_deref()
+            .map(RateLimit::parse)
+            .transpose()
+            .map_err(|e| bad(&e))?;
+        Ok(Self {
+            id: manifest.id,
+            name: manifest.name,
+            interval,
+            mirror: manifest.mirror,
+            ecosystems: manifest.ecosystems,
+            default_enabled: manifest.default_enabled,
+            structured,
+            hosts: manifest.capabilities.hosts,
+            secret: manifest.secret,
+            rate,
+        })
+    }
 }
 
 /// A response body written to an anonymous temporary file, deleted when the file is closed.

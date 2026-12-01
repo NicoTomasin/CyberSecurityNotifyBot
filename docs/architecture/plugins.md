@@ -164,12 +164,25 @@ interval = "1h"                              # sources and scheduled enrichers o
 default_enabled = true
 mirror = false                               # true for sources that mirror a whole database (exempt from retention)
 ecosystems = []                              # mirrors only: purl types covered, e.g. ["npm"]
+rate = "5/30s"                               # sources only, optional: request limit to the hosts
+
+[secret]                                     # sources only, optional: the API key the HTTP layer adds
+name = "EXAMPLE_API_KEY"                     # must also be listed in capabilities.secrets
+header = "apiKey"
 
 [capabilities]
 hosts = ["www.cisa.gov"]                     # the only hosts the plugin may contact
-secrets = []                                 # named secrets the operator must provide
+secrets = ["EXAMPLE_API_KEY"]                # named secrets the operator must provide
 state = true
 ```
+
+- The manifest is what the instance reads: a native source embeds its `plugin.toml` in the binary
+  and takes its schedule, mirror settings, hosts, `rate`, and `[secret]` from it, so nothing is
+  declared twice. A manifest that does not load is a startup error.
+- `rate` has the same form as in declarative sources
+  ([source context](#source-context)). The `[secret]` table has one definition, in
+  [plugin-runtimes.md](plugin-runtimes.md#source-secrets); here its `name` MUST also appear in
+  `capabilities.secrets`.
 
 - A mirror source MUST list the purl types it covers in `ecosystems`, and only mirrors list them;
   initial scans of entries of those types wait for its first synchronization (see
