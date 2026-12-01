@@ -67,7 +67,7 @@ Field rules:
 |---|---|
 | `source`, `source_item_id` | Unique together; `source_item_id` MUST be stable across fetches. |
 | `kind` | One of the event kinds defined in [../product/scope.md](../product/scope.md). |
-| `identifiers` | Strong IDs only. `other` holds namespaced IDs such as `rustsec:RUSTSEC-2026-0001`, `breach:<provider>:<name>`, `statuspage:<host>:<incident-id>`. |
+| `identifiers` | Strong IDs only. `other` holds namespaced IDs such as `rustsec:RUSTSEC-2026-0001`, `breach:<provider>:<name>`, `statuspage:<host>:<incident-id>`. `cited` (optional) holds namespaced IDs found only in a summary; they are not the event's identifiers ([deduplication.md](deduplication.md#correlation-signals)). |
 | `affected[].component` | Exactly one of `purl` (without version) or `cpe` (CPE 2.3 with the version part as `*`). |
 | `affected[].ranges` | OSV-style events (`introduced`, `fixed`, `last_affected`, `limit`). Range `type`: `semver`, `ecosystem` (ordering defined by the purl type), `cpe` (generic version ordering), or `git` (not evaluated against inventories). |
 | `entities` | Taxonomy IDs (see [taxonomy.md](taxonomy.md)). Sources MAY set them; the core adds more through deterministic tagging. |
@@ -133,6 +133,7 @@ look-alikes in news text into false merges. Namespaces this project uses:
 | `cccs-av` | `AVYY-NNN` to `AVYY-NNNNN` | Canadian Centre for Cyber Security |
 | `svd` | `SVD-YYYY-NNNN` | Splunk security advisories |
 | `aws-bulletin` | `YYYY-NNN-AWS` | AWS security bulletins |
+| `tns` | `TNS-YYYY-NN` | Tenable product security advisories |
 
 A new namespace is added to this table in the same change that first uses it. Other namespaces in
 use are defined where they are produced: `rustsec`, `breach`, `statuspage`.

@@ -17,6 +17,7 @@ workspace = true
 tokio = { workspace = true, features = ["rt", "macros"] }
 
 [dependencies]
+chrono = { version = "0.4", default-features = false }
 feed-rs = { workspace = true }
 jiff = { workspace = true }
 cybersecurity-notify-bot-core = { workspace = true }

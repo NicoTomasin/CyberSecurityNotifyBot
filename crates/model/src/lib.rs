@@ -9,6 +9,7 @@
 mod content;
 mod declarative;
 mod event;
+mod json_path;
 mod manifest;
 mod purl;
 mod rate;
@@ -17,13 +18,15 @@ mod validate;
 
 pub use content::{Mappings, TaxonomyEntity, load_taxonomy, normalize_text};
 pub use declarative::{
-    DeclarativeSource, DeclarativeType, Defaults, IdentifierPattern, load_declarative_source,
+    DeclarativeSource, DeclarativeType, Defaults, IdentifierCase, IdentifierPattern, JsonMapping,
+    OtherIdentifier, PathSpec, load_declarative_source,
 };
 pub use event::{
     Affected, Breach, Component, Cvss, DataClass, Entities, Epss, EventKind, Identifiers, Incident,
     IncidentImpact, IncidentStatus, KindFamily, NormalizedEvent, Range, RangeEvent, RangeType,
     SCHEMA_VERSION, Severity, SeverityLevel,
 };
+pub use json_path::JsonPath;
 pub use manifest::{Capabilities, PluginKind, PluginManifest, PluginRuntime, load_manifest};
 pub use purl::{npm_purl, validate_purl};
 pub use rate::RateLimit;

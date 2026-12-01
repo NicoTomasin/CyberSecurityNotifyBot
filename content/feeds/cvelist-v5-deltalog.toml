@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: MIT
+# CVE Program records (cvelistV5) delta log: the CVEs added or updated in the last ~30 days. The
+# file is public (CVE Program terms of use: https://www.cve.org/Legal/TermsOfUse) and is served from
+# a static raw-file host. It is a few tens of MB, within the 50 MB response limit. Records here
+# carry no titles, so the title is the CVE ID. "updated" is listed first so the freshest entry of
+# a CVE wins when it appears in both lists.
+
+id = "cvelist-v5-deltalog"
+name = "CVE Program delta log"
+type = "json-api"
+url = "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/deltaLog.json"
+interval = "1h"
+default_enabled = true
+
+[json]
+items = ["$[*].updated[*]", "$[*].new[*]"]
+id = "$.cveId"
+title_template = "{id}"
+url = "$.cveOrgLink"
+cve = "$.cveId"
+updated = "$.dateUpdated"
+
+[defaults]
+kind = "vulnerability"
+severity = "medium"

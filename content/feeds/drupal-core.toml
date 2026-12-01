@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: MIT
+# Drupal core security advisories (SA-CORE). The feed is public; https://www.drupal.org/robots.txt does
+# not disallow /security/ (it asks for a crawl delay of 10 seconds, far below the poll interval). Entry
+# GUIDs contain spaces, so the engine uses the entry link as the item ID.
+
+id = "drupal-core"
+name = "Drupal core security advisories"
+type = "rss"
+url = "https://www.drupal.org/security/rss.xml"
+interval = "6h"
+default_enabled = true
+
+[defaults]
+kind = "vulnerability"
+entities = ["tech:drupal"]
+severity = "high"
+
+[[identifiers]]
+namespace = "drupal-sa"
+pattern = '(?i)sa-(?:core|contrib)-\d{4}-\d{3}'
+case = "upper"

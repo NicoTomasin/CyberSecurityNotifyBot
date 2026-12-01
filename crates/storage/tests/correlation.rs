@@ -519,3 +519,92 @@ async fn namespaced_advisory_ids_join_reports_from_different_feeds() {
         .await;
     assert_eq!(f.count("SELECT count(*) FROM stories"), 3);
 }
+
+#[tokio::test]
+async fn an_advisory_citing_another_namespaced_id_in_its_summary_is_not_joined_to_it() {
+    // deduplication.md#correlation-signals: a Drupal advisory whose summary mentions an earlier one
+    // is a different story; the same ID in the title or link of two feeds is the same story.
+    let f = Fixture::new();
+    f.ingest(
+        vec![event(
+            "drupal-core",
+            "017",
+            json!({"identifiers": {"other": ["drupal-sa:SA-CORE-2026-017"]}}),
+        )],
+        false,
+    )
+    .await;
+    f.ingest(
+        vec![event(
+            "drupal-core",
+            "019",
+            json!({"identifiers": {
+                "other": ["drupal-sa:SA-CORE-2026-019"],
+                "cited": ["drupal-sa:SA-CORE-2026-017"]
+            }}),
+        )],
+        false,
+    )
+    .await;
+    assert_eq!(f.count("SELECT count(*) FROM stories"), 2);
+    // A post without an ID of its own that cites 017 joins it.
+    f.ingest(
+        vec![event(
+            "blog",
+            "p",
+            json!({"kind": "news", "identifiers": {"cited": ["drupal-sa:SA-CORE-2026-017"]}}),
+        )],
+        false,
+    )
+    .await;
+    assert_eq!(f.count("SELECT count(*) FROM stories"), 2);
+    // Another feed carrying 017 explicitly joins it.
+    f.ingest(
+        vec![event(
+            "news-feed",
+            "x",
+            json!({"identifiers": {"other": ["drupal-sa:SA-CORE-2026-017"]}}),
+        )],
+        false,
+    )
+    .await;
+    assert_eq!(f.count("SELECT count(*) FROM stories"), 2);
+    assert_eq!(f.count("SELECT count(*) FROM events"), 4);
+}
+
+#[tokio::test]
+async fn a_news_roundup_citing_two_cves_joins_nothing_while_a_vendor_advisory_still_merges() {
+    // plugin-runtimes.md#declarative-runtime: a multi-CVE post carries no explicit CVE, so the
+    // linked IDs point to two stories and join neither; a vendor advisory naming one CVE in its
+    // title carries it explicitly and joins the database story.
+    let f = Fixture::new();
+    for (item, cve) in [("a", "CVE-2026-1001"), ("b", "CVE-2026-1002")] {
+        f.ingest(
+            vec![event("nvd", item, json!({"identifiers": {"cve": [cve]}}))],
+            false,
+        )
+        .await;
+    }
+    f.ingest(
+        vec![event(
+            "news-feed",
+            "roundup",
+            json!({"kind": "news", "title": "Patch Tuesday fixes CVE-2026-1001 and CVE-2026-1002"}),
+        )],
+        false,
+    )
+    .await;
+    assert_eq!(f.count("SELECT count(*) FROM stories"), 3);
+    assert_eq!(f.count("SELECT count(*) FROM story_merges"), 0);
+    f.ingest(
+        vec![event(
+            "vendor",
+            "adv",
+            json!({"title": "Advisory for CVE-2026-1001", "identifiers": {"cve": ["CVE-2026-1001"]}}),
+        )],
+        false,
+    )
+    .await;
+    assert_eq!(f.count("SELECT count(*) FROM stories"), 3);
+    assert_eq!(f.count("SELECT count(*) FROM events"), 4);
+}

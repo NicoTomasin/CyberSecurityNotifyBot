@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: MIT
+# Tenable product security advisories. The feed is public; https://www.tenable.com/robots.txt does not
+# disallow /security/. The TNS ID appears only in lowercase in the entry link, so it is matched
+# case-insensitively and normalized to uppercase. Entry GUIDs contain spaces, so the engine uses the
+# entry link as the item ID.
+
+id = "tenable-advisories"
+name = "Tenable product security advisories"
+type = "rss"
+url = "https://www.tenable.com/security/feed"
+interval = "6h"
+default_enabled = true
+
+[defaults]
+kind = "vulnerability"
+entities = ["vendor:tenable"]
+severity = "high"
+
+[[identifiers]]
+namespace = "tns"
+pattern = '(?i)tns-\d{4}-\d{2,3}'
+case = "upper"
