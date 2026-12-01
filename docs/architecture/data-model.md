@@ -100,6 +100,39 @@ Kind-specific blocks, present only when relevant:
   `incident.impact`: `none`, `minor`, `major`, `critical`. `incident` is used by `attack` and
   `outage` events.
 
+## Advisory ID namespaces
+
+> Status: `Proposed`
+
+`identifiers.other` entries are `<namespace>:<id>`, where the namespace is lowercase letters,
+digits, and `-`, and the ID is kept exactly as the publisher writes it (case included). They are
+explicit identifiers: events sharing one join the same story, exactly like CVE and GHSA IDs
+(see [deduplication.md](deduplication.md#correlation-signals)). The namespaces `cve`, `ghsa`,
+`osv`, `url`, and `other` are reserved for the built-in kinds.
+
+Declarative sources opt in per feed with `[[identifiers]]` patterns
+([plugin-runtimes.md](plugin-runtimes.md#declarative-runtime)); there is no built-in extraction
+beyond CVE and GHSA, because an unanchored advisory-ID pattern applied to every feed would turn
+look-alikes in news text into false merges. Namespaces this project uses:
+
+| Namespace | ID format | Publisher |
+|---|---|---|
+| `zdi` | `ZDI-YY-NNN` to `ZDI-YY-NNNNN` | Zero Day Initiative |
+| `usn` | `USN-NNNN-N` | Ubuntu Security Notices |
+| `dsa` | `DSA-NNNN-N` | Debian Security Advisories |
+| `dla` | `DLA-NNNN-N` | Debian LTS Advisories |
+| `msrc` | `ADV-YYNNNN` | Microsoft security advisories without a CVE |
+| `cisco-sa` | `cisco-sa-<slug>` | Cisco Security Advisories |
+| `fg-ir` | `FG-IR-YY-NNN` | Fortinet PSIRT |
+| `pan-sa` | `PAN-SA-YYYY-NNNN` | Palo Alto Networks |
+| `icsa` | `ICSA-YY-DDD-NN` | CISA ICS advisories |
+| `cisa-aa` | `AAYY-DDDA` | CISA joint cybersecurity advisories |
+| `edb` | `NNNNN` (numeric Exploit-DB ID) | Exploit-DB |
+| `drupal-sa` | `SA-CORE-YYYY-NNN`, `SA-CONTRIB-YYYY-NNN` | Drupal security team |
+
+A new namespace is added to this table in the same change that first uses it. Other namespaces in
+use are defined where they are produced: `rustsec`, `breach`, `statuspage`.
+
 ## Story
 
 > Status: `Proposed`

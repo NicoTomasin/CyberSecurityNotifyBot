@@ -76,6 +76,20 @@ kind = "vulnerability"
 entities = ["vendor:example"]
 ```
 
+- Feeds MAY declare advisory ID patterns, which become namespaced identifiers so reports of the
+  same advisory from different feeds correlate into one story:
+
+  ```toml
+  [[identifiers]]
+  namespace = "zdi"                  # lowercase letters, digits, `-`; see data-model.md#advisory-id-namespaces
+  pattern = 'ZDI-\d{2}-\d{3,5}'      # Rust regex syntax
+  ```
+
+  Each match in the title, summary, or link becomes `identifiers.other` entry
+  `<namespace>:<match>`, case as published, deduplicated (at most 20 per entry; matches with
+  whitespace or over 200 bytes are dropped). Loading rejects an invalid pattern, a pattern over 200
+  characters or over the compiled-size limit, a pattern that can match the empty string, an
+  invalid namespace, and the reserved namespaces `cve`, `ghsa`, `osv`, `url`, and `other`.
 - The core applies `defaults`, extracts identifiers and links from content, and tags entities
   through the taxonomy (see [taxonomy.md](taxonomy.md)).
 - Implemented types: `rss` and `atom`. Entries become events with the source's `defaults`; `source_item_id`

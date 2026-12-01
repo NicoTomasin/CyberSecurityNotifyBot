@@ -21,4 +21,5 @@ feed-rs = { workspace = true }
 jiff = { workspace = true }
 cybersecurity-notify-bot-core = { workspace = true }
 cybersecurity-notify-bot-model = { workspace = true }
+regex = { workspace = true }
 serde_json = { workspace = true }

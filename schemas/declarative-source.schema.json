@@ -102,6 +102,25 @@
         }
       ]
     },
+    "IdentifierPattern": {
+      "additionalProperties": false,
+      "description": "A pattern whose matches in an entry's title, summary, or link become `identifiers.other`\nentries `<namespace>:<match>`.",
+      "properties": {
+        "namespace": {
+          "description": "Namespace: lowercase letters, digits, and `-`; not `cve`, `ghsa`, `osv`, `url`, or `other`.",
+          "type": "string"
+        },
+        "pattern": {
+          "description": "Regular expression (Rust `regex` syntax) for the ID as published; it MUST NOT match the\nempty string.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "namespace",
+        "pattern"
+      ],
+      "type": "object"
+    },
     "SeverityLevel": {
       "description": "Severity levels.",
       "oneOf": [
@@ -192,6 +211,13 @@
     "id": {
       "description": "Source ID: lowercase letters, digits, and `-`; equal to the file name; never changes.",
       "type": "string"
+    },
+    "identifiers": {
+      "description": "Advisory ID patterns extracted as namespaced identifiers (`[[identifiers]]` tables).",
+      "items": {
+        "$ref": "#/$defs/IdentifierPattern"
+      },
+      "type": "array"
     },
     "interval": {
       "description": "Schedule (`30m`, `1h`).",

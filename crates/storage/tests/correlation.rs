@@ -498,3 +498,24 @@ async fn withdrawn_items_disappear_with_stories_left_empty() {
     assert_eq!(f.count("SELECT count(*) FROM stories"), 1);
     assert_eq!(f.count("SELECT count(*) FROM events"), 1);
 }
+
+#[tokio::test]
+async fn namespaced_advisory_ids_join_reports_from_different_feeds() {
+    // data-model.md#canonical-schema: `other` identifiers join stories like CVE and GHSA IDs;
+    // the same value in another namespace is a different advisory.
+    let f = Fixture::new();
+    let with_id = |source: &str, item: &str, id: &str| {
+        event(source, item, json!({"identifiers": {"other": [id]}}))
+    };
+    f.ingest(vec![with_id("zdi-published", "a", "zdi:ZDI-24-123")], false)
+        .await;
+    f.ingest(vec![with_id("news-feed", "b", "zdi:ZDI-24-123")], false)
+        .await;
+    assert_eq!(f.count("SELECT count(*) FROM stories"), 1);
+    assert_eq!(f.count("SELECT count(*) FROM events"), 2);
+    f.ingest(vec![with_id("zdi-published", "c", "zdi:ZDI-24-124")], false)
+        .await;
+    f.ingest(vec![with_id("usn-feed", "d", "usn:ZDI-24-123")], false)
+        .await;
+    assert_eq!(f.count("SELECT count(*) FROM stories"), 3);
+}

@@ -358,6 +358,7 @@ dependencies = [
  "cybersecurity-notify-bot-model",
  "feed-rs",
  "jiff 0.2.46",
+ "regex",
  "serde_json",
  "tokio",
 ]
@@ -367,6 +368,7 @@ name = "cybersecurity-notify-bot-model"
 version = "0.4.0"
 dependencies = [
  "jiff 0.2.46",
+ "regex",
  "schemars 1.2.3",
  "serde",
  "serde_json",

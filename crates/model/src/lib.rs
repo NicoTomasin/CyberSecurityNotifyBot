@@ -16,7 +16,9 @@ mod source_secret;
 mod validate;
 
 pub use content::{Mappings, TaxonomyEntity, load_taxonomy, normalize_text};
-pub use declarative::{DeclarativeSource, DeclarativeType, Defaults, load_declarative_source};
+pub use declarative::{
+    DeclarativeSource, DeclarativeType, Defaults, IdentifierPattern, load_declarative_source,
+};
 pub use event::{
     Affected, Breach, Component, Cvss, DataClass, Entities, Epss, EventKind, Identifiers, Incident,
     IncidentImpact, IncidentStatus, KindFamily, NormalizedEvent, Range, RangeEvent, RangeType,
