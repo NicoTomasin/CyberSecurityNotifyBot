@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MIT
+
+id = "tech:kubernetes"
+name = "Kubernetes"
+aliases = ["K8s"]
+keywords = ["kubernetes"]
+
+[mappings]
+purl = ["pkg:golang/k8s.io/kubernetes"]
+cpe = ["cpe:2.3:a:kubernetes:kubernetes"]

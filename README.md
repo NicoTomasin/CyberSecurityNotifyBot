@@ -53,6 +53,9 @@ by your instance directly; your inventory is never sent to any of them.
 | [Zero Day Initiative](https://www.zerodayinitiative.com/advisories/published/) | Published advisories for vulnerabilities with exploit research. | 1 hour |
 | [Zero Day Initiative (upcoming)](https://www.zerodayinitiative.com/advisories/upcoming/) | Reported, still unpatched vulnerabilities, without details. | 6 hours |
 | [cvefeed.io](https://cvefeed.io) (latest, and high and critical) | Newly published CVEs, as a second feed next to the NVD. | 30 minutes |
+| [CVE Program delta log](https://github.com/CVEProject/cvelistV5) | CVE records added or updated in the official CVE List, as they change. | 1 hour |
+| [Kubernetes official CVE feed](https://kubernetes.io/docs/reference/issues-security/official-cve-feed/) | Security issues in Kubernetes, for subscribers who watch it. | 6 hours |
+| [Have I Been Pwned](https://haveibeenpwned.com) breaches | Data breaches added to the Have I Been Pwned catalog, with record counts and the kinds of data exposed. Breach data by Have I Been Pwned, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). | 6 hours |
 | [Ubuntu security notices](https://ubuntu.com/security/notices) | Security updates for Ubuntu packages. | 1 hour |
 | [Debian security advisories](https://www.debian.org/security/) (DSA and LTS DLA) | Security updates for Debian packages. | 1 hour |
 | [Microsoft Security Response Center](https://api.msrc.microsoft.com/update-guide/rss) | Security Update Guide: Microsoft vulnerabilities and advisories. | 1 hour |
