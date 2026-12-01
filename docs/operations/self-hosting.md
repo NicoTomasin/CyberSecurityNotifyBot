@@ -52,6 +52,7 @@ as unset):
 | `CONFIG_FILE` | `cybersecurity-notify-bot.toml` in `DATA_DIR`, when present | Instance config file; when set, the file MUST exist. |
 | `SOURCE_URL` | the canonical repository URL | Source link shown by `/about`. |
 | `TELEGRAM_BOT_TOKEN` | none | Telegram bot token (secret; `TELEGRAM_BOT_TOKEN_FILE` reads it from a file). |
+| `VULNCHECK_API_KEY` | none | Free community API key of VulnCheck, from <https://vulncheck.com/community>. The `vulncheck-kev` source stays disabled until it is set (secret; `VULNCHECK_API_KEY_FILE` reads it from a file). |
 
 - At least one platform MUST be configured.
 - `SOURCE_URL` defaults to the canonical repository URL and SHOULD point to the operator's source

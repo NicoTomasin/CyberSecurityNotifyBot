@@ -1,0 +1,17 @@
+{
+  "_benchmark": 1.3,
+  "_meta": {
+    "timestamp": "2025-10-22T17:30:00Z",
+    "index": "vulncheck-kev"
+  },
+  "data": [
+    {
+      "filename": "vulncheck-kev-1761154239000000000.zip",
+      "sha256": "54d5b409e2e7af7690ca43f36297ddb3927e404665eb6bcace878bec7a4842f3",
+      "date_added": "2025-10-22T17:27:39Z",
+      "url": "https://serve.vulncheck.com/latest/vulncheck-kev-1761154239000000000.zip?x-vc-req-id=fixture&Expires=1&Signature=fixture&Key-Pair-Id=fixture",
+      "url_ttl_minutes": 15,
+      "url_expires": "2025-10-22T17:45:00Z"
+    }
+  ]
+}

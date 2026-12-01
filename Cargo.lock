@@ -306,6 +306,7 @@ dependencies = [
  "cybersecurity-notify-bot-source-cisa-kev",
  "cybersecurity-notify-bot-source-msrc-cvrf",
  "cybersecurity-notify-bot-source-osv",
+ "cybersecurity-notify-bot-source-vulncheck-kev",
  "cybersecurity-notify-bot-storage",
  "dotenvy",
  "getrandom 0.4.3",
@@ -459,6 +460,18 @@ dependencies = [
 
 [[package]]
 name = "cybersecurity-notify-bot-source-osv"
+version = "0.4.0"
+dependencies = [
+ "cybersecurity-notify-bot-core",
+ "cybersecurity-notify-bot-model",
+ "jiff 0.2.46",
+ "serde_json",
+ "tokio",
+ "zip",
+]
+
+[[package]]
+name = "cybersecurity-notify-bot-source-vulncheck-kev"
 version = "0.4.0"
 dependencies = [
  "cybersecurity-notify-bot-core",
