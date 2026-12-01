@@ -14,8 +14,8 @@ use cybersecurity_notify_bot_core::sources::{
 use cybersecurity_notify_bot_declarative::FeedSource;
 use cybersecurity_notify_bot_plugin_host::{HttpSettings, SharedHttpClient};
 use cybersecurity_notify_bot_source_cisa_kev::KevSource;
-use cybersecurity_notify_bot_source_msrc_cvrf::MsrcSource;
 use cybersecurity_notify_bot_source_ghsa_global::GhsaSource;
+use cybersecurity_notify_bot_source_msrc_cvrf::MsrcSource;
 use cybersecurity_notify_bot_source_nvd_cves::NvdSource;
 use cybersecurity_notify_bot_source_osv::OsvSource;
 use cybersecurity_notify_bot_source_vulncheck_kev::VulncheckKevSource;
