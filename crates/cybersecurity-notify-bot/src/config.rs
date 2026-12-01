@@ -494,6 +494,7 @@ mod tests {
                 placement: cybersecurity_notify_bot_model::SecretPlacement::Query {
                     param: "key".to_string(),
                 },
+                hosts: Vec::new(),
             }),
         }
     }

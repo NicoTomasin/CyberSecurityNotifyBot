@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-//! The VulnCheck KEV source against hand-built fixtures (fixtures/README.md), through the same
+//! The `VulnCheck` KEV source against hand-built fixtures (fixtures/README.md), through the same
 //! `SecretHttp` the instance uses, so the test also covers where the API key goes. Expected
 //! values were read by hand from the fixtures.
 

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-//! VulnCheck KEV, the extended Known Exploited Vulnerabilities catalog: each CVE of a record
+//! `VulnCheck` KEV, the extended Known Exploited Vulnerabilities catalog: each CVE of a record
 //! becomes an `exploit` event with `exploited = true`, which sets the `exploited` flag on the
 //! story of that CVE (docs/architecture/data-model.md#story).
 //!
@@ -35,7 +35,7 @@ const MAX_ENTRY_BYTES: u64 = 512 * 1024 * 1024;
 const MAX_SUMMARY_CHARS: usize = 1000;
 const MAX_LINKS: usize = 20;
 
-/// The VulnCheck KEV source.
+/// The `VulnCheck` KEV source.
 pub struct VulncheckKevSource {
     info: SourceInfo,
 }
