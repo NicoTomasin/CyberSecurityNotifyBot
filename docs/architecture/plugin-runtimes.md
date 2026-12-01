@@ -211,10 +211,15 @@ prefix = "Bearer "         # optional, header only (e.g. header = "Authorization
 - `required = true` (the default): while the value is missing the source is not scheduled and
   `/status` shows it as missing that secret. `required = false`: the source runs without the key
   (for example at a lower rate limit).
-- The value is added only to requests whose host is one of the source's declared hosts, replacing
+- The value is added only to requests whose host is one of the source's declared hosts (or, when
+  a native or WASM source sets `hosts = [...]` in `[secret]`, one of those, which MUST be declared
+  hosts too), replacing
   any header or query parameter of the same name, and only over `https`. It is never stored in
   source state, logged, shown in errors (a URL query secret included), or exposed in `Debug`
   output.
+- `hosts` keeps the key from a host that is declared only to be fetched from: a source that
+  follows a pre-signed download URL to a storage host lists its API host alone. Declarative
+  sources have one host and cannot set it.
 - Native and WASM sources write the same `[secret]` table in their `plugin.toml`, and list its name
   in `capabilities.secrets` ([plugins.md](plugins.md#plugin-manifest)).
 

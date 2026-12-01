@@ -171,6 +171,7 @@ pub fn load_manifest(
     }
     if let Some(secret) = &manifest.secret {
         problems.extend(secret.validate());
+        problems.extend(secret.validate_hosts(&manifest.capabilities.hosts));
         if !manifest.capabilities.secrets.contains(&secret.name) {
             problems.push(format!(
                 "secret `{}` must also be listed in `capabilities.secrets`",
@@ -265,6 +266,15 @@ mod tests {
                 "npm",
                 &format!("{SOURCE}[secret]\nname = \"lower\"\nheader = \"k\"\n"),
                 "UPPER_SNAKE_CASE",
+            ),
+            (
+                "sources",
+                "npm",
+                &format!(
+                    "{SOURCE}[secret]\nname = \"NPM_API_KEY\"\nheader = \"k\"\nhosts = [\"other.example\"]\n\
+                     [capabilities]\nsecrets = [\"NPM_API_KEY\"]\nhosts = [\"registry.npmjs.org\"]\n"
+                ),
+                "must also be one of the declared hosts",
             ),
         ];
         let keyed = format!(

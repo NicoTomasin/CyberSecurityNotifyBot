@@ -79,7 +79,7 @@ fn secured_http(
             http,
             value.clone(),
             declared.placement.clone(),
-            info.hosts.clone(),
+            declared.target_hosts(&info.hosts).to_vec(),
         )),
         None => http,
     }
@@ -400,6 +400,7 @@ mod tests {
                     name: "apiKey".to_string(),
                     prefix: None,
                 },
+                hosts: Vec::new(),
             }),
         }
     }
@@ -457,5 +458,20 @@ mod tests {
         assert_eq!(sent_headers(with.as_ref()).await, "apiKey=value");
         let without = secured_http(&BTreeMap::new(), &info(false), Arc::new(Echo));
         assert_eq!(sent_headers(without.as_ref()).await, "");
+    }
+
+    #[tokio::test]
+    async fn a_scoped_secret_is_not_sent_to_the_other_declared_hosts() {
+        let mut scoped = info(false);
+        scoped.hosts.push("files.example.com".to_string());
+        scoped.secret.as_mut().unwrap().hosts = vec!["api.example.com".to_string()];
+        let http = secured_http(&provided(), &scoped, Arc::new(Echo));
+        assert_eq!(sent_headers(http.as_ref()).await, "apiKey=value");
+        let request = HttpRequest {
+            url: "https://files.example.com/archive.zip".to_string(),
+            headers: Vec::new(),
+        };
+        let body = http.get(request).await.unwrap().body;
+        assert!(body.is_empty(), "the key must not reach files.example.com");
     }
 }
