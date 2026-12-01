@@ -51,7 +51,7 @@ runtimes are named by source type (`rss`, `atom`, `json-feed`, `json-api`); see
 
 | Candidate | Access | Key | Likely runtime |
 |---|---|---|---|
-| OSV (aggregates GitHub Advisory Database, PyPA, RustSec, Go vulnerability database, RubySec, and other ecosystem databases) | Per-ecosystem bulk dump | none | native |
+| OSV (aggregates GitHub Advisory Database, PyPA, RustSec, Go vulnerability database, RubySec, and other ecosystem databases); implemented for npm, PyPI, crates.io, Go, RubyGems, Packagist, Maven, and NuGet | Per-ecosystem bulk dump | none | native |
 | GitHub Advisory Database | REST API (global advisories, incremental by publish date) | optional key | native |
 | NVD API 2.0 | REST API | optional key | native |
 | CVE Program records (cvelistV5) | `deltaLog` JSON file, polled and diffed | none | native |

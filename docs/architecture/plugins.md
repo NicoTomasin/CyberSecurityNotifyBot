@@ -187,6 +187,13 @@ state = true
 - A mirror source MUST list the purl types it covers in `ecosystems`, and only mirrors list them;
   initial scans of entries of those types wait for its first synchronization (see
   [inventory.md](inventory.md#initial-scan-before-the-first-synchronization)).
+- One manifest describes one plugin, and its `id` equals its directory name. Several plugins MAY
+  share the code of one crate: the extra plugins are directories holding only a `plugin.toml` and
+  `fixtures/`, and the crate embeds their manifests (the OSV mirrors, one source per ecosystem,
+  see [inventory.md](inventory.md#inventory-stays-local)).
+- A mirror runs only while some inventory has a component of one of its `ecosystems`, except for
+  the ecosystems mirrored from the first start (the gate is described in
+  [inventory.md](inventory.md#inventory-stays-local)).
 - The core enforces capabilities; a plugin cannot reach a host or secret it did not declare.
 - A plugin that requires a secret stays disabled until the operator provides it.
 - An update that expands a plugin's capabilities is not activated until an admin approves it.

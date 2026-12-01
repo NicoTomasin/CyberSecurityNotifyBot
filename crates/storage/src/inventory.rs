@@ -74,6 +74,21 @@ impl InventoryStore for Database {
             .await?)
     }
 
+    async fn inventory_has_ecosystem(&self, purl_type: &str) -> Result<bool, StoreError> {
+        // A range over the `component` index: `pkg:<type>/` up to `pkg:<type>0` ('0' follows '/').
+        let (from, to) = (format!("pkg:{purl_type}/"), format!("pkg:{purl_type}0"));
+        Ok(self
+            .read(move |conn| {
+                Ok(conn.query_row(
+                    "SELECT EXISTS (SELECT 1 FROM inventory_entries \
+                     WHERE component >= ?1 AND component < ?2)",
+                    [from, to],
+                    |r| r.get(0),
+                )?)
+            })
+            .await?)
+    }
+
     async fn remove_inventory(
         &self,
         subscriber: SubscriberId,

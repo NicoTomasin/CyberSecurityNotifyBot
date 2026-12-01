@@ -40,7 +40,7 @@ by your instance directly; your inventory is never sent to any of them.
 
 | Source | What it provides | Checked every |
 |---|---|---|
-| [OSV](https://osv.dev) (npm ecosystem) | Vulnerabilities and malicious packages for npm, with affected versions. Kept as a local mirror, so matching against your exact versions happens on your instance. | 1 hour |
+| [OSV](https://osv.dev) (npm, PyPI, crates.io, Go, RubyGems, Packagist, Maven, NuGet) | Vulnerabilities and malicious packages with affected versions. Kept as a local mirror, so matching against your exact versions happens on your instance. npm is mirrored from the first start; each other ecosystem starts when someone's inventory first contains a package of it. | 1 hour |
 | [CISA Known Exploited Vulnerabilities](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) | Vulnerabilities known to be exploited in the wild; marks the matching story as exploited. | 1 hour |
 | [Node.js security releases](https://nodejs.org/en/feed/vulnerability.xml) | Security release announcements for Node.js, for subscribers who watch it. | 30 minutes |
 | [CISA alerts and advisories](https://www.cisa.gov/news-events/cybersecurity-advisories) | All CISA alerts, joint cybersecurity advisories, and ICS advisories. | 30 minutes |

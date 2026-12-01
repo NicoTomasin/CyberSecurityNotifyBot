@@ -13,6 +13,7 @@ use cybersecurity_notify_bot_core::delivery::{DispatchCounts, Dispatcher, Outbox
 use cybersecurity_notify_bot_core::health::{Alerter, SourceEntry, mirrors};
 use cybersecurity_notify_bot_core::inventory::Parser;
 use cybersecurity_notify_bot_core::matching::Matcher;
+use cybersecurity_notify_bot_core::mirror_gate::{InventoryGate, MirrorGate};
 use cybersecurity_notify_bot_core::ports::{Clock, Random};
 use cybersecurity_notify_bot_core::scan::Scanner;
 use cybersecurity_notify_bot_core::secret_http::SecretHttp;
@@ -256,6 +257,7 @@ pub(crate) fn start_pipeline(
         }
     }
     let fetch_limit = Arc::new(tokio::sync::Semaphore::new(FETCH_CONCURRENCY));
+    let gate: Arc<dyn MirrorGate> = Arc::new(InventoryGate::new(database.clone()));
     for source in enabled_sources {
         let scoped: Arc<dyn SourceHttp> = secured_http(
             &settings.source_secrets,
@@ -269,6 +271,7 @@ pub(crate) fn start_pipeline(
             Arc::clone(&correlator),
             Arc::clone(&alerter),
             Arc::clone(&fetch_limit),
+            Arc::clone(&gate),
         ));
     }
     let (store, retention, retention_clock) = (

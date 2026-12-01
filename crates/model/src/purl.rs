@@ -14,6 +14,79 @@ pub fn npm_purl(name: &str) -> String {
     }
 }
 
+/// Percent-encodes one purl path segment: everything but ASCII letters, digits, and `-._~+`.
+fn encode_segment(segment: &str) -> String {
+    let mut out = String::with_capacity(segment.len());
+    for byte in segment.bytes() {
+        if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'.' | b'_' | b'~' | b'+') {
+            out.push(char::from(byte));
+        } else {
+            out.push('%');
+            out.extend([byte >> 4, byte & 0xF].map(|n| {
+                char::from_digit(u32::from(n), 16).map_or('0', |c| c.to_ascii_uppercase())
+            }));
+        }
+    }
+    out
+}
+
+/// `pkg:<kind>/` followed by `parts` encoded and joined with `/`.
+fn purl_of<'a>(kind: &str, parts: impl IntoIterator<Item = &'a str>) -> String {
+    let path: Vec<String> = parts.into_iter().map(encode_segment).collect();
+    format!("pkg:{kind}/{}", path.join("/"))
+}
+
+/// The purl of a `PyPI` project with its name normalized as PEP 503 requires (lowercase, runs of
+/// `-`, `_`, and `.` become one `-`): `Django_Rest.Framework` → `pkg:pypi/django-rest-framework`.
+pub fn pypi_purl(name: &str) -> String {
+    let mut normalized = String::with_capacity(name.len());
+    let mut separator = false;
+    for c in name.chars() {
+        if matches!(c, '-' | '_' | '.') {
+            separator = true;
+        } else {
+            if separator && !normalized.is_empty() {
+                normalized.push('-');
+            }
+            separator = false;
+            normalized.extend(c.to_lowercase());
+        }
+    }
+    purl_of("pypi", [normalized.as_str()])
+}
+
+/// The purl of a crates.io crate: `serde` → `pkg:cargo/serde`.
+pub fn cargo_purl(name: &str) -> String {
+    purl_of("cargo", [name])
+}
+
+/// The purl of a Go module, whose path keeps its `/` separators:
+/// `github.com/gin-gonic/gin` → `pkg:golang/github.com/gin-gonic/gin`.
+pub fn golang_purl(module: &str) -> String {
+    purl_of("golang", module.split('/'))
+}
+
+/// The purl of a `RubyGems` gem: `rails` → `pkg:gem/rails`.
+pub fn gem_purl(name: &str) -> String {
+    purl_of("gem", [name])
+}
+
+/// The purl of a Composer package, `vendor/name` → `pkg:composer/vendor/name`.
+pub fn composer_purl(name: &str) -> String {
+    purl_of("composer", name.split('/'))
+}
+
+/// The purl of a Maven artifact: `org.apache.logging.log4j`, `log4j-core` →
+/// `pkg:maven/org.apache.logging.log4j/log4j-core`.
+pub fn maven_purl(group: &str, artifact: &str) -> String {
+    purl_of("maven", [group, artifact])
+}
+
+/// The purl of a `NuGet` package: `Newtonsoft.Json` → `pkg:nuget/Newtonsoft.Json`.
+pub fn nuget_purl(name: &str) -> String {
+    purl_of("nuget", [name])
+}
+
 /// Checks that `purl` is a package URL without version.
 pub fn validate_purl(purl: &str) -> Result<(), String> {
     check_purl(purl)
@@ -27,5 +100,52 @@ mod tests {
     fn scoped_names_encode_the_at_sign() {
         assert_eq!(npm_purl("lodash"), "pkg:npm/lodash");
         assert_eq!(npm_purl("@babel/core"), "pkg:npm/%40babel/core");
+    }
+
+    #[test]
+    fn pypi_names_are_normalized() {
+        assert_eq!(pypi_purl("Django"), "pkg:pypi/django");
+        assert_eq!(
+            pypi_purl("Django_Rest.Framework"),
+            "pkg:pypi/django-rest-framework"
+        );
+        assert_eq!(pypi_purl("a--b__c..d"), "pkg:pypi/a-b-c-d");
+    }
+
+    #[test]
+    fn ecosystem_purls_keep_namespaces_and_encode_reserved_characters() {
+        assert_eq!(cargo_purl("serde"), "pkg:cargo/serde");
+        assert_eq!(
+            golang_purl("github.com/gin-gonic/gin"),
+            "pkg:golang/github.com/gin-gonic/gin"
+        );
+        assert_eq!(gem_purl("rails"), "pkg:gem/rails");
+        assert_eq!(
+            composer_purl("symfony/http-kernel"),
+            "pkg:composer/symfony/http-kernel"
+        );
+        assert_eq!(
+            maven_purl("org.apache.logging.log4j", "log4j-core"),
+            "pkg:maven/org.apache.logging.log4j/log4j-core"
+        );
+        assert_eq!(nuget_purl("Newtonsoft.Json"), "pkg:nuget/Newtonsoft.Json");
+        // A version separator never survives: these purls carry no version.
+        assert_eq!(gem_purl("odd@name"), "pkg:gem/odd%40name");
+    }
+
+    #[test]
+    fn every_helper_builds_a_valid_purl_without_version() {
+        for purl in [
+            pypi_purl("Pillow"),
+            cargo_purl("tokio"),
+            golang_purl("golang.org/x/crypto"),
+            gem_purl("nokogiri"),
+            composer_purl("laravel/framework"),
+            maven_purl("com.fasterxml.jackson.core", "jackson-databind"),
+            nuget_purl("System.Text.Json"),
+            gem_purl("odd@name"),
+        ] {
+            assert_eq!(validate_purl(&purl), Ok(()), "{purl}");
+        }
     }
 }

@@ -33,11 +33,22 @@ uses locally mirrored data, so the inventory never leaves the instance.
   ecosystems present in at least one inventory, then kept current incrementally. While an instance
   supports a single ecosystem for uploads (npm today, see [Planned file support](#planned-file-support)),
   that ecosystem is mirrored from the first start, so its data is ready before the first upload.
-- The npm mirror is the `osv` source (`plugins/sources/osv/`), the npm ecosystem of OSV. Its first
-  synchronization downloads `npm/all.zip` from the public OSV bucket to a temporary file in the data
-  directory and reads it in batches; later runs read `npm/modified_id.csv` and fetch only records
-  modified since the last synchronization, or the whole archive again when more than 2,000 changed.
-  Records OSV withdraws are removed, with stories left without events.
+- Each mirrored ecosystem of OSV is its own source, with its own state, cursor, and health: `osv`
+  (npm), `osv-pypi`, `osv-crates-io`, `osv-go`, `osv-rubygems`, `osv-packagist`, `osv-maven`, and
+  `osv-nuget`. They share the code of `plugins/sources/osv/`. The first synchronization of one
+  downloads `<ecosystem>/all.zip` from the public OSV bucket to a temporary file in the data
+  directory and reads it in batches; later runs read `<ecosystem>/modified_id.csv` and fetch only
+  records modified since the last synchronization, or the whole archive again when more than 2,000
+  changed. Records OSV withdraws are removed, with stories left without events.
+- **Mirror gate.** The scheduler asks, before every run of a mirror, whether some inventory has a
+  component of one of its `ecosystems` (a purl type, such as `pypi`). A mirror whose answer is no
+  does not run and writes no state; it is asked again every minute, so it starts as soon as the
+  first entry of its ecosystem arrives (an upload or a manual addition) and then follows its own
+  schedule. The ecosystems the instance supports for uploads from the first start (npm) are always
+  open. Entries of a gated ecosystem wait for that mirror's first synchronization like any other
+  (see [Initial scan before the first synchronization](#initial-scan-before-the-first-synchronization)).
+  When an ecosystem later disappears from every inventory, its mirror stops running and its data
+  stays.
 
 ## Entries and maintenance
 

@@ -2,7 +2,7 @@
 
 [package]
 name = "cybersecurity-notify-bot-source-osv"
-description = "Source plugin mirroring the npm ecosystem of OSV."
+description = "Source plugins mirroring ecosystems of OSV (npm, PyPI, crates.io, Go, RubyGems, Packagist, Maven, NuGet)."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

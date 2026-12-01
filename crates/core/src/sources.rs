@@ -51,6 +51,10 @@ pub const MAX_BACKOFF: SignedDuration = SignedDuration::from_hours(24);
 /// (docs/architecture/plugins.md#source-context).
 pub const FETCH_CONCURRENCY: usize = 4;
 
+/// How often a mirror held back by its gate is checked again
+/// (docs/architecture/inventory.md#inventory-stays-local).
+pub const GATE_RECHECK: std::time::Duration = std::time::Duration::from_secs(60);
+
 /// Longest startup spread of a source's first run.
 const MAX_STARTUP_SPREAD: SignedDuration = SignedDuration::from_mins(5);
 
@@ -471,7 +475,8 @@ pub fn streak_reached(report: &RunReport) -> bool {
 /// development clock (docs/engineering/local-development.md#console-platform). A failure is
 /// recorded and backed off; it never affects other sources. At most [`FETCH_CONCURRENCY`] runs
 /// fetch at once (`limit` is shared by every scheduled source), and a source's first run waits for
-/// its [`startup_spread`].
+/// its [`startup_spread`]. A mirror whose `gate` is closed waits, checking again every
+/// [`GATE_RECHECK`], and runs as soon as it opens.
 pub async fn schedule<St, Sk>(
     source: std::sync::Arc<dyn Source>,
     http: std::sync::Arc<dyn SourceHttp>,
@@ -479,6 +484,7 @@ pub async fn schedule<St, Sk>(
     sink: std::sync::Arc<Sk>,
     observer: std::sync::Arc<dyn HealthObserver>,
     limit: std::sync::Arc<tokio::sync::Semaphore>,
+    gate: std::sync::Arc<dyn crate::mirror_gate::MirrorGate>,
 ) where
     St: SourceStateStore,
     Sk: EventSink,
@@ -496,6 +502,18 @@ pub async fn schedule<St, Sk>(
         };
         if let Ok(wait) = std::time::Duration::try_from(wait) {
             tokio::time::sleep(wait).await;
+        }
+        // A held-back mirror is re-checked often, so it starts soon after the first entry of its
+        // ecosystem arrives; it then runs at once, as its schedule is already due.
+        loop {
+            match gate.is_open(&info).await {
+                Ok(true) => break,
+                Ok(false) => {}
+                Err(error) => {
+                    tracing::error!(source = %info.id, error = %error, "cannot check the mirror gate");
+                }
+            }
+            tokio::time::sleep(GATE_RECHECK).await;
         }
         let Ok(permit) = limit.acquire().await else {
             return;

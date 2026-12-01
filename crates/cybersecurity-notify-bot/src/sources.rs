@@ -24,7 +24,9 @@ pub(crate) fn registry() -> Result<Vec<Arc<dyn Source>>, String> {
     for definition in content::embedded_feeds()? {
         sources.push(Arc::new(FeedSource::new(definition)?));
     }
-    sources.push(Arc::new(OsvSource::new()?));
+    for mirror in OsvSource::all()? {
+        sources.push(Arc::new(mirror));
+    }
     sources.push(Arc::new(KevSource::new()?));
     Ok(sources)
 }

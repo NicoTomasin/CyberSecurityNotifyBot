@@ -14,6 +14,7 @@ pub mod history;
 pub mod identifiers;
 pub mod inventory;
 pub mod matching;
+pub mod mirror_gate;
 pub mod mutes;
 pub mod ports;
 pub mod retention;
