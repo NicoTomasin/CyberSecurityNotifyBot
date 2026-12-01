@@ -467,33 +467,53 @@ impl FeedSource {
         let summary = full_summary
             .as_deref()
             .map(|s| s.chars().take(MAX_SUMMARY_CHARS).collect::<String>());
-        let searchable = format!(
-            "{} {title} {} {}",
-            fields.id_text,
-            summary.as_deref().unwrap_or_default(),
-            url.as_deref().unwrap_or_default()
-        );
-        let (cve, ghsa) = identifiers::extract(&searchable);
-        // The entry's own identity (id, title, link) names its IDs; the summary only cites them.
+        let defaults = &self.definition.defaults;
+        let kind = defaults.kind.unwrap_or(EventKind::News);
+        // Mapped fields are structured data and always explicit. IDs found in the entry's text
+        // are explicit only when the entry's own identity (id, title, link) names exactly one of
+        // that kind and the feed is not news; anything else is merely cited, and the correlator
+        // derives the linked CVE and GHSA IDs from the stored text itself.
+        let (mut cve, mut ghsa) = identifiers::extract(&fields.id_text);
         let identity_text = format!("{id} {title} {}", url.as_deref().unwrap_or_default());
+        let defines = kind != EventKind::News;
+        let (text_cve, text_ghsa) = identifiers::extract(&identity_text);
+        if defines && cve.is_empty() && text_cve.len() == 1 {
+            cve = text_cve;
+        }
+        if defines && ghsa.is_empty() && text_ghsa.len() == 1 {
+            ghsa = text_ghsa;
+        }
         let mut other: Vec<String> = Vec::new();
         let mapped = fields.other.into_iter().filter(|id| {
             id.len() <= MAX_MATCH_BYTES + 100
                 && !id.chars().any(|c| c.is_whitespace() || c.is_control())
         });
-        for id in mapped.chain(self.pattern_identifiers(&identity_text)) {
+        let namespace = |id: &str| id.split_once(':').map(|(ns, _)| ns.to_string());
+        let in_identity = self.pattern_identifiers(&identity_text);
+        let mut cited_pool = self.pattern_identifiers(full_summary.as_deref().unwrap_or_default());
+        let mut explicit: Vec<String> = mapped.collect();
+        for id in &in_identity {
+            let same = in_identity
+                .iter()
+                .filter(|o| namespace(o) == namespace(id))
+                .count();
+            if defines && same == 1 {
+                explicit.push(id.clone());
+            } else {
+                cited_pool.push(id.clone());
+            }
+        }
+        for id in explicit {
             if !other.contains(&id) && other.len() < MAX_PATTERN_IDS {
                 other.push(id);
             }
         }
         let mut cited: Vec<String> = Vec::new();
-        for id in self.pattern_identifiers(full_summary.as_deref().unwrap_or_default()) {
-            if !other.contains(&id) && cited.len() < MAX_PATTERN_IDS {
+        for id in cited_pool {
+            if !other.contains(&id) && !cited.contains(&id) && cited.len() < MAX_PATTERN_IDS {
                 cited.push(id);
             }
         }
-        let defaults = &self.definition.defaults;
-        let kind = defaults.kind.unwrap_or(EventKind::News);
         let mut entities = Entities::default();
         for entity in &defaults.entities {
             let list = match entity.split(':').next() {
@@ -542,6 +562,7 @@ mod tests {
     fn source_with_patterns() -> FeedSource {
         let text = "id = \"zdi-published\"\nname = \"ZDI\"\ntype = \"rss\"\n\
                     url = \"https://www.zerodayinitiative.com/rss/published/\"\ninterval = \"1h\"\n\
+                    [defaults]\nkind = \"vulnerability\"\n\
                     [[identifiers]]\nnamespace = \"zdi\"\npattern = 'ZDI-\\d{2}-\\d{3,5}'\n\
                     [[identifiers]]\nnamespace = \"zdi-can\"\npattern = 'ZDI-CAN-\\d+'\n";
         FeedSource::new(load_declarative_source("zdi-published", text).unwrap()).unwrap()
@@ -555,21 +576,35 @@ mod tests {
     }
 
     #[test]
-    fn namespaced_ids_in_title_and_link_are_explicit_and_summary_only_ones_are_cited() {
+    fn a_single_namespaced_id_in_the_title_is_explicit_and_summary_only_ones_are_cited() {
         let event = source_with_patterns()
             .normalize(&item(
                 "ZDI-24-123: Example RCE",
                 "<p>Also tracked as ZDI-CAN-9876 and ZDI-24-123 again; ZDI-24-4567.</p>",
-                "https://www.zerodayinitiative.com/advisories/ZDI-24-999/",
+                "https://www.zerodayinitiative.com/advisories/",
             ))
             .unwrap();
-        assert_eq!(
-            event.identifiers.other,
-            ["zdi:ZDI-24-123", "zdi:ZDI-24-999"]
-        );
+        assert_eq!(event.identifiers.other, ["zdi:ZDI-24-123"]);
         assert_eq!(
             event.identifiers.cited,
             ["zdi:ZDI-24-4567", "zdi-can:ZDI-CAN-9876"]
+        );
+        event.validate().unwrap();
+    }
+
+    #[test]
+    fn several_namespaced_ids_of_one_namespace_in_the_identity_are_all_cited() {
+        let event = source_with_patterns()
+            .normalize(&item(
+                "ZDI-24-123: Example RCE",
+                "",
+                "https://www.zerodayinitiative.com/advisories/ZDI-24-999/",
+            ))
+            .unwrap();
+        assert!(event.identifiers.other.is_empty());
+        assert_eq!(
+            event.identifiers.cited,
+            ["zdi:ZDI-24-123", "zdi:ZDI-24-999"]
         );
         event.validate().unwrap();
     }
@@ -607,6 +642,93 @@ mod tests {
             http_link(Some(" https://nodejs.org/x ")),
             Some("https://nodejs.org/x".to_string())
         );
+    }
+}
+
+#[cfg(test)]
+mod identity_tests {
+    use super::*;
+    use cybersecurity_notify_bot_model::load_declarative_source;
+
+    fn source(kind: &str) -> FeedSource {
+        let text = format!(
+            "id = \"feed\"\nname = \"Feed\"\ntype = \"rss\"\n\
+             url = \"https://example.com/feed.xml\"\ninterval = \"1h\"\n\
+             [defaults]\nkind = \"{kind}\"\n\
+             [[identifiers]]\nnamespace = \"zdi\"\npattern = 'ZDI-\\d{{2}}-\\d{{3,5}}'\n"
+        );
+        FeedSource::new(load_declarative_source("feed", &text).unwrap()).unwrap()
+    }
+
+    fn normalize(kind: &str, title: &str, summary: &str, link: &str) -> NormalizedEvent {
+        source(kind)
+            .normalize(&RawItem {
+                id: "1".to_string(),
+                data: json!({"id": "1", "title": title, "summary": summary, "link": link}),
+            })
+            .unwrap()
+    }
+
+    #[test]
+    fn one_cve_in_the_title_or_link_is_explicit() {
+        let e = normalize("vulnerability", "CVE-2026-1001: RCE", "", "https://e.org/a");
+        assert_eq!(e.identifiers.cve, ["CVE-2026-1001"]);
+        let e = normalize("vulnerability", "Update", "", "https://e.org/CVE-2026-1001");
+        assert_eq!(e.identifiers.cve, ["CVE-2026-1001"]);
+    }
+
+    #[test]
+    fn cves_found_only_in_the_summary_are_not_explicit() {
+        let e = normalize(
+            "vulnerability",
+            "Security update",
+            "Fixes CVE-2026-1001.",
+            "",
+        );
+        assert!(e.identifiers.cve.is_empty());
+    }
+
+    #[test]
+    fn several_cves_in_the_title_are_not_explicit() {
+        let e = normalize(
+            "vulnerability",
+            "Patch Tuesday fixes CVE-2026-1001, CVE-2026-1002",
+            "",
+            "",
+        );
+        assert!(e.identifiers.cve.is_empty());
+    }
+
+    #[test]
+    fn a_title_and_link_naming_two_different_ghsas_are_not_explicit() {
+        let e = normalize(
+            "vulnerability",
+            "GHSA-aaaa-bbbb-cccc",
+            "",
+            "https://github.com/advisories/GHSA-dddd-eeee-ffff",
+        );
+        assert!(e.identifiers.ghsa.is_empty());
+        let e = normalize(
+            "vulnerability",
+            "GHSA-aaaa-bbbb-cccc",
+            "",
+            "https://github.com/advisories/GHSA-aaaa-bbbb-cccc",
+        );
+        assert_eq!(e.identifiers.ghsa, ["GHSA-aaaa-bbbb-cccc"]);
+    }
+
+    #[test]
+    fn news_feeds_never_define_identifiers() {
+        let e = normalize(
+            "news",
+            "CVE-2026-1001 and ZDI-24-123 explained",
+            "",
+            "https://e.org/CVE-2026-1001",
+        );
+        assert!(e.identifiers.cve.is_empty());
+        assert!(e.identifiers.other.is_empty());
+        assert_eq!(e.identifiers.cited, ["zdi:ZDI-24-123"]);
+        e.validate().unwrap();
     }
 }
 
@@ -690,6 +812,7 @@ mod feed_tests {
     fn identifier_case_normalizes_matches() {
         let text = "id = \"cisa-ics\"\nname = \"ICS\"\ntype = \"rss\"\n\
                     url = \"https://www.cisa.gov/ics.xml\"\ninterval = \"1h\"\n\
+                    [defaults]\nkind = \"vulnerability\"\n\
                     [[identifiers]]\nnamespace = \"icsa\"\ncase = \"upper\"\n\
                     pattern = '(?i)icsa-\\d{2}-\\d{3}-\\d{2}'\n";
         let source = FeedSource::new(load_declarative_source("cisa-ics", text).unwrap()).unwrap();

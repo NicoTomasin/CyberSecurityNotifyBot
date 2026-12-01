@@ -87,13 +87,21 @@ entities = ["vendor:example"]
   ```
 
   A match in the entry's own identity (its id, title, or link) becomes `identifiers.other` entry
-  `<namespace>:<match>`; a match found only in the summary becomes an `identifiers.cited` entry,
-  because the entry may merely cite another advisory (the cited IDs follow the linked-identifier
-  signal in [deduplication.md](deduplication.md#correlation-signals)). `case` is applied (`preserve` keeps it as published; `upper` or `lower`
+  `<namespace>:<match>` only under the [feed identifiers rule](#declarative-runtime); otherwise it
+  becomes an `identifiers.cited` entry. `case` is applied (`preserve` keeps it as published; `upper` or `lower`
   normalizes publishers that write the same ID in different cases), deduplicated (at most 20 per entry; matches with
   whitespace or over 200 bytes are dropped). Loading rejects an invalid pattern, a pattern over 200
   characters or over the compiled-size limit, a pattern that can match the empty string, an
   invalid namespace, and the reserved namespaces `cve`, `ghsa`, `osv`, `url`, and `other`.
+- **Feed identifiers:** (`rss`, `atom`, `json-feed`, and the title, summary, and link of
+  `json-api`) A text-derived ID (CVE, GHSA, or a `[[identifiers]]` match) is explicit only when
+  the entry's own identity (id, title, link) names exactly one distinct ID of that kind or
+  namespace, and the source's default kind is not `news`. IDs found only in the summary, several
+  distinct IDs of one kind in the identity (a roundup of CVEs), and every text-derived ID of a
+  `news` source are merely cited: namespaced ones go to `identifiers.cited`, and the correlator
+  derives CVE and GHSA ones from the stored text as linked identifiers. A feed post therefore
+  joins a story but never defines or merges one. Mapped identifier fields of `json-api` and a
+  `json-feed` `id` that is a CVE ID are structured data and always explicit.
 - The core applies `defaults`, extracts identifiers and links from content, and tags entities
   through the taxonomy (see [taxonomy.md](taxonomy.md)).
 - Implemented types: `rss`, `atom`, `json-feed`, and `json-api`. Entries become events with the
@@ -161,7 +169,7 @@ kind = "breach"
   within one fetch collapse to the first in path order, so list the paths whose entries carry the
   freshest data first (for the CVE List `deltaLog.json`, `["$[*].updated[*]", "$[*].new[*]"]`).
 - **Identifiers:** `cve` and `ghsa` values that are not valid IDs are ignored, and CVE and GHSA
-  IDs in the title, summary, and link are extracted as for feeds. Each `other` entry becomes
+  IDs in the title, summary, and link follow the [feed identifiers rule](#declarative-runtime). Each `other` entry becomes
   `<namespace>:<prefix><value>` under the `[[identifiers]]` namespace rules; values with
   whitespace or over 300 bytes are dropped; at most 20 `other` identifiers per item, mapped ones
   first.

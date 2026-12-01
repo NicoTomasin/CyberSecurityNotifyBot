@@ -266,7 +266,8 @@ entities = ["tech:kubernetes"]
     let first = &events[0];
     assert_eq!(first.source_item_id, "CVE-2026-2222");
     assert_eq!(first.identifiers.cve, ["CVE-2026-2222"]);
-    assert_eq!(first.identifiers.ghsa, ["GHSA-abcd-efgh-ijkl"]);
+    // A GHSA ID only cited in the summary is not an identifier of the item.
+    assert!(first.identifiers.ghsa.is_empty());
     assert_eq!(
         first.summary.as_deref(),
         Some("A flaw in the kubelet. See GHSA-abcd-efgh-ijkl.")
