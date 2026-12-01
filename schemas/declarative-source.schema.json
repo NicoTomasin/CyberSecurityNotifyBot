@@ -102,6 +102,25 @@
         }
       ]
     },
+    "IdentifierPattern": {
+      "additionalProperties": false,
+      "description": "A pattern whose matches in an entry's title, summary, or link become `identifiers.other`\nentries `<namespace>:<match>`.",
+      "properties": {
+        "namespace": {
+          "description": "Namespace: lowercase letters, digits, and `-`; not `cve`, `ghsa`, `osv`, `url`, or `other`.",
+          "type": "string"
+        },
+        "pattern": {
+          "description": "Regular expression (Rust `regex` syntax) for the ID as published; it MUST NOT match the\nempty string.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "namespace",
+        "pattern"
+      ],
+      "type": "object"
+    },
     "SeverityLevel": {
       "description": "Severity levels.",
       "oneOf": [
@@ -131,6 +150,46 @@
           "type": "string"
         }
       ]
+    },
+    "SourceSecret": {
+      "additionalProperties": false,
+      "description": "A secret a source needs. The operator provides it as the environment variable `name` (or\n`<name>_FILE`); the source never sees the value, the HTTP layer adds it to requests.",
+      "properties": {
+        "header": {
+          "description": "Send the value in this request header. Exactly one of `header` and `query`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "description": "Environment variable name (`UPPER_SNAKE_CASE`, e.g. `NVD_API_KEY`).",
+          "type": "string"
+        },
+        "prefix": {
+          "description": "Text placed before the value (header only), such as `Bearer `.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "query": {
+          "description": "Send the value in this query parameter. Exactly one of `header` and `query`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "required": {
+          "description": "Whether the source needs the secret to run (default `true`).",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "Source secret",
+      "type": "object"
     }
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -153,6 +212,13 @@
       "description": "Source ID: lowercase letters, digits, and `-`; equal to the file name; never changes.",
       "type": "string"
     },
+    "identifiers": {
+      "description": "Advisory ID patterns extracted as namespaced identifiers (`[[identifiers]]` tables).",
+      "items": {
+        "$ref": "#/$defs/IdentifierPattern"
+      },
+      "type": "array"
+    },
     "interval": {
       "description": "Schedule (`30m`, `1h`).",
       "type": "string"
@@ -160,6 +226,24 @@
     "name": {
       "description": "Display name.",
       "type": "string"
+    },
+    "rate": {
+      "description": "Request limit to the source's host, `<requests>/<duration>` (`5/30s`); the host's pacing\nis the strictest of this and the default.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "secret": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SourceSecret"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "An API key the HTTP layer adds to requests (`[secret]` table)."
     },
     "type": {
       "$ref": "#/$defs/DeclarativeType",

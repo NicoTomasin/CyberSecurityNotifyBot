@@ -2,9 +2,11 @@
 
 //! Wiring of the core to its adapters.
 
+use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use cybersecurity_notify_bot_conversation::{About, Conversation, I18n};
+use cybersecurity_notify_bot_core::Secret;
 use cybersecurity_notify_bot_core::app::Core;
 use cybersecurity_notify_bot_core::correlation::Correlator;
 use cybersecurity_notify_bot_core::delivery::{DispatchCounts, Dispatcher, Outbox};
@@ -13,11 +15,12 @@ use cybersecurity_notify_bot_core::inventory::Parser;
 use cybersecurity_notify_bot_core::matching::Matcher;
 use cybersecurity_notify_bot_core::ports::{Clock, Random};
 use cybersecurity_notify_bot_core::scan::Scanner;
-use cybersecurity_notify_bot_core::sources::HealthObserver;
+use cybersecurity_notify_bot_core::secret_http::SecretHttp;
 use cybersecurity_notify_bot_core::sources::{
     BoxFuture, FetchOutput, RawItem, Source, SourceError, SourceHttp, SourceInfo, SourceState,
     schedule,
 };
+use cybersecurity_notify_bot_core::sources::{FETCH_CONCURRENCY, HealthObserver};
 use cybersecurity_notify_bot_parser_bun::BunParser;
 use cybersecurity_notify_bot_parser_npm::NpmParser;
 use cybersecurity_notify_bot_parser_pnpm::PnpmParser;
@@ -50,19 +53,48 @@ pub(crate) fn parsers() -> Arc<[Arc<dyn Parser>]> {
 
 /// Whether a source runs, from `[sources.<id>] enabled` or its default.
 fn enabled(settings: &Settings, source: &dyn Source) -> bool {
-    settings
-        .instance
-        .sources
-        .get(&source.info().id)
-        .and_then(|o| o.enabled)
-        .unwrap_or(source.info().default_enabled)
+    settings.instance.source_enabled(source.info())
+}
+
+/// The environment variable of the required secret `info` declares and `secrets` lacks.
+fn missing_secret<'a>(secrets: &BTreeMap<String, Secret>, info: &'a SourceInfo) -> Option<&'a str> {
+    let declared = info.secret.as_ref()?;
+    (declared.required && !secrets.contains_key(&declared.name)).then_some(declared.name.as_str())
+}
+
+/// The HTTP a source runs with: when it declares a secret the operator provided, the HTTP layer
+/// adds it to requests, so the source never holds the value. A source with an optional secret that
+/// is absent runs without injection.
+fn secured_http(
+    secrets: &BTreeMap<String, Secret>,
+    info: &SourceInfo,
+    http: Arc<dyn SourceHttp>,
+) -> Arc<dyn SourceHttp> {
+    let Some(declared) = &info.secret else {
+        return http;
+    };
+    match secrets.get(&declared.name) {
+        Some(value) => Arc::new(SecretHttp::new(
+            http,
+            value.clone(),
+            declared.placement.clone(),
+            info.hosts.clone(),
+        )),
+        None => http,
+    }
 }
 
 /// Every built-in source, with whether the operator enabled it.
 pub(crate) fn source_entries(settings: &Settings) -> Result<Arc<[SourceEntry]>, String> {
     Ok(crate::sources::registry()?
         .iter()
-        .map(|s| SourceEntry::new(s.info(), enabled(settings, s.as_ref())))
+        .map(|s| {
+            let entry = SourceEntry::new(s.info(), enabled(settings, s.as_ref()));
+            match missing_secret(&settings.source_secrets, s.info()) {
+                Some(name) => entry.missing_secret(name),
+                None => entry,
+            }
+        })
         .collect())
 }
 
@@ -196,23 +228,47 @@ pub(crate) fn start_pipeline(
     let http = crate::sources::http_client(Some(temp_dir))?;
     let alerter: Arc<dyn HealthObserver> =
         Arc::new(Alerter::new(database.clone(), Arc::clone(&outbox)));
+    let mut enabled_sources: Vec<Arc<dyn Source>> = Vec::new();
     for source in registry {
         let overrides = settings.instance.sources.get(&source.info().id);
         if !enabled(settings, source.as_ref()) {
             tracing::info!(source = %source.info().id, "source disabled");
             continue;
         }
-        let source: Arc<dyn Source> = match overrides.and_then(|o| o.interval) {
+        if let Some(name) = missing_secret(&settings.source_secrets, source.info()) {
+            tracing::warn!(
+                source = %source.info().id,
+                secret = name,
+                "source not scheduled: required secret is not set"
+            );
+            continue;
+        }
+        enabled_sources.push(match overrides.and_then(|o| o.interval) {
             Some(interval) => Arc::new(WithInterval::new(source, interval)),
             None => source,
-        };
-        let scoped: Arc<dyn SourceHttp> = Arc::new(http.scoped(source.info().hosts.clone()));
+        });
+    }
+    // Declared rates apply before any source runs, so a host is paced by the strictest of them.
+    for source in &enabled_sources {
+        let info = source.info();
+        if let Some(rate) = info.rate {
+            http.declare_interval(&info.hosts, rate.interval());
+        }
+    }
+    let fetch_limit = Arc::new(tokio::sync::Semaphore::new(FETCH_CONCURRENCY));
+    for source in enabled_sources {
+        let scoped: Arc<dyn SourceHttp> = secured_http(
+            &settings.source_secrets,
+            source.info(),
+            Arc::new(http.scoped(source.info().hosts.clone())),
+        );
         tokio::spawn(schedule(
             source,
             scoped,
             database.clone(),
             Arc::clone(&correlator),
             Arc::clone(&alerter),
+            Arc::clone(&fetch_limit),
         ));
     }
     let (store, retention, retention_clock) = (
@@ -312,5 +368,91 @@ impl Source for WithInterval {
         item: &RawItem,
     ) -> Result<cybersecurity_notify_bot_model::NormalizedEvent, String> {
         self.inner.normalize(item)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use cybersecurity_notify_bot_core::ports::{HttpError, HttpRequest, HttpResponse};
+    use cybersecurity_notify_bot_core::sources::Download;
+    use cybersecurity_notify_bot_model::{SecretPlacement, SourceSecret};
+
+    use super::*;
+
+    fn info(required: bool) -> SourceInfo {
+        SourceInfo {
+            id: "keyed".to_string(),
+            name: "Keyed".to_string(),
+            interval: jiff::SignedDuration::from_secs(3600),
+            mirror: false,
+            ecosystems: Vec::new(),
+            default_enabled: true,
+            structured: false,
+            hosts: vec!["api.example.com".to_string()],
+            rate: None,
+            secret: Some(SourceSecret {
+                name: "EXAMPLE_API_KEY".to_string(),
+                required,
+                placement: SecretPlacement::Header {
+                    name: "apiKey".to_string(),
+                    prefix: None,
+                },
+            }),
+        }
+    }
+
+    fn provided() -> BTreeMap<String, Secret> {
+        BTreeMap::from([("EXAMPLE_API_KEY".to_string(), Secret::new("value"))])
+    }
+
+    /// Answers with the headers it received, one per line.
+    struct Echo;
+
+    impl SourceHttp for Echo {
+        fn get(&self, request: HttpRequest) -> BoxFuture<'_, Result<HttpResponse, HttpError>> {
+            Box::pin(async move {
+                let headers: Vec<String> = request
+                    .headers
+                    .iter()
+                    .map(|(n, v)| format!("{n}={v}"))
+                    .collect();
+                Ok(HttpResponse {
+                    status: 200,
+                    headers: Vec::new(),
+                    body: headers.join("\n").into_bytes(),
+                })
+            })
+        }
+
+        fn download(&self, _: HttpRequest, _: u64) -> BoxFuture<'_, Result<Download, HttpError>> {
+            Box::pin(async { Err(HttpError::Refused("unused".to_string())) })
+        }
+    }
+
+    async fn sent_headers(http: &dyn SourceHttp) -> String {
+        let request = HttpRequest {
+            url: "https://api.example.com/v1".to_string(),
+            headers: Vec::new(),
+        };
+        String::from_utf8(http.get(request).await.unwrap().body).unwrap()
+    }
+
+    #[test]
+    fn only_a_required_secret_that_is_not_provided_counts_as_missing() {
+        let none = BTreeMap::new();
+        assert_eq!(missing_secret(&none, &info(true)), Some("EXAMPLE_API_KEY"));
+        assert_eq!(missing_secret(&none, &info(false)), None);
+        assert_eq!(missing_secret(&provided(), &info(true)), None);
+        let mut keyless = info(true);
+        keyless.secret = None;
+        assert_eq!(missing_secret(&none, &keyless), None);
+    }
+
+    #[tokio::test]
+    async fn a_provided_secret_is_injected_and_an_absent_optional_one_is_not() {
+        let with = secured_http(&provided(), &info(false), Arc::new(Echo));
+        assert_eq!(sent_headers(with.as_ref()).await, "apiKey=value");
+        let without = secured_http(&BTreeMap::new(), &info(false), Arc::new(Echo));
+        assert_eq!(sent_headers(without.as_ref()).await, "");
     }
 }

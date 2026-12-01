@@ -14,20 +14,28 @@ use cybersecurity_notify_bot_core::sources::{
 };
 use cybersecurity_notify_bot_core::time::parse_duration;
 use cybersecurity_notify_bot_model::{
-    DeclarativeSource, Entities, EventKind, Identifiers, NormalizedEvent, SCHEMA_VERSION, Severity,
+    DeclarativeSource, Entities, EventKind, Identifiers, NormalizedEvent, RateLimit,
+    SCHEMA_VERSION, Severity,
 };
 use jiff::Timestamp;
+use regex::Regex;
 use serde_json::json;
 
 /// State keys for conditional requests.
 const ETAG: &str = "http.etag";
 const LAST_MODIFIED: &str = "http.last_modified";
+/// Longest identifier kept from a pattern match, in bytes.
+const MAX_MATCH_BYTES: usize = 200;
+/// Most pattern identifiers kept per entry.
+const MAX_PATTERN_IDS: usize = 20;
 /// Longest summary kept from a feed entry.
 const MAX_SUMMARY_CHARS: usize = 1000;
 
 /// A declarative feed source (`rss` or `atom`).
 pub struct FeedSource {
     definition: DeclarativeSource,
+    /// The definition's `[[identifiers]]` patterns, compiled once, with their namespaces.
+    patterns: Vec<(String, Regex)>,
     info: SourceInfo,
 }
 
@@ -37,6 +45,18 @@ impl FeedSource {
         let interval = parse_duration(&definition.interval)?;
         let host = url_host(&definition.url)
             .ok_or_else(|| format!("{}: url has no host", definition.id))?;
+        let rate = definition
+            .rate
+            .as_deref()
+            .map(RateLimit::parse)
+            .transpose()
+            .map_err(|e| format!("{}: {e}", definition.id))?;
+        let patterns = definition
+            .identifiers
+            .iter()
+            .map(|p| Ok((p.namespace.clone(), p.compile()?)))
+            .collect::<Result<Vec<_>, String>>()
+            .map_err(|e| format!("{}: {e}", definition.id))?;
         let info = SourceInfo {
             id: definition.id.clone(),
             name: definition.name.clone(),
@@ -46,8 +66,14 @@ impl FeedSource {
             default_enabled: definition.default_enabled,
             structured: false,
             hosts: vec![host],
+            secret: definition.secret.clone(),
+            rate,
         };
-        Ok(Self { definition, info })
+        Ok(Self {
+            definition,
+            patterns,
+            info,
+        })
     }
 }
 
@@ -88,6 +114,30 @@ fn http_link(link: Option<&str>) -> Option<String> {
     let link = link?.trim();
     let lower = link.to_ascii_lowercase();
     (lower.starts_with("https://") || lower.starts_with("http://")).then(|| link.to_string())
+}
+
+impl FeedSource {
+    /// `<namespace>:<match>` for each match of the source's patterns, as published, in order of
+    /// first appearance and without duplicates. Matches that are too long or contain whitespace
+    /// are not identifiers and are dropped.
+    fn pattern_identifiers(&self, text: &str) -> Vec<String> {
+        let mut found: Vec<String> = Vec::new();
+        for (namespace, regex) in &self.patterns {
+            for m in regex.find_iter(text) {
+                let value = m.as_str();
+                if value.len() > MAX_MATCH_BYTES
+                    || value.chars().any(|c| c.is_whitespace() || c.is_control())
+                {
+                    continue;
+                }
+                let id = format!("{namespace}:{value}");
+                if !found.contains(&id) && found.len() < MAX_PATTERN_IDS {
+                    found.push(id);
+                }
+            }
+        }
+        found
+    }
 }
 
 impl Source for FeedSource {
@@ -164,9 +214,9 @@ impl Source for FeedSource {
             return Err("entry with an empty title".to_string());
         }
         let url = http_link(text("link"));
-        let summary = text("summary")
-            .map(plain_text)
-            .filter(|s| !s.is_empty())
+        let full_summary = text("summary").map(plain_text).filter(|s| !s.is_empty());
+        let summary = full_summary
+            .as_deref()
             .map(|s| s.chars().take(MAX_SUMMARY_CHARS).collect::<String>());
         let time = |key: &str| text(key).and_then(|t| t.parse::<Timestamp>().ok());
         let searchable = format!(
@@ -175,6 +225,12 @@ impl Source for FeedSource {
             url.as_deref().unwrap_or_default()
         );
         let (cve, ghsa) = identifiers::extract(&searchable);
+        let pattern_text = format!(
+            "{title} {} {}",
+            full_summary.as_deref().unwrap_or_default(),
+            url.as_deref().unwrap_or_default()
+        );
+        let other = self.pattern_identifiers(&pattern_text);
         let defaults = &self.definition.defaults;
         let mut entities = Entities::default();
         for entity in &defaults.entities {
@@ -201,7 +257,7 @@ impl Source for FeedSource {
                 cve,
                 ghsa,
                 osv: Vec::new(),
-                other: Vec::new(),
+                other,
             },
             affected: Vec::new(),
             entities,
@@ -218,6 +274,60 @@ impl Source for FeedSource {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use cybersecurity_notify_bot_model::load_declarative_source;
+
+    fn source_with_patterns() -> FeedSource {
+        let text = "id = \"zdi-published\"\nname = \"ZDI\"\ntype = \"rss\"\n\
+                    url = \"https://www.zerodayinitiative.com/rss/published/\"\ninterval = \"1h\"\n\
+                    [[identifiers]]\nnamespace = \"zdi\"\npattern = 'ZDI-\\d{2}-\\d{3,5}'\n\
+                    [[identifiers]]\nnamespace = \"zdi-can\"\npattern = 'ZDI-CAN-\\d+'\n";
+        FeedSource::new(load_declarative_source("zdi-published", text).unwrap()).unwrap()
+    }
+
+    fn item(title: &str, summary: &str, link: &str) -> RawItem {
+        RawItem {
+            id: "1".to_string(),
+            data: json!({"id": "1", "title": title, "summary": summary, "link": link}),
+        }
+    }
+
+    #[test]
+    fn namespaced_ids_come_from_title_summary_and_link() {
+        let event = source_with_patterns()
+            .normalize(&item(
+                "ZDI-24-123: Example RCE",
+                "<p>Also tracked as ZDI-CAN-9876 and ZDI-24-123 again; ZDI-24-4567.</p>",
+                "https://www.zerodayinitiative.com/advisories/ZDI-24-999/",
+            ))
+            .unwrap();
+        assert_eq!(
+            event.identifiers.other,
+            [
+                "zdi:ZDI-24-123",
+                "zdi:ZDI-24-4567",
+                "zdi:ZDI-24-999",
+                "zdi-can:ZDI-CAN-9876"
+            ]
+        );
+    }
+
+    #[test]
+    fn non_matching_text_yields_no_namespaced_ids() {
+        let event = source_with_patterns()
+            .normalize(&item("zdi-24-123 and ZDI-1-2", "nothing here", ""))
+            .unwrap();
+        assert!(event.identifiers.other.is_empty());
+        event.validate().unwrap();
+    }
+
+    #[test]
+    fn namespaced_ids_pass_event_validation() {
+        let event = source_with_patterns()
+            .normalize(&item("ZDI-24-123", "", "https://example.com/a"))
+            .unwrap();
+        assert_eq!(event.identifiers.other, ["zdi:ZDI-24-123"]);
+        event.validate().unwrap();
+    }
 
     #[test]
     fn feed_html_becomes_plain_text() {

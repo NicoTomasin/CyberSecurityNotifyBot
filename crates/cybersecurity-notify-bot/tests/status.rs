@@ -31,6 +31,7 @@ fn source(id: &str, name: &str, enabled: bool) -> SourceEntry {
         } else {
             Vec::new()
         },
+        missing_secret: None,
     }
 }
 
@@ -40,6 +41,7 @@ async fn instance() -> Instance {
         source("cisa-kev", "CISA Known Exploited Vulnerabilities", true),
         source("nodejs-security", "Node.js security releases", false),
         source("example-feed", "Example feed", true),
+        source("keyed-feed", "Keyed feed", true).missing_secret("EXAMPLE_API_KEY"),
     ])
     .paired()
     .await;

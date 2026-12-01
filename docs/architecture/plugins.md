@@ -78,6 +78,24 @@ HTTP defaults: one request per second per host, a 60-second timeout per request,
 most five redirects, each checked against the declared hosts and the SSRF rules. TLS uses rustls
 with embedded web PKI roots.
 
+Pacing and limits (`Proposed`):
+
+- **Declared rate.** A source MAY declare `rate = "<requests>/<duration>"` (`5/30s`, `20/1m`; units
+  `s`, `m`, `h`, `d`) for its hosts. Requests are spaced evenly, `duration / requests` apart. The
+  spacing of a host is the longest of the default (one second) and the interval declared by every
+  enabled source that uses the host, so a declared rate can only slow a host down.
+- **`Retry-After`.** On `429` and `503` the client reads `Retry-After` (seconds or an HTTP date).
+  A delay of up to 120 seconds replaces the exponential backoff of that retry. A longer delay, or
+  a delay still requested after the last retry, ends the request with a rate-limited error that
+  carries the delay. In both cases the host is blocked for that delay: other requests to it wait
+  (up to 120 seconds) or fail at once with the same error, without reaching the host.
+- **Scheduling.** A rate-limited run counts as a failure for health. The source runs again after
+  the longer of its failure backoff and the requested delay, never later than the maximum backoff
+  below.
+- **Concurrency.** At most four source runs fetch at once; the others wait their turn. The first
+  run of a source that is not a mirror starts after a stable spread (a hash of its ID, within the
+  shorter of its interval and five minutes), so sources do not all fetch at startup.
+
 The runner keeps each source's state in `source_state`: the source's own cursors, whether the first
 synchronization (the backfill) finished, and health (last attempt, last success, last error,
 consecutive failures, events ingested). A failed run keeps the previous cursors; the next attempt
@@ -146,12 +164,25 @@ interval = "1h"                              # sources and scheduled enrichers o
 default_enabled = true
 mirror = false                               # true for sources that mirror a whole database (exempt from retention)
 ecosystems = []                              # mirrors only: purl types covered, e.g. ["npm"]
+rate = "5/30s"                               # sources only, optional: request limit to the hosts
+
+[secret]                                     # sources only, optional: the API key the HTTP layer adds
+name = "EXAMPLE_API_KEY"                     # must also be listed in capabilities.secrets
+header = "apiKey"
 
 [capabilities]
 hosts = ["www.cisa.gov"]                     # the only hosts the plugin may contact
-secrets = []                                 # named secrets the operator must provide
+secrets = ["EXAMPLE_API_KEY"]                # named secrets the operator must provide
 state = true
 ```
+
+- The manifest is what the instance reads: a native source embeds its `plugin.toml` in the binary
+  and takes its schedule, mirror settings, hosts, `rate`, and `[secret]` from it, so nothing is
+  declared twice. A manifest that does not load is a startup error.
+- `rate` has the same form as in declarative sources
+  ([source context](#source-context)). The `[secret]` table has one definition, in
+  [plugin-runtimes.md](plugin-runtimes.md#source-secrets); here its `name` MUST also appear in
+  `capabilities.secrets`.
 
 - A mirror source MUST list the purl types it covers in `ecosystems`, and only mirrors list them;
   initial scans of entries of those types wait for its first synchronization (see

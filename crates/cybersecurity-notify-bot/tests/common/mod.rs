@@ -104,6 +104,7 @@ impl Instance {
                     enabled: true,
                     mirror: true,
                     ecosystems: m.ecosystems,
+                    missing_secret: None,
                 })
                 .collect(),
         )
@@ -264,7 +265,7 @@ pub fn shrinkwrap() -> Vec<u8> {
 impl Instance {
     /// Ingests [`OSV_FIXTURES`], normalized by the OSV source, as the OSV mirror's backfill.
     pub async fn backfill_osv_fixtures(&self) {
-        let source = OsvSource::new();
+        let source = OsvSource::new().unwrap();
         let mut events = Vec::new();
         for id in OSV_FIXTURES {
             let path = format!(

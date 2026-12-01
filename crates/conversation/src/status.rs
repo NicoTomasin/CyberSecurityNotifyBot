@@ -41,6 +41,10 @@ impl<S: Store> Conversation<S> {
             args.set("items", source.items);
             let key = match source.health {
                 SourceHealth::Disabled => "status-source-disabled",
+                SourceHealth::MissingSecret { name: secret } => {
+                    args.set("secret", secret);
+                    "status-source-missing-secret"
+                }
                 SourceHealth::FirstSync => "status-source-first-sync",
                 SourceHealth::Healthy { last_success } => {
                     args.set("success", format_time(last_success, timezone));

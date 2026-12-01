@@ -11,10 +11,14 @@ mod declarative;
 mod event;
 mod manifest;
 mod purl;
+mod rate;
+mod source_secret;
 mod validate;
 
 pub use content::{Mappings, TaxonomyEntity, load_taxonomy, normalize_text};
-pub use declarative::{DeclarativeSource, DeclarativeType, Defaults, load_declarative_source};
+pub use declarative::{
+    DeclarativeSource, DeclarativeType, Defaults, IdentifierPattern, load_declarative_source,
+};
 pub use event::{
     Affected, Breach, Component, Cvss, DataClass, Entities, Epss, EventKind, Identifiers, Incident,
     IncidentImpact, IncidentStatus, KindFamily, NormalizedEvent, Range, RangeEvent, RangeType,
@@ -22,6 +26,8 @@ pub use event::{
 };
 pub use manifest::{Capabilities, PluginKind, PluginManifest, PluginRuntime, load_manifest};
 pub use purl::{npm_purl, validate_purl};
+pub use rate::RateLimit;
+pub use source_secret::{SecretPlacement, SourceSecret};
 pub use validate::{FieldError, ValidationError, parse_event};
 
 /// Generated JSON Schemas: file name in `schemas/` and schema document.

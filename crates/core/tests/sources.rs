@@ -7,13 +7,14 @@
 #![allow(clippy::unwrap_used, clippy::unused_async_trait_impl)]
 
 use std::collections::HashMap;
-use std::sync::Mutex;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
 
 use cybersecurity_notify_bot_core::ports::{HttpError, HttpRequest, HttpResponse, StoreError};
 use cybersecurity_notify_bot_core::sources::{
     BACKFILL_DONE, BoxFuture, Download, EventSink, FAILURE_STREAK, FAILURES, FetchOutput,
-    LAST_ERROR, RawItem, Source, SourceError, SourceHttp, SourceInfo, SourceState,
-    SourceStateStore, next_run, run_once, streak_reached,
+    HealthObserver, LAST_ERROR, RETRY_AFTER, RawItem, Source, SourceError, SourceHttp, SourceInfo,
+    SourceState, SourceStateStore, next_run, run_once, schedule, startup_spread, streak_reached,
 };
 use cybersecurity_notify_bot_model::NormalizedEvent;
 use jiff::{SignedDuration, Timestamp};
@@ -122,6 +123,8 @@ fn info() -> SourceInfo {
         default_enabled: true,
         structured: false,
         hosts: Vec::new(),
+        secret: None,
+        rate: None,
     }
 }
 
@@ -339,4 +342,203 @@ async fn admins_are_told_once_per_failure_streak() {
     }
     assert_eq!(told, [2, 7]);
     assert_eq!(FAILURE_STREAK, 3);
+}
+
+#[test]
+fn retry_after_delays_the_next_run_up_to_the_maximum_backoff() {
+    // The delay is the longer of the failure backoff and what the host asked for, never more than
+    // a day (plugins.md#source-context).
+    let info = info();
+    let last = "2026-11-27T10:00:00Z";
+    let mut state = SourceState::new();
+    state.insert("health.last_attempt".to_string(), last.to_string());
+    state.insert(FAILURES.to_string(), "1".to_string());
+    let cases = [
+        // The backoff after one failure is 1 h.
+        ("600", "2026-11-27T11:00:00Z"),
+        ("7200", "2026-11-27T12:00:00Z"),
+        ("604800", "2026-11-28T10:00:00Z"),
+    ];
+    for (retry_after, expected) in cases {
+        state.insert(RETRY_AFTER.to_string(), retry_after.to_string());
+        assert_eq!(
+            next_run(&info, &state, now(last)),
+            now(expected),
+            "retry after {retry_after}"
+        );
+    }
+}
+
+/// Fails with a rate limit asking for two hours, or succeeds.
+struct Limited {
+    info: SourceInfo,
+    limited: bool,
+}
+
+impl Source for Limited {
+    fn info(&self) -> &SourceInfo {
+        &self.info
+    }
+
+    fn fetch<'a>(
+        &'a self,
+        _: &'a dyn SourceHttp,
+        _: &'a mut SourceState,
+    ) -> BoxFuture<'a, Result<FetchOutput, SourceError>> {
+        Box::pin(async move {
+            if self.limited {
+                Err(SourceError::Http(HttpError::RateLimited {
+                    retry_after: Some(std::time::Duration::from_secs(7200)),
+                }))
+            } else {
+                Ok(FetchOutput::items(Vec::new()))
+            }
+        })
+    }
+
+    fn normalize(&self, _: &RawItem) -> Result<NormalizedEvent, String> {
+        Err("no items".to_string())
+    }
+}
+
+#[tokio::test]
+async fn a_rate_limited_run_fails_and_schedules_after_the_requested_delay() {
+    let memory = Memory::default();
+    let at = "2026-11-27T10:00:00Z";
+    let limited = Limited {
+        info: info(),
+        limited: true,
+    };
+    let report = run_once(&limited, &NoHttp, &memory, &memory, now(at))
+        .await
+        .unwrap();
+    assert_eq!(report.failures, 1, "a rate limit still counts as a failure");
+    let state = memory.source_state("fake").await.unwrap();
+    assert_eq!(state[RETRY_AFTER], "7200");
+    assert_eq!(
+        next_run(&limited.info, &state, now(at)),
+        now("2026-11-27T12:00:00Z")
+    );
+    let ok = Limited {
+        limited: false,
+        ..limited
+    };
+    run_once(&ok, &NoHttp, &memory, &memory, now(at))
+        .await
+        .unwrap();
+    let state = memory.source_state("fake").await.unwrap();
+    assert!(!state.contains_key(RETRY_AFTER), "success clears the delay");
+}
+
+#[test]
+fn startup_spread_is_stable_bounded_and_skips_mirrors() {
+    let mut info = info();
+    let mut spreads = Vec::new();
+    for id in ["a", "b", "c", "d", "e", "f", "g", "h"] {
+        info.id = id.to_string();
+        let spread = startup_spread(&info);
+        assert_eq!(spread, startup_spread(&info), "deterministic");
+        assert!(
+            spread >= SignedDuration::ZERO && spread < SignedDuration::from_mins(5),
+            "{id}: {spread}"
+        );
+        spreads.push(spread);
+    }
+    spreads.sort();
+    spreads.dedup();
+    assert!(spreads.len() > 1, "IDs spread over the window");
+    info.interval = SignedDuration::from_secs(20);
+    assert!(startup_spread(&info) < SignedDuration::from_secs(20));
+    info.mirror = true;
+    assert_eq!(startup_spread(&info), SignedDuration::ZERO);
+}
+
+/// Records how many fetches run at once.
+struct Probe {
+    info: SourceInfo,
+    running: Arc<AtomicUsize>,
+    peak: Arc<AtomicUsize>,
+}
+
+impl Source for Probe {
+    fn info(&self) -> &SourceInfo {
+        &self.info
+    }
+
+    fn fetch<'a>(
+        &'a self,
+        _: &'a dyn SourceHttp,
+        _: &'a mut SourceState,
+    ) -> BoxFuture<'a, Result<FetchOutput, SourceError>> {
+        Box::pin(async move {
+            let now = self.running.fetch_add(1, Ordering::SeqCst) + 1;
+            self.peak.fetch_max(now, Ordering::SeqCst);
+            tokio::time::sleep(std::time::Duration::from_millis(40)).await;
+            self.running.fetch_sub(1, Ordering::SeqCst);
+            Ok(FetchOutput::items(Vec::new()))
+        })
+    }
+
+    fn normalize(&self, _: &RawItem) -> Result<NormalizedEvent, String> {
+        Err("no items".to_string())
+    }
+}
+
+/// A store shared by every scheduled source.
+#[derive(Clone, Default)]
+struct Shared(Arc<Memory>);
+
+impl SourceStateStore for Shared {
+    async fn source_state(&self, source: &str) -> Result<SourceState, StoreError> {
+        self.0.source_state(source).await
+    }
+
+    async fn save_source_state(&self, source: &str, state: &SourceState) -> Result<(), StoreError> {
+        self.0.save_source_state(source, state).await
+    }
+}
+
+struct Quiet;
+
+impl HealthObserver for Quiet {
+    fn source_failing<'a>(&'a self, _: &'a SourceInfo, _: u32, _: &'a str) -> BoxFuture<'a, ()> {
+        Box::pin(async {})
+    }
+}
+
+#[tokio::test]
+async fn scheduled_sources_fetch_within_the_concurrency_limit() {
+    let running = Arc::new(AtomicUsize::new(0));
+    let peak = Arc::new(AtomicUsize::new(0));
+    let limit = Arc::new(tokio::sync::Semaphore::new(2));
+    let store = Shared::default();
+    let mut tasks = Vec::new();
+    for n in 0..6 {
+        let mut info = info();
+        info.id = format!("probe-{n}");
+        // A one-second interval leaves no startup spread, so all six are due at once.
+        info.interval = SignedDuration::from_secs(1);
+        let source: Arc<dyn Source> = Arc::new(Probe {
+            info,
+            running: running.clone(),
+            peak: peak.clone(),
+        });
+        tasks.push(tokio::spawn(schedule(
+            source,
+            Arc::new(NoHttp),
+            store.clone(),
+            store.0.clone(),
+            Arc::new(Quiet),
+            limit.clone(),
+        )));
+    }
+    tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+    for task in tasks {
+        task.abort();
+    }
+    assert_eq!(
+        peak.load(Ordering::SeqCst),
+        2,
+        "six sources due at once, two permits"
+    );
 }

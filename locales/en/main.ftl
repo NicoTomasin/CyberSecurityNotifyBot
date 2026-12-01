@@ -417,6 +417,7 @@ status-stats = Subscribers: { $subscribers } · Stories: { $stories } · Events:
 status-sources = Sources:
 status-never = never
 status-source-disabled = { $name }: disabled
+status-source-missing-secret = { $name }: not running, missing secret { $secret }
 status-source-first-sync = { $name }: first synchronization pending or in progress
 status-source-healthy = { $name }: last success { $success } · { $items } items
 status-source-failing = { $name }: { $failures } failed runs in a row, last at { $failed }: { $error } · last success { $success } · { $items } items

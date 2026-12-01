@@ -90,7 +90,7 @@ fn items(output: FetchOutput) -> Vec<RawItem> {
 
 #[tokio::test]
 async fn the_bulk_synchronization_yields_every_npm_record_but_withdrawn_ones() {
-    let source = OsvSource::new();
+    let source = OsvSource::new().unwrap();
     let http = Fixtures::new();
     let mut state = SourceState::new();
     let output = source.fetch(&http, &mut state).await.unwrap();
@@ -120,7 +120,7 @@ async fn the_bulk_synchronization_yields_every_npm_record_but_withdrawn_ones() {
 
 #[tokio::test]
 async fn records_are_normalized_with_aliases_npm_packages_and_severity() {
-    let source = OsvSource::new();
+    let source = OsvSource::new().unwrap();
     let http = Fixtures::new();
     let events = {
         let mut state = SourceState::new();
@@ -183,7 +183,7 @@ async fn records_are_normalized_with_aliases_npm_packages_and_severity() {
 
 #[tokio::test]
 async fn later_runs_fetch_only_records_modified_since_the_cursor_and_report_withdrawals() {
-    let source = OsvSource::new();
+    let source = OsvSource::new().unwrap();
     let http = Fixtures::new();
     let mut state = SourceState::new();
     // Between GHSA-f82v-jwr5-mffw (03:50:23) and the withdrawn GHSA-3966-f6p6-2qr9 (03:50:32).

@@ -58,7 +58,12 @@ as unset):
   if they run a modified version (see [../product/licensing.md](../product/licensing.md)).
 - Settings for content updates are in [../architecture/content-registry.md](../architecture/content-registry.md);
   registration settings in [../architecture/subscribers.md](../architecture/subscribers.md).
-- Sources and plugins that require a missing secret are disabled and listed in `/status`.
+- Sources and plugins that require a missing secret are not run and are listed in `/status` as
+  missing that secret.
+- Keyed sources: a source that needs an API key names the environment variable it reads (for
+  example `NVD_API_KEY`); set it, or set `<NAME>_FILE` to a file holding the value (never both).
+  A source whose key is optional runs without it. The declaration format is in
+  [../architecture/plugin-runtimes.md](../architecture/plugin-runtimes.md#source-secrets).
 
 ## First run
 

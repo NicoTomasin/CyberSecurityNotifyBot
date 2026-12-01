@@ -37,6 +37,10 @@ any runtime; look for the API the page calls instead.
 5. **Mappings (`html`, `json-api`):** `source_item_id` from a real identifier or the item's
    canonical URL, never from position or date alone; `url` absolute; dates with an explicit format;
    pagination with a page limit.
+   If the source publishes vendor or CERT advisory IDs, declare `[[identifiers]]` patterns so
+   other feeds' reports of the same advisory correlate
+   ([plugin-runtimes.md: Declarative runtime](../../../docs/architecture/plugin-runtimes.md#declarative-runtime),
+   namespaces in [data-model.md](../../../docs/architecture/data-model.md#advisory-id-namespaces)).
 6. **Entities:** only existing taxonomy IDs; add missing ones first
    ([taxonomy-entry](../taxonomy-entry/SKILL.md)).
 7. **API keys:** `secret = "<NAME>"`; the source stays disabled until the operator provides it.
