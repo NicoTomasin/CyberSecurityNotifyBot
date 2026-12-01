@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: MIT
+# Debian security advisories (DSA). The feed is public; the host publishes no robots.txt.
+
+id = "debian-dsa"
+name = "Debian security advisories"
+type = "rss"
+url = "https://www.debian.org/security/dsa"
+interval = "1h"
+default_enabled = true
+
+[defaults]
+kind = "vulnerability"
+severity = "medium"
+
+[[identifiers]]
+namespace = "dsa"
+pattern = 'DSA-\d{4}-\d{1,2}'

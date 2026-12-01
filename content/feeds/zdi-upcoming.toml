@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: MIT
+# Zero Day Initiative upcoming advisories: reported, unpatched vulnerabilities without details. The feed
+# is public; the host publishes no robots.txt.
+
+id = "zdi-upcoming"
+name = "ZDI upcoming advisories"
+type = "rss"
+url = "https://www.zerodayinitiative.com/rss/upcoming/"
+interval = "6h"
+default_enabled = true
+
+[defaults]
+kind = "vulnerability"
+severity = "medium"

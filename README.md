@@ -43,6 +43,18 @@ by your instance directly; your inventory is never sent to any of them.
 | [OSV](https://osv.dev) (npm ecosystem) | Vulnerabilities and malicious packages for npm, with affected versions. Kept as a local mirror, so matching against your exact versions happens on your instance. | 1 hour |
 | [CISA Known Exploited Vulnerabilities](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) | Vulnerabilities known to be exploited in the wild; marks the matching story as exploited. | 1 hour |
 | [Node.js security releases](https://nodejs.org/en/feed/vulnerability.xml) | Security release announcements for Node.js, for subscribers who watch it. | 30 minutes |
+| [CISA alerts and advisories](https://www.cisa.gov/news-events/cybersecurity-advisories) | All CISA alerts, joint cybersecurity advisories, and ICS advisories. | 30 minutes |
+| [CISA ICS advisories](https://www.cisa.gov/news-events/ics-advisories) | Vulnerabilities in industrial control systems. | 1 hour |
+| [NCSC UK](https://www.ncsc.gov.uk) | Reports, guidance, and blog posts from the UK National Cyber Security Centre. | 1 hour |
+| [CERT-EU](https://www.cert.europa.eu/publications/security-advisories/) | Security advisories from the EU institutions' CERT. | 1 hour |
+| [Canadian Cyber Centre](https://www.cyber.gc.ca/en/alerts-advisories) | Alerts and advisories from the Canadian Centre for Cyber Security. | 1 hour |
+| [MS-ISAC](https://www.cisecurity.org/advisory) | Cybersecurity advisories from the Center for Internet Security. | 1 hour |
+| [CERT/CC](https://kb.cert.org/vuls/) | Vulnerability notes from the CERT Coordination Center. | 1 hour |
+| [Zero Day Initiative](https://www.zerodayinitiative.com/advisories/published/) | Published advisories for vulnerabilities with exploit research. | 1 hour |
+| [Zero Day Initiative (upcoming)](https://www.zerodayinitiative.com/advisories/upcoming/) | Reported, still unpatched vulnerabilities, without details. | 6 hours |
+| [cvefeed.io](https://cvefeed.io) (latest, and high and critical) | Newly published CVEs, as a second feed next to the NVD. | 30 minutes |
+| [Ubuntu security notices](https://ubuntu.com/security/notices) | Security updates for Ubuntu packages. | 1 hour |
+| [Debian security advisories](https://www.debian.org/security/) (DSA and LTS DLA) | Security updates for Debian packages. | 1 hour |
 
 Sources can be disabled or given other intervals in the instance file (see
 [docs/operations/self-hosting.md](docs/operations/self-hosting.md#configuration)). The

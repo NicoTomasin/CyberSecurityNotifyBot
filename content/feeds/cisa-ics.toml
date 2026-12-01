@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: MIT
+# CISA industrial control systems advisories. The feed is public; https://www.cisa.gov/robots.txt does
+# not disallow /cybersecurity-advisories/. Advisory IDs appear only in lowercase in the item links, so
+# no identifiers are declared (CVE IDs in the content still correlate).
+
+id = "cisa-ics"
+name = "CISA ICS advisories"
+type = "rss"
+url = "https://www.cisa.gov/cybersecurity-advisories/ics-advisories.xml"
+interval = "1h"
+default_enabled = true
+
+[defaults]
+kind = "vulnerability"
+severity = "high"

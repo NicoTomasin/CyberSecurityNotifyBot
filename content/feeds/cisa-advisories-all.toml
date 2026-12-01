@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: MIT
+# All CISA alerts and advisories (KEV additions, joint advisories, ICS advisories). The feed is public;
+# https://www.cisa.gov/robots.txt does not disallow /cybersecurity-advisories/.
+
+id = "cisa-advisories-all"
+name = "CISA alerts and advisories"
+type = "rss"
+url = "https://www.cisa.gov/cybersecurity-advisories/all.xml"
+interval = "30m"
+default_enabled = true
+
+[defaults]
+kind = "vulnerability"
+severity = "medium"
+
+[[identifiers]]
+namespace = "cisa-aa"
+pattern = 'AA\d{2}-\d{3}[A-Z]'

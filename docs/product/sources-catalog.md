@@ -235,6 +235,11 @@ Research blogs map to the event kind `news`.
   repository commit feed and the Have I Been Pwned latest breach endpoint duplicate the sources
   above. A per-repository GitHub releases Atom feed is a pattern for individual `content/feeds/`
   entries, not a source.
+- **Feeds that cannot be polled by an automated client.** The Exploit-DB RSS feed answers
+  automated requests with a 403 challenge, and the ACSC (Australia) site does not serve its feed to
+  automated clients. Both stay candidates until an official machine-readable alternative exists.
+- **CISA weekly vulnerability bulletins** are a single 26 MB feed of HTML tables per poll, which is
+  disproportionate for a weekly summary of CVEs that the NVD and cvefeed.io sources already cover.
 - **EPSS** is an enricher, not a source (see
   [../architecture/plugin-runtimes.md](../architecture/plugin-runtimes.md) and
   [../architecture/plugins.md](../architecture/plugins.md#enrichers)).

@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: MIT
+# CERT Coordination Center vulnerability notes. The feed is public; the host publishes no robots.txt.
+
+id = "cert-cc"
+name = "CERT/CC vulnerability notes"
+type = "atom"
+url = "https://www.kb.cert.org/vuls/atomfeed/"
+interval = "1h"
+default_enabled = true
+
+[defaults]
+kind = "vulnerability"
+severity = "medium"
+
+[[identifiers]]
+namespace = "vu"
+pattern = 'VU#\d+'
