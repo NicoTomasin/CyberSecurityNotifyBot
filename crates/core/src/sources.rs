@@ -99,16 +99,31 @@ impl SourceInfo {
     /// truth for what the instance reads (docs/architecture/plugins.md#plugin-manifest).
     /// `id` is the plugin's directory name under `plugins/sources/`.
     pub fn from_manifest(id: &str, text: &str, structured: bool) -> Result<Self, String> {
-        let manifest = load_manifest("sources", id, text)
+        Self::from_manifest_of_kind(PluginKind::Source, id, text, structured)
+    }
+
+    /// Like [`SourceInfo::from_manifest`], for a scheduled enricher whose manifest is under
+    /// `plugins/enrichers/<id>/` (docs/architecture/plugins.md#enrichers).
+    pub fn from_enricher_manifest(id: &str, text: &str) -> Result<Self, String> {
+        Self::from_manifest_of_kind(PluginKind::Enricher, id, text, false)
+    }
+
+    fn from_manifest_of_kind(
+        kind: PluginKind,
+        id: &str,
+        text: &str,
+        structured: bool,
+    ) -> Result<Self, String> {
+        let manifest = load_manifest(kind.directory(), id, text)
             .map_err(|problems| format!("plugin manifest of `{id}`: {}", problems.join("; ")))?;
         let bad = |what: &str| format!("plugin manifest of `{id}`: {what}");
-        if manifest.kind != PluginKind::Source {
-            return Err(bad("is not a source"));
+        if manifest.kind != kind {
+            return Err(bad(&format!("is not a {}", kind.directory())));
         }
         let interval = manifest
             .interval
             .as_deref()
-            .ok_or_else(|| bad("a source needs an `interval`"))
+            .ok_or_else(|| bad("a scheduled plugin needs an `interval`"))
             .and_then(|text| parse_duration(text).map_err(|e| bad(&e)))?;
         let rate = manifest
             .rate
@@ -375,43 +390,60 @@ where
         Err(error) => Err(error),
     };
     match outcome {
-        Ok(()) => {
-            for (key, value) in cursors {
-                if !key.starts_with("sync.") && !key.starts_with("health.") {
-                    state.insert(key, value);
-                }
-            }
-            let total: usize = state.get(ITEMS).and_then(|n| n.parse().ok()).unwrap_or(0);
-            state.insert(ITEMS.to_string(), (total + report.ingested).to_string());
-            state.insert(LAST_SUCCESS.to_string(), now.to_string());
-            state.insert(FAILURES.to_string(), "0".to_string());
-            state.remove(RETRY_AFTER);
-            state.insert(BACKFILL_DONE.to_string(), "true".to_string());
-        }
-        Err(error) => {
-            let failures: u32 = state
-                .get(FAILURES)
-                .and_then(|f| f.parse().ok())
-                .unwrap_or(0);
-            state.insert(FAILURES.to_string(), (failures + 1).to_string());
-            report.failures = failures + 1;
-            state.insert(LAST_FAILURE.to_string(), now.to_string());
-            state.insert(LAST_ERROR.to_string(), error.to_string());
-            match error {
-                SourceError::Http(HttpError::RateLimited {
-                    retry_after: Some(delay),
-                }) => {
-                    state.insert(RETRY_AFTER.to_string(), delay.as_secs().to_string());
-                }
-                _ => {
-                    state.remove(RETRY_AFTER);
-                }
-            }
-            report.error = Some(error.to_string());
-        }
+        Ok(()) => record_success(&mut state, cursors, now, report.ingested),
+        Err(error) => record_failure(&mut state, &mut report, &error, now),
     }
     store.save_source_state(&info.id, &state).await?;
     Ok(report)
+}
+
+/// Records a failed run in `state` and `report`: the failure streak, the last error, and the delay
+/// the host asked for.
+pub(crate) fn record_failure(
+    state: &mut SourceState,
+    report: &mut RunReport,
+    error: &SourceError,
+    now: Timestamp,
+) {
+    let failures: u32 = state
+        .get(FAILURES)
+        .and_then(|f| f.parse().ok())
+        .unwrap_or(0);
+    state.insert(FAILURES.to_string(), (failures + 1).to_string());
+    report.failures = failures + 1;
+    state.insert(LAST_FAILURE.to_string(), now.to_string());
+    state.insert(LAST_ERROR.to_string(), error.to_string());
+    match error {
+        SourceError::Http(HttpError::RateLimited {
+            retry_after: Some(delay),
+        }) => {
+            state.insert(RETRY_AFTER.to_string(), delay.as_secs().to_string());
+        }
+        _ => {
+            state.remove(RETRY_AFTER);
+        }
+    }
+    report.error = Some(error.to_string());
+}
+
+/// Records a successful run in `state`: the new cursors, the item count, and the health keys.
+pub(crate) fn record_success(
+    state: &mut SourceState,
+    cursors: SourceState,
+    now: Timestamp,
+    ingested: usize,
+) {
+    for (key, value) in cursors {
+        if !key.starts_with("sync.") && !key.starts_with("health.") {
+            state.insert(key, value);
+        }
+    }
+    let total: usize = state.get(ITEMS).and_then(|n| n.parse().ok()).unwrap_or(0);
+    state.insert(ITEMS.to_string(), (total + ingested).to_string());
+    state.insert(LAST_SUCCESS.to_string(), now.to_string());
+    state.insert(FAILURES.to_string(), "0".to_string());
+    state.remove(RETRY_AFTER);
+    state.insert(BACKFILL_DONE.to_string(), "true".to_string());
 }
 
 /// Reads the batches of a fetch off the async executor, normalizing, validating, and ingesting
@@ -471,6 +503,23 @@ pub fn streak_reached(report: &RunReport) -> bool {
     report.failures == FAILURE_STREAK
 }
 
+/// Sleeps until `info` is due: its startup spread before the first run, else one interval after
+/// the last attempt with the failure backoff.
+pub(crate) async fn wait_until_due<St: SourceStateStore>(info: &SourceInfo, store: &St) {
+    let now = Timestamp::now();
+    let wait = match store.source_state(&info.id).await {
+        Ok(state) if !state.contains_key(LAST_ATTEMPT) => startup_spread(info),
+        Ok(state) => next_run(info, &state, now).duration_since(now),
+        Err(error) => {
+            tracing::error!(source = %info.id, error = %error, "cannot read source state");
+            SignedDuration::from_mins(1)
+        }
+    };
+    if let Ok(wait) = std::time::Duration::try_from(wait) {
+        tokio::time::sleep(wait).await;
+    }
+}
+
 /// Runs a source forever on its schedule, in real time: sources never follow the console's
 /// development clock (docs/engineering/local-development.md#console-platform). A failure is
 /// recorded and backed off; it never affects other sources. At most [`FETCH_CONCURRENCY`] runs
@@ -491,18 +540,7 @@ pub async fn schedule<St, Sk>(
 {
     let info = source.info().clone();
     loop {
-        let now = Timestamp::now();
-        let wait = match store.source_state(&info.id).await {
-            Ok(state) if !state.contains_key(LAST_ATTEMPT) => startup_spread(&info),
-            Ok(state) => next_run(&info, &state, now).duration_since(now),
-            Err(error) => {
-                tracing::error!(source = %info.id, error = %error, "cannot read source state");
-                SignedDuration::from_mins(1)
-            }
-        };
-        if let Ok(wait) = std::time::Duration::try_from(wait) {
-            tokio::time::sleep(wait).await;
-        }
+        wait_until_due(&info, &store).await;
         // A held-back mirror is re-checked often, so it starts soon after the first entry of its
         // ecosystem arrives; it then runs at once, as its schedule is already due.
         loop {

@@ -17,6 +17,7 @@ use cybersecurity_notify_bot_model::{
 };
 use jiff::{SignedDuration, Timestamp};
 
+use crate::enrichers::{self, EnrichInput, Enricher, EnrichmentLookup};
 use crate::identifiers;
 use crate::ports::{Clock, StoreError};
 use crate::severity;
@@ -118,7 +119,7 @@ pub struct IngestCounts {
 }
 
 /// Operations inside the correlation transaction.
-pub trait CorrelationTx {
+pub trait CorrelationTx: EnrichmentLookup {
     /// The stored event `(source, item)`.
     fn find_event(&mut self, source: &str, item: &str) -> Result<Option<StoredEvent>, StoreError>;
     /// The story holding identifier `(kind, value)`.
@@ -439,6 +440,7 @@ pub struct Correlator<S> {
     taxonomy: Arc<Taxonomy>,
     clock: Arc<dyn Clock>,
     grace: SignedDuration,
+    enrichers: Arc<[Arc<dyn Enricher>]>,
 }
 
 impl<S: CorrelationStore> Correlator<S> {
@@ -454,7 +456,16 @@ impl<S: CorrelationStore> Correlator<S> {
             taxonomy,
             clock,
             grace,
+            enrichers: Arc::new([]),
         }
+    }
+
+    /// The correlator with the enabled enrichers, which add their fields to every story it
+    /// rebuilds (docs/architecture/plugins.md#enrichers).
+    #[must_use]
+    pub fn with_enrichers(mut self, enrichers: Vec<Arc<dyn Enricher>>) -> Self {
+        self.enrichers = enrichers.into();
+        self
     }
 
     /// Ingests events of one source.
@@ -473,6 +484,7 @@ impl<S: CorrelationStore> Correlator<S> {
                 taxonomy: Arc::clone(&self.taxonomy),
                 now: self.clock.now(),
                 grace: self.grace,
+                enrichers: Arc::clone(&self.enrichers),
             };
             let counts = self
                 .store
@@ -510,6 +522,7 @@ impl<S: CorrelationStore> Correlator<S> {
             taxonomy: Arc::clone(&self.taxonomy),
             now: self.clock.now(),
             grace: self.grace,
+            enrichers: Arc::clone(&self.enrichers),
         };
         let source = source.to_string();
         let counts = self
@@ -558,6 +571,7 @@ struct Context {
     taxonomy: Arc<Taxonomy>,
     now: Timestamp,
     grace: SignedDuration,
+    enrichers: Arc<[Arc<dyn Enricher>]>,
 }
 
 impl Context {
@@ -692,6 +706,16 @@ impl Context {
             || (agg.fix_available && !old.fix_available)
             || agg.kind != old.kind
             || old.compacted;
+        // Enrichment is the latest dataset value, so it wins over what events carry. It is never a
+        // material change by itself: no update notice for a score that moved.
+        let enrichment = enrichers::enrich(
+            &self.enrichers,
+            &EnrichInput {
+                identifiers: &agg.identifiers,
+            },
+            tx,
+        )?;
+        let epss = enrichment.epss.or(agg.epss);
         let notify = material && !triggered_by_backfill;
         let record = StoryRecord {
             kind: agg.kind,
@@ -702,7 +726,7 @@ impl Context {
             published_at: agg.published_at,
             severity: agg.severity,
             cvss: agg.cvss,
-            epss: agg.epss,
+            epss,
             exploited: agg.exploited,
             exploit_available: agg.exploit_available,
             fix_available: agg.fix_available,

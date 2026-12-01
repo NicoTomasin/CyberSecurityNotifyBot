@@ -9,6 +9,7 @@
 pub mod app;
 pub mod correlation;
 pub mod delivery;
+pub mod enrichers;
 pub mod health;
 pub mod history;
 pub mod identifiers;
