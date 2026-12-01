@@ -156,9 +156,9 @@ async fn watching_by_name_alias_or_id() {
         outcome(&instance, "/watch Node").await,
         "You already watch Node.js."
     );
-    let unknown = instance.send("alice", "/watch php").await.unwrap();
+    let unknown = instance.send("alice", "/watch cobol").await.unwrap();
     assert!(
-        unknown.starts_with("“php” is not in the catalog."),
+        unknown.starts_with("“cobol” is not in the catalog."),
         "{unknown}"
     );
     assert_eq!(

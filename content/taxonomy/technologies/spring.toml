@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MIT
+# Only the project names are keywords: "spring" alone is a common word.
+
+id = "tech:spring"
+name = "Spring"
+aliases = ["Spring Framework", "Spring Boot", "Spring Security"]
+keywords = ["spring framework", "spring boot", "spring security"]
+
+[mappings]
+purl = ["pkg:maven/org.springframework/spring-core", "pkg:maven/org.springframework.boot/spring-boot"]
+cpe = ["cpe:2.3:a:vmware:spring_framework"]

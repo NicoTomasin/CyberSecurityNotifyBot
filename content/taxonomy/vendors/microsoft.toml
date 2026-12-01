@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: MIT
+# Microsoft products are watched through this vendor until they get their own entries.
+
+id = "vendor:microsoft"
+name = "Microsoft"
+aliases = ["Microsoft Corporation", "MSFT"]
+keywords = ["microsoft"]

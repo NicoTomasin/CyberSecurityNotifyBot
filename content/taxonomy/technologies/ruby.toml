@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MIT
+# "Ruby" is a common word and part of "Ruby on Rails" and many gem names, so it is not a keyword;
+# the Ruby news feed tags the language itself.
+
+id = "tech:ruby"
+name = "Ruby"
+aliases = ["Ruby language", "CRuby", "MRI"]
+
+[mappings]
+cpe = ["cpe:2.3:a:ruby-lang:ruby"]
