@@ -78,6 +78,24 @@ HTTP defaults: one request per second per host, a 60-second timeout per request,
 most five redirects, each checked against the declared hosts and the SSRF rules. TLS uses rustls
 with embedded web PKI roots.
 
+Pacing and limits (`Proposed`):
+
+- **Declared rate.** A source MAY declare `rate = "<requests>/<duration>"` (`5/30s`, `20/1m`; units
+  `s`, `m`, `h`, `d`) for its hosts. Requests are spaced evenly, `duration / requests` apart. The
+  spacing of a host is the longest of the default (one second) and the interval declared by every
+  enabled source that uses the host, so a declared rate can only slow a host down.
+- **`Retry-After`.** On `429` and `503` the client reads `Retry-After` (seconds or an HTTP date).
+  A delay of up to 120 seconds replaces the exponential backoff of that retry. A longer delay, or
+  a delay still requested after the last retry, ends the request with a rate-limited error that
+  carries the delay. In both cases the host is blocked for that delay: other requests to it wait
+  (up to 120 seconds) or fail at once with the same error, without reaching the host.
+- **Scheduling.** A rate-limited run counts as a failure for health. The source runs again after
+  the longer of its failure backoff and the requested delay, never later than the maximum backoff
+  below.
+- **Concurrency.** At most four source runs fetch at once; the others wait their turn. The first
+  run of a source that is not a mirror starts after a stable spread (a hash of its ID, within the
+  shorter of its interval and five minutes), so sources do not all fetch at startup.
+
 The runner keeps each source's state in `source_state`: the source's own cursors, whether the first
 synchronization (the backfill) finished, and health (last attempt, last success, last error,
 consecutive failures, events ingested). A failed run keeps the previous cursors; the next attempt

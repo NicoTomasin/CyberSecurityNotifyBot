@@ -42,7 +42,8 @@ decision in the pull request.
   fashion; full documents are never held in memory when avoidable.
 - **Batch database work.** Prepared statements, batched inserts in transactions, one writer task,
   read connection pool, WAL mode.
-- **Bound concurrency.** Per-host request limits and global fetch concurrency limits; bounded
+- **Bound concurrency.** Per-host request limits and global fetch concurrency limits (see
+  [plugins.md: Source context](plugins.md#source-context)); bounded
   channels between stages provide backpressure.
 - **Mirror selectively.** Bulk vulnerability data is mirrored only for ecosystems present in some
   inventory (see [inventory.md](inventory.md)).

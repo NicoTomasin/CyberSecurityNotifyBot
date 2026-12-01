@@ -40,7 +40,7 @@ tracing = { workspace = true }
 tracing-subscriber = { workspace = true }
 jiff = { workspace = true }
 cybersecurity-notify-bot-storage = { workspace = true }
-tokio = { workspace = true, features = ["rt-multi-thread", "macros", "signal", "io-std", "io-util", "fs"] }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "signal", "io-std", "io-util", "fs", "sync"] }
 
 [dev-dependencies]
 insta = { workspace = true }

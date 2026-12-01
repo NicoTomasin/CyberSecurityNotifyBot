@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 use std::future::Future;
 use std::pin::Pin;
 
-use cybersecurity_notify_bot_model::{NormalizedEvent, SourceSecret};
+use cybersecurity_notify_bot_model::{NormalizedEvent, RateLimit, SourceSecret};
 use jiff::{SignedDuration, Timestamp};
 
 use crate::ports::{HttpError, HttpRequest, HttpResponse, StoreError};
@@ -32,6 +32,8 @@ pub const LAST_ERROR: &str = "health.last_error";
 pub const LAST_ATTEMPT: &str = "health.last_attempt";
 /// Consecutive failed runs.
 pub const FAILURES: &str = "health.failures";
+/// Seconds the host asked to wait (`Retry-After`) after the last failed run; absent otherwise.
+pub const RETRY_AFTER: &str = "health.retry_after";
 /// Events accepted since the source was first run.
 pub const ITEMS: &str = "health.items";
 
@@ -41,6 +43,13 @@ pub const FAILURE_STREAK: u32 = 3;
 
 /// Longest delay between attempts while a source keeps failing.
 pub const MAX_BACKOFF: SignedDuration = SignedDuration::from_hours(24);
+
+/// Source runs that fetch at the same time; the rest wait for a permit
+/// (docs/architecture/plugins.md#source-context).
+pub const FETCH_CONCURRENCY: usize = 4;
+
+/// Longest startup spread of a source's first run.
+const MAX_STARTUP_SPREAD: SignedDuration = SignedDuration::from_mins(5);
 
 /// One raw item, as fetched; `normalize` turns it into one event.
 #[derive(Debug, Clone, PartialEq)]
@@ -74,6 +83,8 @@ pub struct SourceInfo {
     /// The API key it needs. The source never sees the value: the HTTP layer adds it to requests
     /// to `hosts` ([`crate::secret_http::SecretHttp`]).
     pub secret: Option<SourceSecret>,
+    /// Request limit to its hosts, stricter than the default when set.
+    pub rate: Option<RateLimit>,
 }
 
 /// A response body written to an anonymous temporary file, deleted when the file is closed.
@@ -225,7 +236,8 @@ pub fn normalize_items(source: &dyn Source, items: &[RawItem]) -> (Vec<Normalize
 }
 
 /// When a source should run next: one interval after the last attempt, doubled for every
-/// consecutive failure up to [`MAX_BACKOFF`]. A source that never ran is due now.
+/// consecutive failure, or the delay the host asked for with `Retry-After` when that is longer,
+/// never more than [`MAX_BACKOFF`]. A source that never ran is due now.
 pub fn next_run(info: &SourceInfo, state: &SourceState, now: Timestamp) -> Timestamp {
     let Some(last) = state
         .get(LAST_ATTEMPT)
@@ -243,7 +255,30 @@ pub fn next_run(info: &SourceInfo, state: &SourceState, now: Timestamp) -> Times
         .checked_mul(factor)
         .map_or(MAX_BACKOFF, |d| d.min(MAX_BACKOFF));
     let delay = if failures == 0 { info.interval } else { delay };
+    let requested = state
+        .get(RETRY_AFTER)
+        .and_then(|s| s.parse::<i64>().ok())
+        .map_or(SignedDuration::ZERO, SignedDuration::from_secs);
+    let delay = delay.max(requested.min(MAX_BACKOFF));
     last.checked_add(delay).unwrap_or(now)
+}
+
+/// How long the first run of a source waits after startup, so sources do not all fetch at
+/// once: a stable hash of the ID, modulo the shorter of the interval and five minutes. Mirrors
+/// run at once, because their backfill gates other work.
+pub fn startup_spread(info: &SourceInfo) -> SignedDuration {
+    if info.mirror {
+        return SignedDuration::ZERO;
+    }
+    let window = info.interval.min(MAX_STARTUP_SPREAD).as_secs();
+    if window <= 0 {
+        return SignedDuration::ZERO;
+    }
+    // FNV-1a: stable across releases, unlike the standard hasher.
+    let hash = info.id.bytes().fold(0xcbf2_9ce4_8422_2325_u64, |h, b| {
+        (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3)
+    });
+    SignedDuration::from_secs(i64::try_from(hash % window.unsigned_abs()).unwrap_or(0))
 }
 
 /// Result of one run.
@@ -306,6 +341,7 @@ where
             state.insert(ITEMS.to_string(), (total + report.ingested).to_string());
             state.insert(LAST_SUCCESS.to_string(), now.to_string());
             state.insert(FAILURES.to_string(), "0".to_string());
+            state.remove(RETRY_AFTER);
             state.insert(BACKFILL_DONE.to_string(), "true".to_string());
         }
         Err(error) => {
@@ -317,6 +353,16 @@ where
             report.failures = failures + 1;
             state.insert(LAST_FAILURE.to_string(), now.to_string());
             state.insert(LAST_ERROR.to_string(), error.to_string());
+            match error {
+                SourceError::Http(HttpError::RateLimited {
+                    retry_after: Some(delay),
+                }) => {
+                    state.insert(RETRY_AFTER.to_string(), delay.as_secs().to_string());
+                }
+                _ => {
+                    state.remove(RETRY_AFTER);
+                }
+            }
             report.error = Some(error.to_string());
         }
     }
@@ -383,13 +429,16 @@ pub fn streak_reached(report: &RunReport) -> bool {
 
 /// Runs a source forever on its schedule, in real time: sources never follow the console's
 /// development clock (docs/engineering/local-development.md#console-platform). A failure is
-/// recorded and backed off; it never affects other sources.
+/// recorded and backed off; it never affects other sources. At most [`FETCH_CONCURRENCY`] runs
+/// fetch at once (`limit` is shared by every scheduled source), and a source's first run waits for
+/// its [`startup_spread`].
 pub async fn schedule<St, Sk>(
     source: std::sync::Arc<dyn Source>,
     http: std::sync::Arc<dyn SourceHttp>,
     store: St,
     sink: std::sync::Arc<Sk>,
     observer: std::sync::Arc<dyn HealthObserver>,
+    limit: std::sync::Arc<tokio::sync::Semaphore>,
 ) where
     St: SourceStateStore,
     Sk: EventSink,
@@ -398,6 +447,7 @@ pub async fn schedule<St, Sk>(
     loop {
         let now = Timestamp::now();
         let wait = match store.source_state(&info.id).await {
+            Ok(state) if !state.contains_key(LAST_ATTEMPT) => startup_spread(&info),
             Ok(state) => next_run(&info, &state, now).duration_since(now),
             Err(error) => {
                 tracing::error!(source = %info.id, error = %error, "cannot read source state");
@@ -407,15 +457,19 @@ pub async fn schedule<St, Sk>(
         if let Ok(wait) = std::time::Duration::try_from(wait) {
             tokio::time::sleep(wait).await;
         }
-        match run_once(
+        let Ok(permit) = limit.acquire().await else {
+            return;
+        };
+        let outcome = run_once(
             source.as_ref(),
             http.as_ref(),
             &store,
             sink.as_ref(),
             Timestamp::now(),
         )
-        .await
-        {
+        .await;
+        drop(permit);
+        match outcome {
             Ok(report) if report.error.is_none() => tracing::info!(
                 source = %info.id,
                 backfill = report.backfill,

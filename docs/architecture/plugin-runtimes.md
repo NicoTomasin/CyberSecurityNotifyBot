@@ -48,6 +48,7 @@ type = "rss"
 url = "https://nodejs.org/en/feed/vulnerability.xml"
 interval = "30m"
 default_enabled = true
+rate = "5/30s"   # optional; request limit to the host (see plugins.md#source-context)
 
 [defaults]
 kind = "release"

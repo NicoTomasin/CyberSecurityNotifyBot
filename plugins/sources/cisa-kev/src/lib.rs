@@ -41,6 +41,7 @@ impl KevSource {
                 structured: true,
                 hosts: vec!["www.cisa.gov".to_string()],
                 secret: None,
+                rate: None,
             },
         }
     }

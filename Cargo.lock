@@ -422,6 +422,7 @@ version = "0.4.0"
 dependencies = [
  "cybersecurity-notify-bot-core",
  "cybersecurity-notify-bot-model",
+ "jiff 0.2.46",
  "reqwest",
  "tempfile",
  "tokio",

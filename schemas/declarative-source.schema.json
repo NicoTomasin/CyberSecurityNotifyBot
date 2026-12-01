@@ -201,6 +201,13 @@
       "description": "Display name.",
       "type": "string"
     },
+    "rate": {
+      "description": "Request limit to the source's host, `<requests>/<duration>` (`5/30s`); the host's pacing\nis the strictest of this and the default.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "secret": {
       "anyOf": [
         {

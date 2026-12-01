@@ -7,6 +7,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::event::{EventKind, SeverityLevel};
+use crate::rate::RateLimit;
 use crate::source_secret::SourceSecret;
 
 /// Declarative source types. Only the feed types are implemented so far.
@@ -53,6 +54,10 @@ pub struct DeclarativeSource {
     /// Whether the source is enabled when the operator says nothing.
     #[serde(default)]
     pub default_enabled: bool,
+    /// Request limit to the source's host, `<requests>/<duration>` (`5/30s`); the host's pacing
+    /// is the strictest of this and the default.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rate: Option<String>,
     /// Values applied to every event.
     #[serde(default)]
     pub defaults: Defaults,
@@ -98,6 +103,11 @@ pub fn load_declarative_source(
     if let Some(secret) = &source.secret {
         problems.extend(secret.validate());
     }
+    if let Some(rate) = &source.rate
+        && let Err(problem) = RateLimit::parse(rate)
+    {
+        problems.push(problem);
+    }
     if problems.is_empty() {
         Ok(source)
     } else {
@@ -110,6 +120,14 @@ mod tests {
     use super::*;
 
     const VALID: &str = "id = \"nodejs-security\"\nname = \"Node.js\"\ntype = \"rss\"\nurl = \"https://nodejs.org/en/feed/vulnerability.xml\"\ninterval = \"30m\"\n";
+
+    #[test]
+    fn a_valid_rate_is_accepted() {
+        let source =
+            load_declarative_source("nodejs-security", &format!("{VALID}rate = \"5/30s\"\n"))
+                .unwrap();
+        assert_eq!(source.rate.as_deref(), Some("5/30s"));
+    }
 
     #[test]
     fn definition_rules_are_enforced() {
@@ -145,6 +163,11 @@ mod tests {
                 "nodejs-security",
                 format!("{VALID}[secret]\nname = \"X_KEY\"\nheader = \"k\"\nquery = \"k\"\n"),
                 "choose one",
+            ),
+            (
+                "nodejs-security",
+                format!("{VALID}rate = \"often\"\n"),
+                "not a limit",
             ),
         ];
         for (stem, text, expected) in cases {

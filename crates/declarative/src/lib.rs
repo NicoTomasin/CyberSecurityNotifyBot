@@ -14,7 +14,8 @@ use cybersecurity_notify_bot_core::sources::{
 };
 use cybersecurity_notify_bot_core::time::parse_duration;
 use cybersecurity_notify_bot_model::{
-    DeclarativeSource, Entities, EventKind, Identifiers, NormalizedEvent, SCHEMA_VERSION, Severity,
+    DeclarativeSource, Entities, EventKind, Identifiers, NormalizedEvent, RateLimit,
+    SCHEMA_VERSION, Severity,
 };
 use jiff::Timestamp;
 use serde_json::json;
@@ -37,6 +38,12 @@ impl FeedSource {
         let interval = parse_duration(&definition.interval)?;
         let host = url_host(&definition.url)
             .ok_or_else(|| format!("{}: url has no host", definition.id))?;
+        let rate = definition
+            .rate
+            .as_deref()
+            .map(RateLimit::parse)
+            .transpose()
+            .map_err(|e| format!("{}: {e}", definition.id))?;
         let info = SourceInfo {
             id: definition.id.clone(),
             name: definition.name.clone(),
@@ -47,6 +54,7 @@ impl FeedSource {
             structured: false,
             hosts: vec![host],
             secret: definition.secret.clone(),
+            rate,
         };
         Ok(Self { definition, info })
     }

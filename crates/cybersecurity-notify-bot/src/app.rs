@@ -16,11 +16,11 @@ use cybersecurity_notify_bot_core::matching::Matcher;
 use cybersecurity_notify_bot_core::ports::{Clock, Random};
 use cybersecurity_notify_bot_core::scan::Scanner;
 use cybersecurity_notify_bot_core::secret_http::SecretHttp;
-use cybersecurity_notify_bot_core::sources::HealthObserver;
 use cybersecurity_notify_bot_core::sources::{
     BoxFuture, FetchOutput, RawItem, Source, SourceError, SourceHttp, SourceInfo, SourceState,
     schedule,
 };
+use cybersecurity_notify_bot_core::sources::{FETCH_CONCURRENCY, HealthObserver};
 use cybersecurity_notify_bot_parser_bun::BunParser;
 use cybersecurity_notify_bot_parser_npm::NpmParser;
 use cybersecurity_notify_bot_parser_pnpm::PnpmParser;
@@ -228,6 +228,7 @@ pub(crate) fn start_pipeline(
     let http = crate::sources::http_client(Some(temp_dir))?;
     let alerter: Arc<dyn HealthObserver> =
         Arc::new(Alerter::new(database.clone(), Arc::clone(&outbox)));
+    let mut enabled_sources: Vec<Arc<dyn Source>> = Vec::new();
     for source in registry {
         let overrides = settings.instance.sources.get(&source.info().id);
         if !enabled(settings, source.as_ref()) {
@@ -242,10 +243,20 @@ pub(crate) fn start_pipeline(
             );
             continue;
         }
-        let source: Arc<dyn Source> = match overrides.and_then(|o| o.interval) {
+        enabled_sources.push(match overrides.and_then(|o| o.interval) {
             Some(interval) => Arc::new(WithInterval::new(source, interval)),
             None => source,
-        };
+        });
+    }
+    // Declared rates apply before any source runs, so a host is paced by the strictest of them.
+    for source in &enabled_sources {
+        let info = source.info();
+        if let Some(rate) = info.rate {
+            http.declare_interval(&info.hosts, rate.interval());
+        }
+    }
+    let fetch_limit = Arc::new(tokio::sync::Semaphore::new(FETCH_CONCURRENCY));
+    for source in enabled_sources {
         let scoped: Arc<dyn SourceHttp> = secured_http(
             &settings.source_secrets,
             source.info(),
@@ -257,6 +268,7 @@ pub(crate) fn start_pipeline(
             database.clone(),
             Arc::clone(&correlator),
             Arc::clone(&alerter),
+            Arc::clone(&fetch_limit),
         ));
     }
     let (store, retention, retention_clock) = (
@@ -377,6 +389,7 @@ mod tests {
             default_enabled: true,
             structured: false,
             hosts: vec!["api.example.com".to_string()],
+            rate: None,
             secret: Some(SourceSecret {
                 name: "EXAMPLE_API_KEY".to_string(),
                 required,

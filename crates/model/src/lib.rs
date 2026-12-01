@@ -11,6 +11,7 @@ mod declarative;
 mod event;
 mod manifest;
 mod purl;
+mod rate;
 mod source_secret;
 mod validate;
 
@@ -23,6 +24,7 @@ pub use event::{
 };
 pub use manifest::{Capabilities, PluginKind, PluginManifest, PluginRuntime, load_manifest};
 pub use purl::{npm_purl, validate_purl};
+pub use rate::RateLimit;
 pub use source_secret::{SecretPlacement, SourceSecret};
 pub use validate::{FieldError, ValidationError, parse_event};
 

@@ -487,6 +487,7 @@ mod tests {
             default_enabled,
             structured: false,
             hosts: vec!["api.example.com".to_string()],
+            rate: None,
             secret: Some(cybersecurity_notify_bot_model::SourceSecret {
                 name: "EXAMPLE_API_KEY".to_string(),
                 required: true,
