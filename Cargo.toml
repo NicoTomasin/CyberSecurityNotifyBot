@@ -20,6 +20,7 @@ members = [
     "plugins/sources/msrc-cvrf",
     "plugins/sources/osv",
     "plugins/sources/vulncheck-kev",
+    "plugins/sources/wordfence-production",
     "xtask",
 ]
 default-members = ["crates/cybersecurity-notify-bot"]
@@ -39,6 +40,7 @@ cybersecurity-notify-bot-source-cisa-kev = { path = "plugins/sources/cisa-kev" }
 cybersecurity-notify-bot-source-msrc-cvrf = { path = "plugins/sources/msrc-cvrf" }
 cybersecurity-notify-bot-source-osv = { path = "plugins/sources/osv" }
 cybersecurity-notify-bot-source-vulncheck-kev = { path = "plugins/sources/vulncheck-kev" }
+cybersecurity-notify-bot-source-wordfence-production = { path = "plugins/sources/wordfence-production" }
 cybersecurity-notify-bot-declarative = { path = "crates/declarative" }
 cybersecurity-notify-bot-plugin-host = { path = "crates/plugin-host" }
 cybersecurity-notify-bot-parser-bun = { path = "plugins/parsers/bun" }

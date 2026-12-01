@@ -29,6 +29,7 @@ cybersecurity-notify-bot-source-cisa-kev = { workspace = true }
 cybersecurity-notify-bot-source-msrc-cvrf = { workspace = true }
 cybersecurity-notify-bot-source-osv = { workspace = true }
 cybersecurity-notify-bot-source-vulncheck-kev = { workspace = true }
+cybersecurity-notify-bot-source-wordfence-production = { workspace = true }
 serde_json = { workspace = true }
 cybersecurity-notify-bot-parser-bun = { workspace = true }
 cybersecurity-notify-bot-parser-npm = { workspace = true }

@@ -17,6 +17,7 @@ use cybersecurity_notify_bot_source_cisa_kev::KevSource;
 use cybersecurity_notify_bot_source_msrc_cvrf::MsrcSource;
 use cybersecurity_notify_bot_source_osv::OsvSource;
 use cybersecurity_notify_bot_source_vulncheck_kev::VulncheckKevSource;
+use cybersecurity_notify_bot_source_wordfence_production::WordfenceSource;
 
 use crate::content;
 
@@ -32,6 +33,7 @@ pub(crate) fn registry() -> Result<Vec<Arc<dyn Source>>, String> {
     sources.push(Arc::new(KevSource::new()?));
     sources.push(Arc::new(MsrcSource::new()?));
     sources.push(Arc::new(VulncheckKevSource::new()?));
+    sources.push(Arc::new(WordfenceSource::new()?));
     Ok(sources)
 }
 

@@ -134,6 +134,7 @@ look-alikes in news text into false merges. Namespaces this project uses:
 | `svd` | `SVD-YYYY-NNNN` | Splunk security advisories |
 | `aws-bulletin` | `YYYY-NNN-AWS` | AWS security bulletins |
 | `tns` | `TNS-YYYY-NN` | Tenable product security advisories |
+| `wordfence` | UUID, lowercase (`xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`) | Wordfence Intelligence (WordPress) |
 
 A new namespace is added to this table in the same change that first uses it. Other namespaces in
 use are defined where they are produced: `rustsec`, `breach`, `statuspage`.
