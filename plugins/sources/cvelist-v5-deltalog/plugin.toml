@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: MIT
+# CVE Program records (cvelistV5) delta log: the CVEs added or updated in the last ~30 days. The
+# file is public (CVE Program terms of use: https://www.cve.org/Legal/TermsOfUse) and is served from
+# a static raw-file host. It is about 25 MB, so it is a native source that streams it from a
+# temporary file instead of a declarative one that would parse it whole.
+
+id = "cvelist-v5-deltalog"
+name = "CVE Program delta log"
+kind = "source"
+runtime = "native"
+version = "0.1.0"
+license = "MIT"
+interval = "1h"
+default_enabled = true
+
+[capabilities]
+hosts = ["raw.githubusercontent.com"]
+state = true

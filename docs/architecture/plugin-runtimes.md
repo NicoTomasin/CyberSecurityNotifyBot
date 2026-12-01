@@ -130,7 +130,9 @@ entities = ["vendor:example"]
 
 > Status: `Proposed`
 
-The `[json]` table of a `json-api` source maps a JSON response to events.
+The `[json]` table of a `json-api` source maps a JSON response to events. The engine parses the
+whole response into memory, so it is meant for responses of a few MB; large datasets use a native
+source that streams them.
 
 ```toml
 # content/feeds/example-breaches.toml (type = "json-api")
@@ -167,7 +169,7 @@ kind = "breach"
   date-time, read as UTC.
 - **Stable IDs:** an item without an `id` is dropped and reported. Items that share an `id`
   within one fetch collapse to the first in path order, so list the paths whose entries carry the
-  freshest data first (for the CVE List `deltaLog.json`, `["$[*].updated[*]", "$[*].new[*]"]`).
+  freshest data first (for example `["$[*].updated[*]", "$[*].new[*]"]` when a response lists `updated` before `new` entries).
 - **Identifiers:** `cve` and `ghsa` values that are not valid IDs are ignored, and CVE and GHSA
   IDs in the title, summary, and link follow the [feed identifiers rule](#declarative-runtime). Each `other` entry becomes
   `<namespace>:<prefix><value>` under the `[[identifiers]]` namespace rules; values with
