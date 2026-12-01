@@ -57,7 +57,7 @@ docs/
 ├── community/
 │   ├── governance.md             # roles, decision making, funding, code of conduct
 │   └── contributing.md           # contribution paths, PR requirements, acceptance criteria
-├── roadmap.md                    # Phase 0, MVP, capability tracks
+├── roadmap.md                    # What comes next: capability tracks
 └── open-questions.md             # unresolved decisions
 ```
 

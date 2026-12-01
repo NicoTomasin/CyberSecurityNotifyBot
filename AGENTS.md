@@ -18,11 +18,13 @@ Full product description: [docs/product/vision.md](docs/product/vision.md).
 
 ## Current phase
 
-**Design.** There is no application code yet. The `docs/` folder is the source of truth for every
-decision made so far, and `.agents/skills/` holds the procedures for doing the work. See
-[docs/roadmap.md](docs/roadmap.md) for what comes next. Docs and skills mention tooling that does
-not exist yet (`cargo xtask`, `plugin test`, the console platform); when a step needs a tool that is
-missing, say so instead of improvising a substitute.
+**`0.x` releases.** The bot runs in production for JavaScript and TypeScript packages on Telegram;
+what it does today is summarized in the [README](README.md#what-it-does-today), and
+[docs/roadmap.md](docs/roadmap.md) lists what comes next. The `docs/` folder is the source of truth
+for every decision, including parts of the full scope that are not built yet, and `.agents/skills/`
+holds the procedures for doing the work. Docs and skills mention some tooling that does not exist
+yet (for example `cargo xtask workload`, the guest SDKs under `sdk/`, the WASM runtime); when a step
+needs a tool that is missing, say so instead of improvising a substitute.
 
 ## Working with agents
 
