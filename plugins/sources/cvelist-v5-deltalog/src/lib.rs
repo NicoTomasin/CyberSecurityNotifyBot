@@ -22,7 +22,7 @@ use cybersecurity_notify_bot_core::sources::{
     BoxFuture, FetchOutput, RawItem, Source, SourceError, SourceHttp, SourceInfo, SourceState,
 };
 use cybersecurity_notify_bot_model::{
-    EventKind, Identifiers, NormalizedEvent, SCHEMA_VERSION, Severity, SeverityLevel,
+    EventKind, Identifiers, NormalizedEvent, SCHEMA_VERSION, Severity,
 };
 use jiff::{SignedDuration, Timestamp};
 use serde::Deserialize;
@@ -246,10 +246,8 @@ pub fn normalize(source: &str, entry: &Value) -> Result<NormalizedEvent, String>
         },
         affected: Vec::new(),
         entities: cybersecurity_notify_bot_model::Entities::default(),
-        severity: Severity {
-            level: Some(SeverityLevel::Medium),
-            ..Severity::default()
-        },
+        // The delta log states no severity; NVD and other structured sources provide it.
+        severity: Severity::default(),
         breach: None,
         incident: None,
     })

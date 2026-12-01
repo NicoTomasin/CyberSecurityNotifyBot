@@ -14,7 +14,7 @@ use cybersecurity_notify_bot_core::sources::{
     BoxFuture, Download, FetchOutput, RawItem, Source, SourceError, SourceHttp, SourceState,
     normalize_items,
 };
-use cybersecurity_notify_bot_model::{EventKind, SeverityLevel};
+use cybersecurity_notify_bot_model::EventKind;
 use cybersecurity_notify_bot_source_cvelist_v5_deltalog::{
     DELTA_LOG_URL, DeltaLogSource, normalize,
 };
@@ -269,7 +269,8 @@ fn an_entry_becomes_a_vulnerability_with_the_cve_id_as_title() {
         event.updated_at.unwrap().to_string(),
         "2026-12-01T13:54:15.349Z"
     );
-    assert_eq!(event.severity.level, Some(SeverityLevel::Medium));
+    // The delta log states no severity; structured sources provide it.
+    assert_eq!(event.severity.level, None);
 }
 
 #[test]
