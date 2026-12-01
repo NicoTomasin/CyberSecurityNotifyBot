@@ -305,6 +305,7 @@ dependencies = [
  "cybersecurity-notify-bot-plugin-host",
  "cybersecurity-notify-bot-source-cisa-kev",
  "cybersecurity-notify-bot-source-msrc-cvrf",
+ "cybersecurity-notify-bot-source-nvd-cves",
  "cybersecurity-notify-bot-source-osv",
  "cybersecurity-notify-bot-source-vulncheck-kev",
  "cybersecurity-notify-bot-source-wordfence-production",
@@ -455,6 +456,17 @@ dependencies = [
  "cybersecurity-notify-bot-model",
  "jiff 0.2.46",
  "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "cybersecurity-notify-bot-source-nvd-cves"
+version = "0.4.0"
+dependencies = [
+ "cybersecurity-notify-bot-core",
+ "cybersecurity-notify-bot-model",
+ "jiff 0.2.46",
  "serde_json",
  "tokio",
 ]

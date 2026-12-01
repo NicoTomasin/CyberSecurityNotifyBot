@@ -18,6 +18,7 @@ members = [
     "plugins/platforms/telegram",
     "plugins/sources/cisa-kev",
     "plugins/sources/msrc-cvrf",
+    "plugins/sources/nvd-cves",
     "plugins/sources/osv",
     "plugins/sources/vulncheck-kev",
     "plugins/sources/wordfence-production",
@@ -38,6 +39,7 @@ publish = false
 # Workspace crates
 cybersecurity-notify-bot-source-cisa-kev = { path = "plugins/sources/cisa-kev" }
 cybersecurity-notify-bot-source-msrc-cvrf = { path = "plugins/sources/msrc-cvrf" }
+cybersecurity-notify-bot-source-nvd-cves = { path = "plugins/sources/nvd-cves" }
 cybersecurity-notify-bot-source-osv = { path = "plugins/sources/osv" }
 cybersecurity-notify-bot-source-vulncheck-kev = { path = "plugins/sources/vulncheck-kev" }
 cybersecurity-notify-bot-source-wordfence-production = { path = "plugins/sources/wordfence-production" }

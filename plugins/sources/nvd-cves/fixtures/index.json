@@ -1,0 +1,4 @@
+{
+  "https://services.nvd.nist.gov/rest/json/cves/2.0?lastModStartDate=2026-11-24T14:00:00.000Z&lastModEndDate=2026-12-01T14:00:00.000Z&resultsPerPage=2000&startIndex=0": "response-0.body",
+  "https://services.nvd.nist.gov/rest/json/cves/2.0?lastModStartDate=2026-11-24T14:00:00.000Z&lastModEndDate=2026-12-01T14:00:00.000Z&resultsPerPage=2000&startIndex=2": "response-1.body"
+}

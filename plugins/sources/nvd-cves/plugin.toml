@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: MIT
+# NVD CVE API 2.0 (public; https://services.nvd.nist.gov serves no robots.txt and the API terms
+# allow automated use). The key is optional: without it the API allows 5 requests per rolling 30
+# seconds, with it 50. One rate is declared, the strictest, so the same limit holds either way.
+# NVD asks clients to update no more often than every two hours.
+
+id = "nvd-cves"
+name = "NVD CVE API"
+kind = "source"
+runtime = "native"
+version = "0.1.0"
+license = "MIT"
+interval = "2h"
+default_enabled = true
+rate = "5/30s"
+
+[capabilities]
+hosts = ["services.nvd.nist.gov"]
+state = true
+secrets = ["NVD_API_KEY"]
+
+[secret]
+name = "NVD_API_KEY"
+required = false
+header = "apiKey"
