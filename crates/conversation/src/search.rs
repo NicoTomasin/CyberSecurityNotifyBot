@@ -89,6 +89,14 @@ impl<S: Store> Conversation<S> {
                 " · {}",
                 self.i18n().text(language, status, None)
             )));
+            if let Some(epss) = story.epss {
+                let mut values = FluentArgs::new();
+                values.set("epss", format!("{:.1}%", epss * 100.0));
+                spans.push(Span::Text(format!(
+                    " · {}",
+                    self.i18n().text(language, "details-epss", Some(&values))
+                )));
+            }
             blocks.push(Block::Line(spans));
             numbers.push(Action::button(
                 (i + 1).to_string(),

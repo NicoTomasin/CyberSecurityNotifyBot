@@ -92,6 +92,43 @@ async fn search_finds_stories_and_says_whether_they_affect_you() {
     );
     assert!(by_cve.contains(" · ✅ affects you"), "{by_cve}");
     assert!(by_cve.contains("(1)"), "a details button: {by_cve}");
+    assert!(
+        !by_cve.contains("EPSS"),
+        "no score synchronized yet: {by_cve}"
+    );
+    // The EPSS enricher stored a score: the result line and the details show it.
+    instance
+        .database
+        .write(|tx| {
+            Ok(tx.execute(
+                "UPDATE stories SET epss_score = 0.9123, epss_percentile = 0.99 WHERE id IN \
+                 (SELECT story_id FROM story_identifiers WHERE value = 'CVE-2025-7783')",
+                [],
+            )?)
+        })
+        .await
+        .unwrap();
+    let scored = instance
+        .send("alice", "/search cve-2025-7783")
+        .await
+        .unwrap();
+    assert!(scored.contains(" · EPSS 91.2%"), "{scored}");
+    let story: i64 = instance
+        .database
+        .read(|conn| {
+            Ok(conn.query_row(
+                "SELECT story_id FROM story_identifiers WHERE value = 'CVE-2025-7783'",
+                [],
+                |r| r.get(0),
+            )?)
+        })
+        .await
+        .unwrap();
+    let details = instance
+        .send("alice", &format!("details:{story}"))
+        .await
+        .unwrap();
+    assert!(details.contains("EPSS 91.2%"), "{details}");
     let by_package = instance
         .send("alice", "/search follow-redirects")
         .await

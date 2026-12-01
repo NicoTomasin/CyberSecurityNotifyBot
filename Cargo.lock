@@ -297,6 +297,7 @@ dependencies = [
  "cybersecurity-notify-bot-conversation",
  "cybersecurity-notify-bot-core",
  "cybersecurity-notify-bot-declarative",
+ "cybersecurity-notify-bot-enricher-first-epss",
  "cybersecurity-notify-bot-model",
  "cybersecurity-notify-bot-parser-bun",
  "cybersecurity-notify-bot-parser-npm",
@@ -368,6 +369,17 @@ dependencies = [
  "regex",
  "serde_json",
  "tokio",
+]
+
+[[package]]
+name = "cybersecurity-notify-bot-enricher-first-epss"
+version = "0.4.0"
+dependencies = [
+ "cybersecurity-notify-bot-core",
+ "flate2",
+ "jiff 0.2.46",
+ "tokio",
+ "tracing",
 ]
 
 [[package]]

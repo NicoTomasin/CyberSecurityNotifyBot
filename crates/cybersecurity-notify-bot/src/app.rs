@@ -10,11 +10,14 @@ use cybersecurity_notify_bot_core::Secret;
 use cybersecurity_notify_bot_core::app::Core;
 use cybersecurity_notify_bot_core::correlation::Correlator;
 use cybersecurity_notify_bot_core::delivery::{DispatchCounts, Dispatcher, Outbox};
+use cybersecurity_notify_bot_core::enrichers::{
+    self, EnrichInput, Enricher, Enrichment, EnrichmentLookup, ScoreBatches,
+};
 use cybersecurity_notify_bot_core::health::{Alerter, SourceEntry, mirrors};
 use cybersecurity_notify_bot_core::inventory::Parser;
 use cybersecurity_notify_bot_core::matching::Matcher;
 use cybersecurity_notify_bot_core::mirror_gate::{InventoryGate, MirrorGate};
-use cybersecurity_notify_bot_core::ports::{Clock, Random};
+use cybersecurity_notify_bot_core::ports::{Clock, Random, StoreError};
 use cybersecurity_notify_bot_core::scan::Scanner;
 use cybersecurity_notify_bot_core::secret_http::SecretHttp;
 use cybersecurity_notify_bot_core::sources::{
@@ -87,7 +90,7 @@ fn secured_http(
 
 /// Every built-in source, with whether the operator enabled it.
 pub(crate) fn source_entries(settings: &Settings) -> Result<Arc<[SourceEntry]>, String> {
-    Ok(crate::sources::registry()?
+    let mut entries: Vec<SourceEntry> = crate::sources::registry()?
         .iter()
         .map(|s| {
             let entry = SourceEntry::new(s.info(), enabled(settings, s.as_ref()));
@@ -96,7 +99,14 @@ pub(crate) fn source_entries(settings: &Settings) -> Result<Arc<[SourceEntry]>, 
                 None => entry,
             }
         })
-        .collect())
+        .collect();
+    // Enrichers are scheduled and reported like sources.
+    entries.extend(
+        crate::sources::enrichers()?
+            .iter()
+            .map(|e| SourceEntry::new(e.info(), settings.instance.source_enabled(e.info()))),
+    );
+    Ok(entries.into())
 }
 
 /// Builds the conversation layer over the database.
@@ -209,20 +219,44 @@ pub(crate) fn start_pipeline(
     outbox: Arc<dyn Outbox>,
 ) -> Result<Arc<Pipeline>, String> {
     let registry = crate::sources::registry()?;
+    let enrichers = crate::sources::enrichers()?;
     for id in settings.instance.sources.keys() {
-        if !registry.iter().any(|s| &s.info().id == id) {
+        if !registry.iter().any(|s| &s.info().id == id)
+            && !enrichers.iter().any(|e| &e.info().id == id)
+        {
             return Err(format!(
                 "invalid setting sources.{id}: no source with this ID"
             ));
         }
     }
     let taxonomy = Arc::new(crate::content::embedded_taxonomy()?);
-    let correlator = Arc::new(Correlator::new(
-        database.clone(),
-        taxonomy,
-        clock.clone(),
-        settings.instance.correlation.grace_window,
-    ));
+    let mut enabled_enrichers: Vec<Arc<dyn Enricher>> = Vec::new();
+    for enricher in enrichers {
+        if !settings.instance.source_enabled(enricher.info()) {
+            tracing::info!(enricher = %enricher.info().id, "enricher disabled");
+            continue;
+        }
+        enabled_enrichers.push(
+            match settings
+                .instance
+                .sources
+                .get(&enricher.info().id)
+                .and_then(|o| o.interval)
+            {
+                Some(interval) => Arc::new(WithIntervalEnricher::new(enricher, interval)),
+                None => enricher,
+            },
+        );
+    }
+    let correlator = Arc::new(
+        Correlator::new(
+            database.clone(),
+            taxonomy,
+            clock.clone(),
+            settings.instance.correlation.grace_window,
+        )
+        .with_enrichers(enabled_enrichers.clone()),
+    );
     let temp_dir = settings.data_dir.join("tmp");
     std::fs::create_dir_all(&temp_dir)
         .map_err(|e| format!("cannot create {}: {e}", temp_dir.display()))?;
@@ -272,6 +306,17 @@ pub(crate) fn start_pipeline(
             Arc::clone(&alerter),
             Arc::clone(&fetch_limit),
             Arc::clone(&gate),
+        ));
+    }
+    for enricher in enabled_enrichers {
+        let scoped: Arc<dyn SourceHttp> = Arc::new(http.scoped(enricher.info().hosts.clone()));
+        tokio::spawn(enrichers::schedule(
+            enricher,
+            scoped,
+            database.clone(),
+            Arc::new(database.clone()),
+            Arc::clone(&alerter),
+            Arc::clone(&fetch_limit),
         ));
     }
     let (store, retention, retention_clock) = (
@@ -337,6 +382,42 @@ async fn retention_pass(
         "retention pass finished"
     );
     Ok(())
+}
+
+/// An enricher with the operator's interval instead of its own.
+struct WithIntervalEnricher {
+    inner: Arc<dyn Enricher>,
+    info: SourceInfo,
+}
+
+impl WithIntervalEnricher {
+    fn new(inner: Arc<dyn Enricher>, interval: jiff::SignedDuration) -> Self {
+        let mut info = inner.info().clone();
+        info.interval = interval;
+        Self { inner, info }
+    }
+}
+
+impl Enricher for WithIntervalEnricher {
+    fn info(&self) -> &SourceInfo {
+        &self.info
+    }
+
+    fn fetch<'a>(
+        &'a self,
+        http: &'a dyn SourceHttp,
+        state: &'a mut SourceState,
+    ) -> BoxFuture<'a, Result<ScoreBatches, SourceError>> {
+        self.inner.fetch(http, state)
+    }
+
+    fn enrich(
+        &self,
+        story: &EnrichInput<'_>,
+        data: &mut dyn EnrichmentLookup,
+    ) -> Result<Enrichment, StoreError> {
+        self.inner.enrich(story, data)
+    }
 }
 
 /// A source with the operator's interval instead of its own.
