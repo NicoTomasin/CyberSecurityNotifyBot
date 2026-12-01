@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: MIT
+# Cisco PSIRT security advisories RSS, the feed Cisco documents for automated consumption.
+# https://sec.cloudapps.cisco.com/robots.txt answers 403 to automated clients and states no rules.
+
+id = "cisco-psirt"
+name = "Cisco security advisories"
+type = "rss"
+url = "https://sec.cloudapps.cisco.com/security/center/psirtrss20/CiscoSecurityAdvisory.xml"
+interval = "1h"
+default_enabled = true
+
+[defaults]
+kind = "vulnerability"
+entities = ["vendor:cisco"]
+
+[[identifiers]]
+namespace = "cisco-sa"
+pattern = 'cisco-sa-[A-Za-z0-9-]+'

@@ -1,0 +1,81 @@
+<rss version="2.0">  
+	<channel>  
+		<title>Splunk Security Announcements</title>  
+		<link>https://advisory.splunk.com/feed.xml</link>  
+		<description>Splunk Security Announcements</description>  
+		<language>en</language>  
+		<copyright>2023 Splunk</copyright>  
+		
+		
+			<item>  
+				<title>  
+					<![CDATA[SVD-2026-1113: Vulnerabilities in PHP affecting Splunk Products - November 2026]]>  
+				</title>  
+				<description>  
+					<![CDATA[<p>Splunk investigated to determine which products are affected by recent PHP CVEs.</p>
+]]>  
+				</description> 
+				<pubDate>Fri, 20 Nov 2026 00:00:00 +0000</pubDate>  
+				   
+				<link>https://advisory.splunk.com/advisories/SVD-2026-1113</link>
+				<category>Security Advisory</category>  
+			</item>  
+		
+			<item>  
+				<title>  
+					<![CDATA[SVD-2026-1112: Vulnerabilities in NGINX affecting Splunk Products - November 2026]]>  
+				</title>  
+				<description>  
+					<![CDATA[<p>Splunk is investigating to determine which products are affected by recent nginx CVEs.</p>
+]]>  
+				</description> 
+				<pubDate>Thu, 19 Nov 2026 00:00:00 +0000</pubDate>  
+				   
+				<link>https://advisory.splunk.com/advisories/SVD-2026-1112</link>
+				<category>Security Advisory</category>  
+			</item>  
+		
+			<item>  
+				<title>  
+					<![CDATA[SVD-2026-1111: Security Vulnerabilities in Splunk AI Assistant - November 2026]]>  
+				</title>  
+				<description>  
+					<![CDATA[<p>Splunk addressed multiple vulnerabilities in Splunk AI Assistant. See CVE Details for vulnerability-specific and product-specific information.</p>
+]]>  
+				</description> 
+				<pubDate>Wed, 18 Nov 2026 00:00:00 +0000</pubDate>  
+				   
+				<link>https://advisory.splunk.com/advisories/SVD-2026-1111</link>
+				<category>Security Advisory</category>  
+			</item>  
+		
+			<item>  
+				<title>  
+					<![CDATA[SVD-2026-1110: Security Vulnerabilities in Splunk App for Stream - November 2026]]>  
+				</title>  
+				<description>  
+					<![CDATA[<p>Splunk addressed multiple vulnerabilities in Splunk App for Stream. See CVE Details for vulnerability-specific and product-specific information.</p>
+]]>  
+				</description> 
+				<pubDate>Wed, 18 Nov 2026 00:00:00 +0000</pubDate>  
+				   
+				<link>https://advisory.splunk.com/advisories/SVD-2026-1110</link>
+				<category>Security Advisory</category>  
+			</item>  
+		
+			<item>  
+				<title>  
+					<![CDATA[SVD-2026-1109: Third-Party Package Updates in Splunk SOAR - November 2026]]>  
+				</title>  
+				<description>  
+					<![CDATA[<p>Splunk remedied common vulnerabilities and exposures (CVEs) in Third Party Packages in Splunk SOAR version 8.8.0, and higher.</p>
+]]>  
+				</description> 
+				<pubDate>Wed, 18 Nov 2026 00:00:00 +0000</pubDate>  
+				   
+				<link>https://advisory.splunk.com/advisories/SVD-2026-1109</link>
+				<category>Security Advisory</category>  
+			</item>  
+		 
+	</channel>  
+</rss>   

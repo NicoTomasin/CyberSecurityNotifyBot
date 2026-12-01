@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: MIT
+# FortiGuard outbreak alerts: analysis of widely exploited vulnerabilities and attack campaigns,
+# many of which are not Fortinet's own. The mix of vulnerability, exploitation, and campaign
+# reports has no single more specific kind, so the default is news. The host serves no robots.txt
+# (404).
+
+id = "fortinet-outbreak"
+name = "FortiGuard outbreak alerts"
+type = "rss"
+url = "https://filestore.fortinet.com/fortiguard/rss/outbreakalert.xml"
+interval = "1h"
+default_enabled = true
+
+[defaults]
+kind = "news"
+entities = ["vendor:fortinet"]

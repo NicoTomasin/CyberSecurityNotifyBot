@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: MIT
+# FortiGuard PSIRT advisories feed, linked from fortiguard.com/psirt. The host serves no
+# robots.txt (404). The FG-IR ID appears in the entry link.
+
+id = "fortinet-psirt"
+name = "Fortinet PSIRT advisories"
+type = "rss"
+url = "https://filestore.fortinet.com/fortiguard/rss/ir.xml"
+interval = "1h"
+default_enabled = true
+
+[defaults]
+kind = "vulnerability"
+entities = ["vendor:fortinet"]
+
+[[identifiers]]
+namespace = "fg-ir"
+pattern = 'FG-IR-\d{2}-\d{3}'
