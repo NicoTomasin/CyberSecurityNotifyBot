@@ -18,8 +18,8 @@ mod validate;
 
 pub use content::{Mappings, TaxonomyEntity, load_taxonomy, normalize_text};
 pub use declarative::{
-    DeclarativeSource, DeclarativeType, Defaults, IdentifierPattern, JsonMapping, OtherIdentifier,
-    PathSpec, load_declarative_source,
+    DeclarativeSource, DeclarativeType, Defaults, IdentifierCase, IdentifierPattern, JsonMapping,
+    OtherIdentifier, PathSpec, load_declarative_source,
 };
 pub use event::{
     Affected, Breach, Component, Cvss, DataClass, Entities, Epss, EventKind, Identifiers, Incident,

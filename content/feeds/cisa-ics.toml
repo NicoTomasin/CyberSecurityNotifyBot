@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # CISA industrial control systems advisories. The feed is public; https://www.cisa.gov/robots.txt does
-# not disallow /cybersecurity-advisories/. Advisory IDs appear only in lowercase in the item links, so
-# no identifiers are declared (CVE IDs in the content still correlate).
+# not disallow /cybersecurity-advisories/. Advisory IDs appear only in lowercase in the item links,
+# so they are matched case-insensitively and normalized to uppercase.
 
 id = "cisa-ics"
 name = "CISA ICS advisories"
@@ -13,3 +13,8 @@ default_enabled = true
 [defaults]
 kind = "vulnerability"
 severity = "high"
+
+[[identifiers]]
+namespace = "icsa"
+pattern = '(?i)icsa-\d{2}-\d{3}-\d{2}'
+case = "upper"

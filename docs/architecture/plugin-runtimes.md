@@ -83,20 +83,27 @@ entities = ["vendor:example"]
   [[identifiers]]
   namespace = "zdi"                  # lowercase letters, digits, `-`; see data-model.md#advisory-id-namespaces
   pattern = 'ZDI-\d{2}-\d{3,5}'      # Rust regex syntax
+  case = "preserve"                  # optional: "preserve" (default), "upper", or "lower"
   ```
 
   Each match in the title, summary, or link becomes `identifiers.other` entry
-  `<namespace>:<match>`, case as published, deduplicated (at most 20 per entry; matches with
+  `<namespace>:<match>` with `case` applied (`preserve` keeps it as published; `upper` or `lower`
+  normalizes publishers that write the same ID in different cases), deduplicated (at most 20 per entry; matches with
   whitespace or over 200 bytes are dropped). Loading rejects an invalid pattern, a pattern over 200
   characters or over the compiled-size limit, a pattern that can match the empty string, an
   invalid namespace, and the reserved namespaces `cve`, `ghsa`, `osv`, `url`, and `other`.
 - The core applies `defaults`, extracts identifiers and links from content, and tags entities
   through the taxonomy (see [taxonomy.md](taxonomy.md)).
 - Implemented types: `rss`, `atom`, `json-feed`, and `json-api`. Entries become events with the
-  source's `defaults`; `source_item_id` is the entry ID (`guid` in RSS, `id` in JSON Feed), the
-  link is the event URL, and conditional requests (ETag, Last-Modified) avoid downloading
+  source's `defaults`; `source_item_id` is the entry ID (`guid` in RSS, `id` in JSON Feed) when it
+  is a valid `source_item_id` (no whitespace or control characters), else the entry link, else
+  `h-<hash>` of the title and publication time; the event URL is the entry's first link that is
+  not an enclosure, else the entry ID when that is an http(s) URL; and conditional requests (ETag, Last-Modified) avoid downloading
   unchanged feeds. Titles are plain text capped at 500 characters, summaries plain text capped at
-  1000, and only `http` and `https` links are kept. An entry without an ID or a title is dropped
+  1000, and only `http` and `https` links are kept. When the feed parser cannot read an entry's
+  publication date, the raw text is parsed again as RFC 3339, RFC 2822 with a named zone (`CET`,
+  `CEST`, `EST`, `EDT`, `CST`, `CDT`, `PST`, `PDT`, `GMT`, `UTC`), or `YYYY-MM-DD HH:MM:SS[.f]`
+  taken as UTC; a date that still fails is left empty. An entry without an ID or a title is dropped
   and reported.
 - `json-feed` reads JSON Feed 1.1 (`items[]`): `id`, `title`, `url` (else `external_url`),
   `summary` (else `content_text`, else `content_html`), `date_published`, `date_modified`. It takes

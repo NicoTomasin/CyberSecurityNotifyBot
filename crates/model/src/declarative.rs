@@ -57,6 +57,37 @@ pub struct IdentifierPattern {
     /// Regular expression (Rust `regex` syntax) for the ID as published; it MUST NOT match the
     /// empty string.
     pub pattern: String,
+    /// Case applied to each match before it becomes an identifier; defaults to `preserve`.
+    #[serde(default, skip_serializing_if = "IdentifierCase::is_preserve")]
+    pub case: IdentifierCase,
+}
+
+/// How a matched advisory ID is cased.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum IdentifierCase {
+    /// Keep the match as published.
+    #[default]
+    Preserve,
+    /// Uppercase the match.
+    Upper,
+    /// Lowercase the match.
+    Lower,
+}
+
+impl IdentifierCase {
+    fn is_preserve(&self) -> bool {
+        *self == Self::Preserve
+    }
+
+    /// The match with this case applied.
+    pub fn apply(self, value: &str) -> String {
+        match self {
+            Self::Preserve => value.to_string(),
+            Self::Upper => value.to_uppercase(),
+            Self::Lower => value.to_lowercase(),
+        }
+    }
 }
 
 impl IdentifierPattern {
@@ -416,6 +447,22 @@ mod tests {
             load_declarative_source("nodejs-security", &format!("{VALID}rate = \"5/30s\"\n"))
                 .unwrap();
         assert_eq!(source.rate.as_deref(), Some("5/30s"));
+    }
+
+    #[test]
+    fn identifier_case_is_parsed_and_applied() {
+        let text = format!(
+            "{VALID}[[identifiers]]\nnamespace = \"icsa\"\npattern = '(?i)icsa-\\d{{2}}-\\d{{3}}-\\d{{2}}'\ncase = \"upper\"\n"
+        );
+        let source = load_declarative_source("nodejs-security", &text).unwrap();
+        assert_eq!(source.identifiers[0].case, IdentifierCase::Upper);
+        assert_eq!(IdentifierCase::Upper.apply("icsa-26-1"), "ICSA-26-1");
+        assert_eq!(IdentifierCase::Lower.apply("ICSA-26-1"), "icsa-26-1");
+        assert_eq!(IdentifierCase::Preserve.apply("Ab"), "Ab");
+        let bad = format!(
+            "{VALID}[[identifiers]]\nnamespace = \"x\"\npattern = 'X-1'\ncase = \"title\"\n"
+        );
+        assert!(load_declarative_source("nodejs-security", &bad).is_err());
     }
 
     #[test]
