@@ -112,10 +112,34 @@
         }
       ]
     },
+    "IdentifierCase": {
+      "description": "How a matched advisory ID is cased.",
+      "oneOf": [
+        {
+          "const": "preserve",
+          "description": "Keep the match as published.",
+          "type": "string"
+        },
+        {
+          "const": "upper",
+          "description": "Uppercase the match.",
+          "type": "string"
+        },
+        {
+          "const": "lower",
+          "description": "Lowercase the match.",
+          "type": "string"
+        }
+      ]
+    },
     "IdentifierPattern": {
       "additionalProperties": false,
       "description": "A pattern whose matches in an entry's title, summary, or link become `identifiers.other`\nentries `<namespace>:<match>`.",
       "properties": {
+        "case": {
+          "$ref": "#/$defs/IdentifierCase",
+          "description": "Case applied to each match before it becomes an identifier; defaults to `preserve`."
+        },
         "namespace": {
           "description": "Namespace: lowercase letters, digits, and `-`; not `cve`, `ghsa`, `osv`, `url`, or `other`.",
           "type": "string"

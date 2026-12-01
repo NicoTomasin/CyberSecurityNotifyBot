@@ -76,6 +76,8 @@ pub enum IdentifierCase {
 }
 
 impl IdentifierCase {
+    // serde's `skip_serializing_if` passes a reference.
+    #[expect(clippy::trivially_copy_pass_by_ref)]
     fn is_preserve(&self) -> bool {
         *self == Self::Preserve
     }

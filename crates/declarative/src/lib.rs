@@ -312,7 +312,7 @@ fn source_item_id(
     let material = format!(
         "{}\u{1f}{}",
         title.unwrap_or_default().trim(),
-        published.map(|t| t.to_string()).unwrap_or_default()
+        published.map_or_else(String::new, |t| t.to_string())
     );
     for byte in material.bytes() {
         hash ^= u64::from(byte);
