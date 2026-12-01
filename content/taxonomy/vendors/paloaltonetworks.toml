@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: MIT
+# The slug follows the CPE vendor name (paloaltonetworks).
+
+id = "vendor:paloaltonetworks"
+name = "Palo Alto Networks"
+aliases = ["Palo Alto", "PAN"]
+keywords = ["palo alto networks"]

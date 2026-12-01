@@ -1,0 +1,72 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<rss xmlns:csaf="https://fortiguard.fortinet.com/rss/ns/csaf" xmlns:cvrf="https://fortiguard.fortinet.com/rss/ns/cvrf" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" version="2.0"><channel><title>FortiGuard Labs | FortiGuard Center - IR Advisories</title><link>https://fortiguard.fortinet.com/rss/ir.xml</link><description>The following is a list of advisories for issues resolved in Fortinet products. The resolution of such issues is coordinated by the Fortinet Product Security Incident Response Team (PSIRT), a dedicated, global team that manages the receipt, investigation, and public reporting of information about security vulnerabilities and issues related to Fortinet products and services.</description><docs>http://www.rssboard.org/rss-specification</docs><generator>python-feedgen</generator><lastBuildDate>Tue, 01 Dec 2026 13:45:09 +0000</lastBuildDate><pubDate>Tue, 01 Dec 2026 13:45:09 -0700</pubDate><item><title>Java4Shell Vulnerability - CVE-2026-114938</title><link>https://fortiguard.fortinet.com/psirt/FG-IR-26-278</link><description><![CDATA[<p>
+ <strong>
+  CVSSv3 Score:
+ </strong>
+ 8.1
+</p>
+<p>
+ CVE-2026-114938Vulnerability in the Oracle Java SE, Oracle GraalVM for JDK, Oracle GraalVM Enterprise Edition product of Oracle Java SE (component: Compiler). Supported versions that are affected are Oracle Java SE: 8u511b33-perf, 17.0.21.0.3, 21.0.13.0.3, 25.0.5.0.3, 27.0.1.0.3; Oracle GraalVM for JDK: 17.0.21.0.3 and 21.0.13.0.3; Oracle GraalVM Enterprise Edition: 21.3.20.0.3. Difficult to exploit vulnerability allows unauthenticated attacker with network access via multiple protocols to compromise Oracle Java SE, Oracle GraalVM for JDK, Oracle GraalVM Enterprise Edition. Successful attacks of this vulnerability can result in takeover of Oracle Java SE, Oracle GraalVM for JDK, Oracle GraalVM Enterprise Edition. Note: This vulnerability can only be exploited by supplying data to APIs in the specified Component without using Untrusted Java Web Start applications or Untrusted Java applets, such as through a web service.
+</p>
+<p>
+ <em>
+  Revised on 2026-11-30 00:00:00
+ </em>
+</p>
+]]></description><guid isPermaLink="true">https://fortiguard.fortinet.com/psirt/FG-IR-26-278</guid><pubDate>Wed, 18 Nov 2026 00:00:00 -0700</pubDate><csaf:link>https://filestore.fortinet.com/fortiguard/psirt/csaf_java4shell-vulnerability-cve-2026-114938_fg-ir-26-278.json</csaf:link><cvrf:link>https://fortiguard.fortinet.com/psirt/cvrf/FG-IR-26-278</cvrf:link></item><item><title>NGINX vulnerabilities</title><link>https://fortiguard.fortinet.com/psirt/FG-IR-26-279</link><description><![CDATA[<p>
+ <strong>
+  CVSSv3 Score:
+ </strong>
+ 8.1
+</p>
+<p>
+ CVE-2026-123007 (high)This vulnerability affects NGINX OSS versions 1.31.0 - 1.31.8, 1.9.5 - 1.30.6.CVE-2026-123633 (high)This vulnerability affects NGINX OSS versions 1.31.0 - 1.31.8, 1.19.7 - 1.30.6.CVE-2026-121810 (high)This vulnerability affects NGINX OSS versions 1.31.0 - 1.31.8, 1.25.0 - 1.30.6.CVE-2026-123634 (high)This vulnerability affects NGINX OSS versions 1.31.0 - 1.31.8, 1.0.0 - 1.30.6.CVE-2026-113425 (high)This vulnerability affects NGINX OSS versions 1.31.0 - 1.31.8, 0.5.33 - 1.30.6.CVE-2026-118899 (high)This vulnerability affects NGINX OSS versions 1.31.0 - 1.31.8, 1.13.0 - 1.30.6.CVE-2026-120967 (medium)This vulnerability affects NGINX OSS versions 1.31.0 - 1.31.8, 1.25.5 - 1.30.6.CVE-2026-120993 (medium)This vulnerability affects NGINX OSS versions 1.31.4.CVE-2026-125283 (medium)This vulnerability affects NGINX OSS versions 1.31.0 - 1.31.8, 0.9.6 - 1.30.6.CVE-2026-123640 (medium)This vulnerability affects NGINX OSS versions 1.31.0 - 1.31.8, 1.15.2 - 1.30.6.NGINX OSS versions 1.30.7 stable; 1.31.9 mainline are fixing the issues. None of Fortinet products use NGINX Plus.
+</p>
+<p>
+ <em>
+  Revised on 2026-11-26 00:00:00
+ </em>
+</p>
+]]></description><guid isPermaLink="true">https://fortiguard.fortinet.com/psirt/FG-IR-26-279</guid><pubDate>Fri, 20 Nov 2026 00:00:00 -0700</pubDate><csaf:link>https://filestore.fortinet.com/fortiguard/psirt/csaf_nginx-vulnerabilities_fg-ir-26-279.json</csaf:link><cvrf:link>https://fortiguard.fortinet.com/psirt/cvrf/FG-IR-26-279</cvrf:link></item><item><title>Improper certificate validation in RADIUS protocol</title><link>https://fortiguard.fortinet.com/psirt/FG-IR-26-247</link><description><![CDATA[<p>
+ <strong>
+  CVSSv3 Score:
+ </strong>
+ 7.5
+</p>
+<p>
+ An Improper Certificate Validation vulnerability [CWE-295] in FortiSASE Sovereign, FortiManager, Fortianalyzer, FortiManager Cloud and FortiAnalyzer Cloud RADIUS protocol may allow a MITM attacker to impersonate the radius server via a rogue RADIUS server.
+</p>
+<p>
+ <em>
+  Revised on 2026-11-24 00:00:00
+ </em>
+</p>
+]]></description><guid isPermaLink="true">https://fortiguard.fortinet.com/psirt/FG-IR-26-247</guid><pubDate>Tue, 10 Nov 2026 00:00:00 -0700</pubDate><csaf:link>https://filestore.fortinet.com/fortiguard/psirt/csaf_improper-certificate-validation-in-radius-protocol_fg-ir-26-247.json</csaf:link><cvrf:link>https://fortiguard.fortinet.com/psirt/cvrf/FG-IR-26-247</cvrf:link></item><item><title>Improper neutralization of special elements used in a template engine i</title><link>https://fortiguard.fortinet.com/psirt/FG-IR-26-225</link><description><![CDATA[<p>
+ <strong>
+  CVSSv3 Score:
+ </strong>
+ 8.4
+</p>
+<p>
+ An Improper Neutralization of Special Elements Used in a Template Engine vulnerability [CWE-1336] in FortiManager and FortiManager Cloud may allow a low privileged Device Manager admin to obtain super admin privilege on managed FortiGates via injecting malicious commands.
+</p>
+<p>
+ <em>
+  Revised on 2026-11-24 00:00:00
+ </em>
+</p>
+]]></description><guid isPermaLink="true">https://fortiguard.fortinet.com/psirt/FG-IR-26-225</guid><pubDate>Tue, 10 Nov 2026 00:00:00 -0700</pubDate><csaf:link>https://filestore.fortinet.com/fortiguard/psirt/csaf_improper-neutralization-of-special-elements-used-in-a-template-engine-i_fg-ir-26-225.json</csaf:link><cvrf:link>https://fortiguard.fortinet.com/psirt/cvrf/FG-IR-26-225</cvrf:link></item><item><title>Improper neutralization of special elements used in an OS command</title><link>https://fortiguard.fortinet.com/psirt/FG-IR-26-246</link><description><![CDATA[<p>
+ <strong>
+  CVSSv3 Score:
+ </strong>
+ 7.2
+</p>
+<p>
+ An improper Neutralization of Special Elements used in an OS Command ('OS Command Injection') vulnerability (CWE-78) in FortiAnalyzer, FortiAnalyzer Cloud, FortiManager, FortiManager Cloud system-ha plugin may allow an authenticated attacker to execute unauthorized commands via a crafted HTTP request.
+</p>
+<p>
+ <em>
+  Revised on 2026-11-24 00:00:00
+ </em>
+</p>
+]]></description><guid isPermaLink="true">https://fortiguard.fortinet.com/psirt/FG-IR-26-246</guid><pubDate>Tue, 10 Nov 2026 00:00:00 -0700</pubDate><csaf:link>https://filestore.fortinet.com/fortiguard/psirt/csaf_improper-neutralization-of-special-elements-used-in-an-os-command_fg-ir-26-246.json</csaf:link><cvrf:link>https://fortiguard.fortinet.com/psirt/cvrf/FG-IR-26-246</cvrf:link></item></channel></rss>

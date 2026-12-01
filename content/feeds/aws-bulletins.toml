@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: MIT
+# AWS security bulletins. https://aws.amazon.com/robots.txt does not disallow
+# /security/security-bulletins/.
+
+id = "aws-bulletins"
+name = "AWS security bulletins"
+type = "rss"
+url = "https://aws.amazon.com/security/security-bulletins/rss/feed/"
+interval = "1h"
+default_enabled = true
+
+[defaults]
+kind = "vulnerability"
+entities = ["vendor:amazon"]
+
+[[identifiers]]
+namespace = "aws-bulletin"
+pattern = '\d{4}-\d{3}-AWS'

@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: MIT
+# Zero Day Initiative published advisories. The feed is public; the host publishes no robots.txt.
+
+id = "zdi-published"
+name = "ZDI published advisories"
+type = "rss"
+url = "https://www.zerodayinitiative.com/rss/published/"
+interval = "1h"
+default_enabled = true
+
+[defaults]
+kind = "exploit"
+severity = "high"
+
+[[identifiers]]
+namespace = "zdi"
+pattern = 'ZDI-\d{2}-\d{3,5}'

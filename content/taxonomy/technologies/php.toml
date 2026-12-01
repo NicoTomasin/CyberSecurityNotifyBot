@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MIT
+# "PHP" alone appears in countless plugin and library advisories ("PHP object injection in ..."),
+# so it is not a keyword; the PHP releases feed tags the language itself.
+
+id = "tech:php"
+name = "PHP"
+aliases = ["PHP language"]
+
+[mappings]
+cpe = ["cpe:2.3:a:php:php"]

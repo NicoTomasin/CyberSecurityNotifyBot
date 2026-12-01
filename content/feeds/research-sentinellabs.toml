@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+# SentinelLABS headlines. The feed is public; https://www.sentinelone.com/robots.txt does not disallow /labs/feed/.
+
+id = "research-sentinellabs"
+name = "SentinelLABS"
+type = "rss"
+url = "https://www.sentinelone.com/labs/feed/"
+interval = "2h"
+default_enabled = true
+
+[defaults]
+kind = "news"

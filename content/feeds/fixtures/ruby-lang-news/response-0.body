@@ -1,0 +1,320 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>Ruby News</title>
+    <link>https://www.ruby-lang.org/en/feeds/news.rss</link>
+    <language>en-US</language>
+    <ttl>40</ttl>
+    <description>The latest news from ruby-lang.org.</description>
+    
+    <item>
+      <title>Ruby 4.0.10 Released</title>
+      <description>&lt;p&gt;Ruby 4.0.10 has been released.&lt;/p&gt;
+
+&lt;p&gt;This release includes security fixes.
+Please check the topic below for details.&lt;/p&gt;
+
+&lt;ul&gt;
+  &lt;li&gt;&lt;a href=&quot;/en/news/2026/11/18/multiple-vulnerabilities-in-regexp-and-string/&quot;&gt;Security advisories: multiple vulnerabilities in Regexp and String case conversion&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;p&gt;This release also includes other bugfixes.
+Please see the &lt;a href=&quot;https://github.com/ruby/ruby/releases/tag/v4.0.10&quot;&gt;GitHub releases&lt;/a&gt; for further details.&lt;/p&gt;
+
+&lt;h2 id=&quot;download&quot;&gt;Download&lt;/h2&gt;
+
+&lt;ul&gt;
+  &lt;li&gt;
+    &lt;p&gt;&lt;a href=&quot;https://cache.ruby-lang.org/pub/ruby/4.0/ruby-4.0.10.tar.gz&quot;&gt;https://cache.ruby-lang.org/pub/ruby/4.0/ruby-4.0.10.tar.gz&lt;/a&gt;&lt;/p&gt;
+
+    &lt;div class=&quot;language-plaintext highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;SIZE: 23973483
+SHA1: ce0edd32e23f4147573a842d24fd76c68164474a
+SHA256: b53eef3371fa5d3e3b74340edcd015f06d5d8853968d4e539a5264fce41ed9f1
+SHA512: b5a1be1bdad01564a766f2f6f4ec2d7eed6fcbc52b8742640214e8c8272bf62e7144126a45de5271de3bb4855db7e10672af344690af8c168523f9e44d823f00
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;    &lt;/div&gt;
+  &lt;/li&gt;
+  &lt;li&gt;
+    &lt;p&gt;&lt;a href=&quot;https://cache.ruby-lang.org/pub/ruby/4.0/ruby-4.0.10.tar.xz&quot;&gt;https://cache.ruby-lang.org/pub/ruby/4.0/ruby-4.0.10.tar.xz&lt;/a&gt;&lt;/p&gt;
+
+    &lt;div class=&quot;language-plaintext highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;SIZE: 18133108
+SHA1: 1e1eff5e147c2d74937f6c0c320d8ff6681bd61e
+SHA256: 1537f7a6003c436546ecab6b48b6e7725a9af2328f45a8af7f42f41c5df90ab8
+SHA512: d3fdb00e08165526065ce84a4606cdcfb9fb04ad8cfb0b516a403382cfc25e1aeed9ee4a13abdff98ebfd7241eaf32303fd7c385ef63e58c17689da88b80d847
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;    &lt;/div&gt;
+  &lt;/li&gt;
+  &lt;li&gt;
+    &lt;p&gt;&lt;a href=&quot;https://cache.ruby-lang.org/pub/ruby/4.0/ruby-4.0.10.zip&quot;&gt;https://cache.ruby-lang.org/pub/ruby/4.0/ruby-4.0.10.zip&lt;/a&gt;&lt;/p&gt;
+
+    &lt;div class=&quot;language-plaintext highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;SIZE: 29322047
+SHA1: 71a76f0251969d8ab71cdad9a3954064ad2e851b
+SHA256: aaa2003c2dcb2bc18cbc8616c953884c6ccc551d6965d2e27bc6cf826ca3f9e0
+SHA512: e00e60bd31aced35650cdecc6db80eaee53deaba22008066010b721433d50111e49fe31f1a90a90150fa38825a8411b0a37386e16ad93f417a780f41a7704de7
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;    &lt;/div&gt;
+  &lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2 id=&quot;release-comment&quot;&gt;Release Comment&lt;/h2&gt;
+
+&lt;p&gt;Many committers, developers, and users who provided bug reports helped us make this release.
+Thanks for their contributions.&lt;/p&gt;
+
+&lt;p&gt;Posted by &lt;strong&gt;k0kubun&lt;/strong&gt; on 18 Nov 2026&lt;/p&gt;</description>
+      <pubDate>Wed, 18 Nov 2026 22:00:00 +0000</pubDate>
+      <guid>https://www.ruby-lang.org/en/news/2026/11/18/ruby-4-0-10-released/</guid>
+      <link>https://www.ruby-lang.org/en/news/2026/11/18/ruby-4-0-10-released/</link>
+    </item>
+    
+    <item>
+      <title>Ruby 3.4.13 Released</title>
+      <description>&lt;p&gt;Ruby 3.4.13 has been released.&lt;/p&gt;
+
+&lt;p&gt;This release includes security fixes.
+Please check the topic below for details.&lt;/p&gt;
+
+&lt;ul&gt;
+  &lt;li&gt;&lt;a href=&quot;/en/news/2026/11/18/multiple-vulnerabilities-in-regexp-and-string/&quot;&gt;Security advisories: multiple vulnerabilities in Regexp and String case conversion&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;p&gt;This release also includes other bugfixes.
+Please see the &lt;a href=&quot;https://github.com/ruby/ruby/releases/tag/v3_4_13&quot;&gt;GitHub releases&lt;/a&gt; for further details.&lt;/p&gt;
+
+&lt;h2 id=&quot;download&quot;&gt;Download&lt;/h2&gt;
+
+&lt;ul&gt;
+  &lt;li&gt;
+    &lt;p&gt;&lt;a href=&quot;https://cache.ruby-lang.org/pub/ruby/3.4/ruby-3.4.13.tar.gz&quot;&gt;https://cache.ruby-lang.org/pub/ruby/3.4/ruby-3.4.13.tar.gz&lt;/a&gt;&lt;/p&gt;
+
+    &lt;div class=&quot;language-plaintext highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;SIZE: 22523151
+SHA1: 61d6742c35916a965bb50dd6888d5f79c52938d5
+SHA256: d0d3bf3dd8c224a3c3b7ecd816a0f1b2cbcf4f87b5afcbdbe91d3fef177f351a
+SHA512: 0c914e049939f09cfbbbb5b03b427d9525eb3c75830077eb2c07ff0ac8b06770538facdabe6e8c7524874ef30309987bb336e61f97caba65c0983beae1eb51ba
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;    &lt;/div&gt;
+  &lt;/li&gt;
+  &lt;li&gt;
+    &lt;p&gt;&lt;a href=&quot;https://cache.ruby-lang.org/pub/ruby/3.4/ruby-3.4.13.tar.xz&quot;&gt;https://cache.ruby-lang.org/pub/ruby/3.4/ruby-3.4.13.tar.xz&lt;/a&gt;&lt;/p&gt;
+
+    &lt;div class=&quot;language-plaintext highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;SIZE: 16860020
+SHA1: cb2473ffd6dda89de200a4056fe82b2511312cc4
+SHA256: 6474dff9c02ea685fc44877a4807a27366bf109b176dad182108bb8c96d09589
+SHA512: 6a2df57f072ea341ce219d2d2c6a719dda976ad53d51f1c344d623bd64a4449642b49a9c81311daf367c19d42a11e2d92ac8bb343ff8bf0697247cc09b4b6eae
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;    &lt;/div&gt;
+  &lt;/li&gt;
+  &lt;li&gt;
+    &lt;p&gt;&lt;a href=&quot;https://cache.ruby-lang.org/pub/ruby/3.4/ruby-3.4.13.zip&quot;&gt;https://cache.ruby-lang.org/pub/ruby/3.4/ruby-3.4.13.zip&lt;/a&gt;&lt;/p&gt;
+
+    &lt;div class=&quot;language-plaintext highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;SIZE: 27744286
+SHA1: ac33a67d2386ede95744dcf8bba12880a618322c
+SHA256: 080c7ddd89ab02228a924837bf900310719e3486d7b664578d63a40fd1ea05ea
+SHA512: 19d8350b93d51914e8c49026f3526e892dc31f3e6aee4a85eea20a4d323a2eedcb40d80f0055d4cf4c9f81711f29b45fea1e0076b486e7678a34abe0fb630659
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;    &lt;/div&gt;
+  &lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2 id=&quot;release-comment&quot;&gt;Release Comment&lt;/h2&gt;
+
+&lt;p&gt;Many committers, developers, and users who provided bug reports helped us make this release.
+Thanks for their contributions.&lt;/p&gt;
+
+&lt;p&gt;Posted by &lt;strong&gt;nagachika&lt;/strong&gt; on 18 Nov 2026&lt;/p&gt;</description>
+      <pubDate>Wed, 18 Nov 2026 22:00:00 +0000</pubDate>
+      <guid>https://www.ruby-lang.org/en/news/2026/11/18/ruby-3-4-13-released/</guid>
+      <link>https://www.ruby-lang.org/en/news/2026/11/18/ruby-3-4-13-released/</link>
+    </item>
+    
+    <item>
+      <title>Ruby 3.3.14 Released</title>
+      <description>&lt;p&gt;Ruby 3.3.14 has been released.&lt;/p&gt;
+
+&lt;p&gt;This release includes security fixes.
+Please check the topic below for details.&lt;/p&gt;
+
+&lt;ul&gt;
+  &lt;li&gt;&lt;a href=&quot;/en/news/2026/11/18/multiple-vulnerabilities-in-regexp-and-string/&quot;&gt;Security advisories: multiple vulnerabilities in Regexp and String case conversion&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;p&gt;Starting with this release, Ruby 3.3 also receives fixes for bugs that we judge need to be backported, not only security fixes.
+Accordingly, we have renamed this phase from the security maintenance phase to the legacy maintenance phase.
+The support period is unchanged for now, and official support for Ruby 3.3 is still scheduled to end at the end of March 2027.&lt;/p&gt;
+
+&lt;p&gt;Please see the &lt;a href=&quot;https://github.com/ruby/ruby/releases/tag/v3_3_14&quot;&gt;GitHub releases&lt;/a&gt; for further details.&lt;/p&gt;
+
+&lt;h2 id=&quot;download&quot;&gt;Download&lt;/h2&gt;
+
+&lt;ul&gt;
+  &lt;li&gt;
+    &lt;p&gt;&lt;a href=&quot;https://cache.ruby-lang.org/pub/ruby/3.3/ruby-3.3.14.tar.gz&quot;&gt;https://cache.ruby-lang.org/pub/ruby/3.3/ruby-3.3.14.tar.gz&lt;/a&gt;&lt;/p&gt;
+
+    &lt;div class=&quot;language-plaintext highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;SIZE: 21512128
+SHA1: cabe592634c8cc922a3f21792b1603488a3335dc
+SHA256: d0438ee291b0cacaf97c7a71df4c939d7f3265c8c2d1b8ffe27311f71fc680b0
+SHA512: d6c3599266d441b00659c7a6eafdc5cc2b5d5b57daa0aba6a22710a2be75bf9a9de9387b8de3734f40fea6591da0bd957ae0e2363758287bc403fe8006a5b224
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;    &lt;/div&gt;
+  &lt;/li&gt;
+  &lt;li&gt;
+    &lt;p&gt;&lt;a href=&quot;https://cache.ruby-lang.org/pub/ruby/3.3/ruby-3.3.14.tar.xz&quot;&gt;https://cache.ruby-lang.org/pub/ruby/3.3/ruby-3.3.14.tar.xz&lt;/a&gt;&lt;/p&gt;
+
+    &lt;div class=&quot;language-plaintext highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;SIZE: 16025548
+SHA1: e058f5782eef876b22e12f00429a36cc16d92719
+SHA256: e24ef6d97095a9c42bf8259a2de33a25aac8d92bb48fefdbdc81724b87784854
+SHA512: 5d690fdb53a0e2f9c0d9c536d037c199e4ea57a41849845c13724059129a895474f7cba4c9c071f3a1ec7aae81ad7560888a64525b24347eca1f2c7e15d0ff9b
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;    &lt;/div&gt;
+  &lt;/li&gt;
+  &lt;li&gt;
+    &lt;p&gt;&lt;a href=&quot;https://cache.ruby-lang.org/pub/ruby/3.3/ruby-3.3.14.zip&quot;&gt;https://cache.ruby-lang.org/pub/ruby/3.3/ruby-3.3.14.zip&lt;/a&gt;&lt;/p&gt;
+
+    &lt;div class=&quot;language-plaintext highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;SIZE: 26978726
+SHA1: 146ace29d87719b3b108800b768abf0272cac813
+SHA256: 0c6af18c3998f0133e6b1338c593eeb04c2a78466d9566c8425dc057f0bf5948
+SHA512: e7d1bce838a25aa76b8b96dc4b9b943d6e343c302d3da8a93d341c47fa57c7a7b9ab277b1bea9240adc43c3f73c1aa29b2a9965637b87fd52265e4e1bb83757f
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;    &lt;/div&gt;
+  &lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2 id=&quot;release-comment&quot;&gt;Release Comment&lt;/h2&gt;
+
+&lt;p&gt;Many committers, developers, and users who provided bug reports helped us make this release.
+Thanks for their contributions.&lt;/p&gt;
+
+&lt;p&gt;Posted by &lt;strong&gt;hsbt&lt;/strong&gt; on 18 Nov 2026&lt;/p&gt;</description>
+      <pubDate>Wed, 18 Nov 2026 22:00:00 +0000</pubDate>
+      <guid>https://www.ruby-lang.org/en/news/2026/11/18/ruby-3-3-14-released/</guid>
+      <link>https://www.ruby-lang.org/en/news/2026/11/18/ruby-3-3-14-released/</link>
+    </item>
+    
+    <item>
+      <title>Security advisories: multiple vulnerabilities in Regexp and String case conversion</title>
+      <description>&lt;p&gt;Seven vulnerabilities have been discovered in Ruby’s regular expression engine and in the case conversion of strings. We are aware of PoCs that prove some of them can be used to trigger remote code execution. We have released Ruby 4.0.10, 3.4.13 and 3.3.14 to fix them. We strongly recommend upgrading.&lt;/p&gt;
+
+&lt;p&gt;CVE identifiers have been requested for these vulnerabilities but have not been assigned yet, so this advisory refers to them by their GitHub Security Advisory (GHSA) identifiers.&lt;/p&gt;
+
+&lt;h2 id=&quot;ghsa-34m4-m9fh-gqp5-heap-buffer-overflow-in-case-conversion-of-strings&quot;&gt;&lt;a href=&quot;https://github.com/ruby/ruby/security/advisories/GHSA-34m4-m9fh-gqp5&quot;&gt;GHSA-34m4-m9fh-gqp5&lt;/a&gt;: Heap buffer overflow in case conversion of strings&lt;/h2&gt;
+
+&lt;p&gt;Ruby has a one-byte heap-based buffer overflow in the case conversion of strings. Changing the case of a crafted string may allow remote code execution. We are aware of PoCs that prove this flaw can be used to trigger RCE in some scenarios.&lt;/p&gt;
+
+&lt;h2 id=&quot;ghsa-7x2q-68qv-6p8x-double-free-in-regular-expression-compilation&quot;&gt;&lt;a href=&quot;https://github.com/ruby/ruby/security/advisories/GHSA-7x2q-68qv-6p8x&quot;&gt;GHSA-7x2q-68qv-6p8x&lt;/a&gt;: Double free in regular expression compilation&lt;/h2&gt;
+
+&lt;p&gt;Ruby has a double free in its regular expression engine. Compiling a crafted regular expression pattern may allow remote code execution in applications that compile attacker-controlled patterns. We are aware of PoCs that prove this flaw can be used to trigger RCE in some scenarios.&lt;/p&gt;
+
+&lt;h2 id=&quot;ghsa-87fm-7w84-j2px-integer-overflow-in-case-conversion-of-strings&quot;&gt;&lt;a href=&quot;https://github.com/ruby/ruby/security/advisories/GHSA-87fm-7w84-j2px&quot;&gt;GHSA-87fm-7w84-j2px&lt;/a&gt;: Integer overflow in case conversion of strings&lt;/h2&gt;
+
+&lt;p&gt;Ruby has an integer overflow in the case conversion of strings, which causes a heap-based buffer overflow. Changing the case of a crafted string may allow remote code execution. We are aware of PoCs that prove this flaw can be used to trigger RCE in some scenarios.&lt;/p&gt;
+
+&lt;h2 id=&quot;ghsa-wpqw-5qxg-m68r-out-of-bounds-read-in-case-insensitive-regular-expression-matching&quot;&gt;&lt;a href=&quot;https://github.com/ruby/ruby/security/advisories/GHSA-wpqw-5qxg-m68r&quot;&gt;GHSA-wpqw-5qxg-m68r&lt;/a&gt;: Out-of-bounds read in case-insensitive regular expression matching&lt;/h2&gt;
+
+&lt;p&gt;Ruby has an out-of-bounds read in its regular expression engine. Matching against a crafted regular expression pattern may allow remote code execution in applications that use attacker-controlled patterns. We are aware of PoCs that prove this flaw can lead to memory corruption in an attacker-controlled way.&lt;/p&gt;
+
+&lt;h2 id=&quot;ghsa-3p8q-wmhx-vm2w-heap-buffer-overflow-in-regular-expression-compilation&quot;&gt;&lt;a href=&quot;https://github.com/ruby/ruby/security/advisories/GHSA-3p8q-wmhx-vm2w&quot;&gt;GHSA-3p8q-wmhx-vm2w&lt;/a&gt;: Heap buffer overflow in regular expression compilation&lt;/h2&gt;
+
+&lt;p&gt;Ruby has an integer overflow in its regular expression engine, which causes a heap-based buffer overflow. Compiling a crafted regular expression pattern may allow remote code execution in applications that compile attacker-controlled patterns. We are aware of PoCs that prove this flaw can be used to trigger RCE in some scenarios.&lt;/p&gt;
+
+&lt;h2 id=&quot;ghsa-7whj-cfh7-xgm4-heap-buffer-overflow-in-regexpto_s&quot;&gt;&lt;a href=&quot;https://github.com/ruby/ruby/security/advisories/GHSA-7whj-cfh7-xgm4&quot;&gt;GHSA-7whj-cfh7-xgm4&lt;/a&gt;: Heap buffer overflow in Regexp#to_s&lt;/h2&gt;
+
+&lt;p&gt;Ruby has a heap-based buffer overflow in &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Regexp#to_s&lt;/code&gt;. Converting a crafted regular expression to a string may allow information disclosure or remote code execution in applications that compile attacker-controlled patterns. We are aware of PoCs that prove this flaw can be used to trigger RCE in some scenarios.&lt;/p&gt;
+
+&lt;h2 id=&quot;ghsa-pvgc-g7gj-pv6h-out-of-bounds-read-in-case-insensitive-backreference-matching&quot;&gt;&lt;a href=&quot;https://github.com/ruby/ruby/security/advisories/GHSA-pvgc-g7gj-pv6h&quot;&gt;GHSA-pvgc-g7gj-pv6h&lt;/a&gt;: Out-of-bounds read in case-insensitive backreference matching&lt;/h2&gt;
+
+&lt;p&gt;Ruby has an out-of-bounds read in its regular expression engine. Matching a crafted string may disclose memory contents or crash the process.&lt;/p&gt;
+
+&lt;h2 id=&quot;affected-versions&quot;&gt;Affected versions&lt;/h2&gt;
+
+&lt;ul&gt;
+  &lt;li&gt;Ruby 3.3.13 and earlier&lt;/li&gt;
+  &lt;li&gt;Ruby 3.4.0 through 3.4.12&lt;/li&gt;
+  &lt;li&gt;Ruby 4.0.0 through 4.0.9&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2 id=&quot;recommended-action&quot;&gt;Recommended action&lt;/h2&gt;
+
+&lt;p&gt;We strongly recommend upgrading to Ruby 4.0.10, 3.4.13 or 3.3.14.&lt;/p&gt;
+
+&lt;p&gt;Ruby 3.3 is in the security maintenance phase. Ruby 3.2 and earlier have reached their end of life and will not receive these fixes.&lt;/p&gt;
+
+&lt;h2 id=&quot;credits&quot;&gt;Credits&lt;/h2&gt;
+
+&lt;ul&gt;
+  &lt;li&gt;GHSA-34m4-m9fh-gqp5: Stephan Lipp (Ada Logics) and Anthropic&lt;/li&gt;
+  &lt;li&gt;GHSA-7x2q-68qv-6p8x: Stephan Lipp (Ada Logics) and Anthropic&lt;/li&gt;
+  &lt;li&gt;GHSA-87fm-7w84-j2px: &lt;a href=&quot;https://hackerone.com/baba__yaga&quot;&gt;baba__yaga&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;GHSA-wpqw-5qxg-m68r: Stephan Lipp (Ada Logics) and Anthropic&lt;/li&gt;
+  &lt;li&gt;GHSA-3p8q-wmhx-vm2w: &lt;a href=&quot;https://hackerone.com/aphantom&quot;&gt;aphantom&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;GHSA-7whj-cfh7-xgm4: Stephan Lipp (Ada Logics) and Anthropic&lt;/li&gt;
+  &lt;li&gt;GHSA-pvgc-g7gj-pv6h: Hiroya Fujinami and Hiroshi SHIBATA&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2 id=&quot;history&quot;&gt;History&lt;/h2&gt;
+
+&lt;ul&gt;
+  &lt;li&gt;Originally published at 2026-11-19 00:00:00 (UTC)&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;p&gt;Posted by &lt;strong&gt;mame&lt;/strong&gt; on 18 Nov 2026&lt;/p&gt;</description>
+      <pubDate>Wed, 18 Nov 2026 22:00:00 +0000</pubDate>
+      <guid>https://www.ruby-lang.org/en/news/2026/11/18/multiple-vulnerabilities-in-regexp-and-string/</guid>
+      <link>https://www.ruby-lang.org/en/news/2026/11/18/multiple-vulnerabilities-in-regexp-and-string/</link>
+    </item>
+    
+    <item>
+      <title>Ruby 3.3.13 Released</title>
+      <description>&lt;p&gt;Ruby 3.3.13 has been released.&lt;/p&gt;
+
+&lt;p&gt;This release includes security fixes.
+Please check the topics below for details.&lt;/p&gt;
+
+&lt;ul&gt;
+  &lt;li&gt;&lt;a href=&quot;/en/news/2026/08/27/multiple-vulnerabilities-in-resolv/&quot;&gt;Security advisories: CVE-2026-80212 and CVE-2026-80213&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;/en/news/2026/10/23/regexp-fixes-for-gitlab-cves/&quot;&gt;Regexp compilation fixes related to GitLab’s CVE-2026-89078, CVE-2026-93577, CVE-2026-97229 and CVE-2026-110264&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;p&gt;This release updates the default gem resolv to 0.3.2, which fixes CVE-2026-80212 and CVE-2026-80213.&lt;/p&gt;
+
+&lt;p&gt;Ruby 3.3 is in the security maintenance phase. As an exception, this release also includes fixes for bugs in Regexp compilation that GitLab’s CVE-2026-89078, CVE-2026-93577, CVE-2026-97229 and CVE-2026-110264 rely on.&lt;/p&gt;
+
+&lt;p&gt;Please see the &lt;a href=&quot;https://github.com/ruby/ruby/releases/tag/v3_3_13&quot;&gt;GitHub releases&lt;/a&gt; for further details.&lt;/p&gt;
+
+&lt;h2 id=&quot;download&quot;&gt;Download&lt;/h2&gt;
+
+&lt;ul&gt;
+  &lt;li&gt;
+    &lt;p&gt;&lt;a href=&quot;https://cache.ruby-lang.org/pub/ruby/3.3/ruby-3.3.13.tar.gz&quot;&gt;https://cache.ruby-lang.org/pub/ruby/3.3/ruby-3.3.13.tar.gz&lt;/a&gt;&lt;/p&gt;
+
+    &lt;div class=&quot;language-plaintext highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;SIZE: 21497008
+SHA1: e89379c35cd61b23c7fef6cff9c5bbece4e2c391
+SHA256: 4cae72e971bd1cdb20ca87d299111182417c5276c162de8ead0ab0531426cd61
+SHA512: 0536341f6f612a1eb0128f7d18eed081b09264c695e6a159a5456ba3050464849791ae26e33a7ea384406fa9e19b98bf194c89638dfe2940d3dbeed5b3126c92
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;    &lt;/div&gt;
+  &lt;/li&gt;
+  &lt;li&gt;
+    &lt;p&gt;&lt;a href=&quot;https://cache.ruby-lang.org/pub/ruby/3.3/ruby-3.3.13.tar.xz&quot;&gt;https://cache.ruby-lang.org/pub/ruby/3.3/ruby-3.3.13.tar.xz&lt;/a&gt;&lt;/p&gt;
+
+    &lt;div class=&quot;language-plaintext highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;SIZE: 15878972
+SHA1: 61e8a88d601ca7a4e9f9c30428fa46be0fdf690d
+SHA256: 6bd764359992373a96556b45fb7dfe6b6170da34a0a2fd0b7e1be7932fea982b
+SHA512: 906e270e2629b44e469265e08d693f996b467a3fc165fbdb9b8f6f7b37effe4fdae9d4968e72a809d1381e35279cb10b6630d40fac31a634981deb4c30ff325c
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;    &lt;/div&gt;
+  &lt;/li&gt;
+  &lt;li&gt;
+    &lt;p&gt;&lt;a href=&quot;https://cache.ruby-lang.org/pub/ruby/3.3/ruby-3.3.13.zip&quot;&gt;https://cache.ruby-lang.org/pub/ruby/3.3/ruby-3.3.13.zip&lt;/a&gt;&lt;/p&gt;
+
+    &lt;div class=&quot;language-plaintext highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;SIZE: 26961541
+SHA1: 4536403d0c1feaa6290fc7d94e65db4bc2b7f0ed
+SHA256: 8cf1c468af6dbcaa2c48270cc4c951325dabe5fd84b609641d4bd7b89c9d5766
+SHA512: 622c8b60b2202aea1aa4caed00cee5984109926793ee57c86a9cc39b1628855f51a26d07258aa85aacc679c6186efc4ebf20b5a51f199de7cdd6fcc98a212d10
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;    &lt;/div&gt;
+  &lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2 id=&quot;release-comment&quot;&gt;Release Comment&lt;/h2&gt;
+
+&lt;p&gt;Many committers, developers, and users who provided bug reports helped us make this release.
+Thanks for their contributions.&lt;/p&gt;
+
+&lt;p&gt;Posted by &lt;strong&gt;hsbt&lt;/strong&gt; on 23 Oct 2026&lt;/p&gt;</description>
+      <pubDate>Fri, 23 Oct 2026 04:24:46 +0000</pubDate>
+      <guid>https://www.ruby-lang.org/en/news/2026/10/23/ruby-3-3-13-released/</guid>
+      <link>https://www.ruby-lang.org/en/news/2026/10/23/ruby-3-3-13-released/</link>
+    </item>
+    
+  </channel>
+</rss>

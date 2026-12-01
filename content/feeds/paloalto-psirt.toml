@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: MIT
+# Palo Alto Networks security advisories. https://security.paloaltonetworks.com/robots.txt only
+# disallows /json and /css/.
+
+id = "paloalto-psirt"
+name = "Palo Alto Networks security advisories"
+type = "rss"
+url = "https://security.paloaltonetworks.com/rss.xml"
+interval = "1h"
+default_enabled = true
+
+[defaults]
+kind = "vulnerability"
+entities = ["vendor:paloaltonetworks"]
+
+[[identifiers]]
+namespace = "pan-sa"
+pattern = 'PAN-SA-\d{4}-\d{4}'

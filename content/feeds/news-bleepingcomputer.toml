@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+# BleepingComputer headlines. The feed is public; https://www.bleepingcomputer.com/robots.txt does not disallow /feed/.
+
+id = "news-bleepingcomputer"
+name = "BleepingComputer"
+type = "rss"
+url = "https://www.bleepingcomputer.com/feed/"
+interval = "15m"
+default_enabled = true
+
+[defaults]
+kind = "news"

@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: MIT
+# Chrome Releases blog, filtered to the "Stable updates" label (Blogger label feed; the beta, dev,
+# and extended channels are excluded). Desktop, ChromeOS, Android, and iOS posts remain, so
+# severity is unset. https://chromereleases.googleblog.com/robots.txt only disallows /search.
+
+id = "chrome-releases"
+name = "Chrome stable releases"
+type = "atom"
+url = "https://chromereleases.googleblog.com/feeds/posts/default/-/Stable%20updates?redirect=false"
+interval = "6h"
+default_enabled = true
+
+[defaults]
+kind = "release"
+entities = ["tech:chrome"]

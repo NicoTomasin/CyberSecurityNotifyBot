@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>Security Affairs</title>
+	<atom:link href="https://securityaffairs.com/feed" rel="self" type="application/rss+xml" />
+	<link>https://securityaffairs.com/</link>
+	<description>Read, think, share … Security is everyone&#039;s responsibility</description>
+	<lastBuildDate>Tue, 01 Dec 2026 12:08:24 +0000</lastBuildDate>
+	<language>en-US</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	
+<site xmlns="com-wordpress:feed-additions:1">29506073</site>	<item>
+		<title>Canada Detects Intrusions Likely Driven by AI Tools</title>
+		<link>https://securityaffairs.com/204416/hacking/canada-detects-intrusions-likely-driven-by-ai-tools.html</link>
+		
+		<dc:creator><![CDATA[Pierluigi Paganini]]></dc:creator>
+		<pubDate>Tue, 01 Dec 2026 12:08:22 +0000</pubDate>
+				<category><![CDATA[Artificial Intelligence]]></category>
+		<category><![CDATA[Breaking News]]></category>
+		<category><![CDATA[Hacking]]></category>
+		<category><![CDATA[Intelligence]]></category>
+		<category><![CDATA[Security]]></category>
+		<category><![CDATA[AI]]></category>
+		<category><![CDATA[ARTEX]]></category>
+		<category><![CDATA[Canada]]></category>
+		<category><![CDATA[hacking news]]></category>
+		<category><![CDATA[information security news]]></category>
+		<category><![CDATA[IT Information Security]]></category>
+		<category><![CDATA[Pierluigi Paganini]]></category>
+		<category><![CDATA[Security Affairs]]></category>
+		<category><![CDATA[Security News]]></category>
+		<guid isPermaLink="false">https://securityaffairs.com/?p=204416</guid>
+
+					<description><![CDATA[Canada detected network intrusions likely using AI tools. A breach also hit its military and strategic export permit system. The Government of Canada has spent the past several weeks dealing with unauthorized activity on its networks. It appears that malicious actors used AI-enabled tools, according to a November 30 statement from the federal chief information [&#8230;]]]></description>
+										
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">204416</post-id>	</item>
+		<item>
+		<title>UltraMob: Italian Spyware That Got Onto Apple&#8217;s App Store</title>
+		<link>https://securityaffairs.com/204381/malware/ultramob-italian-spyware-that-got-onto-apples-app-store.html</link>
+		
+		<dc:creator><![CDATA[Pierluigi Paganini]]></dc:creator>
+		<pubDate>Tue, 01 Dec 2026 10:22:49 +0000</pubDate>
+				<category><![CDATA[Breaking News]]></category>
+		<category><![CDATA[Hacking]]></category>
+		<category><![CDATA[Intelligence]]></category>
+		<category><![CDATA[Malware]]></category>
+		<category><![CDATA[Mobile]]></category>
+		<category><![CDATA[Security]]></category>
+		<category><![CDATA[Cybercrime]]></category>
+		<category><![CDATA[hacking news]]></category>
+		<category><![CDATA[information security news]]></category>
+		<category><![CDATA[IT Information Security]]></category>
+		<category><![CDATA[malware]]></category>
+		<category><![CDATA[Pierluigi Paganini]]></category>
+		<category><![CDATA[Security Affairs]]></category>
+		<category><![CDATA[Security News]]></category>
+		<category><![CDATA[spyware]]></category>
+		<category><![CDATA[UltraMob spyware]]></category>
+		<guid isPermaLink="false">https://securityaffairs.com/?p=204381</guid>
+
+					<description><![CDATA[A little-known Italian firm put spyware on Apple&#8217;s App Store. It could record audio, track users and, on some iPhones, read WhatsApp. UltraMob spyware remained on Apple&#8217;s App Store for about six months before Apple removed it following warnings from security researchers, 404 Media reports. The spyware was hidden inside an app called MySupport. It [&#8230;]]]></description>
+										
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">204381</post-id>	</item>
+		<item>
+		<title>737,793 Payment Cards Found on Server Linked to AI-Assisted Attacks</title>
+		<link>https://securityaffairs.com/204347/cyber-crime/737793-payment-cards-found-on-server-linked-to-ai-assisted-attacks.html</link>
+		
+		<dc:creator><![CDATA[Pierluigi Paganini]]></dc:creator>
+		<pubDate>Mon, 30 Nov 2026 23:33:41 +0000</pubDate>
+				<category><![CDATA[Artificial Intelligence]]></category>
+		<category><![CDATA[Breaking News]]></category>
+		<category><![CDATA[Cyber Crime]]></category>
+		<category><![CDATA[Security]]></category>
+		<category><![CDATA[AI]]></category>
+		<category><![CDATA[CAIRN]]></category>
+		<category><![CDATA[Cybercrime]]></category>
+		<category><![CDATA[Hacking]]></category>
+		<category><![CDATA[hacking news]]></category>
+		<category><![CDATA[information security news]]></category>
+		<category><![CDATA[IT Information Security]]></category>
+		<category><![CDATA[payment cards]]></category>
+		<category><![CDATA[Pierluigi Paganini]]></category>
+		<category><![CDATA[Security Affairs]]></category>
+		<category><![CDATA[Security News]]></category>
+		<guid isPermaLink="false">https://securityaffairs.com/?p=204347</guid>
+
+					<description><![CDATA[SOCRadar uncovered an AI-assisted campaign that compromised payment processors and exposed 737,793 payment cards, including cards with CVVs. An exposed attacker server revealed payment cards stolen from three payment processors. SOCRadar&#8217;s research found 737,793 unique card numbers that passed format checks, including 400,250 unexpired cards and 184,965 with security codes (CVVs). &#8220;An exposed attacker server [&#8230;]]]></description>
+										
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">204347</post-id>	</item>
+		<item>
+		<title>Germany&#8217;s BSI Reviews Unproven RSA-2048 Cracking Claim</title>
+		<link>https://securityaffairs.com/204348/hacking/bsi-reviews-unproven-rsa-2048-cracking-claim.html</link>
+		
+		<dc:creator><![CDATA[Pierluigi Paganini]]></dc:creator>
+		<pubDate>Mon, 30 Nov 2026 21:47:57 +0000</pubDate>
+				<category><![CDATA[Artificial Intelligence]]></category>
+		<category><![CDATA[Breaking News]]></category>
+		<category><![CDATA[Hacking]]></category>
+		<category><![CDATA[Security]]></category>
+		<category><![CDATA[AI]]></category>
+		<category><![CDATA[Anthropic]]></category>
+		<category><![CDATA[encryption]]></category>
+		<category><![CDATA[hacking news]]></category>
+		<category><![CDATA[information security news]]></category>
+		<category><![CDATA[IT Information Security]]></category>
+		<category><![CDATA[Pierluigi Paganini]]></category>
+		<category><![CDATA[RSA-2048]]></category>
+		<category><![CDATA[Security Affairs]]></category>
+		<category><![CDATA[Security News]]></category>
+		<guid isPermaLink="false">https://securityaffairs.com/?p=204348</guid>
+
+					<description><![CDATA[Germany&#8217;s BSI is reviewing claims that RSA-2048 was cracked. No public evidence shows it has happened. Germany&#8217;s Federal Office for Information Security (BSI) says its cryptography experts are closely reviewing claims that someone has cracked RSA-2048. Reuters reports it won&#8217;t say more until they finish. &#8220;The cryptography experts at the BSI are reviewing the matter [&#8230;]]]></description>
+										
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">204348</post-id>	</item>
+		<item>
+		<title>Godfather Tech: One Android Toolkit, 182 Banks on the Menu</title>
+		<link>https://securityaffairs.com/204320/malware/godfather-tech-one-android-toolkit-182-banks-on-the-menu.html</link>
+		
+		<dc:creator><![CDATA[Pierluigi Paganini]]></dc:creator>
+		<pubDate>Mon, 30 Nov 2026 14:43:50 +0000</pubDate>
+				<category><![CDATA[Breaking News]]></category>
+		<category><![CDATA[Cyber Crime]]></category>
+		<category><![CDATA[Malware]]></category>
+		<category><![CDATA[Mobile]]></category>
+		<category><![CDATA[Security]]></category>
+		<category><![CDATA[Android]]></category>
+		<category><![CDATA[Android toolkit]]></category>
+		<category><![CDATA[Cybercrime]]></category>
+		<category><![CDATA[Godfather Tech]]></category>
+		<category><![CDATA[Hacking]]></category>
+		<category><![CDATA[hacking news]]></category>
+		<category><![CDATA[information security news]]></category>
+		<category><![CDATA[IT Information Security]]></category>
+		<category><![CDATA[malware]]></category>
+		<category><![CDATA[Pierluigi Paganini]]></category>
+		<category><![CDATA[Security Affairs]]></category>
+		<category><![CDATA[Security News]]></category>
+		<guid isPermaLink="false">https://securityaffairs.com/?p=204320</guid>
+
+					<description><![CDATA[CloudSEK researchers uncovered an Android fraud toolkit with fake screens for 182 banks and 38 crypto platforms. The Android malware toolkit Godfather Tech was exposed after its seller left a development folder publicly accessible. CloudSEK researchers found source code, app builders, fake download pages, maintenance notes and scripts designed to break into a rival&#8217;s control [&#8230;]]]></description>
+										
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">204320</post-id>	</item>
+	</channel>
+</rss>
+
+<!--
+Performance optimized by W3 Total Cache. Learn more: https://www.boldgrid.com/w3-total-cache/?utm_source=w3tc&utm_medium=footer_comment&utm_campaign=free_plugin
+
+Object Caching 45/66 objects using Memcached
+Page Caching using Memcached (Page is feed) 
+Database Caching 3/24 queries in 0.018 seconds using Memcached (Request-wide modification query)
+
+Served from: securityaffairs.com @ 2026-12-01 13:43:08 by W3 Total Cache
+-->

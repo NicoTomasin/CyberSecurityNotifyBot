@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: MIT
+# Splunk Vulnerability Disclosure feed, linked as "RSS Feed" from advisory.splunk.com. The host
+# serves no robots.txt (404).
+
+id = "splunk-advisories"
+name = "Splunk security advisories"
+type = "rss"
+url = "https://advisory.splunk.com/feed.xml"
+interval = "1h"
+default_enabled = true
+
+[defaults]
+kind = "vulnerability"
+entities = ["vendor:splunk"]
+
+[[identifiers]]
+namespace = "svd"
+pattern = 'SVD-\d{4}-\d{4}'

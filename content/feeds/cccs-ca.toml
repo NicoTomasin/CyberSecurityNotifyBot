@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: MIT
+# Canadian Centre for Cyber Security alerts and advisories. The feed is public; the host publishes no
+# robots.txt.
+
+id = "cccs-ca"
+name = "Canadian Cyber Centre alerts and advisories"
+type = "atom"
+url = "https://www.cyber.gc.ca/api/cccs/atom/v1/get?feed=alerts_advisories&lang=en"
+interval = "1h"
+default_enabled = true
+
+[defaults]
+kind = "vulnerability"
+severity = "medium"
+
+[[identifiers]]
+namespace = "cccs-av"
+pattern = 'AV\d{2}-\d{3,5}'

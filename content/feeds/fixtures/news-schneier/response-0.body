@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?><feed
+	xmlns="http://www.w3.org/2005/Atom"
+	xmlns:thr="http://purl.org/syndication/thread/1.0"
+	xml:lang="en-US"
+	>
+	<title type="text">Schneier on Security</title>
+	<subtitle type="text"></subtitle>
+
+	<updated>2026-12-01T12:02:56Z</updated>
+
+	<link rel="alternate" type="text/html" href="https://www.schneier.com/" />
+	<id>https://www.schneier.com/feed/atom/</id>
+	<link rel="self" type="application/atom+xml" href="https://www.schneier.com/feed/atom/" />
+
+	
+<icon>https://www.schneier.com/wp-content/uploads/2020/06/cropped-favicon-1-32x32.png</icon>
+	<entry>
+		<author>
+			<name>Bruce Schneier</name>
+					</author>
+
+		<title type="html"><![CDATA[A Three-Point Plan for AI Regulation]]></title>
+		<link rel="alternate" type="text/html" href="https://www.schneier.com/blog/archives/2026/12/a-three-point-plan-for-ai-regulation.html" />
+
+		<id>https://www.schneier.com/?p=73040</id>
+		<updated>2026-12-01T12:02:56Z</updated>
+		<published>2026-12-01T12:02:04Z</published>
+		<category scheme="https://www.schneier.com/" term="Uncategorized" /><category scheme="https://www.schneier.com/" term="AI" /><category scheme="https://www.schneier.com/" term="laws" /><category scheme="https://www.schneier.com/" term="LLM" /><category scheme="https://www.schneier.com/" term="regulation" />
+		<summary type="html"><![CDATA[<p><em>This essay was written with Nathan E. Sanders, and originally appeared in <a href="https://www.theguardian.com/commentisfree/2026/nov/25/democrats-ai-regulation-plan">The Guardian</a>.</em></p>
+<p>This month&#8217;s elections demonstrated the American public&#8217;s urgent demand for change. But they also revealed a glaring problem for the Democrats&#8217; policy agenda: they haven&#8217;t presented a compelling plan around AI.</p>
+<p>This is important, because AI isn&#8217;t just a polit]]></summary>
+
+					
+		
+					<link rel="replies" type="text/html" href="https://www.schneier.com/blog/archives/2026/12/a-three-point-plan-for-ai-regulation.html#comments" thr:count="1" />
+			<link rel="replies" type="application/atom+xml" href="https://www.schneier.com/blog/archives/2026/12/a-three-point-plan-for-ai-regulation.html/feed/atom/" thr:count="1" />
+			<thr:total>1</thr:total>
+			</entry>
+		<entry>
+		<author>
+			<name>Bruce Schneier</name>
+					</author>
+
+		<title type="html"><![CDATA[Will AI Break Cryptography This Week?]]></title>
+		<link rel="alternate" type="text/html" href="https://www.schneier.com/blog/archives/2026/11/will-ai-break-cryptography-this-week.html" />
+
+		<id>https://www.schneier.com/?p=73069</id>
+		<updated>2026-12-01T02:01:25Z</updated>
+		<published>2026-11-30T17:45:16Z</published>
+		<category scheme="https://www.schneier.com/" term="Uncategorized" />
+		<summary type="html"><![CDATA[<p><a href="https://www.theguardian.com/technology/2026/nov/28/ai-artificial-intelligence-encryption-global-chaos">Rumors</a> <a href="https://securityboulevard.com/2026/11/ai-cryptography-rumors-stir-security-concerns-as-experts-form-review-group/">are</a> <a href="https://www.technologyreview.com/2026/11/30/1150115/explain-ai-potential-threat-encryption/">swirling</a> <a href="https://science.slashdot.org/story/26/11/29/0446218/as-ai-solves-more-math-problems-experts-wonder-if-ai-labs-are-sitt]]></summary>
+
+					
+		
+					<link rel="replies" type="text/html" href="https://www.schneier.com/blog/archives/2026/11/will-ai-break-cryptography-this-week.html#comments" thr:count="18" />
+			<link rel="replies" type="application/atom+xml" href="https://www.schneier.com/blog/archives/2026/11/will-ai-break-cryptography-this-week.html/feed/atom/" thr:count="18" />
+			<thr:total>18</thr:total>
+			</entry>
+		<entry>
+		<author>
+			<name>Bruce Schneier</name>
+					</author>
+
+		<title type="html"><![CDATA[Reclaiming AI for the Public Good]]></title>
+		<link rel="alternate" type="text/html" href="https://www.schneier.com/blog/archives/2026/11/reclaiming-ai-for-the-public-good.html" />
+
+		<id>https://www.schneier.com/?p=73022</id>
+		<updated>2026-11-30T12:03:55Z</updated>
+		<published>2026-11-30T12:03:29Z</published>
+		<category scheme="https://www.schneier.com/" term="Uncategorized" /><category scheme="https://www.schneier.com/" term="AI" /><category scheme="https://www.schneier.com/" term="democracy" /><category scheme="https://www.schneier.com/" term="LLM" />
+		<summary type="html"><![CDATA[<p><em>This essay originally appeared as part of a round table discussion in <a href="https://thereader.mitpress.mit.edu/six-experts-on-reclaiming-ai-for-the-public-good/">The MIT Press</a>.</em></p>
+<p><strong>How do we ensure AI strengthens human agency and democracy rather than undermining them?</strong></p>
+<p>In 1985, historian Melvin Kranzberg famously wrote that &#34;Technology is neither good nor bad; nor is it neutral.&#34; This is certainly true of AI. It can support human agency. It c]]></summary>
+
+					
+		
+					<link rel="replies" type="text/html" href="https://www.schneier.com/blog/archives/2026/11/reclaiming-ai-for-the-public-good.html#comments" thr:count="9" />
+			<link rel="replies" type="application/atom+xml" href="https://www.schneier.com/blog/archives/2026/11/reclaiming-ai-for-the-public-good.html/feed/atom/" thr:count="9" />
+			<thr:total>9</thr:total>
+			</entry>
+		<entry>
+		<author>
+			<name>Bruce Schneier</name>
+					</author>
+
+		<title type="html"><![CDATA[Friday Squid Blogging: Giant Squid in Newfoundland]]></title>
+		<link rel="alternate" type="text/html" href="https://www.schneier.com/blog/archives/2026/11/friday-squid-blogging-giant-squid-in-newfoundland.html" />
+
+		<id>https://www.schneier.com/?p=72975</id>
+		<updated>2026-11-27T22:02:20Z</updated>
+		<published>2026-11-27T22:01:25Z</published>
+		<category scheme="https://www.schneier.com/" term="Uncategorized" /><category scheme="https://www.schneier.com/" term="squid" />
+		<summary type="html"><![CDATA[<p>The two have an <a href="https://theconversation.com/what-lurks-below-newfoundland-waters-a-marine-biologist-explains-the-science-behind-the-show-295615">interesting history</a>.</p>
+<p>As usual, you can also use this squid post to talk about the security stories in the news that I haven&#8217;t covered.</p>
+<p><a href="https://www.schneier.com/blog/archives/2024/06/new-blog-moderation-policy.html">Blog moderation policy.</a></p>
+]]></summary>
+
+					
+		
+					<link rel="replies" type="text/html" href="https://www.schneier.com/blog/archives/2026/11/friday-squid-blogging-giant-squid-in-newfoundland.html#comments" thr:count="10" />
+			<link rel="replies" type="application/atom+xml" href="https://www.schneier.com/blog/archives/2026/11/friday-squid-blogging-giant-squid-in-newfoundland.html/feed/atom/" thr:count="10" />
+			<thr:total>10</thr:total>
+			</entry>
+		<entry>
+		<author>
+			<name>Bruce Schneier</name>
+					</author>
+
+		<title type="html"><![CDATA[Recent Outages Have Economic Causes]]></title>
+		<link rel="alternate" type="text/html" href="https://www.schneier.com/blog/archives/2026/11/recent-outages-have-economic-causes.html" />
+
+		<id>https://www.schneier.com/?p=73000</id>
+		<updated>2026-11-27T12:02:49Z</updated>
+		<published>2026-11-27T12:02:23Z</published>
+		<category scheme="https://www.schneier.com/" term="Uncategorized" /><category scheme="https://www.schneier.com/" term="cybersecurity" /><category scheme="https://www.schneier.com/" term="economics of security" /><category scheme="https://www.schneier.com/" term="resilience" />
+		<summary type="html"><![CDATA[<p><em>This essay originally appeared in <a href="https://www.theguardian.com/commentisfree/2026/nov/20/cyber-attacks-outages-blame-economy">The Guardian</a>. It&#8217;s an expanded version of the one I posted as &#8220;<a href="https://www.schneier.com/blog/archives/2026/11/we-get-the-infrastructure-we-pay-for.html">We Get the Infrastructure We Pay For</a>.&#8221;</em></p>
+<p>It&#8217;s been a bad week for our computerized infrastructure. We&#8217;ve seen outages at <a href="https://www.the-ind]]></summary>
+
+					
+		
+					<link rel="replies" type="text/html" href="https://www.schneier.com/blog/archives/2026/11/recent-outages-have-economic-causes.html#comments" thr:count="18" />
+			<link rel="replies" type="application/atom+xml" href="https://www.schneier.com/blog/archives/2026/11/recent-outages-have-economic-causes.html/feed/atom/" thr:count="18" />
+			<thr:total>18</thr:total>
+			</entry>
+	</feed>

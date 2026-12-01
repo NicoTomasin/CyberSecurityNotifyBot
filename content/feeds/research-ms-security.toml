@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+# Microsoft Security blog headlines. The feed is public; https://www.microsoft.com/robots.txt does not disallow /en-us/security/blog/feed/.
+
+id = "research-ms-security"
+name = "Microsoft Security blog"
+type = "rss"
+url = "https://www.microsoft.com/en-us/security/blog/feed/"
+interval = "2h"
+default_enabled = true
+
+[defaults]
+kind = "news"

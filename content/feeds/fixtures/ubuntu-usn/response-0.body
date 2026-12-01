@@ -1,0 +1,43 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" version="2.0"><channel><title>Ubuntu security notices</title><link>https://ubuntu.com/security/notices/rss.xml</link><description>Recent content on Ubuntu security notices</description><atom:link href="https://ubuntu.com/security/notices/rss.xml" rel="self"/><copyright>2026 Canonical Ltd. Ubuntu and Canonical are registered trademarks of Canonical Ltd.</copyright><docs>http://www.rssboard.org/rss-specification</docs><generator>Feedgen</generator><lastBuildDate>Tue, 01 Dec 2026 13:55:03 +0000</lastBuildDate><item><title>USN-9291-1: QtSvg vulnerability</title><link>https://ubuntu.com/security/notices/USN-9291-1</link><description>It was discovered that QtSvg did not properly limit recursion when
+processing deeply nested SVG files. If a user or automated system
+were tricked into processing a specially crafted SVG file, an
+attacker could possibly use this issue to cause an application using
+QtSvg to crash, resulting in a denial of service.</description><guid isPermaLink="false">https://ubuntu.com/security/notices/USN-9291-1</guid><pubDate>Tue, 01 Dec 2026 04:41:44 +0000</pubDate></item><item><title>USN-9210-1: ICU vulnerability</title><link>https://ubuntu.com/security/notices/USN-9210-1</link><description>It was discovered that the genrb utility in ICU incorrectly handled fixed-
+size buffers when parsing resource bundle files. An attacker could possibly
+use this issue to cause a stack buffer overflow, resulting in memory
+corruption or a denial of service.
+
+The default compiler options for affected releases should reduce the
+vulnerability to a denial of service.</description><guid isPermaLink="false">https://ubuntu.com/security/notices/USN-9210-1</guid><pubDate>Tue, 01 Dec 2026 03:27:57 +0000</pubDate></item><item><title>USN-8611-2: GNU C Library vulnerability</title><link>https://ubuntu.com/security/notices/USN-8611-2</link><description>USN-8611-1 fixed vulnerabilities in GNU C Library. This update provides the
+corresponding update for CVE-2026-4046 in Ubuntu 14.04 LTS, Ubuntu 16.04
+LTS, Ubuntu 18.04 LTS, and Ubuntu 20.04 LTS.
+
+Original advisory details:
+
+ It was discovered that the GNU C Library iconv function incorrectly
+ handled certain IBM character sets. An attacker could possibly use this
+ issue to cause a denial of service. (CVE-2026-4046)</description><guid isPermaLink="false">https://ubuntu.com/security/notices/USN-8611-2</guid><pubDate>Tue, 01 Dec 2026 00:49:23 +0000</pubDate></item><item><title>USN-9290-1: ZNC vulnerabilities</title><link>https://ubuntu.com/security/notices/USN-9290-1</link><description>It was discovered that ZNC incorrectly handled certain invalid encodings.
+An authenticated remote user could use this issue to cause ZNC to crash,
+resulting in a denial of service, or possibly execute arbitrary code. This
+issue only affected Ubuntu 16.04 LTS and Ubuntu 18.04 LTS. (CVE-2019-9917)
+
+It was discovered that ZNC incorrectly handled unloading modules while
+their hooks were still running, leading to a use-after-free. An
+authenticated remote user could possibly use this issue to cause ZNC to
+crash, resulting in a denial of service, or possibly execute arbitrary
+code. (CVE-2026-82373)
+
+It was discovered that the ZNC crypt module incorrectly handled certain
+channel topic replies, leading to a NULL pointer dereference. An attacker
+could possibly use this issue to cause ZNC to crash, resulting in a denial
+of service. This issue only affected Ubuntu 20.04 LTS, Ubuntu 22.04 LTS,
+Ubuntu 24.04 LTS, and Ubuntu 26.04 LTS. (CVE-2026-82374)</description><guid isPermaLink="false">https://ubuntu.com/security/notices/USN-9290-1</guid><pubDate>Tue, 01 Dec 2026 00:40:25 +0000</pubDate></item><item><title>USN-9289-1: zip vulnerability</title><link>https://ubuntu.com/security/notices/USN-9289-1</link><description>It was discovered that zip did not properly quote archive names when
+running a command to test archives with the -T option. If a user or
+automated system were tricked into testing an archive with a specially
+crafted name, an attacker could possibly use this issue to execute
+arbitrary commands.</description><guid isPermaLink="false">https://ubuntu.com/security/notices/USN-9289-1</guid><pubDate>Tue, 01 Dec 2026 00:38:57 +0000</pubDate></item><item><title>USN-9287-1: XMLBeans vulnerability</title><link>https://ubuntu.com/security/notices/USN-9287-1</link><description>It was discovered that XMLBeans did not configure its XML parsers to
+protect against malicious XML input, allowing XML entity expansion attacks.
+An attacker could possibly use this issue to cause XMLBeans to consume
+excessive resources, leading to a denial of service.</description><guid isPermaLink="false">https://ubuntu.com/security/notices/USN-9287-1</guid><pubDate>Tue, 01 Dec 2026 00:37:51 +0000</pubDate></item>
+</channel></rss>

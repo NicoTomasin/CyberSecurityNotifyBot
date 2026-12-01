@@ -43,6 +43,34 @@ by your instance directly; your inventory is never sent to any of them.
 | [OSV](https://osv.dev) (npm ecosystem) | Vulnerabilities and malicious packages for npm, with affected versions. Kept as a local mirror, so matching against your exact versions happens on your instance. | 1 hour |
 | [CISA Known Exploited Vulnerabilities](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) | Vulnerabilities known to be exploited in the wild; marks the matching story as exploited. | 1 hour |
 | [Node.js security releases](https://nodejs.org/en/feed/vulnerability.xml) | Security release announcements for Node.js, for subscribers who watch it. | 30 minutes |
+| [CISA alerts and advisories](https://www.cisa.gov/news-events/cybersecurity-advisories) | All CISA alerts, joint cybersecurity advisories, and ICS advisories. | 30 minutes |
+| [CISA ICS advisories](https://www.cisa.gov/news-events/ics-advisories) | Vulnerabilities in industrial control systems. | 1 hour |
+| [NCSC UK](https://www.ncsc.gov.uk) | Reports, guidance, and blog posts from the UK National Cyber Security Centre. | 1 hour |
+| [CERT-EU](https://www.cert.europa.eu/publications/security-advisories/) | Security advisories from the EU institutions' CERT. | 1 hour |
+| [Canadian Cyber Centre](https://www.cyber.gc.ca/en/alerts-advisories) | Alerts and advisories from the Canadian Centre for Cyber Security. | 1 hour |
+| [MS-ISAC](https://www.cisecurity.org/advisory) | Cybersecurity advisories from the Center for Internet Security. | 1 hour |
+| [CERT/CC](https://kb.cert.org/vuls/) | Vulnerability notes from the CERT Coordination Center. | 1 hour |
+| [Zero Day Initiative](https://www.zerodayinitiative.com/advisories/published/) | Published advisories for vulnerabilities with exploit research. | 1 hour |
+| [Zero Day Initiative (upcoming)](https://www.zerodayinitiative.com/advisories/upcoming/) | Reported, still unpatched vulnerabilities, without details. | 6 hours |
+| [cvefeed.io](https://cvefeed.io) (latest, and high and critical) | Newly published CVEs, as a second feed next to the NVD. | 30 minutes |
+| [Ubuntu security notices](https://ubuntu.com/security/notices) | Security updates for Ubuntu packages. | 1 hour |
+| [Debian security advisories](https://www.debian.org/security/) (DSA and LTS DLA) | Security updates for Debian packages. | 1 hour |
+| [Microsoft Security Response Center](https://api.msrc.microsoft.com/update-guide/rss) | Security Update Guide: Microsoft vulnerabilities and advisories. | 1 hour |
+| [Cisco security advisories](https://sec.cloudapps.cisco.com/security/center/psirtrss20/CiscoSecurityAdvisory.xml) | Cisco PSIRT security advisories. | 1 hour |
+| [Palo Alto Networks security advisories](https://security.paloaltonetworks.com/rss.xml) | Palo Alto Networks security bulletins. | 1 hour |
+| [Fortinet PSIRT advisories](https://filestore.fortinet.com/fortiguard/rss/ir.xml) | FortiGuard PSIRT security advisories. | 1 hour |
+| [FortiGuard outbreak alerts](https://filestore.fortinet.com/fortiguard/rss/outbreakalert.xml) | Analysis of widely exploited vulnerabilities and attack campaigns. | 1 hour |
+| [AWS security bulletins](https://aws.amazon.com/security/security-bulletins/rss/feed/) | Security bulletins for AWS services and open-source projects. | 1 hour |
+| [Splunk security advisories](https://advisory.splunk.com/feed.xml) | Splunk product and third-party component advisories. | 1 hour |
+| [WordPress security releases](https://wordpress.org/news/category/security/feed/) | WordPress core security release announcements. | 6 hours |
+| [Spring security advisories](https://spring.io/security.atom) | Spring project vulnerability advisories. | 6 hours |
+| [React blog](https://react.dev/rss.xml) | React releases and security disclosures. | 12 hours |
+| [PHP releases](https://www.php.net/releases/feed.php) | PHP release announcements. | 6 hours |
+| [Ruby news](https://www.ruby-lang.org/en/feeds/news.rss) | Ruby releases and security advisories. | 6 hours |
+| [OpenSSL news](https://openssl-library.org/news/index.xml) | OpenSSL release announcements and end-of-life notices. | 12 hours |
+| [Chrome stable releases](https://chromereleases.googleblog.com/feeds/posts/default/-/Stable%20updates) | Chrome stable channel release notes. | 6 hours |
+| Security news outlets: BleepingComputer, The Hacker News, The Record, SecurityWeek, Dark Reading, Help Net Security, Security Affairs, CyberScoop, Ars Technica security, WIRED security, Infosecurity Magazine, Krebs on Security, Schneier on Security, Troy Hunt, SANS Internet Storm Center | Headlines and links about breaches, attacks, and vulnerabilities, reported as news. Stories about a CVE or GHSA join that vulnerability's story. | 15 minutes to 2 hours |
+| Security research blogs: Cisco Talos, Unit 42, Google Cloud threat intelligence, Microsoft Security, Google Project Zero, Securelist, WeLiveSecurity, Check Point Research, SentinelLABS, Sophos, The DFIR Report, Malwarebytes Labs | Threat research and analysis posts, reported as news. | 2 to 6 hours |
 
 Sources can be disabled or given other intervals in the instance file (see
 [docs/operations/self-hosting.md](docs/operations/self-hosting.md#configuration)). The

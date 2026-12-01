@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"
+  xmlns:content="http://purl.org/rss/1.0/modules/content/"
+  xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+  xmlns:dc="http://purl.org/dc/elements/1.1/"
+  xmlns:atom="http://www.w3.org/2005/Atom"
+  xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+  xmlns:slash="http://purl.org/rss/1.0/modules/slash/">
+<channel>
+  <title>SentinelLABS | The Latest Threat Research and Intelligence</title>
+  <atom:link href="https://www.sentinelone.com/labs/feed/" rel="self" type="application/rss+xml" />
+  <link>https://www.sentinelone.com/labs/</link>
+  <description>Get the Latest Cybersecurity Research, Threat Intelligence, and AI Security Insights from SentinelLABS.</description>
+  <lastBuildDate>Mon, 30 Nov 2026 14:00:00 +0000</lastBuildDate>
+  <language>en-US</language>
+  <sy:updatePeriod>hourly</sy:updatePeriod>
+  <sy:updateFrequency>1</sy:updateFrequency>
+  <generator>SentinelOne Next.js RSS Generator</generator>
+  <item>
+    <title>Blinding LLM Agents | Open-Source Tool Aims to Defeat AI-Assisted Reverse Engineering</title>
+    <link>https://www.sentinelone.com/labs/blinding-llm-agents-open-source-tool-aims-to-defeat-ai-assisted-reverse-engineering/</link>
+    <dc:creator><![CDATA[Gabriel Bernadett-Shapiro]]></dc:creator>
+    <pubDate>Mon, 30 Nov 2026 14:00:00 +0000</pubDate>
+    <category><![CDATA[AI Research]]></category>
+    <category><![CDATA[ai]]></category>
+    <category><![CDATA[obfuscation]]></category>
+    <guid isPermaLink="false">blt8e29af53bfd9e6f6</guid>
+    <description><![CDATA[An open-source tool built to defeat AI-assisted reverse engineering slows but fails to stop analysis, and its traps can double as detection signatures.]]></description>
+    
+    <enclosure url="https://images.contentstack.io/v3/assets/blt53c99b43892c2378/blt9cfa36ab932867e7/6b05a4911312d13f8c30ee49/BLA_ftr.jpg" length="682301" type="image/jpeg" />
+  </item>
+  <item>
+    <title>LABScon26 Replay | Governing Just-in-Time Intelligence: AI, Dual-Use Capabilities, and the Limits of Guardrails</title>
+    <link>https://www.sentinelone.com/labs/labscon26-replay-governing-just-in-time-intelligence-ai-dual-use-capabilities-and-the-limits-of-guardrails/</link>
+    <dc:creator><![CDATA[LABScon]]></dc:creator>
+    <pubDate>Wed, 18 Nov 2026 14:00:00 +0000</pubDate>
+    <category><![CDATA[LABScon]]></category>
+    <category><![CDATA[ai]]></category>
+    <category><![CDATA[governance]]></category>
+    <guid isPermaLink="false">bltdf4d8210842e3e18</guid>
+    <description><![CDATA[ICRC’s Mauro Vignati argues AI guardrails can’t fix a deeper problem: a 70-year-old distribution model now applied to dual-use cognitive capabilities.]]></description>
+    
+    <enclosure url="https://images.contentstack.io/v3/assets/blt53c99b43892c2378/bltf0d6eb4fdce2acfe/6afc8dac99559c1960e0acc8/labscon_mauro_ftr.jpg" length="437951" type="image/jpeg" />
+  </item>
+  <item>
+    <title>LABScon26 Replay | Let’s Get Physical: Why Cybersecurity Needs Hardware-Based Security to Survive AI</title>
+    <link>https://www.sentinelone.com/labs/labscon26-replay-let-s-get-physical-why-cybersecurity-needs-hardware-based-security-to-survive-ai/</link>
+    <dc:creator><![CDATA[LABScon]]></dc:creator>
+    <pubDate>Thu, 12 Nov 2026 14:00:02 +0000</pubDate>
+    <category><![CDATA[LABScon]]></category>
+    <category><![CDATA[labscon]]></category>
+    <category><![CDATA[ai security]]></category>
+    <category><![CDATA[hardware]]></category>
+    <guid isPermaLink="false">bltde65705bf43b6d96</guid>
+    <description><![CDATA[Adyen’s Dino Dai Zovi shows how hardware security proven in payments can contain AI-driven attacks, even when vulnerabilities cannot be patched.]]></description>
+    
+    <enclosure url="https://images.contentstack.io/v3/assets/blt53c99b43892c2378/bltc882b9af6329a5a4/6af43ef1ebc5745b33ac3aab/labscon26_dino_ftr.jpg" length="516304" type="image/jpeg" />
+  </item>
+  <item>
+    <title>VerifiedIDA | Making LLM-Driven Reverse Engineering Inspectable, Continuable and Reusable</title>
+    <link>https://www.sentinelone.com/labs/verifiedida-making-llm-driven-reverse-engineering-inspectable-continuable-and-reusable/</link>
+    <dc:creator><![CDATA[Gabriel Bernadett-Shapiro]]></dc:creator>
+    <pubDate>Wed, 04 Nov 2026 14:00:03 +0000</pubDate>
+    <category><![CDATA[AI Research]]></category>
+    <category><![CDATA[llm]]></category>
+    <category><![CDATA[reverse engineering]]></category>
+    <guid isPermaLink="false">bltffd49ffaf3ad58ae</guid>
+    <description><![CDATA[LLM reverse engineering scales only if analysis stays inspectable. A new standard and its open-source IDA Pro implementation tie annotations to evidence.]]></description>
+    
+    <enclosure url="https://images.contentstack.io/v3/assets/blt53c99b43892c2378/blt4e4c2045bbed6ccc/6aea3c57ee4b673d923e9951/VerifiedIDA_ftr.jpg" length="556628" type="image/jpeg" />
+  </item>
+  <item>
+    <title>Defrost and Disrupt | An Assessment of Europe’s Refrigeration Attacks</title>
+    <link>https://www.sentinelone.com/labs/defrost-and-disrupt-an-assessment-of-europe-s-refrigeration-attacks/</link>
+    <dc:creator><![CDATA[Tom Hegel]]></dc:creator>
+    <pubDate>Tue, 03 Nov 2026 14:57:27 +0000</pubDate>
+    <category><![CDATA[Security & Intelligence]]></category>
+    <category><![CDATA[disruption]]></category>
+    <guid isPermaLink="false">bltf375f8221ebc389d</guid>
+    <description><![CDATA[Store fridges and freezers warmed overnight in six countries on November 2-3. Russian-aligned groups are credible suspects, but attribution remains open.]]></description>
+    
+    <enclosure url="https://images.contentstack.io/v3/assets/blt53c99b43892c2378/bltc4b8416b7c48392e/6ae9eec4d1a90d6a4c3f9fc2/2.jpg" length="716436" type="image/jpeg" />
+  </item>
+</channel>
+</rss>

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Latest High/Critical Vulnerabilitiy Feed</title><link>https://cvefeed.io/vuln/latest/</link><description>Updates on the latest &lt;strong&gt;high and critical severity&lt;/strong&gt; vulnerabilities.</description><atom:link href="https://cvefeed.io/rssfeed/severity/high.xml" rel="self"/><language>en</language><lastBuildDate>Tue, 01 Dec 2026 12:19:13 +0000</lastBuildDate><item><title>CVE-2026-108044 - Unauthenticated routing service with ineffective route validation</title><link>https://cvefeed.io/vuln/detail/CVE-2026-108044</link><description>
+  &lt;strong&gt;CVE ID :&lt;/strong&gt;CVE-2026-108044
+  &lt;br /&gt;
+  &lt;strong&gt;Published :&lt;/strong&gt; Dec. 1, 2026, 12:19 p.m. | 19 minutes ago
+  &lt;br /&gt;
+  &lt;strong&gt;Description :&lt;/strong&gt;An unauthenticated remote attacker can use the routing service of the VPN client, which runs with elevated privileges, to modify the Windows routing table. The route validation is ineffective, which allows redirection of network traffic.
+  &lt;br /&gt;
+  &lt;strong&gt;Severity:&lt;/strong&gt; 9.8 | CRITICAL
+  &lt;br /&gt;
+  Visit the link for more details, such as CVSS details, affected products, timeline, and more...
+
+</description><pubDate>Tue, 01 Dec 2026 12:19:13 +0000</pubDate><guid>https://cvefeed.io/vuln/detail/CVE-2026-108044</guid></item><item><title>CVE-2026-108043 - Command injection and arbitrary file write via unvalidated server-supplied VPN configuration</title><link>https://cvefeed.io/vuln/detail/CVE-2026-108043</link><description>
+  &lt;strong&gt;CVE ID :&lt;/strong&gt;CVE-2026-108043
+  &lt;br /&gt;
+  &lt;strong&gt;Published :&lt;/strong&gt; Dec. 1, 2026, 12:19 p.m. | 19 minutes ago
+  &lt;br /&gt;
+  &lt;strong&gt;Description :&lt;/strong&gt;An unauthenticated remote attacker who controls the server responses (e.g. through a man-in-the-middle position or a compromised server) can inject arbitrary OpenVPN options into the command line of openvpn.exe and write server-controlled files to arbitrary paths, which leads to code execution in the context of the logged-in user.
+  &lt;br /&gt;
+  &lt;strong&gt;Severity:&lt;/strong&gt; 9.2 | CRITICAL
+  &lt;br /&gt;
+  Visit the link for more details, such as CVSS details, affected products, timeline, and more...
+
+</description><pubDate>Tue, 01 Dec 2026 12:19:02 +0000</pubDate><guid>https://cvefeed.io/vuln/detail/CVE-2026-108043</guid></item><item><title>CVE-2026-81079 - Dell Secure Connect Gateway HTTP Request/Response Splitting Vulnerability</title><link>https://cvefeed.io/vuln/detail/CVE-2026-81079</link><description>
+  &lt;strong&gt;CVE ID :&lt;/strong&gt;CVE-2026-81079
+  &lt;br /&gt;
+  &lt;strong&gt;Published :&lt;/strong&gt; Dec. 1, 2026, 12:17 p.m. | 20 minutes ago
+  &lt;br /&gt;
+  &lt;strong&gt;Description :&lt;/strong&gt;Dell Secure Connect Gateway - Virtual Edition, versions prior to 5.36.00.16, contains an Improper Neutralization of CRLF Sequences in HTTP Headers ('HTTP Request/Response Splitting') vulnerability. A low privileged local attacker could potentially exploit this vulnerability, leading to Unauthorized access.
+  &lt;br /&gt;
+  &lt;strong&gt;Severity:&lt;/strong&gt; 8.4 | HIGH
+  &lt;br /&gt;
+  Visit the link for more details, such as CVSS details, affected products, timeline, and more...
+
+</description><pubDate>Tue, 01 Dec 2026 12:17:35 +0000</pubDate><guid>https://cvefeed.io/vuln/detail/CVE-2026-81079</guid></item><item><title>CVE-2026-59110 - WinLats built-in FTP auto-updater executes downloaded code without integrity verification</title><link>https://cvefeed.io/vuln/detail/CVE-2026-59110</link><description>
+  &lt;strong&gt;CVE ID :&lt;/strong&gt;CVE-2026-59110
+  &lt;br /&gt;
+  &lt;strong&gt;Published :&lt;/strong&gt; Dec. 1, 2026, 12:17 p.m. | 20 minutes ago
+  &lt;br /&gt;
+  &lt;strong&gt;Description :&lt;/strong&gt;The built-in FTP auto-update feature in WinLats 3.04 (winlats.exe) by SIA Assako Smart retrieves a replacement archive (WINLATS.ARJ) over cleartext, unauthenticated FTP from a hardcoded host (www.assako.lv) using hardcoded credentials, extracts it with ARJ E -y, and installs the contained winlats.exe with no code-signing, hash, or integrity verification. Because the update domain assako.lv was unregistered at disclosure, a remote unauthenticated attacker who registers it (or performs MITM on the cleartext channel) can serve an attacker-controlled executable, yielding arbitrary code execution as the local user when a user initiates the in-app update.
+  &lt;br /&gt;
+  &lt;strong&gt;Severity:&lt;/strong&gt; 8.8 | HIGH
+  &lt;br /&gt;
+  Visit the link for more details, such as CVSS details, affected products, timeline, and more...
+
+</description><pubDate>Tue, 01 Dec 2026 12:17:34 +0000</pubDate><guid>https://cvefeed.io/vuln/detail/CVE-2026-59110</guid></item><item><title>CVE-2026-141173 - CVE-2026-141173</title><link>https://cvefeed.io/vuln/detail/CVE-2026-141173</link><description>
+  &lt;strong&gt;CVE ID :&lt;/strong&gt;CVE-2026-141173
+  &lt;br /&gt;
+  &lt;strong&gt;Published :&lt;/strong&gt; Dec. 1, 2026, 12:17 p.m. | 20 minutes ago
+  &lt;br /&gt;
+  &lt;strong&gt;Description :&lt;/strong&gt;A command injection vulnerability exists in the device's snapshot processing mechanism. Under specific runtime conditions and feature configurations, an attacker may be able to execute unintended commands. Successful exploitation requires either privileged access to modify the device configuration or a pre-existing vulnerable configuration.
+  &lt;br /&gt;
+  &lt;strong&gt;Severity:&lt;/strong&gt; 8.1 | HIGH
+  &lt;br /&gt;
+  Visit the link for more details, such as CVSS details, affected products, timeline, and more...
+
+</description><pubDate>Tue, 01 Dec 2026 12:17:33 +0000</pubDate><guid>https://cvefeed.io/vuln/detail/CVE-2026-141173</guid></item><item><title>CVE-2026-136342 - Joomla Extension - joomdonation.com - Privilege escalation through database import in EDocman &lt; 4.3</title><link>https://cvefeed.io/vuln/detail/CVE-2026-136342</link><description>
+  &lt;strong&gt;CVE ID :&lt;/strong&gt;CVE-2026-136342
+  &lt;br /&gt;
+  &lt;strong&gt;Published :&lt;/strong&gt; Dec. 1, 2026, 12:17 p.m. | 20 minutes ago
+  &lt;br /&gt;
+  &lt;strong&gt;Description :&lt;/strong&gt;Joomla Extension - joomdonation.com - Privilege escalation through database import in EDocman &lt; 4.3 - The backend database import task executed uploaded SQL files without checking for administrative permissions, allowing backend users below Super User to escalate their privileges.
+  &lt;br /&gt;
+  &lt;strong&gt;Severity:&lt;/strong&gt; 8.6 | HIGH
+  &lt;br /&gt;
+  Visit the link for more details, such as CVSS details, affected products, timeline, and more...
+
+</description><pubDate>Tue, 01 Dec 2026 12:17:32 +0000</pubDate><guid>https://cvefeed.io/vuln/detail/CVE-2026-136342</guid></item>
+</channel></rss>

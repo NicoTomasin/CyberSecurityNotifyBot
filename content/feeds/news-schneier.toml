@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+# Schneier on Security headlines. The feed is public; https://www.schneier.com/robots.txt does not disallow /feed/atom/.
+
+id = "news-schneier"
+name = "Schneier on Security"
+type = "atom"
+url = "https://www.schneier.com/feed/atom/"
+interval = "2h"
+default_enabled = true
+
+[defaults]
+kind = "news"

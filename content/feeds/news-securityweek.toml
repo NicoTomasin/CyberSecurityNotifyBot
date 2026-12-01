@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+# SecurityWeek headlines. The feed is public; https://www.securityweek.com/robots.txt does not disallow /feed/.
+
+id = "news-securityweek"
+name = "SecurityWeek"
+type = "rss"
+url = "https://www.securityweek.com/feed/"
+interval = "15m"
+default_enabled = true
+
+[defaults]
+kind = "news"

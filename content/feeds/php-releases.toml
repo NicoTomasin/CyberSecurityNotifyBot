@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: MIT
+# PHP release announcements from php.net. https://www.php.net/robots.txt does not disallow
+# /releases/.
+
+id = "php-releases"
+name = "PHP releases"
+type = "atom"
+url = "https://www.php.net/releases/feed.php"
+interval = "6h"
+default_enabled = true
+
+[defaults]
+kind = "release"
+entities = ["tech:php"]

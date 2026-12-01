@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>Help Net Security</title>
+	<atom:link href="https://www.helpnetsecurity.com/feed/?Access-Control-Allow-Origin=%2A&#038;Access-Control-Allow-Methods=GET&#038;Access-Control-Allow-Headers=Content-Type&#038;Access-Control-Max-Age=3600&#038;User-Agent=Mozilla%2F5.0%20%28X11%3B%20Ubuntu%3B%20Linux%20x86_64%3B%20rv%3A52.0%29%20Gecko%2F20100101%20Firefox%2F52.0" rel="self" type="application/rss+xml" />
+	<link>https://www.helpnetsecurity.com/</link>
+	<description>Daily information security news with a focus on enterprise security.</description>
+	<lastBuildDate>Tue, 01 Dec 2026 13:43:57 +0000</lastBuildDate>
+	<language>en-US</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	<generator>https://wordpress.org/?v=7.0.8</generator>
+
+<image>
+	<url>https://img.helpnetsecurity.com/wp-content/uploads/2019/09/09093400/cropped-hns2-32x32.png</url>
+	<title>Help Net Security</title>
+	<link>https://www.helpnetsecurity.com/</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+	<item>
+		<title>Traefik Labs adds policy-aware failover and audit trails to AI inference grids</title>
+		<link>https://www.helpnetsecurity.com/2026/12/01/traefik-distributed-intelligent-inference/</link>
+		
+		<dc:creator><![CDATA[Industry News]]></dc:creator>
+		<pubDate>Tue, 01 Dec 2026 13:43:57 +0000</pubDate>
+				<category><![CDATA[Industry news]]></category>
+		<category><![CDATA[Traefik Labs]]></category>
+		<guid isPermaLink="false">https://www.helpnetsecurity.com/?p=392795</guid>
+
+					<description><![CDATA[<p>Traefik Labs introduced Distributed Intelligent Inference (DII), a reference architecture that governs the AI grid: the growing fleet of inference sites that agencies and enterprises build wherever they can secure power. DII gives every person and AI agent one endpoint and applies one policy to every request at every site. Traefik Labs developed it with Spectro Cloud, and it uses NVIDIA NeMo Switchyard to recommend the model for each prompt. Power availability decides where AI &#8230; <a href="https://www.helpnetsecurity.com/2026/12/01/traefik-distributed-intelligent-inference/" rel="nofollow">More <span class="meta-nav">&#8594;</span></a></p>
+<p>The post <a href="https://www.helpnetsecurity.com/2026/12/01/traefik-distributed-intelligent-inference/">Traefik Labs adds policy-aware failover and audit trails to AI inference grids</a> appeared first on <a href="https://www.helpnetsecurity.com">Help Net Security</a>.</p>
+]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Salesforce lets agencies train AI models within their own security boundaries</title>
+		<link>https://www.helpnetsecurity.com/2026/12/01/salesforce-missionforce-foundry/</link>
+		
+		<dc:creator><![CDATA[Industry News]]></dc:creator>
+		<pubDate>Tue, 01 Dec 2026 13:36:50 +0000</pubDate>
+				<category><![CDATA[Industry news]]></category>
+		<category><![CDATA[Salesforce]]></category>
+		<guid isPermaLink="false">https://www.helpnetsecurity.com/?p=392788</guid>
+
+					<description><![CDATA[<p>Salesforce has launched Missionforce Foundry, a new sovereign platform from Missionforce that enables government, national security, and regulated organizations to build mission-ready applications and autonomous agents and to train and customize their own specialized models, including secure open weight models, using their own data and under their own control. Missionforce’s approach to sovereignty means agencies and organizations in regulated industries retain ownership of the operational and learning loop of their models, data, agents, and applications, &#8230; <a href="https://www.helpnetsecurity.com/2026/12/01/salesforce-missionforce-foundry/" rel="nofollow">More <span class="meta-nav">&#8594;</span></a></p>
+<p>The post <a href="https://www.helpnetsecurity.com/2026/12/01/salesforce-missionforce-foundry/">Salesforce lets agencies train AI models within their own security boundaries</a> appeared first on <a href="https://www.helpnetsecurity.com">Help Net Security</a>.</p>
+]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Cobalt pairs AI scanning with expert validation between scheduled pentests</title>
+		<link>https://www.helpnetsecurity.com/2026/12/01/cobalt-continuous-pentest/</link>
+		
+		<dc:creator><![CDATA[Industry News]]></dc:creator>
+		<pubDate>Tue, 01 Dec 2026 13:29:12 +0000</pubDate>
+				<category><![CDATA[Industry news]]></category>
+		<category><![CDATA[Cobalt]]></category>
+		<guid isPermaLink="false">https://www.helpnetsecurity.com/?p=392781</guid>
+
+					<description><![CDATA[<p>Cobalt has launched Cobalt Continuous Pentest, available now in early access, with general availability planned for Q1 2027. The new offering delivers continuous offensive security testing for an organization&#8217;s most critical and frequently updated applications, with ongoing coverage between scheduled tests. It combines AI-driven scanning, validation and curation with human-led pentests, all triggered as the attack surface changes. Cobalt Continuous Pentest is designed for the AI reality where threat actors exploit 29% of new critical &#8230; <a href="https://www.helpnetsecurity.com/2026/12/01/cobalt-continuous-pentest/" rel="nofollow">More <span class="meta-nav">&#8594;</span></a></p>
+<p>The post <a href="https://www.helpnetsecurity.com/2026/12/01/cobalt-continuous-pentest/">Cobalt pairs AI scanning with expert validation between scheduled pentests</a> appeared first on <a href="https://www.helpnetsecurity.com">Help Net Security</a>.</p>
+]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Spectro Cloud previews PaletteAI Agent Launchpad for air-gapped AI deployments</title>
+		<link>https://www.helpnetsecurity.com/2026/12/01/spectro-cloud-paletteai-agent-launchpad/</link>
+		
+		<dc:creator><![CDATA[Industry News]]></dc:creator>
+		<pubDate>Tue, 01 Dec 2026 13:20:03 +0000</pubDate>
+				<category><![CDATA[Industry news]]></category>
+		<category><![CDATA[Spectro Cloud]]></category>
+		<guid isPermaLink="false">https://www.helpnetsecurity.com/?p=392770</guid>
+
+					<description><![CDATA[<p>Spectro Cloud has announced PaletteAI Agent Launchpad for running and governing AI agents, including disconnected, air-gapped and sovereign environments. Agent Launchpad is available now in early preview. Agents are reaching production faster than the controls to govern them. An agent that calls tools, spends tokens and reaches into systems of record is both an identity and a budget line, and most organizations are running them as neither. For federal agencies and regulated enterprises, the prompts, &#8230; <a href="https://www.helpnetsecurity.com/2026/12/01/spectro-cloud-paletteai-agent-launchpad/" rel="nofollow">More <span class="meta-nav">&#8594;</span></a></p>
+<p>The post <a href="https://www.helpnetsecurity.com/2026/12/01/spectro-cloud-paletteai-agent-launchpad/">Spectro Cloud previews PaletteAI Agent Launchpad for air-gapped AI deployments</a> appeared first on <a href="https://www.helpnetsecurity.com">Help Net Security</a>.</p>
+]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Hackers grab dm shoppers&#8217; personal data through Bazaarvoice breach</title>
+		<link>https://www.helpnetsecurity.com/2026/12/01/bazaarvoice-data-breach-dm/</link>
+		
+		<dc:creator><![CDATA[Sinisa Markovic]]></dc:creator>
+		<pubDate>Tue, 01 Dec 2026 12:31:11 +0000</pubDate>
+				<category><![CDATA[Don't miss]]></category>
+		<category><![CDATA[Hot stuff]]></category>
+		<category><![CDATA[News]]></category>
+		<category><![CDATA[cyberattack]]></category>
+		<category><![CDATA[data breach]]></category>
+		<category><![CDATA[EU]]></category>
+		<category><![CDATA[retail]]></category>
+		<guid isPermaLink="false">https://www.helpnetsecurity.com/?p=392748</guid>
+
+					<description><![CDATA[<p>Online shoppers of German drugstore chain dm had their personal information exposed in a cyberattack on Bazaarvoice, a third-party service that runs the retailer&#8217;s product reviews, the retailer told its customers. Bazaarvoice is a Texas-based company behind the star ratings and customer reviews shoppers see on thousands of online stores. Its software lets brands and retailers collect and display user-generated content on their e-commerce sites. Between October 15 and 22, 2026, attackers accessed the first &#8230; <a href="https://www.helpnetsecurity.com/2026/12/01/bazaarvoice-data-breach-dm/" rel="nofollow">More <span class="meta-nav">&#8594;</span></a></p>
+<p>The post <a href="https://www.helpnetsecurity.com/2026/12/01/bazaarvoice-data-breach-dm/">Hackers grab dm shoppers&#8217; personal data through Bazaarvoice breach</a> appeared first on <a href="https://www.helpnetsecurity.com">Help Net Security</a>.</p>
+]]></description>
+		
+		
+		
+			</item>
+	</channel>
+</rss>

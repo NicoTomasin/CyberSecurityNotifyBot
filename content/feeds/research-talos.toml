@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+# Cisco Talos blog headlines. The feed is public; https://blog.talosintelligence.com/robots.txt does not disallow /rss/.
+
+id = "research-talos"
+name = "Cisco Talos blog"
+type = "rss"
+url = "https://blog.talosintelligence.com/rss/"
+interval = "2h"
+default_enabled = true
+
+[defaults]
+kind = "news"

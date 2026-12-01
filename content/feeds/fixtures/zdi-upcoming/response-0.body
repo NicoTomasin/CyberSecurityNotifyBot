@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+  <channel>
+    <atom:link href="https://www.zerodayinitiative.com/rss/upcoming/" rel="self" type="application/xml" />
+    <title><![CDATA[ZDI: Upcoming Advisories]]></title>
+    <link>http://www.zerodayinitiative.com/advisories/upcoming/</link>
+    <description><![CDATA[The following is a list of vulnerabilities discovered by Zero Day Initiative researchers
+                   that are yet to be publicly disclosed. The affected vendor has been contacted on the specified
+                   date and while they work on a patch for these vulnerabilities, TrendAI customers are
+                   protected from exploitation by IPS filters delivered ahead of public disclosure. Once the affected
+                   vendor patches the vulnerability, we publish an accompanying security advisory which
+                   describes the issue, including links to the vendor's fixes.
+        ]]></description>
+    <pubDate>Tue, 01 Dec 2026 07:55:06 -0600</pubDate>
+    <copyright>Trend Micro, all rights reserved</copyright>
+    <language>en</language>
+    
+    <item>
+      <title><![CDATA[ZDI-CAN-35824: Linux]]></title>
+      <guid isPermaLink="false">ZDI-CAN-35824</guid>
+      <link>http://www.zerodayinitiative.com/advisories/upcoming/</link>
+      <description><![CDATA[A CVSS score 7.8 <a href="https://nvd.nist.gov/cvss.cfm?calculator&version=3.0&vector=AV:L/AC:H/PR:L/UI:N/S:C/C:H/I:H/A:H">AV:L/AC:H/PR:L/UI:N/S:C/C:H/I:H/A:H</a> severity vulnerability discovered by 'Nico Yip (@_cyeaa_)' was reported to the affected vendor on: 2026-11-30, 1 days ago. The vendor is given until 2027-03-30 to publish a fix or workaround. Once the vendor has created and tested a patch we will coordinate the release of a public advisory.]]></description>
+      <pubDate>Mon, 30 Nov 2026 00:00:00 -0600</pubDate>
+    </item>
+    
+    <item>
+      <title><![CDATA[ZDI-CAN-35840: Linux]]></title>
+      <guid isPermaLink="false">ZDI-CAN-35840</guid>
+      <link>http://www.zerodayinitiative.com/advisories/upcoming/</link>
+      <description><![CDATA[A CVSS score 9.0 <a href="https://nvd.nist.gov/cvss.cfm?calculator&version=3.0&vector=AV:N/AC:H/PR:N/UI:N/S:C/C:H/I:H/A:H">AV:N/AC:H/PR:N/UI:N/S:C/C:H/I:H/A:H</a> severity vulnerability discovered by 'Seokgyu Choi' was reported to the affected vendor on: 2026-11-30, 1 days ago. The vendor is given until 2027-03-30 to publish a fix or workaround. Once the vendor has created and tested a patch we will coordinate the release of a public advisory.]]></description>
+      <pubDate>Mon, 30 Nov 2026 00:00:00 -0600</pubDate>
+    </item>
+    
+    <item>
+      <title><![CDATA[ZDI-CAN-35509: Linux]]></title>
+      <guid isPermaLink="false">ZDI-CAN-35509</guid>
+      <link>http://www.zerodayinitiative.com/advisories/upcoming/</link>
+      <description><![CDATA[A CVSS score 5.6 <a href="https://nvd.nist.gov/cvss.cfm?calculator&version=3.0&vector=AV:L/AC:H/PR:L/UI:N/S:C/C:H/I:N/A:N">AV:L/AC:H/PR:L/UI:N/S:C/C:H/I:N/A:N</a> severity vulnerability discovered by 'parkjunhyun' was reported to the affected vendor on: 2026-11-30, 1 days ago. The vendor is given until 2027-03-30 to publish a fix or workaround. Once the vendor has created and tested a patch we will coordinate the release of a public advisory.]]></description>
+      <pubDate>Mon, 30 Nov 2026 00:00:00 -0600</pubDate>
+    </item>
+    
+    <item>
+      <title><![CDATA[ZDI-CAN-35530: Linux]]></title>
+      <guid isPermaLink="false">ZDI-CAN-35530</guid>
+      <link>http://www.zerodayinitiative.com/advisories/upcoming/</link>
+      <description><![CDATA[A CVSS score 7.8 <a href="https://nvd.nist.gov/cvss.cfm?calculator&version=3.0&vector=AV:L/AC:H/PR:L/UI:N/S:C/C:H/I:H/A:H">AV:L/AC:H/PR:L/UI:N/S:C/C:H/I:H/A:H</a> severity vulnerability discovered by 'parkjunhyun' was reported to the affected vendor on: 2026-11-30, 1 days ago. The vendor is given until 2027-03-30 to publish a fix or workaround. Once the vendor has created and tested a patch we will coordinate the release of a public advisory.]]></description>
+      <pubDate>Mon, 30 Nov 2026 00:00:00 -0600</pubDate>
+    </item>
+    
+    <item>
+      <title><![CDATA[ZDI-CAN-37231: Linux]]></title>
+      <guid isPermaLink="false">ZDI-CAN-37231</guid>
+      <link>http://www.zerodayinitiative.com/advisories/upcoming/</link>
+      <description><![CDATA[A CVSS score 8.8 <a href="https://nvd.nist.gov/cvss.cfm?calculator&version=3.0&vector=AV:L/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H">AV:L/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H</a> severity vulnerability discovered by 'parkjunhyun' was reported to the affected vendor on: 2026-11-30, 1 days ago. The vendor is given until 2027-03-30 to publish a fix or workaround. Once the vendor has created and tested a patch we will coordinate the release of a public advisory.]]></description>
+      <pubDate>Mon, 30 Nov 2026 00:00:00 -0600</pubDate>
+    </item>
+    
+    <item>
+      <title><![CDATA[ZDI-CAN-33265: NVIDIA]]></title>
+      <guid isPermaLink="false">ZDI-CAN-33265</guid>
+      <link>http://www.zerodayinitiative.com/advisories/upcoming/</link>
+      <description><![CDATA[A CVSS score 7.3 <a href="https://nvd.nist.gov/cvss.cfm?calculator&version=3.0&vector=AV:L/AC:L/PR:L/UI:R/S:U/C:H/I:H/A:H">AV:L/AC:L/PR:L/UI:R/S:U/C:H/I:H/A:H</a> severity vulnerability discovered by 'chwrld (@chwrld24)' was reported to the affected vendor on: 2026-11-29, 2 days ago. The vendor is given until 2027-03-29 to publish a fix or workaround. Once the vendor has created and tested a patch we will coordinate the release of a public advisory.]]></description>
+      <pubDate>Sun, 29 Nov 2026 00:00:00 -0600</pubDate>
+    </item>
+
+    
+  </channel>
+</rss>

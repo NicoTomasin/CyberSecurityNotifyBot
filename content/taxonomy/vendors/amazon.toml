@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: MIT
+# AWS security bulletins are published by Amazon Web Services; the slug follows the CPE vendor
+# name (amazon). "AWS" and "Amazon" alone are not keywords: "Amazon" is also the retailer and
+# "AWS" appears in unrelated text as a hosting location.
+
+id = "vendor:amazon"
+name = "Amazon Web Services"
+aliases = ["AWS", "Amazon", "Amazon.com"]
+keywords = ["amazon web services"]

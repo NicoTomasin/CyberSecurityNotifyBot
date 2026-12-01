@@ -121,7 +121,7 @@ look-alikes in news text into false merges. Namespaces this project uses:
 | `usn` | `USN-NNNN-N` | Ubuntu Security Notices |
 | `dsa` | `DSA-NNNN-N` | Debian Security Advisories |
 | `dla` | `DLA-NNNN-N` | Debian LTS Advisories |
-| `msrc` | `ADV-YYNNNN` | Microsoft security advisories without a CVE |
+| `msrc` | `ADVYYNNNN` | Microsoft security advisories without a CVE |
 | `cisco-sa` | `cisco-sa-<slug>` | Cisco Security Advisories |
 | `fg-ir` | `FG-IR-YY-NNN` | Fortinet PSIRT |
 | `pan-sa` | `PAN-SA-YYYY-NNNN` | Palo Alto Networks |
@@ -129,6 +129,10 @@ look-alikes in news text into false merges. Namespaces this project uses:
 | `cisa-aa` | `AAYY-DDDA` | CISA joint cybersecurity advisories |
 | `edb` | `NNNNN` (numeric Exploit-DB ID) | Exploit-DB |
 | `drupal-sa` | `SA-CORE-YYYY-NNN`, `SA-CONTRIB-YYYY-NNN` | Drupal security team |
+| `vu` | `VU#NNNNNN` | CERT/CC vulnerability notes |
+| `cccs-av` | `AVYY-NNN` to `AVYY-NNNNN` | Canadian Centre for Cyber Security |
+| `svd` | `SVD-YYYY-NNNN` | Splunk security advisories |
+| `aws-bulletin` | `YYYY-NNN-AWS` | AWS security bulletins |
 
 A new namespace is added to this table in the same change that first uses it. Other namespaces in
 use are defined where they are produced: `rustsec`, `breach`, `statuspage`.
