@@ -97,6 +97,37 @@ as unset):
   backup (see [../engineering/migrations.md](../engineering/migrations.md)). Automatic backups
   are written to `backups/` in the data directory, and the three most recent are kept.
 
+## Verifying a release
+
+> Status: `Decided`
+
+Releases are signed keylessly and carry build provenance and SBOM attestations (see
+[../engineering/releases.md](../engineering/releases.md#integrity)). The accepted signer is the
+release workflow of the project's repository, on a release tag; the canonical repository name is
+in the root `README.md`. In the commands below, `<owner>/<repo>` is that name, in the case GitHub
+shows it, and the image name is the lowercase form.
+
+```sh
+identity='https://github.com/<owner>/<repo>/.github/workflows/release.yml@refs/tags/v.*'
+issuer=https://token.actions.githubusercontent.com
+
+# Container image: resolve the digest of the tag you run, then verify it.
+digest=$(docker buildx imagetools inspect ghcr.io/<owner>/<repo>:X.Y.Z --format '{{.Manifest.Digest}}')
+cosign verify "ghcr.io/<owner>/<repo>@$digest" \
+  --certificate-identity-regexp "$identity" --certificate-oidc-issuer "$issuer"
+gh attestation verify "oci://ghcr.io/<owner>/<repo>@$digest" --repo <owner>/<repo>
+
+# A binary (or SHA256SUMS, or the SBOM) with its bundle from the release assets.
+cosign verify-blob --bundle cybersecurity-notify-bot-x86_64-unknown-linux-musl.sigstore.json \
+  --certificate-identity-regexp "$identity" --certificate-oidc-issuer "$issuer" \
+  cybersecurity-notify-bot-x86_64-unknown-linux-musl
+gh attestation verify cybersecurity-notify-bot-x86_64-unknown-linux-musl --repo <owner>/<repo>
+```
+
+- An image or binary that fails verification MUST NOT be run; report it as described in
+  [../../SECURITY.md](../../SECURITY.md).
+- The SBOM is the `cybersecurity-notify-bot.cdx.json` release asset (CycloneDX JSON).
+
 ## Operations
 
 > Status: `Proposed`

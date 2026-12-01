@@ -211,6 +211,20 @@ sudo install -m 0755 cybersecurity-notify-bot-x86_64-unknown-linux-musl /usr/loc
 cybersecurity-notify-bot --version
 ```
 
+Binaries and the image are signed and carry provenance and SBOM attestations. To verify the binary
+you downloaded (needs [cosign](https://docs.sigstore.dev/cosign/) and the GitHub CLI; the full
+procedure, including the image, is in
+[docs/operations/self-hosting.md](docs/operations/self-hosting.md#verifying-a-release)):
+
+```sh
+curl -fsSLO "$base/cybersecurity-notify-bot-x86_64-unknown-linux-musl.sigstore.json"
+cosign verify-blob --bundle cybersecurity-notify-bot-x86_64-unknown-linux-musl.sigstore.json \
+  --certificate-identity-regexp 'https://github.com/NicoTomasin/CyberSecurityNotifyBot/.github/workflows/release.yml@refs/tags/v.*' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  cybersecurity-notify-bot-x86_64-unknown-linux-musl
+gh attestation verify cybersecurity-notify-bot-x86_64-unknown-linux-musl --repo NicoTomasin/CyberSecurityNotifyBot
+```
+
 Run it as an unprivileged user with a data directory and the token in its environment:
 
 ```sh
