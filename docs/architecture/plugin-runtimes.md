@@ -105,9 +105,9 @@ entities = ["vendor:example"]
   `CEST`, `EST`, `EDT`, `CST`, `CDT`, `PST`, `PDT`, `GMT`, `UTC`), or `YYYY-MM-DD HH:MM:SS[.f]`
   taken as UTC; a date that still fails is left empty. An entry without an ID or a title is dropped
   and reported.
-- `json-feed` reads JSON Feed 1.1 (`items[]`): `id`, `title`, `url` (else `external_url`),
-  `summary` (else `content_text`, else `content_html`), `date_published`, `date_modified`. It takes
-  no `[json]` table.
+- `json-feed` reads JSON Feed 1.1 (`items[]`): `id`, `title` (else `summary`), `url` (else
+  `external_url`), `summary` (else `content_text`, else `content_html`), `date_published`, `date_modified`; an `id` that is a CVE ID also becomes a CVE identifier. It
+  takes no `[json]` table.
 - `json-api` requires a `[json]` table, described in [JSON mapping](#json-mapping). `html`,
   `statuspage`, and `cybersecurity-notify-bot-feed` are not implemented yet.
 - Recorded fixtures of a declarative source live in `content/feeds/fixtures/<id>/`: the bodies

@@ -236,6 +236,7 @@ const JSON_FEED: &str = r#"{
     {"id": "second", "external_url": "https://example.com/ext", "title": "Second",
      "content_html": "<p>Hi</p>"},
     {"id": "evil", "url": "javascript:alert(1)", "title": "Evil"},
+    {"id": "CVE-2026-3333", "summary": "Headline in the summary", "content_text": "Body"},
     {"title": "No id"}
   ]
 }"#;
@@ -259,7 +260,9 @@ entities = ["tech:kubernetes"]
         JSON_FEED,
     )]);
     let (events, dropped) = run(&source, &http).await;
-    assert_eq!((events.len(), dropped), (3, 1));
+    assert_eq!((events.len(), dropped), (4, 1));
+    assert_eq!(events[3].title, "Headline in the summary");
+    assert_eq!(events[3].identifiers.cve, ["CVE-2026-3333"]);
     let first = &events[0];
     assert_eq!(first.source_item_id, "CVE-2026-2222");
     assert_eq!(first.identifiers.cve, ["CVE-2026-2222"]);

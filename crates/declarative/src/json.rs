@@ -112,14 +112,16 @@ impl CompiledJson {
         Ok(Self {
             items: paths(&["$.items[*]"])?,
             id: paths(&["$.id"])?,
-            title: Some(paths(&["$.title"])?),
+            // `title` is optional in JSON Feed; the Kubernetes CVE feed puts the headline in `summary`.
+            title: Some(paths(&["$.title", "$.summary"])?),
             title_template: None,
             url: Some(paths(&["$.url", "$.external_url"])?),
             url_template: None,
             summary: Some(paths(&["$.summary", "$.content_text", "$.content_html"])?),
             published: Some(paths(&["$.date_published"])?),
             updated: Some(paths(&["$.date_modified"])?),
-            cve: None,
+            // The Kubernetes CVE feed uses the CVE ID as the item ID; other IDs are ignored.
+            cve: Some(paths(&["$.id"])?),
             ghsa: None,
             other: Vec::new(),
             breach_records: None,
