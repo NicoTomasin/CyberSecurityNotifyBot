@@ -30,6 +30,9 @@ pub struct SourceEntry {
     pub mirror: bool,
     /// Purl types a mirror covers.
     pub ecosystems: Vec<String>,
+    /// The environment variable of a required secret the operator has not provided; the source
+    /// is not scheduled.
+    pub missing_secret: Option<String>,
 }
 
 impl SourceEntry {
@@ -41,7 +44,20 @@ impl SourceEntry {
             enabled,
             mirror: info.mirror,
             ecosystems: info.ecosystems.clone(),
+            missing_secret: None,
         }
+    }
+
+    /// The entry, marked as lacking the required secret `name`.
+    #[must_use]
+    pub fn missing_secret(mut self, name: impl Into<String>) -> Self {
+        self.missing_secret = Some(name.into());
+        self
+    }
+
+    /// Whether the source is scheduled: enabled and not waiting for a secret.
+    pub fn runs(&self) -> bool {
+        self.enabled && self.missing_secret.is_none()
     }
 }
 
@@ -49,7 +65,7 @@ impl SourceEntry {
 pub fn mirrors(sources: &[SourceEntry]) -> Arc<[Mirror]> {
     sources
         .iter()
-        .filter(|s| s.enabled && s.mirror)
+        .filter(|s| s.runs() && s.mirror)
         .map(|s| Mirror {
             source: s.id.clone(),
             ecosystems: s.ecosystems.clone(),
@@ -62,6 +78,11 @@ pub fn mirrors(sources: &[SourceEntry]) -> Arc<[Mirror]> {
 pub enum SourceHealth {
     /// Turned off by the operator.
     Disabled,
+    /// Enabled, but a required secret (an API key) has not been provided; the source does not run.
+    MissingSecret {
+        /// The environment variable the operator must set.
+        name: String,
+    },
     /// The first synchronization has not completed yet.
     FirstSync,
     /// The last run succeeded.
@@ -102,6 +123,8 @@ pub fn source_status(entry: &SourceEntry, state: &SourceState) -> SourceStatus {
         .unwrap_or(0);
     let health = if !entry.enabled {
         SourceHealth::Disabled
+    } else if let Some(name) = &entry.missing_secret {
+        SourceHealth::MissingSecret { name: name.clone() }
     } else if failures > 0 {
         SourceHealth::Failing {
             failures,

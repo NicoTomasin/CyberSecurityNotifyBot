@@ -10,3 +10,4 @@ Sources:
 • CISA Known Exploited Vulnerabilities: 3 failed runs in a row, last at 2026-11-27 11:30 UTC: unexpected response: HTTP 503 · last success 2026-11-27 08:00 UTC · 1808 items
 • Node.js security releases: disabled
 • Example feed: first synchronization pending or in progress
+• Keyed feed: not running, missing secret EXAMPLE_API_KEY

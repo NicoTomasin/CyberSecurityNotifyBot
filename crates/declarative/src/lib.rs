@@ -46,6 +46,7 @@ impl FeedSource {
             default_enabled: definition.default_enabled,
             structured: false,
             hosts: vec![host],
+            secret: definition.secret.clone(),
         };
         Ok(Self { definition, info })
     }

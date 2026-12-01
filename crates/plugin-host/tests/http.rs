@@ -9,7 +9,11 @@
 use std::sync::Arc;
 use std::time::Duration;
 
+use cybersecurity_notify_bot_core::Secret;
 use cybersecurity_notify_bot_core::ports::{HttpError, HttpRequest};
+use cybersecurity_notify_bot_core::secret_http::SecretHttp;
+use cybersecurity_notify_bot_core::sources::SourceHttp;
+use cybersecurity_notify_bot_model::SecretPlacement;
 use cybersecurity_notify_bot_plugin_host::{HttpSettings, SharedHttpClient};
 use wiremock::matchers::{header, method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
@@ -154,4 +158,37 @@ async fn server_errors_are_retried() {
         .await
         .unwrap();
     assert_eq!(response.body, b"recovered");
+}
+
+#[tokio::test]
+async fn a_secret_is_added_to_requests_through_the_scoped_client_and_never_leaks_in_errors() {
+    let server = MockServer::start().await;
+    Mock::given(method("GET"))
+        .and(path("/keyed"))
+        .and(header("apikey", "s3cr3t-value"))
+        .respond_with(ResponseTemplate::new(200))
+        .expect(1)
+        .mount(&server)
+        .await;
+    let scoped: Arc<dyn SourceHttp> = Arc::new(client(1024).scoped(vec!["127.0.0.1".to_string()]));
+    let http = SecretHttp::new(
+        scoped,
+        Secret::new("s3cr3t-value"),
+        SecretPlacement::Header {
+            name: "apiKey".to_string(),
+            prefix: None,
+        },
+        vec!["127.0.0.1".to_string()],
+    );
+    let response = http
+        .get(get(format!("{}/keyed", server.uri())))
+        .await
+        .unwrap();
+    assert_eq!(response.status, 200);
+    // A redirect to an undeclared host is refused, and the error does not carry the value.
+    let error = http
+        .get(get("https://undeclared.example/x".to_string()))
+        .await
+        .unwrap_err();
+    assert!(!format!("{error:?}").contains("s3cr3t"));
 }

@@ -83,8 +83,39 @@ entities = ["vendor:example"]
 - Recorded fixtures of a declarative source live in `content/feeds/fixtures/<id>/`: the bodies
   written by `plugin record <id>`, an `index.json` mapping each URL to its body, and a provenance
   `README.md`.
-- Declarative sources that need an API key declare it (`secret = "EXAMPLE_API_KEY"`) and stay
-  disabled until the operator provides it.
+- Declarative sources that need an API key declare it in a `[secret]` table (see
+  [Source secrets](#source-secrets)).
+
+## Source secrets
+
+> Status: `Proposed`
+
+A source that needs an API key declares it; it never receives the value. The HTTP layer adds the
+value to every request the source makes to its declared hosts.
+
+```toml
+# content/feeds/example-keyed.toml
+[secret]
+name = "EXAMPLE_API_KEY"   # environment variable; UPPER_SNAKE_CASE, conventionally <PROVIDER>_API_KEY
+required = false           # optional, default true
+header = "apiKey"          # or: query = "key"
+prefix = "Bearer "         # optional, header only (e.g. header = "Authorization")
+```
+
+- Exactly one of `header` and `query` is set. `prefix` applies to `header` only.
+- The operator provides the value as `NAME` or `NAME_FILE`, never both
+  ([configuration.md](../engineering/configuration.md#secrets-in-code)). A name that is an
+  instance setting (`TELEGRAM_BOT_TOKEN`, `SECRET_KEY`, ...) or ends in `_FILE` is rejected.
+- `required = true` (the default): while the value is missing the source is not scheduled and
+  `/status` shows it as missing that secret. `required = false`: the source runs without the key
+  (for example at a lower rate limit).
+- The value is added only to requests whose host is one of the source's declared hosts, replacing
+  any header or query parameter of the same name, and only over `https`. It is never stored in
+  source state, logged, shown in errors (a URL query secret included), or exposed in `Debug`
+  output.
+- Native sources set the same declaration in their `SourceInfo`; the manifest's
+  `capabilities.secrets` lists the names a plugin may receive
+  ([plugins.md](plugins.md#plugin-manifest)).
 
 ## WASM runtime
 

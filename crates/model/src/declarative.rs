@@ -7,6 +7,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::event::{EventKind, SeverityLevel};
+use crate::source_secret::SourceSecret;
 
 /// Declarative source types. Only the feed types are implemented so far.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -55,6 +56,9 @@ pub struct DeclarativeSource {
     /// Values applied to every event.
     #[serde(default)]
     pub defaults: Defaults,
+    /// An API key the HTTP layer adds to requests (`[secret]` table).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub secret: Option<SourceSecret>,
 }
 
 /// Parses and validates a definition from `content/feeds/<file_stem>.toml`.
@@ -91,6 +95,9 @@ pub fn load_declarative_source(
             source.interval
         ));
     }
+    if let Some(secret) = &source.secret {
+        problems.extend(secret.validate());
+    }
     if problems.is_empty() {
         Ok(source)
     } else {
@@ -126,8 +133,18 @@ mod tests {
             ),
             (
                 "nodejs-security",
-                format!("{VALID}secret = \"X\"\n"),
+                format!("{VALID}key = \"X\"\n"),
                 "unknown field",
+            ),
+            (
+                "nodejs-security",
+                format!("{VALID}secret = \"X\"\n"),
+                "invalid type",
+            ),
+            (
+                "nodejs-security",
+                format!("{VALID}[secret]\nname = \"X_KEY\"\nheader = \"k\"\nquery = \"k\"\n"),
+                "choose one",
             ),
         ];
         for (stem, text, expected) in cases {

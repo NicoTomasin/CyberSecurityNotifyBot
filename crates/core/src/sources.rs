@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 use std::future::Future;
 use std::pin::Pin;
 
-use cybersecurity_notify_bot_model::NormalizedEvent;
+use cybersecurity_notify_bot_model::{NormalizedEvent, SourceSecret};
 use jiff::{SignedDuration, Timestamp};
 
 use crate::ports::{HttpError, HttpRequest, HttpResponse, StoreError};
@@ -71,6 +71,9 @@ pub struct SourceInfo {
     pub structured: bool,
     /// The only hosts it may contact.
     pub hosts: Vec<String>,
+    /// The API key it needs. The source never sees the value: the HTTP layer adds it to requests
+    /// to `hosts` ([`crate::secret_http::SecretHttp`]).
+    pub secret: Option<SourceSecret>,
 }
 
 /// A response body written to an anonymous temporary file, deleted when the file is closed.

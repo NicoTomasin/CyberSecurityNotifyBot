@@ -21,5 +21,6 @@ tokio = { workspace = true, features = ["net", "time", "sync"] }
 url = { workspace = true }
 
 [dev-dependencies]
+cybersecurity-notify-bot-model = { workspace = true }
 tokio = { workspace = true, features = ["rt", "macros"] }
 wiremock = { workspace = true }

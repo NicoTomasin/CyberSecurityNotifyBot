@@ -424,6 +424,7 @@ status-stats = Suscriptores: { $subscribers } · Historias: { $stories } · Even
 status-sources = Fuentes:
 status-never = nunca
 status-source-disabled = { $name }: deshabilitada
+status-source-missing-secret = { $name }: no se ejecuta, falta el secreto { $secret }
 status-source-first-sync = { $name }: primera sincronización pendiente o en curso
 status-source-healthy = { $name }: último éxito { $success } · { $items } ítems
 status-source-failing = { $name }: { $failures } ejecuciones fallidas seguidas, la última { $failed }: { $error } · último éxito { $success } · { $items } ítems

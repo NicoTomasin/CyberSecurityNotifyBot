@@ -122,6 +122,7 @@ fn info() -> SourceInfo {
         default_enabled: true,
         structured: false,
         hosts: Vec::new(),
+        secret: None,
     }
 }
 

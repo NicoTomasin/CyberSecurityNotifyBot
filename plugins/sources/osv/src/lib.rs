@@ -56,6 +56,7 @@ impl OsvSource {
                 default_enabled: true,
                 structured: true,
                 hosts: vec!["osv-vulnerabilities.storage.googleapis.com".to_string()],
+                secret: None,
             },
         }
     }

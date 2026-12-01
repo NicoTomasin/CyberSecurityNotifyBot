@@ -40,6 +40,7 @@ impl KevSource {
                 default_enabled: true,
                 structured: true,
                 hosts: vec!["www.cisa.gov".to_string()],
+                secret: None,
             },
         }
     }

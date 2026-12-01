@@ -21,6 +21,7 @@ pub mod rules;
 pub mod scan;
 pub mod search;
 pub mod secret;
+pub mod secret_http;
 pub mod severity;
 pub mod sources;
 pub mod subscribers;

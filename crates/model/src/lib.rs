@@ -11,6 +11,7 @@ mod declarative;
 mod event;
 mod manifest;
 mod purl;
+mod source_secret;
 mod validate;
 
 pub use content::{Mappings, TaxonomyEntity, load_taxonomy, normalize_text};
@@ -22,6 +23,7 @@ pub use event::{
 };
 pub use manifest::{Capabilities, PluginKind, PluginManifest, PluginRuntime, load_manifest};
 pub use purl::{npm_purl, validate_purl};
+pub use source_secret::{SecretPlacement, SourceSecret};
 pub use validate::{FieldError, ValidationError, parse_event};
 
 /// Generated JSON Schemas: file name in `schemas/` and schema document.

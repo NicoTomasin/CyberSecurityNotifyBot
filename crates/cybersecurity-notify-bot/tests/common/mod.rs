@@ -104,6 +104,7 @@ impl Instance {
                     enabled: true,
                     mirror: true,
                     ecosystems: m.ecosystems,
+                    missing_secret: None,
                 })
                 .collect(),
         )
