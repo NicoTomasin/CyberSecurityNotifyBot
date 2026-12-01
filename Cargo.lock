@@ -304,6 +304,7 @@ dependencies = [
  "cybersecurity-notify-bot-platform-telegram",
  "cybersecurity-notify-bot-plugin-host",
  "cybersecurity-notify-bot-source-cisa-kev",
+ "cybersecurity-notify-bot-source-ghsa-global",
  "cybersecurity-notify-bot-source-msrc-cvrf",
  "cybersecurity-notify-bot-source-nvd-cves",
  "cybersecurity-notify-bot-source-osv",
@@ -439,6 +440,17 @@ dependencies = [
 
 [[package]]
 name = "cybersecurity-notify-bot-source-cisa-kev"
+version = "0.4.0"
+dependencies = [
+ "cybersecurity-notify-bot-core",
+ "cybersecurity-notify-bot-model",
+ "jiff 0.2.46",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "cybersecurity-notify-bot-source-ghsa-global"
 version = "0.4.0"
 dependencies = [
  "cybersecurity-notify-bot-core",

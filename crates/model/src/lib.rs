@@ -32,6 +32,7 @@ pub use purl::{
     cargo_purl, composer_purl, gem_purl, golang_purl, maven_purl, npm_purl, nuget_purl, pypi_purl,
     validate_purl,
 };
+pub use purl::{ecosystem_purl, npm_purl, validate_purl};
 pub use rate::RateLimit;
 pub use source_secret::{SecretPlacement, SourceSecret};
 pub use validate::{FieldError, ValidationError, parse_event};

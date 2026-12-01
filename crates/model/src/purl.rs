@@ -85,6 +85,31 @@ pub fn maven_purl(group: &str, artifact: &str) -> String {
 /// The purl of a `NuGet` package: `Newtonsoft.Json` → `pkg:nuget/Newtonsoft.Json`.
 pub fn nuget_purl(name: &str) -> String {
     purl_of("nuget", [name])
+/// The purl, without version, of a package of an advisory ecosystem (`npm`, `pip`/`PyPI`,
+/// `maven`, `nuget`, `rubygems`, `composer`, `go`, `rust`/`crates.io`), or `None` for ecosystems
+/// without a purl type this project matches. Names follow each purl type's rules: `PyPI` names are
+/// lowercase with `_` and `.` as `-`, Composer names are lowercase, Maven `group:artifact`
+/// becomes `group/artifact`, and the `@` of an npm scope is encoded.
+pub fn ecosystem_purl(ecosystem: &str, name: &str) -> Option<String> {
+    let name = name.trim();
+    if name.is_empty() || name.chars().any(char::is_whitespace) {
+        return None;
+    }
+    let purl = match ecosystem.to_ascii_lowercase().as_str() {
+        "npm" => npm_purl(name),
+        "pip" | "pypi" => {
+            let normalized = name.to_ascii_lowercase().replace(['_', '.'], "-");
+            format!("pkg:pypi/{normalized}")
+        }
+        "maven" => format!("pkg:maven/{}", name.replacen(':', "/", 1)),
+        "nuget" => format!("pkg:nuget/{name}"),
+        "rubygems" | "gem" => format!("pkg:gem/{name}"),
+        "composer" | "packagist" => format!("pkg:composer/{}", name.to_ascii_lowercase()),
+        "go" | "golang" => format!("pkg:golang/{name}"),
+        "rust" | "crates.io" | "cargo" => format!("pkg:cargo/{name}"),
+        _ => return None,
+    };
+    validate_purl(&purl).ok().map(|()| purl)
 }
 
 /// Checks that `purl` is a package URL without version.
@@ -147,5 +172,38 @@ mod tests {
         ] {
             assert_eq!(validate_purl(&purl), Ok(()), "{purl}");
         }
+    fn ecosystems_map_to_their_purl_types() {
+        let cases = [
+            ("npm", "@babel/core", "pkg:npm/%40babel/core"),
+            (
+                "pip",
+                "Django_Rest.Framework",
+                "pkg:pypi/django-rest-framework",
+            ),
+            (
+                "maven",
+                "org.apache.logging.log4j:log4j-core",
+                "pkg:maven/org.apache.logging.log4j/log4j-core",
+            ),
+            ("nuget", "Newtonsoft.Json", "pkg:nuget/Newtonsoft.Json"),
+            ("rubygems", "rails", "pkg:gem/rails"),
+            (
+                "composer",
+                "Symfony/Http-Kernel",
+                "pkg:composer/symfony/http-kernel",
+            ),
+            (
+                "go",
+                "github.com/gin-gonic/gin",
+                "pkg:golang/github.com/gin-gonic/gin",
+            ),
+            ("rust", "tokio", "pkg:cargo/tokio"),
+        ];
+        for (ecosystem, name, purl) in cases {
+            assert_eq!(ecosystem_purl(ecosystem, name).as_deref(), Some(purl));
+        }
+        assert_eq!(ecosystem_purl("actions", "actions/checkout"), None);
+        assert_eq!(ecosystem_purl("npm", ""), None);
+        assert_eq!(ecosystem_purl("npm", "bad name"), None);
     }
 }
