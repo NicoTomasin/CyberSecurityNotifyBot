@@ -55,6 +55,20 @@ by your instance directly; your inventory is never sent to any of them.
 | [cvefeed.io](https://cvefeed.io) (latest, and high and critical) | Newly published CVEs, as a second feed next to the NVD. | 30 minutes |
 | [Ubuntu security notices](https://ubuntu.com/security/notices) | Security updates for Ubuntu packages. | 1 hour |
 | [Debian security advisories](https://www.debian.org/security/) (DSA and LTS DLA) | Security updates for Debian packages. | 1 hour |
+| [Microsoft Security Response Center](https://api.msrc.microsoft.com/update-guide/rss) | Security Update Guide: Microsoft vulnerabilities and advisories. | 1 hour |
+| [Cisco security advisories](https://sec.cloudapps.cisco.com/security/center/psirtrss20/CiscoSecurityAdvisory.xml) | Cisco PSIRT security advisories. | 1 hour |
+| [Palo Alto Networks security advisories](https://security.paloaltonetworks.com/rss.xml) | Palo Alto Networks security bulletins. | 1 hour |
+| [Fortinet PSIRT advisories](https://filestore.fortinet.com/fortiguard/rss/ir.xml) | FortiGuard PSIRT security advisories. | 1 hour |
+| [FortiGuard outbreak alerts](https://filestore.fortinet.com/fortiguard/rss/outbreakalert.xml) | Analysis of widely exploited vulnerabilities and attack campaigns. | 1 hour |
+| [AWS security bulletins](https://aws.amazon.com/security/security-bulletins/rss/feed/) | Security bulletins for AWS services and open-source projects. | 1 hour |
+| [Splunk security advisories](https://advisory.splunk.com/feed.xml) | Splunk product and third-party component advisories. | 1 hour |
+| [WordPress security releases](https://wordpress.org/news/category/security/feed/) | WordPress core security release announcements. | 6 hours |
+| [Spring security advisories](https://spring.io/security.atom) | Spring project vulnerability advisories. | 6 hours |
+| [React blog](https://react.dev/rss.xml) | React releases and security disclosures. | 12 hours |
+| [PHP releases](https://www.php.net/releases/feed.php) | PHP release announcements. | 6 hours |
+| [Ruby news](https://www.ruby-lang.org/en/feeds/news.rss) | Ruby releases and security advisories. | 6 hours |
+| [OpenSSL news](https://openssl-library.org/news/index.xml) | OpenSSL release announcements and end-of-life notices. | 12 hours |
+| [Chrome stable releases](https://chromereleases.googleblog.com/feeds/posts/default/-/Stable%20updates) | Chrome stable channel release notes. | 6 hours |
 
 Sources can be disabled or given other intervals in the instance file (see
 [docs/operations/self-hosting.md](docs/operations/self-hosting.md#configuration)). The

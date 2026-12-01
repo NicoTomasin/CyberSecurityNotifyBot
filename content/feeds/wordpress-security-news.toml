@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: MIT
+# WordPress.org news posts in the Security category (core security releases). Not disallowed by
+# https://wordpress.org/robots.txt.
+
+id = "wordpress-security-news"
+name = "WordPress security releases"
+type = "rss"
+url = "https://wordpress.org/news/category/security/feed/"
+interval = "6h"
+default_enabled = true
+
+[defaults]
+kind = "release"
+entities = ["tech:wordpress"]

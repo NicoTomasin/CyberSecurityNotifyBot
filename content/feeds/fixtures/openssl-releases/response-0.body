@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Blog on OpenSSL Library</title>
+    <link>https://openssl-library.org/post/</link>
+    <description>Recent content in Blog on OpenSSL Library</description>
+    <generator>Hugo</generator>
+    <language>en</language>
+    <atom:link href="https://openssl-library.org/post/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>OpenSSL 3.4 and 3.6 End of Life</title>
+      <link>https://openssl-library.org/post/2026-11-01-eol34-36/</link>
+      <pubDate>Sun, 01 Nov 2026 00:00:00 +0000</pubDate>
+      <guid>https://openssl-library.org/post/2026-11-01-eol34-36/</guid>
+      <description>&lt;p&gt;The OpenSSL 3.4 and 3.6 series have reached End of Life (EOL).&#xA;As such, they will no longer receive publicly available security fixes.&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>OpenSSL 4.1 Final Release - Live</title>
+      <link>https://openssl-library.org/post/2026-10-23-openssl-41-final-release/</link>
+      <pubDate>Fri, 23 Oct 2026 00:00:00 +0000</pubDate>
+      <guid>https://openssl-library.org/post/2026-10-23-openssl-41-final-release/</guid>
+      <description>&lt;p&gt;The final release of OpenSSL 4.1 is now live. We would like to thank&#xA;all those who contributed to the OpenSSL 4.1 release, without whom the&#xA;OpenSSL Library would not be possible.&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>OpenSSL 4.1 Beta Release Announcement</title>
+      <link>https://openssl-library.org/post/2026-09-23-openssl-4.1-beta/</link>
+      <pubDate>Wed, 23 Sep 2026 00:00:00 +0000</pubDate>
+      <guid>https://openssl-library.org/post/2026-09-23-openssl-4.1-beta/</guid>
+      <description>&lt;p&gt;The &lt;a href=&#34;https://openssl.org&#34;&gt;OpenSSL Project&lt;/a&gt; is pleased to announce that &lt;a href=&#34;https://github.com/openssl/openssl/releases/tag/openssl-4.1.0-beta1&#34;&gt;OpenSSL 4.1 Beta1&lt;/a&gt; pre-release is available, adding significant functionality to the OpenSSL Library.&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>OpenSSL 3.0 End of Life</title>
+      <link>https://openssl-library.org/post/2026-09-16-eol30/</link>
+      <pubDate>Wed, 16 Sep 2026 00:00:00 +0000</pubDate>
+      <guid>https://openssl-library.org/post/2026-09-16-eol30/</guid>
+      <description>&lt;p&gt;The OpenSSL 3.0 series has reached its End of Life (EOL).&#xA;As such it will no longer receive publicly available security fixes.&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>OpenSSL 4.1 Alpha Release Announcement</title>
+      <link>https://openssl-library.org/post/2026-09-09-openssl-4.1-alpha/</link>
+      <pubDate>Wed, 09 Sep 2026 00:00:00 +0000</pubDate>
+      <guid>https://openssl-library.org/post/2026-09-09-openssl-4.1-alpha/</guid>
+      <description>&lt;p&gt;The &lt;a href=&#34;https://openssl.org&#34;&gt;OpenSSL Project&lt;/a&gt; is pleased to announce that &lt;a href=&#34;https://github.com/openssl/openssl/releases/tag/openssl-4.1.0-alpha1&#34;&gt;OpenSSL 4.1 Alpha1&lt;/a&gt; pre-release is available, which adds significant new functionality to&#xA;the OpenSSL Library.&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

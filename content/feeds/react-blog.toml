@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: MIT
+# Official React blog: releases, deprecations, and security disclosures. https://react.dev/robots.txt
+# allows all paths.
+
+id = "react-blog"
+name = "React blog"
+type = "rss"
+url = "https://react.dev/rss.xml"
+interval = "12h"
+default_enabled = true
+
+[defaults]
+kind = "news"
+entities = ["tech:react"]
