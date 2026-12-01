@@ -54,6 +54,9 @@ as unset):
 | `TELEGRAM_BOT_TOKEN` | none | Telegram bot token (secret; `TELEGRAM_BOT_TOKEN_FILE` reads it from a file). |
 | `VULNCHECK_API_KEY` | none | Free community API key of VulnCheck, from <https://vulncheck.com/community>. The `vulncheck-kev` source stays disabled until it is set (secret; `VULNCHECK_API_KEY_FILE` reads it from a file). |
 | `WORDFENCE_API_KEY` | none | Free API key of Wordfence Intelligence, from a wordfence.com account (Account, Integrations). The `wordfence-production` source stays disabled until it is set (secret; `WORDFENCE_API_KEY_FILE` reads it from a file). |
+| `NVD_API_KEY` | none | Optional free key for the NVD CVE API (secret; `NVD_API_KEY_FILE`). The `nvd-cves` source runs without it; the key raises the API limit from 5 to 50 requests per 30 seconds. The source keeps polling at the slower rate either way (`rate = "5/30s"` in its manifest). |
+| `GITHUB_API_KEY` | none | Optional GitHub token for the GitHub Advisory Database (secret; `GITHUB_API_KEY_FILE`). The `ghsa-global` source runs without it; a token (no scopes needed) raises the API limit from 60 to 5000 requests per hour. It is named after the provider, per the [naming rule](../engineering/configuration.md#naming), not `GITHUB_TOKEN`. |
+| `CIRCL_API_KEY` | none | Optional key for CIRCL Vulnerability-Lookup (secret; `CIRCL_API_KEY_FILE`), shared by the `circl-vuln-lookup-last` and `circl-csaf-*` sources. They run without it. |
 
 - At least one platform MUST be configured.
 - `SOURCE_URL` defaults to the canonical repository URL and SHOULD point to the operator's source

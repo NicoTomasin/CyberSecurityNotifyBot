@@ -10,6 +10,6 @@ Real CVE records of the NVD CVE API 2.0, retrieved on 2026-12-01 from
 | `index.json` | URL to file map for `plugin test nvd-cves`. |
 
 The records are unchanged except where noted. The envelopes (`resultsPerPage`, `startIndex`,
-`totalResults`) were edited to describe a result of four CVEs in two pages of two, because a real
-7-day window holds thousands of CVEs; the live page size is 2000. `plugin test` matches the index
+`totalResults`) are synthetic: they describe a result of four CVEs in two pages of two, because a
+real 7-day window holds thousands of CVEs; the live page size is 2000. `plugin test` matches the index
 ignoring the `lastModStartDate` and `lastModEndDate` parameters, which change on every run.

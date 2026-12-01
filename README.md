@@ -44,6 +44,9 @@ by your instance directly; your inventory is never sent to any of them.
 | [CISA Known Exploited Vulnerabilities](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) | Vulnerabilities known to be exploited in the wild; marks the matching story as exploited. | 1 hour |
 | [VulnCheck KEV](https://docs.vulncheck.com/community/vulncheck-kev/introduction) | Extended list of vulnerabilities exploited in the wild, with public exploit references. Needs a free API key (`VULNCHECK_API_KEY`); disabled until it is set. | 6 hours |
 | [Wordfence Intelligence](https://www.wordfence.com/threat-intel/) | Vulnerabilities in WordPress core, plugins, and themes. Needs a free API key (`WORDFENCE_API_KEY`); disabled until it is set. | 6 hours |
+| [NVD](https://nvd.nist.gov/developers/vulnerabilities) (CVE API 2.0) | CVEs with CVSS scores and the products and version ranges they affect (CPE). The first run reads the last 7 days. An optional free key raises limits. | 2 hours |
+| [GitHub Advisory Database](https://github.com/advisories) | Reviewed advisories and malware advisories, with affected package versions and fixes, as soon as GitHub publishes them. An optional free token raises limits. | 1 hour |
+| [CIRCL Vulnerability-Lookup](https://vulnerability.circl.lu) | The latest vulnerability records it aggregates, plus Cisco and Siemens advisories (CSAF). An optional free key raises limits. | 30 minutes to 1 hour |
 | [Node.js security releases](https://nodejs.org/en/feed/vulnerability.xml) | Security release announcements for Node.js, for subscribers who watch it. | 30 minutes |
 | [CISA alerts and advisories](https://www.cisa.gov/news-events/cybersecurity-advisories) | All CISA alerts, joint cybersecurity advisories, and ICS advisories. | 30 minutes |
 | [CISA ICS advisories](https://www.cisa.gov/news-events/ics-advisories) | Vulnerabilities in industrial control systems. | 1 hour |
