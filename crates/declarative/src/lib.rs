@@ -474,19 +474,22 @@ impl FeedSource {
             url.as_deref().unwrap_or_default()
         );
         let (cve, ghsa) = identifiers::extract(&searchable);
-        let pattern_text = format!(
-            "{title} {} {}",
-            full_summary.as_deref().unwrap_or_default(),
-            url.as_deref().unwrap_or_default()
-        );
+        // The entry's own identity (id, title, link) names its IDs; the summary only cites them.
+        let identity_text = format!("{id} {title} {}", url.as_deref().unwrap_or_default());
         let mut other: Vec<String> = Vec::new();
         let mapped = fields.other.into_iter().filter(|id| {
             id.len() <= MAX_MATCH_BYTES + 100
                 && !id.chars().any(|c| c.is_whitespace() || c.is_control())
         });
-        for id in mapped.chain(self.pattern_identifiers(&pattern_text)) {
+        for id in mapped.chain(self.pattern_identifiers(&identity_text)) {
             if !other.contains(&id) && other.len() < MAX_PATTERN_IDS {
                 other.push(id);
+            }
+        }
+        let mut cited: Vec<String> = Vec::new();
+        for id in self.pattern_identifiers(full_summary.as_deref().unwrap_or_default()) {
+            if !other.contains(&id) && cited.len() < MAX_PATTERN_IDS {
+                cited.push(id);
             }
         }
         let defaults = &self.definition.defaults;
@@ -517,6 +520,7 @@ impl FeedSource {
                 ghsa,
                 osv: Vec::new(),
                 other,
+                cited,
             },
             affected: Vec::new(),
             entities,
@@ -551,7 +555,7 @@ mod tests {
     }
 
     #[test]
-    fn namespaced_ids_come_from_title_summary_and_link() {
+    fn namespaced_ids_in_title_and_link_are_explicit_and_summary_only_ones_are_cited() {
         let event = source_with_patterns()
             .normalize(&item(
                 "ZDI-24-123: Example RCE",
@@ -561,13 +565,13 @@ mod tests {
             .unwrap();
         assert_eq!(
             event.identifiers.other,
-            [
-                "zdi:ZDI-24-123",
-                "zdi:ZDI-24-4567",
-                "zdi:ZDI-24-999",
-                "zdi-can:ZDI-CAN-9876"
-            ]
+            ["zdi:ZDI-24-123", "zdi:ZDI-24-999"]
         );
+        assert_eq!(
+            event.identifiers.cited,
+            ["zdi:ZDI-24-4567", "zdi-can:ZDI-CAN-9876"]
+        );
+        event.validate().unwrap();
     }
 
     #[test]

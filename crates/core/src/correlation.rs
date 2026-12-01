@@ -265,10 +265,25 @@ fn linked_identifiers(event: &NormalizedEvent) -> Vec<(String, String)> {
     );
     let (cves, ghsas) = identifiers::extract(&text);
     let explicit = explicit_identifiers(event);
+    // A namespaced ID is cited when the event has no explicit ID of the same namespace.
+    let namespace = |id: &str| id.split_once(':').map(|(ns, _)| ns.to_string());
+    let own: Vec<String> = event
+        .identifiers
+        .other
+        .iter()
+        .filter_map(|id| namespace(id))
+        .collect();
+    let cited = event
+        .identifiers
+        .cited
+        .iter()
+        .filter(|id| namespace(id).is_some_and(|ns| !own.contains(&ns)))
+        .map(|id| ("other".to_string(), id.clone()));
     cves.into_iter()
         .map(|v| ("cve".to_string(), v))
         .chain(ghsas.into_iter().map(|v| ("ghsa".to_string(), v)))
         .filter(|(kind, _)| !explicit.iter().any(|(k, _)| k == kind))
+        .chain(cited)
         .collect()
 }
 

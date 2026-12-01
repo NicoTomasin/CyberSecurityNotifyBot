@@ -122,8 +122,18 @@ impl NormalizedEvent {
                 check_token(errors, &field, osv, MAX_ID_LEN);
             }
         }
-        for (i, other) in ids.other.iter().enumerate() {
-            let field = format!("identifiers.other[{i}]");
+        let namespaced = ids
+            .other
+            .iter()
+            .enumerate()
+            .map(|(i, v)| (format!("identifiers.other[{i}]"), v))
+            .chain(
+                ids.cited
+                    .iter()
+                    .enumerate()
+                    .map(|(i, v)| (format!("identifiers.cited[{i}]"), v)),
+            );
+        for (field, other) in namespaced {
             match other.split_once(':') {
                 Some((ns, value))
                     if !ns.is_empty()

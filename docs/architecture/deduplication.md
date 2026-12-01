@@ -48,7 +48,8 @@ Applied in order; the first strong match wins.
    post linking to `GHSA-xxxx-xxxx-xxxx`) are treated as the event's identifiers, subject to the
    family rule above. Linked identifiers of a kind the event already carries explicitly (CVE,
    GHSA) are ignored: an advisory with its own CVE that cites another CVE in its references
-   describes a different vulnerability.
+   describes a different vulnerability. The same holds for namespaced IDs found only in a summary
+   (`identifiers.cited`): they are ignored when the event has an explicit ID of that namespace.
 3. **Canonical URL (strong).** URLs are normalized (lowercase host, no tracking parameters such as
    `utm_*`, no fragment, no trailing slash). The same canonical URL means the same story.
 4. **Organization and time (weak, incident family).** Same organization entity, compatible kind,

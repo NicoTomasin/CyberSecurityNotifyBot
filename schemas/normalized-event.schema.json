@@ -257,6 +257,13 @@
     "Identifiers": {
       "description": "Strong identifiers of an event.",
       "properties": {
+        "cited": {
+          "description": "Namespaced IDs found only in the entry's summary or content, so the entry may merely cite\nthem (`drupal-sa:SA-CORE-2026-017` in the text of another advisory). They are not\nidentifiers of the event: correlation treats them as linked identifiers\n(docs/architecture/deduplication.md#correlation-signals).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
         "cve": {
           "default": [],
           "description": "CVE IDs (`CVE-2026-1234`).",

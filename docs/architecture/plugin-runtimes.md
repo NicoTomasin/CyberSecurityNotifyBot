@@ -86,8 +86,10 @@ entities = ["vendor:example"]
   case = "preserve"                  # optional: "preserve" (default), "upper", or "lower"
   ```
 
-  Each match in the title, summary, or link becomes `identifiers.other` entry
-  `<namespace>:<match>` with `case` applied (`preserve` keeps it as published; `upper` or `lower`
+  A match in the entry's own identity (its id, title, or link) becomes `identifiers.other` entry
+  `<namespace>:<match>`; a match found only in the summary becomes an `identifiers.cited` entry,
+  because the entry may merely cite another advisory (the cited IDs follow the linked-identifier
+  signal in [deduplication.md](deduplication.md#correlation-signals)). `case` is applied (`preserve` keeps it as published; `upper` or `lower`
   normalizes publishers that write the same ID in different cases), deduplicated (at most 20 per entry; matches with
   whitespace or over 200 bytes are dropped). Loading rejects an invalid pattern, a pattern over 200
   characters or over the compiled-size limit, a pattern that can match the empty string, an

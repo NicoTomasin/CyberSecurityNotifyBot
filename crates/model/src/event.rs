@@ -160,6 +160,12 @@ pub struct Identifiers {
     /// Namespaced IDs (`rustsec:RUSTSEC-2026-0001`, `statuspage:<host>:<incident-id>`).
     #[serde(default)]
     pub other: Vec<String>,
+    /// Namespaced IDs found only in the entry's summary or content, so the entry may merely cite
+    /// them (`drupal-sa:SA-CORE-2026-017` in the text of another advisory). They are not
+    /// identifiers of the event: correlation treats them as linked identifiers
+    /// (docs/architecture/deduplication.md#correlation-signals).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub cited: Vec<String>,
 }
 
 impl Identifiers {
