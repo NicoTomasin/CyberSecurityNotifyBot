@@ -92,14 +92,84 @@ entities = ["vendor:example"]
   invalid namespace, and the reserved namespaces `cve`, `ghsa`, `osv`, `url`, and `other`.
 - The core applies `defaults`, extracts identifiers and links from content, and tags entities
   through the taxonomy (see [taxonomy.md](taxonomy.md)).
-- Implemented types: `rss` and `atom`. Entries become events with the source's `defaults`; `source_item_id`
-  is the entry ID (`guid` in RSS), the link is the event URL, and conditional requests (ETag,
-  Last-Modified) avoid downloading unchanged feeds.
+- Implemented types: `rss`, `atom`, `json-feed`, and `json-api`. Entries become events with the
+  source's `defaults`; `source_item_id` is the entry ID (`guid` in RSS, `id` in JSON Feed), the
+  link is the event URL, and conditional requests (ETag, Last-Modified) avoid downloading
+  unchanged feeds. Titles are plain text capped at 500 characters, summaries plain text capped at
+  1000, and only `http` and `https` links are kept. An entry without an ID or a title is dropped
+  and reported.
+- `json-feed` reads JSON Feed 1.1 (`items[]`): `id`, `title`, `url` (else `external_url`),
+  `summary` (else `content_text`, else `content_html`), `date_published`, `date_modified`. It takes
+  no `[json]` table.
+- `json-api` requires a `[json]` table, described in [JSON mapping](#json-mapping). `html`,
+  `statuspage`, and `cybersecurity-notify-bot-feed` are not implemented yet.
 - Recorded fixtures of a declarative source live in `content/feeds/fixtures/<id>/`: the bodies
   written by `plugin record <id>`, an `index.json` mapping each URL to its body, and a provenance
   `README.md`.
 - Declarative sources that need an API key declare it in a `[secret]` table (see
   [Source secrets](#source-secrets)).
+
+## JSON mapping
+
+> Status: `Proposed`
+
+The `[json]` table of a `json-api` source maps a JSON response to events.
+
+```toml
+# content/feeds/example-breaches.toml (type = "json-api")
+[json]
+items = "$[*]"                                   # path(s) to the items; "$[*]" = top-level array
+id = "$.Name"                                    # stable source_item_id
+title = "$.Title"                                # or: title_template = "{id}"
+url_template = "https://example.org/breach/{id}" # or: url = "$.Link"
+summary = "$.Description"
+published = "$.AddedDate"
+updated = "$.ModifiedDate"
+cve = "$.cve"                                    # string or array of strings
+other = [{ namespace = "breach", prefix = "hibp:", path = "$.Name" }]  # -> breach:hibp:<Name>
+breach_records = "$.PwnCount"                    # only with defaults.kind = "breach"
+breach_data_classes = "$.DataClasses"
+breach_occurred = "$.BreachDate"
+next = "$.links.next"                            # optional pagination
+max_pages = 5                                    # optional, 1 to 10, default 10
+
+[defaults]
+kind = "breach"
+```
+
+- **Paths** are a JSONPath subset: `$`, `.name`, `['name']`, `[0]`, `[*]`, `.*`. Filters, slices,
+  recursive descent, and functions are rejected at load, as is a path over 200 characters or 16
+  segments. A field that takes a path also takes a list of paths: the first that selects a usable
+  value wins (`cve`, `ghsa`, and `other` collect every value; `items` concatenates). Item field
+  paths are relative to the item (`$` is the item); `next` is relative to the response.
+- **Required:** `items`, `id`, and one of `title` and `title_template`. `url` and `url_template`
+  are exclusive; `{id}` is the only placeholder, and in `url_template` it is percent-encoded and
+  the template MUST start with `http://` or `https://`.
+- **Values:** strings and numbers are accepted where text is expected (an integer `id` becomes
+  its decimal text); anything else is ignored. Times are RFC 3339, `YYYY-MM-DD`, or a local
+  date-time, read as UTC.
+- **Stable IDs:** an item without an `id` is dropped and reported. Items that share an `id`
+  within one fetch collapse to the first in path order, so list the paths whose entries carry the
+  freshest data first (for the CVE List `deltaLog.json`, `["$[*].updated[*]", "$[*].new[*]"]`).
+- **Identifiers:** `cve` and `ghsa` values that are not valid IDs are ignored, and CVE and GHSA
+  IDs in the title, summary, and link are extracted as for feeds. Each `other` entry becomes
+  `<namespace>:<prefix><value>` under the `[[identifiers]]` namespace rules; values with
+  whitespace or over 300 bytes are dropped; at most 20 `other` identifiers per item, mapped ones
+  first.
+- **Breach events:** `breach_*` fields are allowed only with `defaults.kind = "breach"`.
+  `breach_records` is an integer or its decimal text. `breach_data_classes` names are matched,
+  case-insensitively, against the provider's wording (for example `Email addresses` becomes
+  `email`, `Password hashes` becomes `password-hash`) and the canonical kebab-case names; any
+  other name becomes `other`. `breach.organization` is not mapped: organizations are taxonomy
+  entities ([taxonomy.md](taxonomy.md)), and a free-form value from a response is not an `org:`
+  ID. The core links breaches to organizations through the taxonomy mappings (domains, provider
+  names).
+- **Pagination:** when `next` selects a string, that URL is fetched next, up to `max_pages` pages
+  per fetch. The URL MUST be `https` on the source's host; anything else fails the fetch. A
+  repeated URL ends pagination. Conditional-request validators apply to the first page only.
+  Cursors that are not URLs and per-item detail requests are not supported (use a plugin).
+- Everything else about the response (size limit, timeouts, SSRF protection, rate limiting)
+  is the shared client's.
 
 ## Source secrets
 

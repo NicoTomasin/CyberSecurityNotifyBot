@@ -14,12 +14,16 @@ use cybersecurity_notify_bot_core::sources::{
 };
 use cybersecurity_notify_bot_core::time::parse_duration;
 use cybersecurity_notify_bot_model::{
-    DeclarativeSource, Entities, EventKind, Identifiers, NormalizedEvent, RateLimit,
-    SCHEMA_VERSION, Severity,
+    DeclarativeSource, DeclarativeType, Entities, EventKind, Identifiers, NormalizedEvent,
+    RateLimit, SCHEMA_VERSION, Severity,
 };
 use jiff::Timestamp;
 use regex::Regex;
-use serde_json::json;
+use serde_json::{Value, json};
+
+mod json;
+
+use json::{CompiledJson, Extracted};
 
 /// State keys for conditional requests.
 const ETAG: &str = "http.etag";
@@ -30,10 +34,15 @@ const MAX_MATCH_BYTES: usize = 200;
 const MAX_PATTERN_IDS: usize = 20;
 /// Longest summary kept from a feed entry.
 const MAX_SUMMARY_CHARS: usize = 1000;
+/// Longest title kept from an entry.
+const MAX_TITLE_CHARS: usize = 500;
 
-/// A declarative feed source (`rss` or `atom`).
+/// A declarative source: a feed (`rss`, `atom`, `json-feed`) or a mapped JSON endpoint
+/// (`json-api`).
 pub struct FeedSource {
     definition: DeclarativeSource,
+    /// The JSON mapping, for `json-feed` and `json-api`.
+    json: Option<CompiledJson>,
     /// The definition's `[[identifiers]]` patterns, compiled once, with their namespaces.
     patterns: Vec<(String, Regex)>,
     info: SourceInfo,
@@ -57,6 +66,14 @@ impl FeedSource {
             .map(|p| Ok((p.namespace.clone(), p.compile()?)))
             .collect::<Result<Vec<_>, String>>()
             .map_err(|e| format!("{}: {e}", definition.id))?;
+        let json = match (definition.kind, &definition.json) {
+            (DeclarativeType::JsonFeed, _) => Some(CompiledJson::json_feed()?),
+            (DeclarativeType::JsonApi, Some(mapping)) => Some(CompiledJson::compile(mapping)?),
+            (DeclarativeType::JsonApi, None) => {
+                return Err(format!("{}: json-api needs a [json] table", definition.id));
+            }
+            _ => None,
+        };
         let info = SourceInfo {
             id: definition.id.clone(),
             name: definition.name.clone(),
@@ -71,6 +88,7 @@ impl FeedSource {
         };
         Ok(Self {
             definition,
+            json,
             patterns,
             info,
         })
@@ -170,57 +188,165 @@ impl Source for FeedSource {
             if response.status != 200 {
                 return Err(SourceError::Response(format!("HTTP {}", response.status)));
             }
-            let feed = feed_rs::parser::parse(response.body.as_slice())
-                .map_err(|e| SourceError::Response(format!("not a feed: {e}")))?;
-            for (key, header) in [(ETAG, "etag"), (LAST_MODIFIED, "last-modified")] {
-                if let Some(value) = response.header(header) {
-                    state.insert(key.to_string(), value.to_string());
-                }
+            let validators: Vec<(&str, String)> =
+                [(ETAG, "etag"), (LAST_MODIFIED, "last-modified")]
+                    .into_iter()
+                    .filter_map(|(key, header)| Some((key, response.header(header)?.to_string())))
+                    .collect();
+            let items = if let Some(json) = &self.json {
+                self.fetch_json(json, http, response.body).await?
+            } else {
+                feed_items(&response.body)?
+            };
+            for (key, value) in validators {
+                state.insert(key.to_string(), value);
             }
-            let items = feed
-                .entries
-                .into_iter()
-                .map(|entry| {
-                    let link = entry.links.first().map(|l| l.href.clone());
-                    let summary = entry
-                        .summary
-                        .map(|s| s.content)
-                        .or_else(|| entry.content.and_then(|c| c.body));
-                    RawItem {
-                        id: entry.id.clone(),
-                        data: json!({
-                            "id": entry.id,
-                            "title": entry.title.map(|t| t.content),
-                            "link": link,
-                            "summary": summary,
-                            "published": entry.published.map(|d| d.to_rfc3339()),
-                            "updated": entry.updated.map(|d| d.to_rfc3339()),
-                        }),
-                    }
-                })
-                .collect();
             Ok(FetchOutput::items(items))
         })
     }
 
     fn normalize(&self, item: &RawItem) -> Result<NormalizedEvent, String> {
+        if let Some(json) = &self.json {
+            let id = json.item_id(&item.data).ok_or("item without id")?;
+            return self.assemble(&id, json.extract(&item.data, &id));
+        }
         let data = &item.data;
         let text = |key: &str| data.get(key).and_then(serde_json::Value::as_str);
-        let id = text("id")
-            .filter(|s| !s.trim().is_empty())
-            .ok_or("entry without id")?;
-        let title = plain_text(text("title").ok_or("entry without title")?);
-        if title.is_empty() {
-            return Err("entry with an empty title".to_string());
+        let time = |key: &str| text(key).and_then(|t| t.parse::<Timestamp>().ok());
+        let id = text("id").ok_or("entry without id")?;
+        self.assemble(
+            id,
+            Extracted {
+                title: text("title").map(str::to_string),
+                link: text("link").map(str::to_string),
+                summary: text("summary").map(str::to_string),
+                published: time("published"),
+                updated: time("updated"),
+                ..Extracted::default()
+            },
+        )
+    }
+}
+
+/// Raw items from a feed body.
+fn feed_items(body: &[u8]) -> Result<Vec<RawItem>, SourceError> {
+    let feed = feed_rs::parser::parse(body)
+        .map_err(|e| SourceError::Response(format!("not a feed: {e}")))?;
+    Ok(feed
+        .entries
+        .into_iter()
+        .map(|entry| {
+            let link = entry.links.first().map(|l| l.href.clone());
+            let summary = entry
+                .summary
+                .map(|s| s.content)
+                .or_else(|| entry.content.and_then(|c| c.body));
+            RawItem {
+                id: entry.id.clone(),
+                data: json!({
+                    "id": entry.id,
+                    "title": entry.title.map(|t| t.content),
+                    "link": link,
+                    "summary": summary,
+                    "published": entry.published.map(|d| d.to_rfc3339()),
+                    "updated": entry.updated.map(|d| d.to_rfc3339()),
+                }),
+            }
+        })
+        .collect())
+}
+
+impl FeedSource {
+    /// Raw items of a JSON source: the items of the first page (`first`, already fetched) and,
+    /// when the mapping has `next`, of the following pages, up to `max_pages`. A next-page URL
+    /// outside the source's declared host fails the fetch. Items sharing an ID collapse to the
+    /// first; an item without an ID is kept so that `normalize` reports it as dropped.
+    async fn fetch_json(
+        &self,
+        json: &CompiledJson,
+        http: &dyn SourceHttp,
+        first: Vec<u8>,
+    ) -> Result<Vec<RawItem>, SourceError> {
+        let mut items: Vec<RawItem> = Vec::new();
+        let mut seen_ids = std::collections::HashSet::new();
+        let mut visited = vec![self.definition.url.clone()];
+        let mut body = first;
+        for page in 0..json.max_pages {
+            let doc: Value = serde_json::from_slice(&body)
+                .map_err(|e| SourceError::Response(format!("not JSON: {e}")))?;
+            for (n, value) in json.items.select(&doc).into_iter().enumerate() {
+                let id = json.item_id(value);
+                if let Some(id) = &id
+                    && !seen_ids.insert(id.clone())
+                {
+                    continue;
+                }
+                items.push(RawItem {
+                    id: id.unwrap_or_else(|| format!("<no id: page {page}, item {n}>")),
+                    data: value.clone(),
+                });
+            }
+            let next = json.next.as_ref().and_then(|path| {
+                path.select(&doc)
+                    .into_iter()
+                    .find_map(|v| v.as_str().map(str::to_string))
+            });
+            let Some(next) = next else { break };
+            if page + 1 == json.max_pages || visited.contains(&next) {
+                break;
+            }
+            if !next.to_ascii_lowercase().starts_with("https://")
+                || url_host(&next).as_ref() != self.info.hosts.first()
+            {
+                return Err(SourceError::Response(
+                    "next page URL is not an https URL on the source's host".to_string(),
+                ));
+            }
+            let response = http
+                .get(HttpRequest {
+                    url: next.clone(),
+                    headers: Vec::new(),
+                })
+                .await?;
+            if response.status != 200 {
+                return Err(SourceError::Response(format!(
+                    "HTTP {} on page {}",
+                    response.status,
+                    page + 2
+                )));
+            }
+            visited.push(next);
+            body = response.body;
         }
-        let url = http_link(text("link"));
-        let full_summary = text("summary").map(plain_text).filter(|s| !s.is_empty());
+        Ok(items)
+    }
+
+    /// The event for one item's fields: text sanitized, links restricted to http(s), identifiers
+    /// extracted, and the source's defaults applied.
+    fn assemble(&self, id: &str, fields: Extracted) -> Result<NormalizedEvent, String> {
+        let id = id.trim();
+        if id.is_empty() {
+            return Err("item without id".to_string());
+        }
+        let title: String = plain_text(fields.title.as_deref().ok_or("item without title")?)
+            .chars()
+            .take(MAX_TITLE_CHARS)
+            .collect();
+        if title.is_empty() {
+            return Err("item with an empty title".to_string());
+        }
+        let url = http_link(fields.link.as_deref());
+        let full_summary = fields
+            .summary
+            .as_deref()
+            .map(plain_text)
+            .filter(|s| !s.is_empty());
         let summary = full_summary
             .as_deref()
             .map(|s| s.chars().take(MAX_SUMMARY_CHARS).collect::<String>());
-        let time = |key: &str| text(key).and_then(|t| t.parse::<Timestamp>().ok());
         let searchable = format!(
-            "{title} {} {}",
+            "{} {title} {} {}",
+            fields.id_text,
             summary.as_deref().unwrap_or_default(),
             url.as_deref().unwrap_or_default()
         );
@@ -230,8 +356,18 @@ impl Source for FeedSource {
             full_summary.as_deref().unwrap_or_default(),
             url.as_deref().unwrap_or_default()
         );
-        let other = self.pattern_identifiers(&pattern_text);
+        let mut other: Vec<String> = Vec::new();
+        let mapped = fields.other.into_iter().filter(|id| {
+            id.len() <= MAX_MATCH_BYTES + 100
+                && !id.chars().any(|c| c.is_whitespace() || c.is_control())
+        });
+        for id in mapped.chain(self.pattern_identifiers(&pattern_text)) {
+            if !other.contains(&id) && other.len() < MAX_PATTERN_IDS {
+                other.push(id);
+            }
+        }
         let defaults = &self.definition.defaults;
+        let kind = defaults.kind.unwrap_or(EventKind::News);
         let mut entities = Entities::default();
         for entity in &defaults.entities {
             let list = match entity.split(':').next() {
@@ -245,14 +381,14 @@ impl Source for FeedSource {
         Ok(NormalizedEvent {
             schema_version: SCHEMA_VERSION.to_string(),
             source: self.info.id.clone(),
-            source_item_id: id.trim().to_string(),
+            source_item_id: id.to_string(),
             links: url.clone().into_iter().collect(),
             url,
             title,
             summary,
-            published_at: time("published"),
-            updated_at: time("updated"),
-            kind: defaults.kind.unwrap_or(EventKind::News),
+            published_at: fields.published,
+            updated_at: fields.updated,
+            kind,
             identifiers: Identifiers {
                 cve,
                 ghsa,
@@ -265,7 +401,7 @@ impl Source for FeedSource {
                 level: defaults.severity,
                 ..Severity::default()
             },
-            breach: None,
+            breach: fields.breach.filter(|_| kind == EventKind::Breach),
             incident: None,
         })
     }
