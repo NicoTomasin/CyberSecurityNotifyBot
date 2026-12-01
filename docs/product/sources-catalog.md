@@ -94,7 +94,7 @@ runtimes are named by source type (`rss`, `atom`, `json-feed`, `json-api`); see
 | Candidate | Access | Key | Likely runtime |
 |---|---|---|---|
 | Microsoft Security Update Guide | RSS | none | `rss` |
-| Microsoft MSRC CVRF (Patch Tuesday) | REST API | none | `json-api` or native |
+| Microsoft MSRC CVRF (Patch Tuesday); implemented as `msrc-cvrf` | REST API | none | native |
 | Cisco | RSS | none | `rss` |
 | Palo Alto Networks | RSS | none | `rss` |
 | Fortinet PSIRT | RSS | none | `rss` |

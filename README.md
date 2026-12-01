@@ -59,6 +59,7 @@ by your instance directly; your inventory is never sent to any of them.
 | [Ubuntu security notices](https://ubuntu.com/security/notices) | Security updates for Ubuntu packages. | 1 hour |
 | [Debian security advisories](https://www.debian.org/security/) (DSA and LTS DLA) | Security updates for Debian packages. | 1 hour |
 | [Microsoft Security Response Center](https://api.msrc.microsoft.com/update-guide/rss) | Security Update Guide: Microsoft vulnerabilities and advisories. | 1 hour |
+| [Microsoft Security Response Center CVRF](https://api.msrc.microsoft.com/cvrf/v3.0/updates) | One vulnerability per CVE of the monthly Security Update Guide documents, with Microsoft's severity, CVSS score, and whether it is exploited. | 1 hour |
 | [Cisco security advisories](https://sec.cloudapps.cisco.com/security/center/psirtrss20/CiscoSecurityAdvisory.xml) | Cisco PSIRT security advisories. | 1 hour |
 | [Palo Alto Networks security advisories](https://security.paloaltonetworks.com/rss.xml) | Palo Alto Networks security bulletins. | 1 hour |
 | [Fortinet PSIRT advisories](https://filestore.fortinet.com/fortiguard/rss/ir.xml) | FortiGuard PSIRT security advisories. | 1 hour |

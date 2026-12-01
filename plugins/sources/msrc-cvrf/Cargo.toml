@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: MIT
+
+[package]
+name = "cybersecurity-notify-bot-source-msrc-cvrf"
+description = "Source plugin for the Microsoft Security Response Center CVRF API."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+jiff = { workspace = true }
+cybersecurity-notify-bot-core = { workspace = true }
+cybersecurity-notify-bot-model = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["rt", "macros"] }
+
+[lints]
+workspace = true

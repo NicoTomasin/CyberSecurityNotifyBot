@@ -14,6 +14,7 @@ use cybersecurity_notify_bot_core::sources::{
 use cybersecurity_notify_bot_declarative::FeedSource;
 use cybersecurity_notify_bot_plugin_host::{HttpSettings, SharedHttpClient};
 use cybersecurity_notify_bot_source_cisa_kev::KevSource;
+use cybersecurity_notify_bot_source_msrc_cvrf::MsrcSource;
 use cybersecurity_notify_bot_source_osv::OsvSource;
 
 use crate::content;
@@ -28,6 +29,7 @@ pub(crate) fn registry() -> Result<Vec<Arc<dyn Source>>, String> {
         sources.push(Arc::new(mirror));
     }
     sources.push(Arc::new(KevSource::new()?));
+    sources.push(Arc::new(MsrcSource::new()?));
     Ok(sources)
 }
 

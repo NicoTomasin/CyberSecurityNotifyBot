@@ -1,0 +1,1977 @@
+{
+  "DocumentTitle": {
+    "Value": "October 2026 Security Updates"
+  },
+  "DocumentType": {
+    "Value": "Security Update"
+  },
+  "DocumentPublisher": {
+    "ContactDetails": {
+      "Value": "secure@microsoft.com"
+    },
+    "IssuingAuthority": {
+      "Value": "The Microsoft Security Response Center (MSRC) identifies, monitors, resolves, and responds to security incidents and Microsoft software security vulnerabilities. For more information, see http://www.microsoft.com/security/msrc."
+    },
+    "Type": 0
+  },
+  "DocumentTracking": {
+    "Identification": {
+      "ID": {
+        "Value": "2026-Oct"
+      },
+      "Alias": {
+        "Value": "2026-Oct"
+      }
+    },
+    "Status": 2,
+    "Version": "1.0",
+    "RevisionHistory": [
+      {
+        "Number": "5831",
+        "Date": "2026-12-01T01:36:08",
+        "Description": {
+          "Value": "October 2026 Security Updates"
+        }
+      }
+    ],
+    "InitialReleaseDate": "2026-10-13T07:00:00",
+    "CurrentReleaseDate": "2026-12-01T01:36:08"
+  },
+  "DocumentNotes": [
+    {
+      "Title": "Release Notes",
+      "Audience": "Public",
+      "Type": 1,
+      "Ordinal": "0",
+      "Value": "<h2 id=\"this-release-consists-of-the-following-1474-microsoft-cves\">This release consists of the following 1474 Microsoft CVEs:</h2>\n<table>\n<thead>\n<tr>\n<th>Product Family</th>\n<th style=\"text-align: right;\">Vulnerabilities Addressed</th>\n<th style=\"text-align: right;\">Distinct Updates</th>\n<th>Update Type</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Windows</td>\n<td style=\"text-align: right;\">1,105</td>\n<td style=\"text-align: right;\">39</td>\n<td>Cumulative</td>\n</tr>\n<tr>\n<td>Office</td>\n<td style=\"text-align: right;\">164</td>\n<td style=\"text-align: right;\">11</td>\n<td>Cumulative</td>\n</tr>\n<tr>\n<td>SharePoint Server</td>\n<td style=\"text-align: right;\">37</td>\n<td style=\"text-align: right;\">1</td>\n<td>Cumulative</td>\n</tr>\n<tr>\n<td>SQL Server</td>\n<td style=\"text-align: right;\">22</td>\n<td style=\"text-align: right;\">8</td>\n<td>Cumulative</td>\n</tr>\n<tr>\n<td>Exchange Server</td>\n<td style=\"text-align: right;\">7</td>\n<td style=\"text-align: right;\">8</td>\n<td>Cumulative</td>\n</tr>\n<tr>\n<td>Developer Tools (Dev Div)</td>\n<td style=\"text-align: right;\">65</td>\n<td style=\"text-align: right;\">103</td>\n<td>Mixed</td>\n</tr>\n<tr>\n<td>Azure</td>\n<td style=\"text-align: right;\">15</td>\n<td style=\"text-align: right;\">20</td>\n<td>Individual</td>\n</tr>\n<tr>\n<td>Defender</td>\n<td style=\"text-align: right;\">4</td>\n<td style=\"text-align: right;\">3</td>\n<td>Automatic</td>\n</tr>\n<tr>\n<td>Edge</td>\n<td style=\"text-align: right;\">0</td>\n<td style=\"text-align: right;\">1</td>\n<td>Automatic</td>\n</tr>\n<tr>\n<td>Other</td>\n<td style=\"text-align: right;\">35</td>\n<td style=\"text-align: right;\">33</td>\n<td>Individual</td>\n</tr>\n</tbody>\n</table>\n<h3 id=\"notable-cves\">Notable CVEs</h3>\n<table>\n<thead>\n<tr>\n<th>CVE ID</th>\n<th>Title</th>\n<th>Notable Item</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><a href=\"https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-96951\">CVE-2026-96951</a></td>\n<td>Windows Shell Security Feature Bypass Vulnerability</td>\n<td>Exploitation Detected</td>\n</tr>\n<tr>\n<td><a href=\"https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-108398\">CVE-2026-108398</a></td>\n<td>.NET Framework Security Feature Bypass Vulnerability</td>\n<td>Publicly disclosed</td>\n</tr>\n<tr>\n<td><a href=\"https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-111497\">CVE-2026-111497</a></td>\n<td>Google: CVE-2026-111497 Buffer overflow vulnerability in the Brotli decoder</td>\n<td>Publicly disclosed</td>\n</tr>\n</tbody>\n</table>\n<h2 id=\"we-are-republishing-753-non-microsoft-cve-chrome-cves-not-listed\">We are republishing 753 non-Microsoft CVE (Chrome CVEs not listed):</h2>\n<table>\n<thead>\n<tr>\n<th>CNA</th>\n<th>CVE ID</th>\n<th>Title</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Cisco Talos</td>\n<td><a href=\"https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-21413\">CVE-2026-21413</a></td>\n<td>Raw Image Extension Remote Code Execution Vulnerability</td>\n</tr>\n<tr>\n<td>Google</td>\n<td><a href=\"https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-111497\">CVE-2026-111497</a></td>\n<td>Google: CVE-2026-111497 Buffer overflow vulnerability in the Brotli decoder</td>\n</tr>\n<tr>\n<td>GitHub_M</td>\n<td><a href=\"https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-92707\">CVE-2026-92707</a></td>\n<td>MessagePack-CSharp Denial of Service Vulnerability</td>\n</tr>\n</tbody>\n</table>\n<h2 id=\"security-update-guide-blog-posts\">Security Update Guide Blog Posts</h2>\n<table>\n<thead>\n<tr>\n<th>Date</th>\n<th>Blog Post</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>October 13, 2026</td>\n<td><a href=\"https://www.microsoft.com/en-us/msrc/blog/2026/10/using-risk-cohorts-to-prioritize-security-updates\">Using risk cohorts to prioritize security updates</a></td>\n</tr>\n<tr>\n<td>October 31, 2025</td>\n<td><a href=\"https://www.microsoft.com/en-us/msrc/blog/2025/10/introducing-new-features-improved-security-experience\">You asked, we delivered: Introducing new features for an improved security experience</a></td>\n</tr>\n<tr>\n<td>October 28, 2025</td>\n<td><a href=\"https://www.microsoft.com/en-us/msrc/blog/2025/10/understanding-cve-2025-55315\">Understanding CVE-2025-55315: What CISOs, security engineers, and sysadmins should know</a></td>\n</tr>\n<tr>\n<td>October 22, 2025</td>\n<td><a href=\"https://www.microsoft.com/en-us/msrc/blog/2025/10/toward-greater-transparency-machine-readable-vulnerability-exploitability-xchange-for-azure-linux\">Toward greater transparency: Introducing machine-readable Vulnerability Exploitability Xchange (VEX) for Azure Linux and beyond</a></td>\n</tr>\n<tr>\n<td>November 12, 2024</td>\n<td><a href=\"https://aka.ms/MSRC-CSAF-Blog\">Toward greater transparency: Publishing machine-readable CSAF files</a></td>\n</tr>\n<tr>\n<td>June 27, 2024</td>\n<td><a href=\"https://msrc.microsoft.com/blog/2024/06/toward-greater-transparency-unveiling-cloud-service-cves/\">Toward greater transparency: Unveiling Cloud Service CVEs</a></td>\n</tr>\n<tr>\n<td>April 9, 2024</td>\n<td><a href=\"https://aka.ms/MSRC-CWE-Blog\">Toward greater transparency: Security Update Guide now shares CWEs for CVEs</a></td>\n</tr>\n</tbody>\n</table>\n<h2 id=\"relevant-resources\">Relevant Resources</h2>\n<ul>\n<li>The new Hotpatching feature is now generally available. Please see <a href=\"https://docs.microsoft.com/en-us/azure/automanage/automanage-hotpatch?WT.mc_id=modinfra-18529-thmaure\">Hotpatching feature for Windows Server Azure Edition virtual machines (VMs)</a> for more information.</li>\n<li>Windows 10 and Windows 11 updates are cumulative. The monthly security release includes all security fixes for vulnerabilities that affect Windows 10 and Windows 11, in addition to non-security updates. The updates are available via the <a href=\"https://www.catalog.update.microsoft.com/Home.aspx\">Microsoft Update Catalog</a>. For information on lifecycle and support dates for Windows 10  and Windows 11 operating systems, please see <a href=\"https://docs.microsoft.com/en-us/lifecycle/faq/windows\">Windows Lifecycle Facts Sheet</a>.</li>\n<li>Microsoft is improving Windows Release Notes. For more information, please see <a href=\"https://techcommunity.microsoft.com/t5/windows-it-pro-blog/what-s-next-for-windows-release-notes/ba-p/1754399\">What's next for Windows release notes</a>.</li>\n<li>A list of the latest servicing stack updates for each operating system can be found in <a href=\"https://msrc.microsoft.com/update-guide/en-us/vulnerability/ADV990001\">ADV990001</a>. This list will be updated whenever a new servicing stack update is released. It is important to install the latest servicing stack update.</li>\n<li>In addition to security changes for the vulnerabilities, updates include defense-in-depth updates to help improve security-related features.</li>\n<li>Customers running Windows Server 2008 R2, or Windows Server 2008 need to purchase the Extended Security Update to continue receiving security updates. See <a href=\"https://support.microsoft.com/en-us/topic/procedure-to-continue-receiving-security-updates-after-extended-support-ends-on-january-14-2020-48c59204-fe67-3f42-84fc-c3c3145ff28e\">4522133</a> for more information.</li>\n</ul>\n<h2 id=\"known-issues\">Known Issues</h2>\n<p>You can see these in more detail from the Deployments tab by selecting <strong>Known Issues</strong> column in the <strong>Edit Columns</strong> panel.</p>\n<p>For more information about Windows Known Issues, please see <a href=\"https://docs.microsoft.com/en-us/windows/release-information/windows-message-center\">Windows message center</a> (links to currently-supported versions of Windows are in the left pane).</p>\n<table>\n<thead>\n<tr>\n<th>KB Article</th>\n<th>Applies To</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><a href=\"https://support.microsoft.com/help/5126646\">5126646</a></td>\n<td>Windows Server 2025</td>\n</tr>\n<tr>\n<td><a href=\"https://support.microsoft.com/help/5126651\">5126651</a></td>\n<td>Windows 10, version 1809, Windows Server 2019</td>\n</tr>\n<tr>\n<td><a href=\"https://support.microsoft.com/help/5126655\">5126655</a></td>\n<td>Windows Server 2022</td>\n</tr>\n<tr>\n<td><a href=\"https://support.microsoft.com/help/5126657\">5126657</a></td>\n<td>Windows 10 versions 21H2 and 22H2</td>\n</tr>\n<tr>\n<td><a href=\"https://support.microsoft.com/help/5126868\">5126868</a></td>\n<td>Windows 10 version 1607, Windows Server 2016</td>\n</tr>\n<tr>\n<td><a href=\"https://support.microsoft.com/help/5126934\">5126934</a></td>\n<td>SQL Server 2022 CU27 (Windows and Linux)</td>\n</tr>\n<tr>\n<td><a href=\"https://support.microsoft.com/help/5126967\">5126967</a></td>\n<td>SQL Server 2025 CU9 (Windows and Linux)</td>\n</tr>\n<tr>\n<td><a href=\"https://support.microsoft.com/help/5127646\">5127646</a></td>\n<td>Windows 11 version 26H1</td>\n</tr>\n<tr>\n<td><a href=\"https://support.microsoft.com/help/5127648\">5127648</a></td>\n<td>Windows 11 version 26H2, Windows 11 version 25H2,  Windows 11 version 24H2</td>\n</tr>\n<tr>\n<td><a href=\"https://support.microsoft.com/help/5128492\">5128492</a></td>\n<td>SQL Server 2025 GDR (Windows and Linux)</td>\n</tr>\n<tr>\n<td><a href=\"https://support.microsoft.com/help/5128493\">5128493</a></td>\n<td>SQL Server 2022 GDR (Windows and Linux)</td>\n</tr>\n<tr>\n<td><a href=\"https://support.microsoft.com/help/5128494\">5128494</a></td>\n<td>SQL Server 2019 CU32 (Windows and Linux)</td>\n</tr>\n<tr>\n<td><a href=\"https://support.microsoft.com/help/5128495\">5128495</a></td>\n<td>SQL Server 2019 GDR (Windows and Linux)</td>\n</tr>\n<tr>\n<td><a href=\"https://support.microsoft.com/help/5128496\">5128496</a></td>\n<td>SQL Server 2017 CU31 (Windows and Linux)</td>\n</tr>\n<tr>\n<td><a href=\"https://support.microsoft.com/help/5128497\">5128497</a></td>\n<td>SQL Server 2017 GDR (Windows and Linux)</td>\n</tr>\n<tr>\n<td><a href=\"https://support.microsoft.com/help/5129955\">5129955</a></td>\n<td>Exchange Server SE</td>\n</tr>\n<tr>\n<td><a href=\"https://support.microsoft.com/help/5129956\">5129956</a></td>\n<td>Exchange Server 2019 CU15</td>\n</tr>\n<tr>\n<td><a href=\"https://support.microsoft.com/help/5129957\">5129957</a></td>\n<td>Exchange Server 2019 CU14</td>\n</tr>\n<tr>\n<td><a href=\"https://support.microsoft.com/help/5129958\">5129958</a></td>\n<td>Exchange Server 2016 CU23</td>\n</tr>\n</tbody>\n</table>\n"
+    },
+    {
+      "Title": "Legal Disclaimer",
+      "Audience": "Public",
+      "Type": 5,
+      "Ordinal": "1",
+      "Value": "The information provided in the Microsoft Knowledge Base is provided \"as is\" without warranty of any kind. Microsoft disclaims all warranties, either express or implied, including the warranties of merchantability and fitness for a particular purpose. In no event shall Microsoft Corporation or its suppliers be liable for any damages whatsoever including direct, indirect, incidental, consequential, loss of business profits or special damages, even if Microsoft Corporation or its suppliers have been advised of the possibility of such damages. Some states do not allow the exclusion or limitation of liability for consequential or incidental damages so the foregoing limitation may not apply."
+    }
+  ],
+  "Vulnerability": [
+    {
+      "Title": {
+        "Value": "Axios: CIDR-form NO_PROXY entries are ignored, causing proxy exclusion bypass for internal IP ranges"
+      },
+      "Notes": [
+        {
+          "Title": "Description",
+          "Type": 2,
+          "Ordinal": "0"
+        },
+        {
+          "Title": "Mariner",
+          "Type": 7,
+          "Ordinal": "20",
+          "Value": "Mariner"
+        },
+        {
+          "Title": "GitHub_M",
+          "Type": 8,
+          "Ordinal": "30",
+          "Value": "GitHub_M"
+        },
+        {
+          "Title": "Customer Action Required",
+          "Type": 6,
+          "Ordinal": "40",
+          "Value": "Yes"
+        }
+      ],
+      "DiscoveryDate": "0001-01-01T00:00:00",
+      "DiscoveryDateSpecified": false,
+      "ReleaseDate": "0001-01-01T00:00:00",
+      "ReleaseDateSpecified": false,
+      "CVE": "CVE-2026-101899",
+      "CWE": [
+        {
+          "ID": "CWE-693",
+          "Value": "Protection Mechanism Failure"
+        }
+      ],
+      "Threats": [
+        {
+          "Description": {},
+          "ProductID": [
+            "22173-22078"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Moderate"
+          },
+          "ProductID": [
+            "22173-22078"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        }
+      ],
+      "CVSSScoreSets": [],
+      "Acknowledgments": [],
+      "Ordinal": "49",
+      "RevisionHistory": [
+        {
+          "Number": "1.0",
+          "Date": "2026-11-16T22:31:25",
+          "Description": {
+            "Value": "<p>Information published.</p>\n"
+          }
+        }
+      ]
+    },
+    {
+      "Title": {
+        "Value": "ADV260001 Hardening changes for ReFS volumes on removable media"
+      },
+      "Notes": [
+        {
+          "Title": "Description",
+          "Type": 2,
+          "Ordinal": "0",
+          "Value": "<p>Starting with Windows updates released on and after October 13, 2026, Microsoft is making hardening changes to the <a href=\"https://learn.microsoft.com/windows-server/storage/refs/refs-overview\">Resilient File System (ReFS)</a>.  This change is not enable by default until 2027. Please see <a href=\"https://support.microsoft.com/en-us/servicing/os/windows/docs/2026/10/hardening-changes-for-refs-volumes-on-removable-media\">Hardening changes for ReFS volumes on removable media</a> for more information.</p>\n"
+        },
+        {
+          "Title": "Windows Resilient File System (ReFS)",
+          "Type": 7,
+          "Ordinal": "20",
+          "Value": "Windows Resilient File System (ReFS)"
+        },
+        {
+          "Title": "Microsoft",
+          "Type": 8,
+          "Ordinal": "30",
+          "Value": "Microsoft"
+        },
+        {
+          "Title": "Customer Action Required",
+          "Type": 6,
+          "Ordinal": "40",
+          "Value": "Yes"
+        }
+      ],
+      "DiscoveryDate": "0001-01-01T00:00:00",
+      "DiscoveryDateSpecified": false,
+      "ReleaseDate": "0001-01-01T00:00:00",
+      "ReleaseDateSpecified": false,
+      "CVE": "ADV260001",
+      "Threats": [
+        {
+          "Description": {
+            "Value": "Not a Vulnerability"
+          },
+          "ProductID": [
+            "10853"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Not a Vulnerability"
+          },
+          "ProductID": [
+            "11923"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Not a Vulnerability"
+          },
+          "ProductID": [
+            "10852"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Not a Vulnerability"
+          },
+          "ProductID": [
+            "10855"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Not a Vulnerability"
+          },
+          "ProductID": [
+            "12437"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Not a Vulnerability"
+          },
+          "ProductID": [
+            "12436"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Not a Vulnerability"
+          },
+          "ProductID": [
+            "11924"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Not a Vulnerability"
+          },
+          "ProductID": [
+            "10816"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Not a Vulnerability"
+          },
+          "ProductID": [
+            "11568"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Not a Vulnerability"
+          },
+          "ProductID": [
+            "11569"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Not a Vulnerability"
+          },
+          "ProductID": [
+            "11571"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Not a Vulnerability"
+          },
+          "ProductID": [
+            "11572"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Not a Vulnerability"
+          },
+          "ProductID": [
+            "11929"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Not a Vulnerability"
+          },
+          "ProductID": [
+            "11930"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Not a Vulnerability"
+          },
+          "ProductID": [
+            "11931"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Not a Vulnerability"
+          },
+          "ProductID": [
+            "12099"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Not a Vulnerability"
+          },
+          "ProductID": [
+            "12098"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Not a Vulnerability"
+          },
+          "ProductID": [
+            "12097"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Not a Vulnerability"
+          },
+          "ProductID": [
+            "12242"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Not a Vulnerability"
+          },
+          "ProductID": [
+            "12243"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Not a Vulnerability"
+          },
+          "ProductID": [
+            "12389"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Not a Vulnerability"
+          },
+          "ProductID": [
+            "12390"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Not a Vulnerability"
+          },
+          "ProductID": [
+            "20437"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Not a Vulnerability"
+          },
+          "ProductID": [
+            "20438"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Not a Vulnerability"
+          },
+          "ProductID": [
+            "21945"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Not a Vulnerability"
+          },
+          "ProductID": [
+            "21946"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Not a Vulnerability"
+          },
+          "ProductID": [
+            "20854"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Not a Vulnerability"
+          },
+          "ProductID": [
+            "20853"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "None"
+          },
+          "ProductID": [
+            "10853"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "None"
+          },
+          "ProductID": [
+            "11923"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "None"
+          },
+          "ProductID": [
+            "10852"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "None"
+          },
+          "ProductID": [
+            "10855"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "None"
+          },
+          "ProductID": [
+            "12437"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "None"
+          },
+          "ProductID": [
+            "12436"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "None"
+          },
+          "ProductID": [
+            "11924"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "None"
+          },
+          "ProductID": [
+            "10816"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "None"
+          },
+          "ProductID": [
+            "11568"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "None"
+          },
+          "ProductID": [
+            "11569"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "None"
+          },
+          "ProductID": [
+            "11571"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "None"
+          },
+          "ProductID": [
+            "11572"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "None"
+          },
+          "ProductID": [
+            "11929"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "None"
+          },
+          "ProductID": [
+            "11930"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "None"
+          },
+          "ProductID": [
+            "11931"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "None"
+          },
+          "ProductID": [
+            "12099"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "None"
+          },
+          "ProductID": [
+            "12098"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "None"
+          },
+          "ProductID": [
+            "12097"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "None"
+          },
+          "ProductID": [
+            "12242"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "None"
+          },
+          "ProductID": [
+            "12243"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "None"
+          },
+          "ProductID": [
+            "12389"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "None"
+          },
+          "ProductID": [
+            "12390"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "None"
+          },
+          "ProductID": [
+            "20437"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "None"
+          },
+          "ProductID": [
+            "20438"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "None"
+          },
+          "ProductID": [
+            "21945"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "None"
+          },
+          "ProductID": [
+            "21946"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "None"
+          },
+          "ProductID": [
+            "20854"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "None"
+          },
+          "ProductID": [
+            "20853"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Publicly Disclosed:No;Exploited:No"
+          },
+          "Type": 1,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        }
+      ],
+      "CVSSScoreSets": [],
+      "Acknowledgments": [
+        {
+          "Name": [
+            {
+              "Value": "Thanatos Tian (HKPolyU) &amp; wgg &amp; @2st__   with Diffract &amp; Zhiniang Peng with HUST"
+            }
+          ],
+          "URL": [
+            ""
+          ]
+        },
+        {
+          "Name": [
+            {
+              "Value": "Anonymous"
+            }
+          ],
+          "URL": [
+            ""
+          ]
+        }
+      ],
+      "Ordinal": "1640",
+      "RevisionHistory": [
+        {
+          "Number": "1.0",
+          "Date": "2026-10-13T07:00:00",
+          "Description": {
+            "Value": "<p>Information published.</p>\n"
+          }
+        }
+      ]
+    },
+    {
+      "Title": {
+        "Value": "Windows Shell Security Feature Bypass Vulnerability"
+      },
+      "Notes": [
+        {
+          "Title": "Description",
+          "Type": 2,
+          "Ordinal": "0",
+          "Value": "<p>Improper neutralization of special elements used in a command ('command injection') in Windows Shell allows an unauthorized attacker to bypass a security feature over a network.</p>\n"
+        },
+        {
+          "Title": "FAQ",
+          "Type": 4,
+          "Ordinal": "10",
+          "Value": "<p><strong>What kind of security feature could be bypassed by successfully exploiting this vulnerability?</strong></p>\n<p>An attacker who successfully exploited the vulnerability could evade Mark of the Web (MOTW) defenses.</p>\n"
+        },
+        {
+          "Title": "FAQ",
+          "Type": 4,
+          "Ordinal": "10",
+          "Value": "<p><strong>How could an attacker exploit the vulnerability?</strong></p>\n<p>In an email or instant message attack scenario, the attacker could send the targeted user a specially crafted file that is designed to exploit the vulnerability.</p>\n<p>In any case an attacker would have no way to force a user to view attacker-controlled content. Instead, an attacker would have to convince a user to take action. For example, an attacker could entice a user to either click a link that directs the user to the attacker's site or send a malicious attachment.</p>\n"
+        },
+        {
+          "Title": "Windows Shell",
+          "Type": 7,
+          "Ordinal": "20",
+          "Value": "Windows Shell"
+        },
+        {
+          "Title": "Microsoft",
+          "Type": 8,
+          "Ordinal": "30",
+          "Value": "Microsoft"
+        },
+        {
+          "Title": "Customer Action Required",
+          "Type": 6,
+          "Ordinal": "40",
+          "Value": "Yes"
+        }
+      ],
+      "DiscoveryDate": "0001-01-01T00:00:00",
+      "DiscoveryDateSpecified": false,
+      "ReleaseDate": "0001-01-01T00:00:00",
+      "ReleaseDateSpecified": false,
+      "CVE": "CVE-2026-96951",
+      "CWE": [
+        {
+          "ID": "CWE-77",
+          "Value": "Improper Neutralization of Special Elements used in a Command ('Command Injection')"
+        }
+      ],
+      "Threats": [
+        {
+          "Description": {
+            "Value": "Security Feature Bypass"
+          },
+          "ProductID": [
+            "10483"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Security Feature Bypass"
+          },
+          "ProductID": [
+            "10543"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Security Feature Bypass"
+          },
+          "ProductID": [
+            "10852"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Security Feature Bypass"
+          },
+          "ProductID": [
+            "10853"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Security Feature Bypass"
+          },
+          "ProductID": [
+            "10816"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Security Feature Bypass"
+          },
+          "ProductID": [
+            "10855"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Security Feature Bypass"
+          },
+          "ProductID": [
+            "11568"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Security Feature Bypass"
+          },
+          "ProductID": [
+            "11569"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Security Feature Bypass"
+          },
+          "ProductID": [
+            "11571"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Security Feature Bypass"
+          },
+          "ProductID": [
+            "11572"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Security Feature Bypass"
+          },
+          "ProductID": [
+            "11929"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Security Feature Bypass"
+          },
+          "ProductID": [
+            "11930"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Security Feature Bypass"
+          },
+          "ProductID": [
+            "11931"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Security Feature Bypass"
+          },
+          "ProductID": [
+            "12099"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Security Feature Bypass"
+          },
+          "ProductID": [
+            "12098"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Security Feature Bypass"
+          },
+          "ProductID": [
+            "12097"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Security Feature Bypass"
+          },
+          "ProductID": [
+            "11923"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Security Feature Bypass"
+          },
+          "ProductID": [
+            "11924"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Security Feature Bypass"
+          },
+          "ProductID": [
+            "12242"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Security Feature Bypass"
+          },
+          "ProductID": [
+            "12243"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Security Feature Bypass"
+          },
+          "ProductID": [
+            "12389"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Security Feature Bypass"
+          },
+          "ProductID": [
+            "12390"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Security Feature Bypass"
+          },
+          "ProductID": [
+            "20437"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Security Feature Bypass"
+          },
+          "ProductID": [
+            "20438"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Security Feature Bypass"
+          },
+          "ProductID": [
+            "21945"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Security Feature Bypass"
+          },
+          "ProductID": [
+            "21946"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Security Feature Bypass"
+          },
+          "ProductID": [
+            "12436"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Security Feature Bypass"
+          },
+          "ProductID": [
+            "12437"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Security Feature Bypass"
+          },
+          "ProductID": [
+            "20854"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Security Feature Bypass"
+          },
+          "ProductID": [
+            "20853"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Security Feature Bypass"
+          },
+          "ProductID": [
+            "11653"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Security Feature Bypass"
+          },
+          "ProductID": [
+            "21933"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Important"
+          },
+          "ProductID": [
+            "10483"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Important"
+          },
+          "ProductID": [
+            "10543"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Important"
+          },
+          "ProductID": [
+            "10852"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Important"
+          },
+          "ProductID": [
+            "10853"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Important"
+          },
+          "ProductID": [
+            "10816"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Important"
+          },
+          "ProductID": [
+            "10855"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Important"
+          },
+          "ProductID": [
+            "11568"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Important"
+          },
+          "ProductID": [
+            "11569"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Important"
+          },
+          "ProductID": [
+            "11571"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Important"
+          },
+          "ProductID": [
+            "11572"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Important"
+          },
+          "ProductID": [
+            "11929"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Important"
+          },
+          "ProductID": [
+            "11930"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Important"
+          },
+          "ProductID": [
+            "11931"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Important"
+          },
+          "ProductID": [
+            "12099"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Important"
+          },
+          "ProductID": [
+            "12098"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Important"
+          },
+          "ProductID": [
+            "12097"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Important"
+          },
+          "ProductID": [
+            "11923"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Important"
+          },
+          "ProductID": [
+            "11924"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Important"
+          },
+          "ProductID": [
+            "12242"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Important"
+          },
+          "ProductID": [
+            "12243"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Important"
+          },
+          "ProductID": [
+            "12389"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Important"
+          },
+          "ProductID": [
+            "12390"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Important"
+          },
+          "ProductID": [
+            "20437"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Important"
+          },
+          "ProductID": [
+            "20438"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Important"
+          },
+          "ProductID": [
+            "21945"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Important"
+          },
+          "ProductID": [
+            "21946"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Important"
+          },
+          "ProductID": [
+            "12436"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Important"
+          },
+          "ProductID": [
+            "12437"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Important"
+          },
+          "ProductID": [
+            "20854"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Important"
+          },
+          "ProductID": [
+            "20853"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Important"
+          },
+          "ProductID": [
+            "11653"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Important"
+          },
+          "ProductID": [
+            "21933"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Publicly Disclosed:No;Exploited:Yes;Latest Software Release:Exploitation Detected"
+          },
+          "Type": 1,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        }
+      ],
+      "CVSSScoreSets": [
+        {
+          "BaseScore": 8.8,
+          "TemporalScore": 8.2,
+          "EnvironmentalScore": 0,
+          "Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H/E:F/RL:O/RC:C",
+          "ProductID": [
+            "10483"
+          ],
+          "IsTemporalScoreFieldSpecified": false
+        },
+        {
+          "BaseScore": 8.8,
+          "TemporalScore": 8.2,
+          "EnvironmentalScore": 0,
+          "Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H/E:F/RL:O/RC:C",
+          "ProductID": [
+            "10543"
+          ],
+          "IsTemporalScoreFieldSpecified": false
+        },
+        {
+          "BaseScore": 8.8,
+          "TemporalScore": 8.2,
+          "EnvironmentalScore": 0,
+          "Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H/E:F/RL:O/RC:C",
+          "ProductID": [
+            "10852"
+          ],
+          "IsTemporalScoreFieldSpecified": false
+        },
+        {
+          "BaseScore": 8.8,
+          "TemporalScore": 8.2,
+          "EnvironmentalScore": 0,
+          "Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H/E:F/RL:O/RC:C",
+          "ProductID": [
+            "10853"
+          ],
+          "IsTemporalScoreFieldSpecified": false
+        },
+        {
+          "BaseScore": 8.8,
+          "TemporalScore": 8.2,
+          "EnvironmentalScore": 0,
+          "Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H/E:F/RL:O/RC:C",
+          "ProductID": [
+            "10816"
+          ],
+          "IsTemporalScoreFieldSpecified": false
+        },
+        {
+          "BaseScore": 8.8,
+          "TemporalScore": 8.2,
+          "EnvironmentalScore": 0,
+          "Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H/E:F/RL:O/RC:C",
+          "ProductID": [
+            "10855"
+          ],
+          "IsTemporalScoreFieldSpecified": false
+        },
+        {
+          "BaseScore": 8.8,
+          "TemporalScore": 8.2,
+          "EnvironmentalScore": 0,
+          "Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H/E:F/RL:O/RC:C",
+          "ProductID": [
+            "11568"
+          ],
+          "IsTemporalScoreFieldSpecified": false
+        },
+        {
+          "BaseScore": 8.8,
+          "TemporalScore": 8.2,
+          "EnvironmentalScore": 0,
+          "Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H/E:F/RL:O/RC:C",
+          "ProductID": [
+            "11569"
+          ],
+          "IsTemporalScoreFieldSpecified": false
+        },
+        {
+          "BaseScore": 8.8,
+          "TemporalScore": 8.2,
+          "EnvironmentalScore": 0,
+          "Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H/E:F/RL:O/RC:C",
+          "ProductID": [
+            "11571"
+          ],
+          "IsTemporalScoreFieldSpecified": false
+        },
+        {
+          "BaseScore": 8.8,
+          "TemporalScore": 8.2,
+          "EnvironmentalScore": 0,
+          "Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H/E:F/RL:O/RC:C",
+          "ProductID": [
+            "11572"
+          ],
+          "IsTemporalScoreFieldSpecified": false
+        },
+        {
+          "BaseScore": 8.8,
+          "TemporalScore": 8.2,
+          "EnvironmentalScore": 0,
+          "Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H/E:F/RL:O/RC:C",
+          "ProductID": [
+            "11929"
+          ],
+          "IsTemporalScoreFieldSpecified": false
+        },
+        {
+          "BaseScore": 8.8,
+          "TemporalScore": 8.2,
+          "EnvironmentalScore": 0,
+          "Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H/E:F/RL:O/RC:C",
+          "ProductID": [
+            "11930"
+          ],
+          "IsTemporalScoreFieldSpecified": false
+        },
+        {
+          "BaseScore": 8.8,
+          "TemporalScore": 8.2,
+          "EnvironmentalScore": 0,
+          "Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H/E:F/RL:O/RC:C",
+          "ProductID": [
+            "11931"
+          ],
+          "IsTemporalScoreFieldSpecified": false
+        },
+        {
+          "BaseScore": 8.8,
+          "TemporalScore": 8.2,
+          "EnvironmentalScore": 0,
+          "Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H/E:F/RL:O/RC:C",
+          "ProductID": [
+            "12099"
+          ],
+          "IsTemporalScoreFieldSpecified": false
+        },
+        {
+          "BaseScore": 8.8,
+          "TemporalScore": 8.2,
+          "EnvironmentalScore": 0,
+          "Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H/E:F/RL:O/RC:C",
+          "ProductID": [
+            "12098"
+          ],
+          "IsTemporalScoreFieldSpecified": false
+        },
+        {
+          "BaseScore": 8.8,
+          "TemporalScore": 8.2,
+          "EnvironmentalScore": 0,
+          "Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H/E:F/RL:O/RC:C",
+          "ProductID": [
+            "12097"
+          ],
+          "IsTemporalScoreFieldSpecified": false
+        },
+        {
+          "BaseScore": 8.8,
+          "TemporalScore": 8.2,
+          "EnvironmentalScore": 0,
+          "Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H/E:F/RL:O/RC:C",
+          "ProductID": [
+            "11923"
+          ],
+          "IsTemporalScoreFieldSpecified": false
+        },
+        {
+          "BaseScore": 8.8,
+          "TemporalScore": 8.2,
+          "EnvironmentalScore": 0,
+          "Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H/E:F/RL:O/RC:C",
+          "ProductID": [
+            "11924"
+          ],
+          "IsTemporalScoreFieldSpecified": false
+        },
+        {
+          "BaseScore": 8.8,
+          "TemporalScore": 8.2,
+          "EnvironmentalScore": 0,
+          "Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H/E:F/RL:O/RC:C",
+          "ProductID": [
+            "12242"
+          ],
+          "IsTemporalScoreFieldSpecified": false
+        },
+        {
+          "BaseScore": 8.8,
+          "TemporalScore": 8.2,
+          "EnvironmentalScore": 0,
+          "Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H/E:F/RL:O/RC:C",
+          "ProductID": [
+            "12243"
+          ],
+          "IsTemporalScoreFieldSpecified": false
+        },
+        {
+          "BaseScore": 8.8,
+          "TemporalScore": 8.2,
+          "EnvironmentalScore": 0,
+          "Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H/E:F/RL:O/RC:C",
+          "ProductID": [
+            "12389"
+          ],
+          "IsTemporalScoreFieldSpecified": false
+        },
+        {
+          "BaseScore": 8.8,
+          "TemporalScore": 8.2,
+          "EnvironmentalScore": 0,
+          "Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H/E:F/RL:O/RC:C",
+          "ProductID": [
+            "12390"
+          ],
+          "IsTemporalScoreFieldSpecified": false
+        },
+        {
+          "BaseScore": 8.8,
+          "TemporalScore": 8.2,
+          "EnvironmentalScore": 0,
+          "Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H/E:F/RL:O/RC:C",
+          "ProductID": [
+            "20437"
+          ],
+          "IsTemporalScoreFieldSpecified": false
+        },
+        {
+          "BaseScore": 8.8,
+          "TemporalScore": 8.2,
+          "EnvironmentalScore": 0,
+          "Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H/E:F/RL:O/RC:C",
+          "ProductID": [
+            "20438"
+          ],
+          "IsTemporalScoreFieldSpecified": false
+        },
+        {
+          "BaseScore": 8.8,
+          "TemporalScore": 8.2,
+          "EnvironmentalScore": 0,
+          "Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H/E:F/RL:O/RC:C",
+          "ProductID": [
+            "21945"
+          ],
+          "IsTemporalScoreFieldSpecified": false
+        },
+        {
+          "BaseScore": 8.8,
+          "TemporalScore": 8.2,
+          "EnvironmentalScore": 0,
+          "Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H/E:F/RL:O/RC:C",
+          "ProductID": [
+            "21946"
+          ],
+          "IsTemporalScoreFieldSpecified": false
+        },
+        {
+          "BaseScore": 8.8,
+          "TemporalScore": 8.2,
+          "EnvironmentalScore": 0,
+          "Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H/E:F/RL:O/RC:C",
+          "ProductID": [
+            "12436"
+          ],
+          "IsTemporalScoreFieldSpecified": false
+        },
+        {
+          "BaseScore": 8.8,
+          "TemporalScore": 8.2,
+          "EnvironmentalScore": 0,
+          "Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H/E:F/RL:O/RC:C",
+          "ProductID": [
+            "12437"
+          ],
+          "IsTemporalScoreFieldSpecified": false
+        },
+        {
+          "BaseScore": 8.8,
+          "TemporalScore": 8.2,
+          "EnvironmentalScore": 0,
+          "Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H/E:F/RL:O/RC:C",
+          "ProductID": [
+            "20854"
+          ],
+          "IsTemporalScoreFieldSpecified": false
+        },
+        {
+          "BaseScore": 8.8,
+          "TemporalScore": 8.2,
+          "EnvironmentalScore": 0,
+          "Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H/E:F/RL:O/RC:C",
+          "ProductID": [
+            "20853"
+          ],
+          "IsTemporalScoreFieldSpecified": false
+        },
+        {
+          "BaseScore": 8.8,
+          "TemporalScore": 8.2,
+          "EnvironmentalScore": 0,
+          "Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H/E:F/RL:O/RC:C",
+          "ProductID": [
+            "11653"
+          ],
+          "IsTemporalScoreFieldSpecified": false
+        },
+        {
+          "BaseScore": 8.8,
+          "TemporalScore": 8.2,
+          "EnvironmentalScore": 0,
+          "Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H/E:F/RL:O/RC:C",
+          "ProductID": [
+            "21933"
+          ],
+          "IsTemporalScoreFieldSpecified": false
+        }
+      ],
+      "Acknowledgments": [
+        {
+          "Name": [
+            {
+              "Value": "yhw"
+            }
+          ],
+          "URL": [
+            ""
+          ]
+        },
+        {
+          "Name": [
+            {
+              "Value": "Benoit Sevens using Claude with Anthropic"
+            }
+          ],
+          "URL": [
+            ""
+          ]
+        },
+        {
+          "Name": [
+            {
+              "Value": "<a href=\"https://x.com/kai6u\">Riku Bamba</a> with <a href=\"https://global.fujitsu/en-us\">Fujitsu Limited</a>"
+            }
+          ],
+          "URL": [
+            ""
+          ]
+        },
+        {
+          "Name": [
+            {
+              "Value": "<a href=\"https://x.com/temp43487580\">Yuya Chudo</a> with <a href=\"https://global.fujitsu/en-us\">Fujitsu Limited</a>"
+            }
+          ],
+          "URL": [
+            ""
+          ]
+        }
+      ],
+      "Ordinal": "3734",
+      "RevisionHistory": [
+        {
+          "Number": "1.0",
+          "Date": "2026-10-13T07:00:00",
+          "Description": {
+            "Value": "<p>Information published.</p>\n"
+          }
+        },
+        {
+          "Number": "2.0",
+          "Date": "2026-10-26T07:00:00",
+          "Description": {
+            "Value": "<p>Added Edge software to the Security Updates table.  Customers that are running supported version of Edge are encouraged to update to the indicated version to be protected from this vulnerability.</p>\n"
+          }
+        }
+      ]
+    }
+  ]
+}

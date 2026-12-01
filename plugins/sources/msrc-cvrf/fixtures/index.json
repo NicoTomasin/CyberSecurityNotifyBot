@@ -1,0 +1,5 @@
+{
+  "https://api.msrc.microsoft.com/cvrf/v3.0/updates": "updates.json",
+  "https://api.msrc.microsoft.com/cvrf/v3.0/cvrf/2026-Nov": "cvrf-2026-Nov.json",
+  "https://api.msrc.microsoft.com/cvrf/v3.0/cvrf/2026-Oct": "cvrf-2026-Oct.json"
+}
