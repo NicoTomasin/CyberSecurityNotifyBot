@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+# Check Point Research headlines. The feed is public; https://research.checkpoint.com/robots.txt does not disallow /feed/.
+
+id = "research-checkpoint"
+name = "Check Point Research"
+type = "rss"
+url = "https://research.checkpoint.com/feed/"
+interval = "2h"
+default_enabled = true
+
+[defaults]
+kind = "news"

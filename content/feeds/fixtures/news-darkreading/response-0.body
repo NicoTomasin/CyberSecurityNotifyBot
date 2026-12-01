@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xml:base="https://www.darkreading.com"
+    xmlns:dc="http://purl.org/dc/elements/1.1/"
+    xmlns:atom="http://www.w3.org/2005/Atom"
+    xmlns:media="http://search.yahoo.com/mrss/"
+    xmlns:content="http://purl.org/rss/1.0/modules/content/">
+    <channel>
+        <title>darkreading</title>
+        <link>https://www.darkreading.com</link>
+        <description>Public RSS feed</description>
+                <language>en</language>
+        <atom:link href="https://www.darkreading.com/feeds/rss.xml" rel="self" type="application/rss+xml" />
+                 <item>
+            <title><![CDATA[Proofpoint's Varonis Bet Hinges on Taming AI Agents]]></title>
+            <link><![CDATA[https://www.darkreading.com/cloud-security/proofpoint-s-varonis-bet-hinges-on-taming-ai-agents]]></link>
+                        <description><![CDATA[The Proofpoint-Varonis combination pairs email and data security to control what AI agents can reach. Analysts say the &quot;intent-based&quot; approach faces a tough test.]]></description>
+                                                        <pubDate>Mon, 30 Nov 2026 23:02:20 GMT</pubDate>
+                                                                <dc:creator>Jeffrey Schwartz</dc:creator>
+                                    <guid isPermaLink="false"><![CDATA[https://www.darkreading.com/cloud-security/proofpoint-s-varonis-bet-hinges-on-taming-ai-agents]]></guid>
+                             
+                <media:thumbnail url="https://eu-images.contentstack.com/v3/assets/blt6d90778a997de1cd/blt634b295db59f5c55/6ae0fd3853ec236cfd97d242/Email_flood-juststock-GettyImages-2156140935.jpg?width=720&amp;quality=80&amp;disable=upscale" />
+                <media:content url="https://eu-images.contentstack.com/v3/assets/blt6d90778a997de1cd/blt634b295db59f5c55/6ae0fd3853ec236cfd97d242/Email_flood-juststock-GettyImages-2156140935.jpg?width=720&amp;quality=80&amp;disable=upscale" medium="image">
+                    <media:title type="html">Email_flood-juststock-GettyImages-2156140935.jpg</media:title>
+                </media:content>
+                                    </item>        <item>
+            <title><![CDATA[Android Fraud Toolkit Puts 182 Banks in Crosshairs]]></title>
+            <link><![CDATA[https://www.darkreading.com/mobile-security/android-fraud-toolkit-182-banks-crosshairs]]></link>
+                        <description><![CDATA[Godfather Tech's Android malware joins a growing number of mobile crimeware tools using AI to assess a victim's financial standing.]]></description>
+                                                        <pubDate>Mon, 30 Nov 2026 22:09:52 GMT</pubDate>
+                                                                <dc:creator>Jai Vijayan</dc:creator>
+                                    <guid isPermaLink="false"><![CDATA[https://www.darkreading.com/mobile-security/android-fraud-toolkit-182-banks-crosshairs]]></guid>
+                             
+                <media:thumbnail url="https://eu-images.contentstack.com/v3/assets/blt6d90778a997de1cd/blt1c7408624f105460/6b0deae55c0104092ad54fed/mobile_HappyEva_shutterstock.jpg?width=720&amp;quality=80&amp;disable=upscale" />
+                <media:content url="https://eu-images.contentstack.com/v3/assets/blt6d90778a997de1cd/blt1c7408624f105460/6b0deae55c0104092ad54fed/mobile_HappyEva_shutterstock.jpg?width=720&amp;quality=80&amp;disable=upscale" medium="image">
+                    <media:title type="html">mobile_HappyEva_shutterstock.jpg</media:title>
+                </media:content>
+                                    </item>        <item>
+            <title><![CDATA[The CISO's Evolving Role: From Risk to Resilience]]></title>
+            <link><![CDATA[https://www.darkreading.com/cybersecurity-operations/ciso-evolving-role-risk-resilience]]></link>
+                        <description><![CDATA[In this video, Renee Guttmann, longtime former CISO, reflects on more than three decades in cybersecurity, sharing lessons on building security programs at major global companies and how being a cyber leader has changed.]]></description>
+                                                        <pubDate>Mon, 30 Nov 2026 20:48:18 GMT</pubDate>
+                                                                <dc:creator>Kristina Beek</dc:creator>
+                                    <guid isPermaLink="false"><![CDATA[https://www.darkreading.com/cybersecurity-operations/ciso-evolving-role-risk-resilience]]></guid>
+                             
+                <media:thumbnail url="https://eu-images.contentstack.com/v3/assets/blt6d90778a997de1cd/bltfda6190451ba3b07/6b0dbf55d60f222af60686a7/leadership1800_Maskot_GettyImages.jpg?width=720&amp;quality=80&amp;disable=upscale" />
+                <media:content url="https://eu-images.contentstack.com/v3/assets/blt6d90778a997de1cd/bltfda6190451ba3b07/6b0dbf55d60f222af60686a7/leadership1800_Maskot_GettyImages.jpg?width=720&amp;quality=80&amp;disable=upscale" medium="image">
+                    <media:title type="html">leadership1800_Maskot_GettyImages.jpg</media:title>
+                </media:content>
+                                    </item>        <item>
+            <title><![CDATA['React2Keys' Campaign Plunders Org Credentials via React2Shell]]></title>
+            <link><![CDATA[https://www.darkreading.com/application-security/react2keys-campaign-credentials-react2shell]]></link>
+                        <description><![CDATA[An attacker automated the exploitation of the critical 'React2Shell' Next.js flaw, harvesting tens of thousands of credentials from cloud, AI, and CI/CD systems across 400-plus organizations.]]></description>
+                                                        <pubDate>Mon, 30 Nov 2026 19:36:32 GMT</pubDate>
+                                                                <dc:creator>Alexander Culafi</dc:creator>
+                                    <guid isPermaLink="false"><![CDATA[https://www.darkreading.com/application-security/react2keys-campaign-credentials-react2shell]]></guid>
+                             
+                <media:thumbnail url="https://eu-images.contentstack.com/v3/assets/blt6d90778a997de1cd/blt7d5689e35f4a9126/6b0dd16bfa9b8385baebfa50/silver_key_ring-Nicolae_Popescu-GettyImages-2228662222.jpg?width=720&amp;quality=80&amp;disable=upscale" />
+                <media:content url="https://eu-images.contentstack.com/v3/assets/blt6d90778a997de1cd/blt7d5689e35f4a9126/6b0dd16bfa9b8385baebfa50/silver_key_ring-Nicolae_Popescu-GettyImages-2228662222.jpg?width=720&amp;quality=80&amp;disable=upscale" medium="image">
+                    <media:title type="html">silver_key_ring-Nicolae_Popescu-GettyImages-2228662222.jpg</media:title>
+                </media:content>
+                                    </item>        <item>
+            <title><![CDATA[The Importance of Open Source for Securing AI Workloads: KubeCon 2026 Highlights]]></title>
+            <link><![CDATA[https://www.darkreading.com/cloud-security/open-source-secure-ai-workloads-kubecon-2026]]></link>
+                        <description><![CDATA[Key takeaways for security teams from the cloud-native community with new open source tools for secure agentic AI adoption.]]></description>
+                                                        <pubDate>Mon, 30 Nov 2026 19:15:23 GMT</pubDate>
+                                                                <dc:creator>Melinda Marks</dc:creator>
+                                    <guid isPermaLink="false"><![CDATA[https://www.darkreading.com/cloud-security/open-source-secure-ai-workloads-kubecon-2026]]></guid>
+                             
+                <media:thumbnail url="https://eu-images.contentstack.com/v3/assets/blt6d90778a997de1cd/bltbc87c7aea9cee5f4/6b0dc9ab87abd8072d25fcbb/cloud_AI_-_BlackJack3D_-2204619012.jpg?width=720&amp;quality=80&amp;disable=upscale" />
+                <media:content url="https://eu-images.contentstack.com/v3/assets/blt6d90778a997de1cd/bltbc87c7aea9cee5f4/6b0dc9ab87abd8072d25fcbb/cloud_AI_-_BlackJack3D_-2204619012.jpg?width=720&amp;quality=80&amp;disable=upscale" medium="image">
+                    <media:title type="html">cloud_AI_-_BlackJack3D_-2204619012.jpg</media:title>
+                </media:content>
+                                    </item>    </channel>
+</rss>

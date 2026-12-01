@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <link>https://www.infosecurity-magazine.com/news/</link>
+    <copyright>Copyright © 2026 Reed Exhibitions Ltd. All Rights Reserved.</copyright>
+    <item>
+      <title>Japanese Power Generation Giant JERA Reveals Breach</title>
+      <link>https://www.infosecurity-magazine.com/news/japanese-power-generation-giant/</link>
+      <description>Japanese energy company JERA has reported a breach of internal data</description>
+      <pubDate>Tue, 01 Dec 2026 11:00:00 GMT</pubDate>
+      <guid isPermaLink="true">https://www.infosecurity-magazine.com/news/japanese-power-generation-giant/</guid>
+    </item>
+    <item>
+      <title>Experts Urge Firms to Continue PQC Transition Amid Anthropic Rumors</title>
+      <link>https://www.infosecurity-magazine.com/news/experts-continue-pqc-transition/</link>
+      <description>The newly formed Cryptography Incident Review Group suggests existing post-quantum standards are safe for now</description>
+      <pubDate>Tue, 01 Dec 2026 10:30:00 GMT</pubDate>
+      <guid isPermaLink="true">https://www.infosecurity-magazine.com/news/experts-continue-pqc-transition/</guid>
+    </item>
+    <item>
+      <title>Ordinary Telegram Job Ads Tied to Iran-Branded Recruitment Network</title>
+      <link>https://www.infosecurity-magazine.com/news/telegram-job-ads-iran-recruitment/</link>
+      <description>Group-IB found 3089 Telegram recruitment posts, about two in five with no visible Iran link</description>
+      <pubDate>Mon, 30 Nov 2026 16:30:00 GMT</pubDate>
+      <guid isPermaLink="true">https://www.infosecurity-magazine.com/news/telegram-job-ads-iran-recruitment/</guid>
+    </item>
+    <item>
+      <title>Exposed Server Reveals Rhysida Affiliate’s AI Use in Cyber-Attacks</title>
+      <link>https://www.infosecurity-magazine.com/news/exposed-server-reveals-rhysida/</link>
+      <description>A Rhysida affiliate leverages open-source AI coding agent OpenCode when conducting cyber-attacks</description>
+      <pubDate>Mon, 30 Nov 2026 15:15:00 GMT</pubDate>
+      <guid isPermaLink="true">https://www.infosecurity-magazine.com/news/exposed-server-reveals-rhysida/</guid>
+    </item>
+    <item>
+      <title>RuneScape Developer Jagex Urges Password Changes After Breach</title>
+      <link>https://www.infosecurity-magazine.com/news/jagex-runescape-breach/</link>
+      <description>Jagex said emails, hashed passwords and authenticator token data may have been accessed</description>
+      <pubDate>Mon, 30 Nov 2026 14:30:00 GMT</pubDate>
+      <guid isPermaLink="true">https://www.infosecurity-magazine.com/news/jagex-runescape-breach/</guid>
+    </item>
+  </channel>
+</rss>

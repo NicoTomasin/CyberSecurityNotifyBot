@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>Microsoft Security Blog</title>
+	<atom:link href="https://www.microsoft.com/en-us/security/blog/feed/" rel="self" type="application/rss+xml" />
+	<link>https://www.microsoft.com/en-us/security/blog/</link>
+	<description>Expert coverage of cybersecurity topics</description>
+	<lastBuildDate>Mon, 30 Nov 2026 23:55:24 +0000</lastBuildDate>
+	<language>en-US</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	<generator>https://wordpress.org/?v=7.1.4</generator>
+	<item>
+		<title>Defending against ARTEX with Microsoft Perception</title>
+		<link>https://www.microsoft.com/en-us/security/blog/2026/11/29/defending-against-artex-with-microsoft-perception/</link>
+		
+		<dc:creator><![CDATA[Microsoft Security Research]]></dc:creator>
+		<pubDate>Sun, 29 Nov 2026 18:15:41 +0000</pubDate>
+				<category><![CDATA[Frontier AI models]]></category>
+		<category><![CDATA[Supply chain attack]]></category>
+		<guid isPermaLink="false">https://www.microsoft.com/en-us/security/blog/?p=151199</guid>
+
+					<description><![CDATA[<p>ARTEX attacks at machine speed. See how Microsoft Perception turns one threat article into exposure checks, detections, and prioritized fixes.</p>
+<p>The post <a href="https://www.microsoft.com/en-us/security/blog/2026/11/29/defending-against-artex-with-microsoft-perception/">Defending against ARTEX with Microsoft Perception</a> appeared first on <a href="https://www.microsoft.com/en-us/security/blog">Microsoft Security Blog</a>.</p>
+]]></description>
+										
+					
+		
+		
+				<dc:creator><![CDATA[Hari Pulapaka]]></dc:creator>
+	</item>
+		<item>
+		<title>What defenders need to know about ARTEX, the agentic AI framework threat actors abuse</title>
+		<link>https://www.microsoft.com/en-us/security/blog/2026/11/25/what-defenders-need-to-know-artex-agentic-ai-framework-threat-actors-abuse/</link>
+		
+		<dc:creator><![CDATA[Microsoft Threat Intelligence]]></dc:creator>
+		<pubDate>Wed, 25 Nov 2026 18:09:06 +0000</pubDate>
+				<category><![CDATA[ARTEX]]></category>
+		<guid isPermaLink="false">https://www.microsoft.com/en-us/security/blog/?p=151158</guid>
+
+					<description><![CDATA[<p>The AI-powered penetration testing framework ARTEX has been abused by threat actors like Storm-0940, Storm-3358, Onyx Sleet, Pearl Sleet, Crystal Typhoon, and Salt Typhoon to accelerate their existing workflows related to network reconnaissance, credential attacks, and web application exploitation.</p>
+<p>The post <a href="https://www.microsoft.com/en-us/security/blog/2026/11/25/what-defenders-need-to-know-artex-agentic-ai-framework-threat-actors-abuse/">What defenders need to know about ARTEX, the agentic AI framework threat actors abuse</a> appeared first on <a href="https://www.microsoft.com/en-us/security/blog">Microsoft Security Blog</a>.</p>
+]]></description>
+										
+					
+		
+		
+			</item>
+		<item>
+		<title>Microsoft named a Leader in the 2026 Gartner® Magic Quadrant™ for Email Security</title>
+		<link>https://www.microsoft.com/en-us/security/blog/2026/11/25/microsoft-named-a-leader-in-the-2026-gartner-magic-quadrant-for-email-security/</link>
+		
+		<dc:creator><![CDATA[Rob Lefferts]]></dc:creator>
+		<pubDate>Wed, 25 Nov 2026 17:15:00 +0000</pubDate>
+				<category><![CDATA[Gartner Magic Quadrant]]></category>
+		<guid isPermaLink="false">https://www.microsoft.com/en-us/security/blog/?p=151105</guid>
+
+					<description><![CDATA[<p>We're honored to share that Microsoft has been named a Leader in the 2026 Gartner® Magic Quadrant™ for Email Security, for the second consecutive year.</p>
+<p>The post <a href="https://www.microsoft.com/en-us/security/blog/2026/11/25/microsoft-named-a-leader-in-the-2026-gartner-magic-quadrant-for-email-security/">Microsoft named a Leader in the 2026 Gartner® Magic Quadrant™ for Email Security</a> appeared first on <a href="https://www.microsoft.com/en-us/security/blog">Microsoft Security Blog</a>.</p>
+]]></description>
+										
+					
+		
+		
+			</item>
+		<item>
+		<title>Microsoft named a Leader in the 2026 Gartner® Magic Quadrant™ for SIEM </title>
+		<link>https://www.microsoft.com/en-us/security/blog/2026/11/20/microsoft-named-a-leader-in-the-2026-gartner-magic-quadrant-for-siem/</link>
+		
+		<dc:creator><![CDATA[Rob Lefferts]]></dc:creator>
+		<pubDate>Fri, 20 Nov 2026 17:00:00 +0000</pubDate>
+				<category><![CDATA[Gartner Magic Quadrant]]></category>
+		<guid isPermaLink="false">https://www.microsoft.com/en-us/security/blog/?p=151039</guid>
+
+					<description><![CDATA[<p>We're honored that Microsoft has once again been recognized as a Leader in the 2026 Gartner® Magic Quadrant™ for Security Information and Event Management (SIEM).</p>
+<p>The post <a href="https://www.microsoft.com/en-us/security/blog/2026/11/20/microsoft-named-a-leader-in-the-2026-gartner-magic-quadrant-for-siem/">Microsoft named a Leader in the 2026 Gartner® Magic Quadrant™ for SIEM </a> appeared first on <a href="https://www.microsoft.com/en-us/security/blog">Microsoft Security Blog</a>.</p>
+]]></description>
+										
+					
+		
+		
+			</item>
+		<item>
+		<title>Security for the agentic era, powered by Microsoft Perception </title>
+		<link>https://www.microsoft.com/en-us/security/blog/2026/11/17/security-for-the-agentic-era-powered-by-microsoft-perception/</link>
+		
+		<dc:creator><![CDATA[Aleš Holeček]]></dc:creator>
+		<pubDate>Tue, 17 Nov 2026 18:14:00 +0000</pubDate>
+				<guid isPermaLink="false">https://www.microsoft.com/en-us/security/blog/?p=150973</guid>
+
+					<description><![CDATA[<p>Read about updates to Microsoft Perception and the new Microsoft Security cyber stack to defend against threats, secure agents, and protect your digital estate.</p>
+<p>The post <a href="https://www.microsoft.com/en-us/security/blog/2026/11/17/security-for-the-agentic-era-powered-by-microsoft-perception/">Security for the agentic era, powered by Microsoft Perception </a> appeared first on <a href="https://www.microsoft.com/en-us/security/blog">Microsoft Security Blog</a>.</p>
+]]></description>
+										
+					
+		
+		
+			</item>
+	</channel>
+</rss>

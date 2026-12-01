@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>Check Point Research</title>
+	<atom:link href="https://research.checkpoint.com/feed/" rel="self" type="application/rss+xml" />
+	<link>https://research.checkpoint.com/</link>
+	<description>Latest Research by our Team</description>
+	<lastBuildDate>Mon, 30 Nov 2026 14:54:35 +0000</lastBuildDate>
+	<language>en-US</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	<generator>https://wordpress.org/?v=7.1.5</generator>
+
+<image>
+	<url>https://research.checkpoint.com/wp-content/uploads/2022/10/cropped-pavicon_CPR-03-e1666694691376-32x32.png</url>
+	<title>Check Point Research</title>
+	<link>https://research.checkpoint.com/</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+	<item>
+		<title>30th November – Threat Intelligence Report</title>
+		<link>https://research.checkpoint.com/2026/30th-november-threat-intelligence-report/</link>
+		
+		<dc:creator><![CDATA[urias@checkpoint.com]]></dc:creator>
+		<pubDate>Mon, 30 Nov 2026 14:54:33 +0000</pubDate>
+				<category><![CDATA[Global Cyber Attack Reports]]></category>
+		<guid isPermaLink="false">https://research.checkpoint.com/?p=33814</guid>
+
+					<description><![CDATA[<p>For the latest discoveries in cyber research for the week of 30th November, please download our Threat Intelligence Bulletin. TOP ATTACKS AND BREACHES The US Air Force’s computing platform has been breached by attackers who reportedly exploited an undisclosed software vulnerability. The incident disrupted application migrations and software updates, potentially exposing sensitive military, personnel, and [&#8230;]</p>
+<p>The post <a href="https://research.checkpoint.com/2026/30th-november-threat-intelligence-report/">30th November – Threat Intelligence Report</a> appeared first on <a href="https://research.checkpoint.com">Check Point Research</a>.</p>
+]]></description>
+										
+					
+		
+		
+			</item>
+		<item>
+		<title>Volant Manticore: Flying Under the Radar</title>
+		<link>https://research.checkpoint.com/2026/volant-manticore-flying-under-the-radar/</link>
+		
+		<dc:creator><![CDATA[matthewsu@checkpoint.com]]></dc:creator>
+		<pubDate>Tue, 24 Nov 2026 14:13:55 +0000</pubDate>
+				<category><![CDATA[Check Point Research Publications]]></category>
+		<guid isPermaLink="false">https://research.checkpoint.com/?p=33786</guid>
+
+					<description><![CDATA[<p>Key Points Introduction Check Point Research is tracking a previously undocumented Iran-nexus threat group who we named Volant Manticore. What started in July 2026 as a single backdoor delivered to a Cyprus-based airline through a fake CV has since expanded into a broader cluster of activity that we traced back to September 2025. MuddyWater is [&#8230;]</p>
+<p>The post <a href="https://research.checkpoint.com/2026/volant-manticore-flying-under-the-radar/">Volant Manticore: Flying Under the Radar</a> appeared first on <a href="https://research.checkpoint.com">Check Point Research</a>.</p>
+]]></description>
+										
+					
+		
+		
+			</item>
+		<item>
+		<title>23rd November – Threat Intelligence Report</title>
+		<link>https://research.checkpoint.com/2026/23rd-november-threat-intelligence-report/</link>
+		
+		<dc:creator><![CDATA[urias@checkpoint.com]]></dc:creator>
+		<pubDate>Mon, 23 Nov 2026 15:16:27 +0000</pubDate>
+				<category><![CDATA[Global Cyber Attack Reports]]></category>
+		<guid isPermaLink="false">https://research.checkpoint.com/?p=33784</guid>
+
+					<description><![CDATA[<p>For the latest discoveries in cyber research for the week of 23rd November, please download our Threat Intelligence Bulletin. TOP ATTACKS AND BREACHES The FBI has reportedly experienced a second cyber incident in recent months, this time targeting its National Crime Information Center (NCIC). The database shares records on fugitives, warrants, criminal histories, and missing [&#8230;]</p>
+<p>The post <a href="https://research.checkpoint.com/2026/23rd-november-threat-intelligence-report/">23rd November – Threat Intelligence Report</a> appeared first on <a href="https://research.checkpoint.com">Check Point Research</a>.</p>
+]]></description>
+										
+					
+		
+		
+			</item>
+		<item>
+		<title>30 Years of Gatekeeper Asymmetry Doom: The Paradox that Makes Powerful LLMs More Vulnerable</title>
+		<link>https://research.checkpoint.com/2026/30-years-of-gatekeeper-asymmetry-doom-the-paradox-that-makes-powerful-llms-more-vulnerable/</link>
+		
+		<dc:creator><![CDATA[shlomoo@checkpoint.com]]></dc:creator>
+		<pubDate>Thu, 19 Nov 2026 13:19:10 +0000</pubDate>
+				<category><![CDATA[AI Research]]></category>
+		<category><![CDATA[Artificial Intelligence]]></category>
+		<category><![CDATA[Check Point Research Publications]]></category>
+		<category><![CDATA[Crypto]]></category>
+		<guid isPermaLink="false">https://research.checkpoint.com/?p=33719</guid>
+
+					<description><![CDATA[<p>Abstract We give an exposition for a principle of gatekeeper asymmetry doom in information security, which states that “If the system vetting adversarial input has strictly less power than the system processing that input, without leveraging some hard problem, this will inevitably lead to doom.” We list a variety of examples where one can see [&#8230;]</p>
+<p>The post <a href="https://research.checkpoint.com/2026/30-years-of-gatekeeper-asymmetry-doom-the-paradox-that-makes-powerful-llms-more-vulnerable/">30 Years of Gatekeeper Asymmetry Doom: The Paradox that Makes Powerful LLMs More Vulnerable</a> appeared first on <a href="https://research.checkpoint.com">Check Point Research</a>.</p>
+]]></description>
+										
+					
+		
+		
+			</item>
+		<item>
+		<title>The State of Ransomware Q3 2026</title>
+		<link>https://research.checkpoint.com/2026/the-state-of-ransomware-q3-2026/</link>
+		
+		<dc:creator><![CDATA[matthewsu@checkpoint.com]]></dc:creator>
+		<pubDate>Tue, 17 Nov 2026 22:01:28 +0000</pubDate>
+				<category><![CDATA[Check Point Research Publications]]></category>
+		<category><![CDATA[Ransomware]]></category>
+		<guid isPermaLink="false">https://research.checkpoint.com/?p=33783</guid>
+
+					<description><![CDATA[<p>Ransomware reached record levels in Q3 2026, but the scale of activity is only part of what changed. The ecosystem producing those attacks is becoming increasingly fragmented: more ransomware brands are claiming victims, the top groups account for a smaller share of overall activity, and several major organizations are pushing back against high-value ransom demands. [&#8230;]</p>
+<p>The post <a href="https://research.checkpoint.com/2026/the-state-of-ransomware-q3-2026/">The State of Ransomware Q3 2026</a> appeared first on <a href="https://research.checkpoint.com">Check Point Research</a>.</p>
+]]></description>
+										
+					
+		
+		
+			</item>
+	</channel>
+</rss>

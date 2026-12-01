@@ -1,0 +1,246 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>CyberScoop</title>
+	<atom:link href="https://cyberscoop.com/feed/" rel="self" type="application/rss+xml" />
+	<link>https://cyberscoop.com/</link>
+	<description></description>
+	<lastBuildDate>Tue, 01 Dec 2026 01:44:57 +0000</lastBuildDate>
+	<language>en-US</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	<generator>https://wordpress.org/?v=7.1.5</generator>
+
+<image>
+	<url>https://cyberscoop.com/wp-content/uploads/sites/3/2023/01/cropped-cs_favicon-2.png?w=32</url>
+	<title>CyberScoop</title>
+	<link>https://cyberscoop.com/</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+	<item>
+		<title>Apparent Azerbaijan government-linked hackers target political prisoners’ spouses, think tank with malware</title>
+		<link>https://cyberscoop.com/azerbaijani-hackers-protopterus-malware-political-prisoners/</link>
+		
+		<dc:creator><![CDATA[Tim Starks]]></dc:creator>
+		<pubDate>Tue, 01 Dec 2026 09:00:00 +0000</pubDate>
+				<category><![CDATA[Geopolitics]]></category>
+		<category><![CDATA[Government]]></category>
+		<category><![CDATA[Privacy]]></category>
+		<category><![CDATA[Threats]]></category>
+		<category><![CDATA[Access Now]]></category>
+		<category><![CDATA[Azerbaijan]]></category>
+		<category><![CDATA[Citizen Lab]]></category>
+		<category><![CDATA[spearphishing]]></category>
+		<category><![CDATA[spyware]]></category>
+		<guid isPermaLink="false">https://cyberscoop.com/?p=91767</guid>
+
+					<description><![CDATA[<p>Researchers said that what stood out about the targeting is the “extreme cruelty” of appealing to wives of imprisoned husbands.</p>
+<p>The post <a href="https://cyberscoop.com/azerbaijani-hackers-protopterus-malware-political-prisoners/">Apparent Azerbaijan government-linked hackers target political prisoners’ spouses, think tank with malware</a> appeared first on <a href="https://cyberscoop.com">CyberScoop</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">Hackers who researchers believe work on behalf of the Azerbaijani government are using custom malware to spy on the spouses of political prisoners there, as well as a regional think tank, according to reports published Tuesday.</p>
+
+
+
+<p class="wp-block-paragraph">The perpetrators targeted the spouses by posing as human rights organizations that claimed to advocate for the imprisoned husbands, but instead delivered malware intended to eavesdrop on them, according to a joint investigation from <a href="http://accessnow.org/azerbaijan-malware">Access Now</a>, The <a href="https://citizenlab.ca/research/surfacing-malware-targeting-azerbaijani-civil-society/">Citizen Lab</a> at the University of Toronto and Qurium’s DIE Project.</p>
+
+
+
+<p class="wp-block-paragraph">“What struck me about this threat actor&#8217;s methods is its extreme cruelty towards the victims,” said Natalia Krapiva, senior tech-legal counsel at Access Now. “This exploits the advocacy structures that exist for prisoners of conscience, but also the love, care and dedication that the wives of political prisoners have for their husbands. The effect is not only to violate the privacy and digital security of those targeted, but to undermine the very support systems that keep political prisoners alive.&#8221;</p>
+
+
+
+<p class="wp-block-paragraph">One of the targets is the wife of Azer Gasimli, an Azerbaijani opposition figure who began serving a 12-year prison sentence in March. National and international human rights groups have labeled him a political prisoner. His wife, Samira, is a journalist who advocates for political prisoners. She told CyberScoop she has seen multiple attempts to hack their email and social media accounts since her husband’s arrest in 2024.</p>
+
+
+
+<p class="wp-block-paragraph">“After my husband&#8217;s arrest, I began to be very cautious and suspicious of strangers,” she said. “I check what is sent to me, I consult with friends I trust.”</p>
+
+
+
+<p class="wp-block-paragraph">This time she was suspicious of a link in the email she received and didn’t open it. That’s when her consultations turned up evidence of malware.&nbsp;</p>
+
+
+
+<p class="wp-block-paragraph">“Every time I realize this, I feel a sense of agitation and anger,” Samira Gasimli said. “And every time I ask myself, what are these people looking for, what are they trying to learn? After all, my husband has already been arrested and isolated from society.” She concluded that they must be seeking information about her advocacy work.</p>
+
+
+
+<p class="wp-block-paragraph">The malware, whose creators apparently dubbed it Protopterus, can log keystrokes, record audio and take screen shots, and it cleans up after it steals data.</p>
+
+
+
+<p class="wp-block-paragraph">“The malware runs as a standard Windows binary. It does not attempt to insert itself into another process&#8217; memory, nor store its executable code in a packed format that must be decoded or decrypted,” The Citizen Lab’s report reads. “Persistence is established by setting a Windows registry key.”</p>
+
+
+
+<p class="wp-block-paragraph">A Citizen Lab researcher observed that the attackers who targeted civil society had made a “marked step from the past,” moving from cobbled-together scripts or outsourced work from mercenary firms, to, in this case, custom spyware and highly selective deployment.</p>
+
+
+
+<p class="wp-block-paragraph">The evolution allowed the hackers to go undetected for years in Protopterus’ case. The first activity dates to 2023 and the first known sample dates to 2024, but the first approach to Access Now from a would-be victim came this past April.</p>
+
+
+
+<p class="wp-block-paragraph">Researchers discovered the hackers behind this particular campaign reaching out to targets last year via email, Facebook Messenger and WhatsApp. The outreach included messages to the Khar Center, an Azerbaijani think tank operating in exile.</p>
+
+
+
+<p class="wp-block-paragraph">The message to the Khar Center came from someone who said they were writing from the European Endowment for Democracy to learn about the target’s human rights initiatives and plans, and included a malicious link.</p>
+
+
+
+<p class="wp-block-paragraph">If run, the file redirects to a hacked website of the Caucasus branch of CARE International, a humanitarian organization.</p>
+
+
+
+<p class="wp-block-paragraph">In a message to Samira Gasimli and another spouse of a political prisoner who chose to remain anonymous, the author claimed to be a Committee to Protect Journalists staffer who was interested in filing an appeal with the European Commission to draw attention to the persecution of the two husbands.</p>
+
+
+
+<p class="wp-block-paragraph">The Citizen Lab said it had enough technical details and historical context “to assess the campaign is most likely associated with an actor that is either part of or takes at least some direction from the Azerbaijani government.”</p>
+
+
+
+<p class="wp-block-paragraph">Researchers and advocacy groups have repeatedly accused the Azerbaijani government of targeting opposition figures, journalists and others since 2010. The government has denied past allegations of spyware use.</p>
+
+
+
+<p class="wp-block-paragraph">“The digital attack on members of Azerbaijani civil society and the exploitation of reputable humanitarian and human rights organizations to lure victims are stark reminders of the importance of strengthening civil society’s digital defenses,” said Mohammed Al-Maskati, director of the Digital Security Helpline at Access Now. “It also shows that spearphishing remains a relatively cheap alternative to injecting surveillance technology, compared to more sophisticated and expensive methods of device compromise, such as spyware that exploits zero-click vulnerabilities.”</p>
+<p>The post <a href="https://cyberscoop.com/azerbaijani-hackers-protopterus-malware-political-prisoners/">Apparent Azerbaijan government-linked hackers target political prisoners’ spouses, think tank with malware</a> appeared first on <a href="https://cyberscoop.com">CyberScoop</a>.</p>
+]]></content:encoded>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">91767</post-id>	</item>
+		<item>
+		<title>Anthropic&#8217;s quantum research is a reason to pay attention, not a reason to worry</title>
+		<link>https://cyberscoop.com/anthropic-claude-post-quantum-encryption-research/</link>
+		
+		<dc:creator><![CDATA[Greg Otto]]></dc:creator>
+		<pubDate>Tue, 01 Dec 2026 01:29:32 +0000</pubDate>
+				<category><![CDATA[AI]]></category>
+		<category><![CDATA[Anthropic]]></category>
+		<category><![CDATA[Artificial Intelligence (AI)]]></category>
+		<category><![CDATA[cryptography]]></category>
+		<category><![CDATA[Cryptography Incident Review Group]]></category>
+		<category><![CDATA[NIST]]></category>
+		<category><![CDATA[post-quantum encryption]]></category>
+		<category><![CDATA[quantum computing]]></category>
+		<guid isPermaLink="false">https://cyberscoop.com/?p=91774</guid>
+
+					<description><![CDATA[<p>The AI company’s quantum research weakens the math behind two encryption standards only slightly, and the company says there is no real-world risk to today's security.</p>
+<p>The post <a href="https://cyberscoop.com/anthropic-claude-post-quantum-encryption-research/">Anthropic&#8217;s quantum research is a reason to pay attention, not a reason to worry</a> appeared first on <a href="https://cyberscoop.com">CyberScoop</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">Anthropic <a href="https://github.com/anthropics/formal-math/tree/main/lattices">published research papers</a> late Monday describing a quantum algorithm that could, in theory, crack the math behind two widely used U.S. post-quantum encryption standards faster than any method known before.&nbsp;</p>
+
+
+
+<p class="wp-block-paragraph">The release capped a weekend of online speculation that a frontier AI lab had found a way to break widely used encryption.</p>
+
+
+
+<p class="wp-block-paragraph">Those standards, ML-KEM and ML-DSA, were chosen by the U.S. government to keep data safe from future quantum computers, machines that could one day break today&#8217;s encryption. Anthropic&#8217;s method is faster only on paper: run against the versions of the math actually in use, it is far slower than attacks researchers already know, and even those are far too slow to matter. Anthropic said it tested the method, and concluded that it could not become a real-world threat.</p>
+
+
+
+<p class="wp-block-paragraph">The disclosure followed days of rumors. The Guardian reported Saturday that frontier AI labs were sitting on significant cryptography findings that could possibly upend the security of the entire internet.</p>
+
+
+
+<p class="wp-block-paragraph">Further speculation ensued <a href="https://cyberscoop.com/cryptography-incident-review-group-ai-encryption-rumors/">with the announcement</a> of the Cryptography Incident Review Group, a panel of 21 cryptographers from universities and industry that formed to “review and help navigate cryptanalytic advances.”&nbsp;</p>
+
+
+
+<p class="wp-block-paragraph"><a href="https://cirg.org/statements/1/">In a statement</a> about Anthropic’s findings, the review group said breaking the encryption used today would take a “galactic” number of quantum operations, calculating the cost at no less than a 302-digit figure.&nbsp;</p>
+
+
+
+<p class="wp-block-paragraph">Anthropic said the findings make it somewhat less confident in the math behind the two standards over the long run, though it still calls them two of “the strongest public key algorithms available.” Three other papers released Monday strengthened confidence in a slower alternative the review group said may be harder to attack.&nbsp;</p>
+
+
+
+<p class="wp-block-paragraph">The National Institute of Standards and Technology has already picked HQC, built on different math, as a backup standard.</p>
+
+
+
+<p class="wp-block-paragraph">The research was produced with unreleased Claude models, part of Anthropic&#8217;s effort to test what its AI systems can do. The company shared drafts Nov. 16 with independent cryptographers and the U.S. government, then published the papers so outside researchers could check the work. </p>
+
+
+
+<p class="wp-block-paragraph">The review group said it is reasonable to expect improvements to the attack, leaving open whether they will make breaking real systems practical.</p>
+
+
+
+<p class="wp-block-paragraph"></p>
+<p>The post <a href="https://cyberscoop.com/anthropic-claude-post-quantum-encryption-research/">Anthropic&#8217;s quantum research is a reason to pay attention, not a reason to worry</a> appeared first on <a href="https://cyberscoop.com">CyberScoop</a>.</p>
+]]></content:encoded>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">91774</post-id>	</item>
+		<item>
+		<title>British man sentenced to more than 14 years in Com network sextortion case</title>
+		<link>https://cyberscoop.com/beau-jack-mensforth-the-com-sextortion-sentencing/</link>
+		
+		<dc:creator><![CDATA[Greg Otto]]></dc:creator>
+		<pubDate>Mon, 30 Nov 2026 20:53:55 +0000</pubDate>
+				<category><![CDATA[Cybercrime]]></category>
+		<category><![CDATA[764]]></category>
+		<category><![CDATA[Sextortion]]></category>
+		<category><![CDATA[The Com]]></category>
+		<category><![CDATA[United Kingdom (U.K.)]]></category>
+		<guid isPermaLink="false">https://cyberscoop.com/?p=91764</guid>
+
+					<description><![CDATA[<p>Beau-Jack Mensforth pleaded guilty to 17 charges, including blackmail, and admitted recruiting others for an online group that prosecutors say targeted young girls.</p>
+<p>The post <a href="https://cyberscoop.com/beau-jack-mensforth-the-com-sextortion-sentencing/">British man sentenced to more than 14 years in Com network sextortion case</a> appeared first on <a href="https://cyberscoop.com">CyberScoop</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">A 20-year-old man who acted as a recruiter and trainer for an online group within The Com Network <a href="https://www.cps.gov.uk/national-news/news/man-jailed-offending-related-com-network">was sentenced Friday</a> to 14-and-a-half years in prison for blackmailing young girls into sending explicit images and harming themselves.</p>
+
+
+
+<p class="wp-block-paragraph">Beau-Jack Mensforth, of Sunderland in northeast England, pleaded guilty to 17 charges in September, including participating in the activities of an organized crime group, blackmail, sexual communication with a child, and making and distributing indecent images of children.&nbsp;</p>
+
+
+
+<p class="wp-block-paragraph">Prosecutors said members of the group entered into online relationships with vulnerable girls on social media and messaging platforms in order to obtain explicit images. The images were then used to extort the girls into sending further explicit material or self-harming, with threats to expose the images, release personal information or &#8220;swat&#8221; them by falsely reporting a gun-related incident to police.</p>
+
+
+
+<p class="wp-block-paragraph">The case is the latest in a series of prosecutions tied to <a href="https://cyberscoop.com/tag/the-com/">The Com</a>, a sprawling online network of mostly teenagers and young adults that the FBI has described as a rising threat to young people. Federal authorities have linked Com-affiliated groups, including the sextortion collective <a href="https://cyberscoop.com/tag/764/">764</a>, to swatting, extortion and the production of child sexual abuse material, and have said the network&#8217;s members use cybercriminal techniques such as social engineering and SIM swapping to identify and groom victims.</p>
+
+
+
+<p class="wp-block-paragraph">Mensforth was identified after Northumbria Police received information in October 2023 about a person using variations of the alias &#8220;Yuri&#8221; who was engaged in blackmail. He confirmed during a police interview that his primary role in the group was recruiting leaders who would then be taught how to extort girls.</p>
+
+
+
+<p class="wp-block-paragraph">Investigators seized three iPhones from Mensforth, finding more than 200 images largely depicting self-harm and animal abuse, along with explicit images of children and threats made against girls who did not cooperate.</p>
+
+
+
+<p class="wp-block-paragraph">Malcolm McHaffie, head of the Crown Prosecution Service&#8217;s Special Crime Division, said Mensforth &#8220;played a leading role&#8221; in a network that manipulated children before subjecting them to threats and coercion, and that he admitted helping recruit and train others to carry out similar exploitation.</p>
+
+
+
+<p class="wp-block-paragraph">The sentence is among the lengthiest handed to date in Britain for Com-related offending. In August, a U.K. man <a href="https://cyberscoop.com/uk-justin-swaddle-the-com-sentenced/">was sentenced to two years in prison</a> after pleading guilty to similar blackmail and child sexual abuse offenses against 117 victims worldwide. In July, a pair of young men tied to the Com <a href="https://cyberscoop.com/scattered-spider-leaders-sentenced-united-kingdom/">were sentenced</a> to 66 months in jail for committing a cyberattack on the Transport for London in 2024.&nbsp;</p>
+<p>The post <a href="https://cyberscoop.com/beau-jack-mensforth-the-com-sextortion-sentencing/">British man sentenced to more than 14 years in Com network sextortion case</a> appeared first on <a href="https://cyberscoop.com">CyberScoop</a>.</p>
+]]></content:encoded>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">91764</post-id>	</item>
+	</channel>
+</rss>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss xmlns:dc="http://purl.org/dc/elements/1.1/" version="2.0" xml:base="https://www.sophos.com">
+  <channel>
+    <title>Category: Threat Research</title>
+    <link>https://www.sophos.com/en-us/blog/category/threat-research</link>
+    <description></description>
+    <language>en</language>
+    <item>
+      <title>Proof-of-concept exploit code available for Ghostscript ‘Upload2Shell’ vulnerability (CVE-2026-125396)</title>
+      <link>https://www.sophos.com/en-us/blog/proof-of-concept-available-for-ghostscript-upload2shell</link>
+      <description><![CDATA[<p><strong>Categories:</strong> Threat Research</p><p><strong>Tags:</strong> advisory, vulnerability, Ghostscript, Upload2Shell</p>]]></description>
+      <pubDate>Mon, 23 Nov 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">blt9563cf28204d41c9</guid>
+    </item>
+    <item>
+      <title>Patches released for critical ‘NGINX2Root’ vulnerabilities</title>
+      <link>https://www.sophos.com/en-us/blog/patches-released-for-critical-nginx2root-vulnerabilities</link>
+      <description><![CDATA[<p><strong>Categories:</strong> Threat Research</p><p><strong>Tags:</strong> advisory, vulnerability, NGINX</p>]]></description>
+      <pubDate>Wed, 18 Nov 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">blt8b2567b00a0939cc</guid>
+    </item>
+    <item>
+      <title>Hijacked Optimizely snippets served malicious code on major websites</title>
+      <link>https://www.sophos.com/en-us/blog/hijacked-optimizely-snippets-served-malicious-code</link>
+      <description><![CDATA[<p>&lt;p&gt;Organizations using Optimizely Web Experimentation should check their projects for code injected on November 16&lt;/p&gt;</p><p><strong>Categories:</strong> Threat Research</p><p><strong>Tags:</strong> advisory, Optimizely</p>]]></description>
+      <pubDate>Tue, 17 Nov 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">blta28c186848821ba7</guid>
+    </item>
+    <item>
+      <title>&apos;Java4Shell&apos; vulnerability (CVE-2026-114938) could allow remote code execution</title>
+      <link>https://www.sophos.com/en-us/blog/java4shell-could-allow-remote-code-execution</link>
+      <description><![CDATA[<p><strong>Categories:</strong> Threat Research</p><p><strong>Tags:</strong> advisory, vulnerability, Oracle, Java</p>]]></description>
+      <pubDate>Tue, 17 Nov 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">blt2d5ceb853718d95a</guid>
+    </item>
+    <item>
+      <title>Malicious ScreenConnect deployments observed</title>
+      <link>https://www.sophos.com/en-us/blog/malicious-screenconnect-deployments-observed</link>
+      <description><![CDATA[<p><strong>Categories:</strong> Threat Research</p><p><strong>Tags:</strong> advisory, connectwise, ScreenConnect</p>]]></description>
+      <pubDate>Wed, 11 Nov 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">blt17b5e8d536901b60</guid>
+    </item>
+  </channel>
+</rss>

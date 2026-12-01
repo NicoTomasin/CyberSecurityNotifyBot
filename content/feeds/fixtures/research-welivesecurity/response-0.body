@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0">
+  <channel>
+    <title>WeLiveSecurity</title>
+    <link>https://www.welivesecurity.com</link>
+    <language>en</language>
+    <description>WeLiveSecurity</description>
+    <item>
+      <link>https://www.welivesecurity.com/en/internet-of-things/iot-devices-no-longer-supported-smart-home-safe/</link>
+      <guid>https://www.welivesecurity.com/en/internet-of-things/iot-devices-no-longer-supported-smart-home-safe/</guid>
+      <title>My IoT devices are no longer supported – is my smart home safe?</title>
+      <description>End-of-life smart devices can be a security risk if left unmanaged – here’s what to do instead</description>
+      <pubDate>Thu, 19 Nov 2026 08:00:00 +0000</pubDate>
+      <image>https://web-assets.esetstatic.com/blog/2026/11-26/unsupported-iot.jpg</image>
+      <category>Digital Security</category>
+    </item>
+    <item>
+      <link>https://www.welivesecurity.com/en/scams/who-was-trying-phone-how-one-ring-phone-scams-work/</link>
+      <guid>https://www.welivesecurity.com/en/scams/who-was-trying-phone-how-one-ring-phone-scams-work/</guid>
+      <title>Who was that trying to phone me just now? How one-ring phone scams work</title>
+      <description>Sometimes it only takes one ring to get your attention – here’s how to keep “wangiri” scammers at bay</description>
+      <pubDate>Wed, 18 Nov 2026 10:00:00 +0000</pubDate>
+      <image>https://web-assets.esetstatic.com/blog/2026/11-26/one-ring-scams.jpg</image>
+      <category>Scams</category>
+    </item>
+    <item>
+      <link>https://www.welivesecurity.com/en/privacy/is-it-safe-upload-passport-id-online/</link>
+      <guid>https://www.welivesecurity.com/en/privacy/is-it-safe-upload-passport-id-online/</guid>
+      <title>Is it safe to upload my passport or ID online?</title>
+      <description>Sometimes we have no choice but to share some of our most sensitive identification documents and biometrics with third-party services. Here’s how to minimize the risk.</description>
+      <pubDate>Mon, 16 Nov 2026 09:55:00 +0000</pubDate>
+      <image>https://web-assets.esetstatic.com/blog/2026/11-26/online-id-passport-upload.jpg</image>
+      <category>Privacy</category>
+    </item>
+    <item>
+      <link>https://www.welivesecurity.com/en/cybersecurity/gta-vi-isnt-out-yet-scams-full-swing/</link>
+      <guid>https://www.welivesecurity.com/en/cybersecurity/gta-vi-isnt-out-yet-scams-full-swing/</guid>
+      <title>GTA VI isn’t out yet – and the scams are already in full swing</title>
+      <description>Cybercriminals attempt to cash in on the hype around the game, luring fans with malware-laced downloads and ‘early access’ that doesn’t exist</description>
+      <pubDate>Fri, 13 Nov 2026 10:00:00 +0000</pubDate>
+      <image>https://web-assets.esetstatic.com/blog/2026/11-26/gta-1920x1080-ai-label.png</image>
+      <category>Digital Security</category>
+    </item>
+    <item>
+      <link>https://www.welivesecurity.com/en/eset-research/exchange-for-breakfast-turlas-cereal-tricks-are-not-for-kids/</link>
+      <guid>https://www.welivesecurity.com/en/eset-research/exchange-for-breakfast-turlas-cereal-tricks-are-not-for-kids/</guid>
+      <title>Exchange for breakfast: Turla’s Cereal tricks are not for kids</title>
+      <description>ESET Research describes Turla’s Cereal toolset, featuring a novel Exchange email collection module, a unique C&amp;C mechanism, and sophisticated .NET execution tricks</description>
+      <pubDate>Tue, 10 Nov 2026 09:57:00 +0000</pubDate>
+      <image>https://web-assets.esetstatic.com/blog/2026/11-26/turla-cereal/exchange-turla-cereal-tricks.jpg</image>
+      <category>ESET research</category>
+    </item>
+  </channel>
+</rss>

@@ -69,6 +69,8 @@ by your instance directly; your inventory is never sent to any of them.
 | [Ruby news](https://www.ruby-lang.org/en/feeds/news.rss) | Ruby releases and security advisories. | 6 hours |
 | [OpenSSL news](https://openssl-library.org/news/index.xml) | OpenSSL release announcements and end-of-life notices. | 12 hours |
 | [Chrome stable releases](https://chromereleases.googleblog.com/feeds/posts/default/-/Stable%20updates) | Chrome stable channel release notes. | 6 hours |
+| Security news outlets: BleepingComputer, The Hacker News, The Record, SecurityWeek, Dark Reading, Help Net Security, Security Affairs, CyberScoop, Ars Technica security, WIRED security, Infosecurity Magazine, Krebs on Security, Schneier on Security, Troy Hunt, SANS Internet Storm Center | Headlines and links about breaches, attacks, and vulnerabilities, reported as news. Stories about a CVE or GHSA join that vulnerability's story. | 15 minutes to 2 hours |
+| Security research blogs: Cisco Talos, Unit 42, Google Cloud threat intelligence, Microsoft Security, Google Project Zero, Securelist, WeLiveSecurity, Check Point Research, SentinelLABS, Sophos, The DFIR Report, Malwarebytes Labs | Threat research and analysis posts, reported as news. | 2 to 6 hours |
 
 Sources can be disabled or given other intervals in the instance file (see
 [docs/operations/self-hosting.md](docs/operations/self-hosting.md#configuration)). The

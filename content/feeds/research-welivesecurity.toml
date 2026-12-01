@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+# WeLiveSecurity (ESET) headlines. The feed is public; https://www.welivesecurity.com/robots.txt does not disallow /en/rss/feed/.
+
+id = "research-welivesecurity"
+name = "WeLiveSecurity (ESET)"
+type = "rss"
+url = "https://www.welivesecurity.com/en/rss/feed/"
+interval = "2h"
+default_enabled = true
+
+[defaults]
+kind = "news"

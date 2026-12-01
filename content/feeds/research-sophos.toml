@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+# Sophos threat research headlines. The feed is public; https://www.sophos.com/robots.txt does not disallow /en-us/category/threat-research/feed.
+
+id = "research-sophos"
+name = "Sophos threat research"
+type = "rss"
+url = "https://www.sophos.com/en-us/category/threat-research/feed"
+interval = "2h"
+default_enabled = true
+
+[defaults]
+kind = "news"

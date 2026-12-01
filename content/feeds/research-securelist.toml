@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+# Securelist (Kaspersky) headlines. The feed is public; https://securelist.com/robots.txt does not disallow /feed/.
+
+id = "research-securelist"
+name = "Securelist (Kaspersky)"
+type = "rss"
+url = "https://securelist.com/feed/"
+interval = "2h"
+default_enabled = true
+
+[defaults]
+kind = "news"

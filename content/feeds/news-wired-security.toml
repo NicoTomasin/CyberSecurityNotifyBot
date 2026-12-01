@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+# WIRED security headlines. The feed is public; https://www.wired.com/robots.txt does not disallow /feed/category/security/latest/rss.
+
+id = "news-wired-security"
+name = "WIRED security"
+type = "rss"
+url = "https://www.wired.com/feed/category/security/latest/rss"
+interval = "1h"
+default_enabled = true
+
+[defaults]
+kind = "news"

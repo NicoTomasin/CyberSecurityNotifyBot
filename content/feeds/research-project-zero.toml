@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+# Google Project Zero headlines. The feed is public; https://projectzero.google/robots.txt gives no usable rules for it (no robots.txt or a non-text response).xml.
+
+id = "research-project-zero"
+name = "Google Project Zero"
+type = "atom"
+url = "https://projectzero.google/feed.xml"
+interval = "6h"
+default_enabled = true
+
+[defaults]
+kind = "news"

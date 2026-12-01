@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet href="/css/rss.css" type="text/css"?>
+<rss version="2.0" 
+    xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+>
+<channel>
+<atom:link href="https://isc.sans.edu/rssfeed.xml" rel="self" type="application/rss+xml" />
+<title>SANS Internet Storm Center, InfoCON: green</title>
+<atom:link href="https://isc.sans.edu/rssfeed.xml" rel="self" type="application/rss+xml" /><link>https://isc.sans.edu</link><description><![CDATA[SANS Internet Storm Center - Cooperative Cyber Security Monitor]]></description><language>   en-us</language><lastBuildDate>   Tue, 01 Dec 2026 13:50:03 +0000</lastBuildDate><pubDate>Tue, 01 Dec 2026 13:13:06 GMT</pubDate><copyright>(C) SANS Institute 2026</copyright>
+             <generator>isc rss feed maker</generator>
+             <ttl>30</ttl>
+             <webMaster>handlers@sans.org (ISC Handlers)</webMaster>
+             <image>
+               <title>SANS Internet Storm Center, InfoCON: green</title>
+               <url>https://isc.sans.edu/images/status.gif</url>
+               <link>https://isc.sans.edu</link>
+             </image>
+  <item>
+    <title><![CDATA[A few words about Johannes and the Internet Storm Center, (Tue, Dec 1st)]]></title>
+    <link>https://isc.sans.edu/diary/rss/33564</link>    <guid>https://isc.sans.edu/diary/rss/33564</guid><description><![CDATA[ As some of you may already know, Dr. Johannes Ullrich will be stepping down as the director of the Internet Storm Center at the end of this year. Due to this development, we will be publishing a somewhat special series of diaries throughout December, in addition to the usual diaries dealing with various aspects of cyber security. In these short articles, a number of current as well as former ISC handlers will share some of their memories related to the Internet Storm Center, its history, its community and, of course, Johannes.&#xd;]]></description><content:encoded><![CDATA[As some of you may already know, Dr. Johannes Ullrich will be stepping down as the director of the Internet Storm Center at the end of this year. Due to this development, we will be publishing a somewhat special series of diaries throughout December, in addition to the usual diaries dealing with various aspects of cyber security. In these short articles, a number of current as well as former ISC handlers will share some of their memories related to the Internet Storm Center, its history, its community and, of course, Johannes.]]></content:encoded>    <pubDate>Tue, 01 Dec 2026 13:13:06 GMT</pubDate>  </item>  <item>
+    <title><![CDATA[When a "significant" cryptographic weakness is not a critical cyber security issue, (Tue, Dec 1st)]]></title>
+    <link>https://isc.sans.edu/diary/rss/33562</link>    <guid>https://isc.sans.edu/diary/rss/33562</guid><description><![CDATA[ Over the past couple of months, we&#x27ve seen quite a few examples of AI-assisted research yielding results, which had previously eluded human researchers &#xe2;&#x80;&#x93; whether in the form of identification of vulnerabilities in the Linux kernel&#x5b;1&#x5d;, discovery of new exploitation vectors for vulnerabilities in PHP&#x5b;2&#x5d;, or &#xe2;&#x80;&#x93; somewhat outside of the realm of cyber security, though not entirely unrelated to it &#xe2;&#x80;&#x93; the recent proof of the Riemann hypothesis&#x5b;3,4&#x5d; and the reported proof of the VP &#xe2;&#x89;&#xa0; VNP conjecture&#x5b;5&#x5d;.&#xd;]]></description><content:encoded><![CDATA[Over the past couple of months, we&rsquo;ve seen quite a few examples of AI-assisted research yielding results, which had previously eluded human researchers &ndash; whether in the form of identification of vulnerabilities in the Linux kernel[1], discovery of new exploitation vectors for vulnerabilities in PHP[2], or &ndash; somewhat outside of the realm of cyber security, though not entirely unrelated to it &ndash; the recent proof of the Riemann hypothesis[3,4] and the reported proof of the VP &ne; VNP conjecture[5].]]></content:encoded>    <pubDate>Tue, 01 Dec 2026 08:46:04 GMT</pubDate>  </item>  <item>
+    <title><![CDATA[ISC Stormcast For Tuesday, December 1st, 2026 https://isc.sans.edu/podcastdetail/10198, (Tue, Dec 1st)]]></title>
+    <link>https://isc.sans.edu/diary/rss/33560</link>    <guid>https://isc.sans.edu/diary/rss/33560</guid>    <pubDate>Tue, 01 Dec 2026 02:00:02 GMT</pubDate>  </item>  <item>
+    <title><![CDATA[Backdoored PHP Obfuscator, (Sun, Nov 29th)]]></title>
+    <link>https://isc.sans.edu/diary/rss/33556</link>    <guid>https://isc.sans.edu/diary/rss/33556</guid><description><![CDATA[ There are many reasons why someone would obfuscate backdoors. Few of them are "good". Many websites offer easy-to-use web-based tools to obfuscate PHP code. One of our readers, Patrick Scholing from DNSBunker.org, spotted an interesting one that does a bit more than simply obfuscate code: obfuscator&#x5b;.&#x5d;tools.&#xd;]]></description><content:encoded><![CDATA[There are many reasons why someone would obfuscate backdoors. Few of them are &quot;good&quot;. Many websites offer easy-to-use web-based tools to obfuscate PHP code. One of our readers,&nbsp;Patrick Scholing from&nbsp;DNSBunker.org, spotted an interesting one that does a bit more than simply obfuscate code: obfuscator[.]tools.]]></content:encoded>    <pubDate>Mon, 30 Nov 2026 16:34:34 GMT</pubDate>  </item>  <item>
+    <title><![CDATA[ISC Stormcast For Monday, November 30th, 2026 https://isc.sans.edu/podcastdetail/10196, (Mon, Nov 30th)]]></title>
+    <link>https://isc.sans.edu/diary/rss/33558</link>    <guid>https://isc.sans.edu/diary/rss/33558</guid>    <pubDate>Mon, 30 Nov 2026 02:00:03 GMT</pubDate>  </item></channel>
+</rss>

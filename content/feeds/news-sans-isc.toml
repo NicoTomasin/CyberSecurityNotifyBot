@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+# SANS Internet Storm Center headlines. The feed is public; https://isc.sans.edu/robots.txt does not disallow /rssfeed.xml.
+
+id = "news-sans-isc"
+name = "SANS Internet Storm Center"
+type = "rss"
+url = "https://isc.sans.edu/rssfeed.xml"
+interval = "1h"
+default_enabled = true
+
+[defaults]
+kind = "news"
