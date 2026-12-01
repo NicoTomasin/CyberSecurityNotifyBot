@@ -479,6 +479,7 @@ dependencies = [
  "cybersecurity-notify-bot-core",
  "cybersecurity-notify-bot-model",
  "jiff 0.2.46",
+ "serde",
  "serde_json",
  "tokio",
 ]

@@ -22,7 +22,10 @@ use cybersecurity_notify_bot_model::{
     RangeType, SCHEMA_VERSION, Severity,
 };
 use jiff::{SignedDuration, Timestamp};
+use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
+use std::borrow::Cow;
+use std::collections::BTreeMap;
 
 /// The API endpoint.
 pub const BASE: &str = "https://services.nvd.nist.gov/rest/json/cves/2.0";
@@ -30,6 +33,8 @@ pub const BASE: &str = "https://services.nvd.nist.gov/rest/json/cves/2.0";
 const CURSOR: &str = "nvd.cursor";
 /// CVEs per page, the API maximum.
 const PAGE_SIZE: usize = 2000;
+/// CVEs per batch handed to the runner.
+const BATCH: usize = 250;
 /// Most pages read per window; a larger window is cut in half.
 const MAX_PAGES: usize = 10;
 /// How far back the first run looks.
@@ -81,9 +86,18 @@ impl NvdSource {
             match window(http, start, end).await? {
                 Window::Done { items, withdrawn } => {
                     state.insert(CURSOR.to_string(), end.to_string());
-                    let mut output = FetchOutput::items(items);
-                    output.withdrawn = withdrawn;
-                    return Ok(output);
+                    // Handed over in batches, so the runner normalizes and ingests a few hundred
+                    // CVEs at a time and frees each batch, instead of holding every event of
+                    // the window next to its raw item.
+                    let mut rest = items.into_iter();
+                    let batches = std::iter::from_fn(move || {
+                        let batch: Vec<RawItem> = rest.by_ref().take(BATCH).collect();
+                        (!batch.is_empty()).then_some(Ok(batch))
+                    });
+                    return Ok(FetchOutput {
+                        batches: Box::new(batches),
+                        withdrawn,
+                    });
                 }
                 Window::TooLarge => {
                     let half = end.duration_since(start) / 2;
@@ -167,76 +181,290 @@ async fn window(
         if response.status != 200 {
             return Err(response_error(format!("HTTP {}", response.status)));
         }
-        let page: Value = serde_json::from_slice(&response.body)
-            .map_err(|e| response_error(format!("response is not JSON: {e}")))?;
-        let total = page
-            .get("totalResults")
-            .and_then(Value::as_u64)
-            .and_then(|t| usize::try_from(t).ok())
-            .ok_or_else(|| response_error("response without totalResults"))?;
-        if total > MAX_PAGES * PAGE_SIZE {
+        let page = read_page(&response.body, &mut items, &mut withdrawn)?;
+        // The page body is dropped here, before the next request: only the slimmed items stay.
+        drop(response);
+        if page.total > MAX_PAGES * PAGE_SIZE {
             return Ok(Window::TooLarge);
         }
-        let vulnerabilities = page
-            .get("vulnerabilities")
-            .and_then(Value::as_array)
-            .ok_or_else(|| response_error("response without vulnerabilities"))?;
-        for entry in vulnerabilities {
-            let Some(cve) = entry.get("cve") else {
-                continue;
-            };
-            let Some(id) = cve.get("id").and_then(Value::as_str) else {
-                continue;
-            };
-            if cve.get("vulnStatus").and_then(Value::as_str) == Some("Rejected") {
-                withdrawn.push(id.to_string());
-            } else {
-                items.push(RawItem {
-                    id: id.to_string(),
-                    data: slim(cve),
-                });
-            }
-        }
-        index += vulnerabilities.len();
-        if vulnerabilities.is_empty() || index >= total {
+        index += page.count;
+        if page.count == 0 || index >= page.total {
             return Ok(Window::Done { items, withdrawn });
         }
     }
 }
 
-/// Keeps only what `normalize` reads, so a window of thousands of CVEs stays small: the English
-/// description, the CVSS metrics, the CPE applicability, and the reference URLs.
-fn slim(cve: &Value) -> Value {
-    let mut out = Map::new();
-    for key in ["id", "published", "lastModified", "cisaExploitAdd"] {
-        if let Some(value) = cve.get(key) {
-            out.insert(key.to_string(), value.clone());
+/// What a page said about itself.
+struct PageInfo {
+    /// `totalResults`: the CVEs of the whole window.
+    total: usize,
+    /// The CVEs in this page.
+    count: usize,
+}
+
+/// Parses one page, slimming each CVE as it is read: the page is never held as a JSON tree and
+/// only the typed fields `normalize` needs are allocated, which bounds the transient memory of a
+/// page of 2000 CVEs to its raw bytes.
+fn read_page(
+    body: &[u8],
+    items: &mut Vec<RawItem>,
+    withdrawn: &mut Vec<String>,
+) -> Result<PageInfo, SourceError> {
+    let not_json = |e: serde_json::Error| response_error(format!("response is not JSON: {e}"));
+    let mut deserializer = serde_json::Deserializer::from_slice(body);
+    let mut page = PageSeed {
+        items,
+        withdrawn,
+        total: None,
+        count: None,
+    };
+    serde::de::DeserializeSeed::deserialize(&mut page, &mut deserializer).map_err(not_json)?;
+    deserializer.end().map_err(not_json)?;
+    Ok(PageInfo {
+        total: page
+            .total
+            .and_then(|t| usize::try_from(t).ok())
+            .ok_or_else(|| response_error("response without totalResults"))?,
+        count: page
+            .count
+            .ok_or_else(|| response_error("response without vulnerabilities"))?,
+    })
+}
+
+/// Deserializes a page envelope, handing each CVE to [`PageSeed::keep`].
+struct PageSeed<'a> {
+    items: &'a mut Vec<RawItem>,
+    withdrawn: &'a mut Vec<String>,
+    total: Option<u64>,
+    count: Option<usize>,
+}
+
+impl PageSeed<'_> {
+    fn keep(&mut self, entry: Entry) {
+        let Some(cve) = entry.cve else {
+            return;
+        };
+        let Some(id) = cve.id.clone() else {
+            return;
+        };
+        if cve.vuln_status.as_deref() == Some("Rejected") {
+            self.withdrawn.push(id);
+        } else {
+            self.items.push(RawItem {
+                id,
+                data: cve.slim(),
+            });
         }
     }
-    let english: Vec<Value> = array(cve, "descriptions")
-        .filter(|d| text(d, "lang") == Some("en"))
-        .cloned()
-        .collect();
-    out.insert("descriptions".to_string(), Value::Array(english));
-    if let Some(metrics) = cve.get("metrics").and_then(Value::as_object) {
-        let cvss: Map<String, Value> = metrics
-            .iter()
+}
+
+impl<'de> serde::de::DeserializeSeed<'de> for &mut PageSeed<'_> {
+    type Value = ();
+
+    fn deserialize<D: serde::Deserializer<'de>>(self, deserializer: D) -> Result<(), D::Error> {
+        deserializer.deserialize_map(self)
+    }
+}
+
+impl<'de> serde::de::Visitor<'de> for &mut PageSeed<'_> {
+    type Value = ();
+
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("an NVD response object")
+    }
+
+    fn visit_map<A: serde::de::MapAccess<'de>>(self, mut map: A) -> Result<(), A::Error> {
+        while let Some(key) = map.next_key::<Cow<'de, str>>()? {
+            match key.as_ref() {
+                "totalResults" => self.total = Some(map.next_value()?),
+                "vulnerabilities" => map.next_value_seed(VulnerabilitiesSeed(self))?,
+                _ => {
+                    map.next_value::<serde::de::IgnoredAny>()?;
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
+/// Deserializes the `vulnerabilities` array one entry at a time.
+struct VulnerabilitiesSeed<'s, 'a>(&'s mut PageSeed<'a>);
+
+impl<'de> serde::de::DeserializeSeed<'de> for VulnerabilitiesSeed<'_, '_> {
+    type Value = ();
+
+    fn deserialize<D: serde::Deserializer<'de>>(self, deserializer: D) -> Result<(), D::Error> {
+        deserializer.deserialize_seq(self)
+    }
+}
+
+impl<'de> serde::de::Visitor<'de> for VulnerabilitiesSeed<'_, '_> {
+    type Value = ();
+
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("an array of vulnerabilities")
+    }
+
+    fn visit_seq<A: serde::de::SeqAccess<'de>>(self, mut seq: A) -> Result<(), A::Error> {
+        let mut count = 0;
+        while let Some(entry) = seq.next_element::<Entry>()? {
+            count += 1;
+            self.0.keep(entry);
+        }
+        self.0.count = Some(count);
+        Ok(())
+    }
+}
+
+/// One element of `vulnerabilities`.
+#[derive(Deserialize)]
+struct Entry {
+    cve: Option<ApiCve>,
+}
+
+/// The fields of a CVE that `normalize` reads; everything else in the API record is skipped
+/// while parsing and never allocated.
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct ApiCve {
+    id: Option<String>,
+    vuln_status: Option<String>,
+    published: Option<Value>,
+    last_modified: Option<Value>,
+    cisa_exploit_add: Option<Value>,
+    #[serde(default)]
+    descriptions: Vec<ApiDescription>,
+    #[serde(default)]
+    metrics: BTreeMap<String, Vec<ApiMetric>>,
+    #[serde(default)]
+    configurations: Vec<ApiConfiguration>,
+    #[serde(default)]
+    references: Vec<ApiReference>,
+}
+
+#[derive(Deserialize)]
+struct ApiDescription {
+    lang: Option<String>,
+    value: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct ApiReference {
+    url: Option<String>,
+}
+
+#[derive(Deserialize, Serialize)]
+struct ApiMetric {
+    #[serde(rename = "type", skip_serializing_if = "Option::is_none")]
+    kind: Option<String>,
+    #[serde(rename = "cvssData", skip_serializing_if = "Option::is_none")]
+    cvss_data: Option<ApiCvssData>,
+}
+
+#[derive(Deserialize, Serialize)]
+struct ApiCvssData {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    version: Option<String>,
+    #[serde(rename = "baseScore", skip_serializing_if = "Option::is_none")]
+    base_score: Option<f64>,
+    #[serde(rename = "vectorString", skip_serializing_if = "Option::is_none")]
+    vector_string: Option<String>,
+}
+
+#[derive(Deserialize, Serialize)]
+struct ApiConfiguration {
+    #[serde(default)]
+    nodes: Vec<ApiNode>,
+}
+
+#[derive(Deserialize, Serialize)]
+struct ApiNode {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    negate: Option<bool>,
+    #[serde(default, rename = "cpeMatch")]
+    cpe_match: Vec<ApiCpeMatch>,
+}
+
+#[derive(Deserialize, Serialize)]
+struct ApiCpeMatch {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    vulnerable: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    criteria: Option<String>,
+    #[serde(
+        rename = "versionStartIncluding",
+        skip_serializing_if = "Option::is_none"
+    )]
+    version_start_including: Option<String>,
+    #[serde(
+        rename = "versionStartExcluding",
+        skip_serializing_if = "Option::is_none"
+    )]
+    version_start_excluding: Option<String>,
+    #[serde(
+        rename = "versionEndIncluding",
+        skip_serializing_if = "Option::is_none"
+    )]
+    version_end_including: Option<String>,
+    #[serde(
+        rename = "versionEndExcluding",
+        skip_serializing_if = "Option::is_none"
+    )]
+    version_end_excluding: Option<String>,
+}
+
+impl ApiCve {
+    /// Keeps only what `normalize` reads, so a window of thousands of CVEs stays small: the
+    /// English description, the CVSS metrics, the CPE applicability, and the reference URLs.
+    fn slim(self) -> Value {
+        let mut out = Map::new();
+        for (key, value) in [
+            ("id", self.id.map(Value::String)),
+            ("published", self.published),
+            ("lastModified", self.last_modified),
+            ("cisaExploitAdd", self.cisa_exploit_add),
+        ] {
+            if let Some(value) = value {
+                out.insert(key.to_string(), value);
+            }
+        }
+        let english: Vec<Value> = self
+            .descriptions
+            .into_iter()
+            .filter(|d| d.lang.as_deref() == Some("en"))
+            .map(|d| {
+                let mut description = Map::new();
+                description.insert("lang".to_string(), Value::String("en".to_string()));
+                if let Some(value) = d.value {
+                    description.insert("value".to_string(), Value::String(value));
+                }
+                Value::Object(description)
+            })
+            .collect();
+        out.insert("descriptions".to_string(), Value::Array(english));
+        let cvss: Map<String, Value> = self
+            .metrics
+            .into_iter()
             .filter(|(k, _)| k.starts_with("cvssMetric"))
-            .map(|(k, v)| (k.clone(), v.clone()))
+            .filter_map(|(k, v)| Some((k, serde_json::to_value(v).ok()?)))
             .collect();
         out.insert("metrics".to_string(), Value::Object(cvss));
+        if !self.configurations.is_empty()
+            && let Ok(configurations) = serde_json::to_value(self.configurations)
+        {
+            out.insert("configurations".to_string(), configurations);
+        }
+        let references: Vec<Value> = self
+            .references
+            .into_iter()
+            .filter_map(|r| r.url)
+            .filter(|u| is_link(u))
+            .take(MAX_LINKS)
+            .map(Value::String)
+            .collect();
+        out.insert("references".to_string(), Value::Array(references));
+        Value::Object(out)
     }
-    if let Some(configurations) = cve.get("configurations") {
-        out.insert("configurations".to_string(), configurations.clone());
-    }
-    let references: Vec<Value> = array(cve, "references")
-        .filter_map(|r| text(r, "url"))
-        .filter(|u| is_link(u))
-        .take(MAX_LINKS)
-        .map(|u| Value::String(u.to_string()))
-        .collect();
-    out.insert("references".to_string(), Value::Array(references));
-    Value::Object(out)
 }
 
 fn text<'a>(data: &'a Value, key: &str) -> Option<&'a str> {

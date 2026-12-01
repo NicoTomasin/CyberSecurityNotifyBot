@@ -356,3 +356,19 @@ fn malformed_cves_are_errors_not_panics() {
         ]
     );
 }
+
+#[tokio::test]
+async fn slimming_the_pages_while_parsing_does_not_change_the_events() {
+    let source = NvdSource::new().unwrap();
+    let http = Pages::recorded();
+    let mut state = SourceState::new();
+    let (raw, _) = items(source.fetch_at(&http, &mut state, ts(NOW)).await.unwrap());
+    let (mut from_slim, dropped) = normalize_items(&source, &raw);
+    assert_eq!(dropped, 0);
+    // `recorded_events` reads the API's own records, whose references are objects, not the URLs
+    // the source keeps, so only the links differ.
+    for event in &mut from_slim {
+        event.links.clear();
+    }
+    assert_eq!(from_slim, recorded_events());
+}
