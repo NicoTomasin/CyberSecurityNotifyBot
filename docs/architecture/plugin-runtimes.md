@@ -279,6 +279,8 @@ world source {
   are needed: bulk vulnerability databases, platform plugins, and parsers for very large files.
 - Native plugins follow the same contracts, manifest, and capability declarations; the core
   enforces host and secret capabilities through the shared HTTP client and secret store.
+- Native enrichers (for example `first-epss`) implement the enricher contract of
+  [plugins.md](plugins.md#enrichers) and run on the source scheduler.
 
 ## Platform plugins and WASM
 

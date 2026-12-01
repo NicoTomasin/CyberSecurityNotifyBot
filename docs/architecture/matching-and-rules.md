@@ -142,7 +142,7 @@ Match fields (all optional, combined with AND):
 | `component` | A purl or CPE prefix. |
 | `source` | A source ID or list. |
 | `exploited`, `exploit_available` | Boolean flags. |
-| `min_epss` | Minimum EPSS score (0–1). |
+| `min_epss` | Minimum EPSS score (0–1). Stories without a score never match it; a story is matched again when its score changes enough (see [plugins.md](plugins.md#enrichers)). |
 
 Actions: `notify` (optionally with `min_severity`) or `ignore`. Mutes (story, entity, component,
 or component version; optionally time-limited) are applied before rules, and the

@@ -161,5 +161,7 @@ Deduplication MUST NOT swallow material changes. An already-delivered story trig
 - an outage was resolved,
 - a breach expanded (record count at least doubled, or a more sensitive data class was added).
 
+An EPSS change is not a trigger (see [plugins.md](plugins.md#enrichers)).
+
 Subscribers can enable or disable each trigger (see [delivery.md](delivery.md)). Update notices are
 labeled as updates, not new stories, and go through the same rules and double check.

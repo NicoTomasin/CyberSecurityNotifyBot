@@ -74,7 +74,7 @@ runtimes are named by source type (`rss`, `atom`, `json-feed`, `json-api`); see
 | Candidate | Access | Key | Likely runtime |
 |---|---|---|---|
 | CISA KEV | JSON file, polled and diffed | none | `json-api` or native |
-| FIRST EPSS | REST API; an enricher, not a source | none | enricher |
+| FIRST EPSS | Daily gzip CSV of every CVE score; an enricher, not a source (implemented as the native `first-epss` enricher) | none | enricher |
 | Exploit-DB | RSS | none | `rss` |
 | Zero Day Initiative (ZDI): published advisories | RSS | none | `rss` |
 | Zero Day Initiative (ZDI): upcoming advisories (no details) | RSS | none | `rss` |

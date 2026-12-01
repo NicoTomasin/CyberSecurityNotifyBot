@@ -101,7 +101,7 @@ as unset):
 
 > Status: `Proposed`
 
-- `/status` (admin) and the admin pages of the web panel show each source's and plugin's state
+- `/status` (admin) and the admin pages of the web panel show each source's, enricher's, and plugin's state
   (disabled, first synchronization pending, healthy, or failing), last success, last error,
   consecutive failures, and items ingested; the binary and content bundle versions; pending
   capability approvals; and instance counters (active subscribers, stories, events, queued

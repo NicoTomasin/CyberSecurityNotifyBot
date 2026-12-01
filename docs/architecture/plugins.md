@@ -120,13 +120,28 @@ waits one interval, doubled for each consecutive failure, up to one day.
 
 ## Enrichers
 
-> Status: `Proposed`
+> Status: `Decided`
 
-- Enrichers run after correlation, on stories that are new or changed.
+- Enrichers run after correlation, on stories that are new or changed: the correlator asks every
+  enabled enricher each time it rebuilds a story.
 - They MAY only add or update the fields they declare (e.g. `severity.epss`,
   `severity.exploit_available`, entity tags); they MUST NOT delete data or change identifiers.
 - Enrichers that need bulk data (e.g. the daily EPSS file) fetch it on their own schedule and
-  answer from local state, never with one request per story.
+  answer from local state, never with one request per story. A scheduled enricher has an
+  `interval`, shares the source scheduler (startup spread, failure backoff, `Retry-After`, the
+  fetch concurrency limit, failure alerts) and its health appears in `/status` like a source's.
+  `[sources.<id>]` overrides (`enabled`, `interval`) apply to it.
+- A scheduled run downloads the dataset as a stream, writes it in batches to a local table, then
+  updates the stories that carry matching identifiers. It never holds the whole dataset in memory.
+  A failed run keeps the data already stored.
+- **EPSS** (`first-epss`, native): one download per day of the FIRST gzip CSV
+  (`https://epss.empiricalsecurity.com/epss_scores-current.csv.gz`), conditional on the previous
+  validators, stored as the latest `(score, percentile)` per CVE. A story with several CVEs takes the
+  highest score. An EPSS change is never a material change: it triggers no update notice and does not
+  change the severity level. It only moves the stored value, and a story whose score changed by 0.01
+  or more (or had none) goes back to the matcher so `min_epss` rules see the new value; the delivery
+  ledger still prevents a second notification of a story already sent. Backfilled stories get the
+  value without being matched again.
 
 ## Exposure providers
 
