@@ -15,6 +15,7 @@ command-watch = Get news about a technology, vendor, or company, such as Node.js
 command-unwatch = Stop getting news about something you watch
 command-watching = What you get news about
 command-rules = Choose which alerts reach you (minimum severity)
+command-delivery = Choose when each severity reaches you: right away, as a digest, or never
 command-language = Change the bot language
 command-invite = Invite a person to this instance (admins)
 command-subscribers = Who uses this instance (admins)
@@ -38,6 +39,12 @@ button-undo = ↩ Undo
 button-mute-7d = For 7 days
 button-mute-30d = For 30 days
 button-mute-forever = Forever
+button-delivery-instant = right away
+button-delivery-hourly = hourly
+button-delivery-daily = daily 09:00
+button-delivery-off = off
+button-delivery-quiet-on = 🌙 Quiet 23:00-08:00 (except critical)
+button-delivery-quiet-off = 🌙 Remove quiet hours
 button-rules-reset = ↺ Back to the defaults
 button-watch-more = ➕ Watch more
 button-browse-catalog = 📚 Browse the catalog
@@ -108,6 +115,12 @@ help-rules =
     `/rules kind news off` turns a kind of alert off (news, breach, attack, outage, and others) and `/rules kind news on` turns it back on.
     The filter applies on top of those lines, except to exploited vulnerabilities: “All”, “🟡 Medium and up”, “🟠 High and up”, or “🔴 Critical only”. By command: `/rules severity high`, `/rules severity off`.
     After a change, the reply says how many of today’s issues would reach you. `/rules reset` goes back to the defaults.
+help-delivery =
+    /delivery chooses how each severity reaches you: 🔴 critical, 🟠 high, 🟡 medium, 🟢 low, ⚪ unrated. Every level is one of four modes: right away, an hourly digest, a daily digest at a time you choose, or off (nothing about that level is sent). By default every level arrives right away.
+    Digests group the alerts by severity and kind in one message. Times are in your time zone (/timezone). Exploited vulnerabilities follow the critical mode, whatever their severity.
+    Tap a mode, or by command: `/delivery medium daily 09:00`, `/delivery low hourly`, `/delivery high instant`, `/delivery low off`.
+    Quiet hours hold back alerts until the window ends, except the levels you list: `/delivery quiet 23:00-08:00 except critical,high`. `/delivery quiet off` removes them and `/delivery reset` goes back to the defaults.
+    After a change, alerts already waiting are rescheduled to match.
 help-mutes =
     A mute silences alerts you do not want: one alert, a package, a version, or a technology, for 7 days, 30 days, or forever.
     Mutes are created with the 🔕 buttons on each alert, and their reply lets you choose the duration or undo.
@@ -135,6 +148,7 @@ alias-watch = follow, subscribe
 alias-unwatch = unfollow, unsubscribe
 alias-watching = watches, technologies, following
 alias-rules = alerts, severity, filter, settings
+alias-delivery = digest, schedule, quiet, hours, hourly, daily, instant
 alias-mutes = mute, silence, unmute
 alias-language = lang
 alias-about = version, license, source
@@ -606,6 +620,26 @@ button-search = 🔎 Search
 button-search-again = 🔎 Search again
 ask-search = Send a CVE, a GHSA, a package name, or words from a title.
 ask-search-placeholder = CVE-2021-23337
+
+## /delivery
+
+delivery-header = 📬 When each severity reaches you (times in { $zone }):
+delivery-level = { $badge } { $level }: { $mode }
+delivery-mode-instant = right away
+delivery-mode-hourly = an hourly digest
+delivery-mode-daily = a daily digest at { $time }
+delivery-mode-off = off
+delivery-quiet-none = 🌙 No quiet hours.
+delivery-quiet = 🌙 Quiet hours: { $from } to { $to }.
+delivery-quiet-except = 🌙 Quiet hours: { $from } to { $to }, except { $except }.
+delivery-usage = Tap a mode below. `/help delivery` lists the commands.
+delivery-invalid = That is not a valid delivery setting. Use `/delivery <severity> instant|hourly|daily HH:MM|off`, for example `/delivery medium daily 09:00`; `/delivery quiet HH:MM-HH:MM [except critical,high]`, `/delivery quiet off`, or `/delivery reset`. The severities are critical, high, medium, low, and unknown.
+delivery-saved = ✅ Saved.
+delivery-rescheduled =
+    { $count ->
+        [one] One alert already waiting was rescheduled.
+       *[other] { $count } alerts already waiting were rescheduled.
+    }
 
 ## /timezone
 

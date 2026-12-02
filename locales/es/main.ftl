@@ -15,6 +15,7 @@ command-watch = Recibir novedades de una tecnología, un proveedor o una empresa
 command-unwatch = Dejar de recibir novedades de algo que seguís
 command-watching = Lo que seguís
 command-rules = Elegir qué alertas te llegan (severidad mínima)
+command-delivery = Elegir cuándo te llega cada severidad: al instante, en un resumen o nunca
 command-language = Cambiar el idioma del bot
 command-invite = Invitar a una persona a esta instancia (admins)
 command-subscribers = Quiénes usan esta instancia (admins)
@@ -38,6 +39,12 @@ button-undo = ↩ Deshacer
 button-mute-7d = Por 7 días
 button-mute-30d = Por 30 días
 button-mute-forever = Para siempre
+button-delivery-instant = al instante
+button-delivery-hourly = cada hora
+button-delivery-daily = diario 09:00
+button-delivery-off = apagado
+button-delivery-quiet-on = 🌙 Silencio 23:00-08:00 (salvo críticas)
+button-delivery-quiet-off = 🌙 Quitar horario silencioso
 button-rules-reset = ↺ Volver a lo de por defecto
 button-watch-more = ➕ Seguir más
 button-browse-catalog = 📚 Ver el catálogo
@@ -105,6 +112,12 @@ help-rules =
     `/rules kind news off` apaga un tipo de alerta (noticias, filtraciones, ataques, caídas y otros) y `/rules kind news on` lo vuelve a prender.
     El filtro se aplica encima de esas líneas, salvo a las vulnerabilidades explotadas: “Todas”, “🟡 Media o más”, “🟠 Alta o más” o “🔴 Solo críticas”. Por comando: `/rules severity high`, `/rules severity off`.
     Después de un cambio, la respuesta dice cuántos de los problemas de hoy te llegarían. `/rules reset` vuelve a la configuración por defecto.
+help-delivery =
+    /delivery elige cómo te llega cada severidad: 🔴 crítica, 🟠 alta, 🟡 media, 🟢 baja, ⚪ sin calificar. Cada nivel tiene uno de cuatro modos: al instante, un resumen por hora, un resumen diario a la hora que elijas, o apagado (no se manda nada de ese nivel). Por defecto todos llegan al instante.
+    Los resúmenes agrupan las alertas por severidad y tipo en un solo mensaje. Las horas son en tu zona horaria (/timezone). Las vulnerabilidades explotadas siguen el modo crítico, sea cual sea su severidad.
+    Tocá un modo, o por comando: `/delivery medium daily 09:00`, `/delivery low hourly`, `/delivery high instant`, `/delivery low off`.
+    El horario silencioso retiene las alertas hasta que termina la ventana, salvo los niveles que listes: `/delivery quiet 23:00-08:00 except critical,high`. `/delivery quiet off` lo quita y `/delivery reset` vuelve a lo de por defecto.
+    Después de un cambio, las alertas que ya estaban esperando se reprograman para que coincidan.
 help-mutes =
     Un silencio calla alertas que no querés: una alerta, un paquete, una versión o una tecnología, por 7 días, 30 días o para siempre.
     Los silencios se crean con los botones 🔕 de cada alerta, y la respuesta te deja elegir la duración o deshacerlo.
@@ -130,6 +143,7 @@ alias-watch = seguir, suscribir
 alias-unwatch = dejar, desuscribir
 alias-watching = seguidos, tecnologías, tecnologias
 alias-rules = reglas, alertas, severidad, filtro, configuración, configuracion
+alias-delivery = resumen, resúmenes, resumenes, horario, silencioso, entrega, cada hora, diario, instantáneo, instantaneo
 alias-mutes = silencios, silenciar, silencio
 alias-language = idioma
 alias-about = acerca, versión, version, licencia
@@ -613,6 +627,26 @@ button-search = 🔎 Buscar
 button-search-again = 🔎 Buscar otra vez
 ask-search = Mandá un CVE, un GHSA, el nombre de un paquete o palabras de un título.
 ask-search-placeholder = CVE-2021-23337
+
+## /delivery
+
+delivery-header = 📬 Cuándo te llega cada severidad (horas en { $zone }):
+delivery-level = { $badge } { $level }: { $mode }
+delivery-mode-instant = al instante
+delivery-mode-hourly = un resumen por hora
+delivery-mode-daily = un resumen diario a las { $time }
+delivery-mode-off = apagado
+delivery-quiet-none = 🌙 Sin horario silencioso.
+delivery-quiet = 🌙 Horario silencioso: de { $from } a { $to }.
+delivery-quiet-except = 🌙 Horario silencioso: de { $from } a { $to }, salvo { $except }.
+delivery-usage = Tocá un modo abajo. `/help delivery` lista los comandos.
+delivery-invalid = Esa configuración de entrega no es válida. Usá `/delivery <severidad> instant|hourly|daily HH:MM|off`, por ejemplo `/delivery medium daily 09:00`; `/delivery quiet HH:MM-HH:MM [except critical,high]`, `/delivery quiet off` o `/delivery reset`. Las severidades son critical, high, medium, low y unknown.
+delivery-saved = ✅ Guardado.
+delivery-rescheduled =
+    { $count ->
+        [one] Se reprogramó una alerta que ya estaba esperando.
+       *[other] Se reprogramaron { $count } alertas que ya estaban esperando.
+    }
 
 ## /timezone
 

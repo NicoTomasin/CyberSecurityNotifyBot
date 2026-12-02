@@ -176,6 +176,13 @@ pub const COMMANDS: &[CommandSpec] = &[
         description: "command-rules",
     },
     CommandSpec {
+        name: "delivery",
+        permission: Permission::Subscriber,
+        availability: Availability::Private,
+        group: Group::Alerts,
+        description: "command-delivery",
+    },
+    CommandSpec {
         name: "mutes",
         permission: Permission::Subscriber,
         availability: Availability::Private,
