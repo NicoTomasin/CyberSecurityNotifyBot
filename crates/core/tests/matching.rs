@@ -7,8 +7,8 @@
 
 use cybersecurity_notify_bot_core::correlation::StoryId;
 use cybersecurity_notify_bot_core::matching::{
-    Candidate, Mute, NoticeKind, Reason, Relevance, Snapshot, StoryFacts, decide, default_rules,
-    plan, relevance, update_due,
+    Candidate, Mute, NoticeKind, Reason, Relevance, Rule, RuleAction, RuleMatch, Snapshot,
+    StoryFacts, decide, default_rules, plan, relevance, update_due,
 };
 use cybersecurity_notify_bot_core::subscribers::SubscriberId;
 use cybersecurity_notify_bot_model::{
@@ -43,7 +43,11 @@ fn story(severity: SeverityLevel) -> StoryFacts {
         fix_available: true,
         epss: None,
         sources: vec!["osv".to_string()],
-        entities: vec!["tech:node".to_string()],
+        entities: vec![
+            "tech:node".to_string(),
+            "vendor:fortinet".to_string(),
+            "product:fortinet/fortios".to_string(),
+        ],
         affected: vec![lodash()],
         eligible_at: "2026-11-27T12:05:00Z".parse().unwrap(),
     }
@@ -67,7 +71,7 @@ fn candidate(entries: &[(&str, Option<&str>)], watched: &[&str]) -> Candidate {
 #[test]
 fn relevance_levels_follow_the_documented_table() {
     let s = story(SeverityLevel::High);
-    let cases: [(&str, Candidate, Option<Relevance>); 6] = [
+    let cases: [(&str, Candidate, Option<Relevance>); 9] = [
         (
             "affected exact version",
             candidate(&[("pkg:npm/lodash", Some("4.17.20"))], &[]),
@@ -99,6 +103,21 @@ fn relevance_levels_follow_the_documented_table() {
             candidate(&[("pkg:npm/left-pad", Some("1.0.0"))], &["tech:bun"]),
             None,
         ),
+        (
+            "watched vendor",
+            candidate(&[], &["vendor:fortinet"]),
+            Some(Relevance::Product),
+        ),
+        (
+            "watched product",
+            candidate(&[], &["product:fortinet/fortios"]),
+            Some(Relevance::Product),
+        ),
+        (
+            "product beats technology",
+            candidate(&[], &["tech:node", "vendor:fortinet"]),
+            Some(Relevance::Product),
+        ),
     ];
     for (case, c, expected) in cases {
         assert_eq!(
@@ -107,6 +126,34 @@ fn relevance_levels_follow_the_documented_table() {
             "{case}"
         );
     }
+}
+
+#[test]
+fn organizations_are_relevant_for_incidents_only() {
+    // matching-and-rules.md#relevance: a watched organization in a breach, attack, or outage.
+    let mut s = story(SeverityLevel::High);
+    s.affected.clear();
+    s.entities = vec!["org:adobe.com".to_string(), "org:adobe".to_string()];
+    let c = candidate(&[], &["org:adobe"]);
+    for (kind, expected) in [
+        (EventKind::Breach, Some(Relevance::Organization)),
+        (EventKind::Attack, Some(Relevance::Organization)),
+        (EventKind::Outage, Some(Relevance::Organization)),
+        (EventKind::News, None),
+        (EventKind::Vulnerability, None),
+    ] {
+        s.kind = kind;
+        let reason = relevance(STORY, &s, &c);
+        assert_eq!(reason.as_ref().map(|r| r.relevance), expected, "{kind:?}");
+        if let Some(reason) = reason {
+            assert_eq!(reason.entities, ["org:adobe"]);
+        }
+    }
+    // A watch of another organization, or of the organization's domain form, matches only when
+    // the story carries it.
+    s.kind = EventKind::Breach;
+    assert_eq!(relevance(STORY, &s, &candidate(&[], &["org:other"])), None);
+    assert!(relevance(STORY, &s, &candidate(&[], &["org:adobe.com"])).is_some());
 }
 
 #[test]
@@ -166,8 +213,12 @@ fn default_rules_follow_the_documented_table_row_by_row() {
     exploited.exploited = true;
     let mut breach = story(SeverityLevel::Medium);
     breach.kind = EventKind::Breach;
+    let mut attack = story(SeverityLevel::Medium);
+    attack.kind = EventKind::Attack;
     let mut outage = story(SeverityLevel::Medium);
     outage.kind = EventKind::Outage;
+    let mut news = story(SeverityLevel::Unknown);
+    news.kind = EventKind::News;
     let cases = [
         (
             "1 exploited, any severity",
@@ -206,37 +257,82 @@ fn default_rules_follow_the_documented_table_row_by_row() {
             false,
         ),
         (
-            "5 product, medium",
+            "5 news about a technology, unrated",
+            news.clone(),
+            Relevance::Technology,
+            true,
+        ),
+        (
+            "5 news about a product, unrated",
+            news.clone(),
+            Relevance::Product,
+            true,
+        ),
+        (
+            "5 news about an organization is not covered",
+            news,
+            Relevance::Organization,
+            false,
+        ),
+        (
+            "6 product, medium",
             story(SeverityLevel::Medium),
+            Relevance::Product,
+            true,
+        ),
+        (
+            "6 product, unrated vendor advisory",
+            story(SeverityLevel::Unknown),
+            Relevance::Product,
+            true,
+        ),
+        (
+            "6 product, low",
+            story(SeverityLevel::Low),
             Relevance::Product,
             false,
         ),
         (
-            "6 organization breach, medium",
+            "7 organization breach, medium",
             breach,
             Relevance::Organization,
             true,
         ),
         (
-            "7 organization outage, medium",
-            outage,
+            "8 organization attack, medium",
+            attack,
+            Relevance::Organization,
+            true,
+        ),
+        (
+            "8 organization outage, medium",
+            outage.clone(),
             Relevance::Organization,
             false,
         ),
         (
-            "8 technology, high",
+            "8 organization outage, high",
+            {
+                outage.severity = SeverityLevel::High;
+                outage
+            },
+            Relevance::Organization,
+            true,
+        ),
+        (
+            "9 technology, high",
             story(SeverityLevel::High),
             Relevance::Technology,
             true,
         ),
         (
-            "8 technology, medium",
+            "9 technology, medium",
             story(SeverityLevel::Medium),
             Relevance::Technology,
             false,
         ),
     ];
-    assert_eq!(rules.len(), 8);
+    assert_eq!(rules.len(), 9);
     for (case, s, level, expected) in cases {
         assert_eq!(decide(&rules, None, &s, &reason(level)), expected, "{case}");
     }
@@ -269,6 +365,21 @@ fn the_minimum_severity_applies_after_rules_except_to_exploited_stories() {
         Some(SeverityLevel::Critical),
         &exploited,
         &reason(Relevance::Technology)
+    ));
+    // News is unrated, which counts as medium: a minimum of high holds it back.
+    let mut news = story(SeverityLevel::Unknown);
+    news.kind = EventKind::News;
+    assert!(decide(
+        &rules,
+        Some(SeverityLevel::Medium),
+        &news,
+        &reason(Relevance::Product)
+    ));
+    assert!(!decide(
+        &rules,
+        Some(SeverityLevel::High),
+        &news,
+        &reason(Relevance::Product)
     ));
 }
 
@@ -346,4 +457,33 @@ fn delivered_stories_are_queued_again_only_as_updates() {
     exploited.exploited = true;
     let update = plan(STORY, &exploited, &[c], now);
     assert_eq!(update[0].kind, NoticeKind::Update);
+}
+
+#[test]
+fn an_ignore_rule_for_a_kind_in_front_switches_the_kind_off() {
+    // matching-and-rules.md#rules: first match decides; `/rules kind news off` prepends it.
+    let mut rules = default_rules();
+    let mut news = story(SeverityLevel::Unknown);
+    news.kind = EventKind::News;
+    assert!(decide(&rules, None, &news, &reason(Relevance::Technology)));
+    rules.insert(
+        0,
+        Rule {
+            conditions: RuleMatch {
+                kind: vec![EventKind::News],
+                ..RuleMatch::default()
+            },
+            action: RuleAction::Ignore,
+            min_severity: None,
+        },
+    );
+    assert!(!decide(&rules, None, &news, &reason(Relevance::Technology)));
+    // Other kinds are untouched.
+    let vulnerability = story(SeverityLevel::High);
+    assert!(decide(
+        &rules,
+        None,
+        &vulnerability,
+        &reason(Relevance::Technology)
+    ));
 }
