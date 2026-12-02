@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: MIT
+
+[package]
+name = "cybersecurity-notify-bot-parser-java"
+description = "Parser plugin for Java files."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+cybersecurity-notify-bot-core = { workspace = true }
+cybersecurity-notify-bot-model = { workspace = true }
+
+[lints]
+workspace = true
