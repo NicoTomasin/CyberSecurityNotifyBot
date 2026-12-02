@@ -117,6 +117,15 @@ impl Outbox for Sent {
     ) -> BoxFuture<'a, Result<(), SendError>> {
         Box::pin(async { Ok(()) })
     }
+    fn deliver_digest<'a>(
+        &'a self,
+        _: &'a EndpointRef,
+        _: &'a str,
+        _: &'a [Notice],
+    ) -> BoxFuture<'a, Result<(), SendError>> {
+        Box::pin(async { Ok(()) })
+    }
+
     fn deliver_report<'a>(
         &'a self,
         _: &'a EndpointRef,

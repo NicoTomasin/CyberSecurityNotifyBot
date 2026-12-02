@@ -83,6 +83,55 @@ async fn completing_writes_the_ledger_once_and_removes_the_queue_item() {
 }
 
 #[tokio::test]
+async fn completing_a_digest_writes_one_ledger_row_per_story_and_clears_them_together() {
+    // delivery.md#queue-and-dispatcher: a digest is one message; the ledger gets one row per story.
+    let (db, dir) = setup();
+    Connection::open(dir.path().join("db.sqlite3"))
+        .unwrap()
+        .execute_batch(
+            "INSERT INTO stories (id, kind, title, title_priority, severity_level, first_seen_at, updated_at, backfill)
+               VALUES (2, 'vulnerability', 'u', 2, 'high', 'x', 'x', 0);
+             INSERT INTO notification_queue (id, subscriber_id, story_id, kind, reason, due_at, created_at, digest)
+               VALUES (6, 1, 2, 'new', '{}', '2026-11-27T12:00:00.000000Z', 'x', 1);",
+        )
+        .unwrap();
+    let first = item();
+    let second = QueueItem {
+        id: 6,
+        story: StoryId(2),
+        digest: true,
+        ..item()
+    };
+    let now = "2026-11-27T12:01:00Z".parse().unwrap();
+    let both = [(first.clone(), SNAPSHOT), (second, SNAPSHOT)];
+    assert_eq!(db.complete_digest(&both, 10, now).await.unwrap(), 2);
+    assert_eq!(count(&dir, "SELECT count(*) FROM deliveries"), 2);
+    assert_eq!(
+        count(
+            &dir,
+            "SELECT count(*) FROM delivery_attempts WHERE status = 'sent'"
+        ),
+        2
+    );
+    assert_eq!(count(&dir, "SELECT count(*) FROM notification_queue"), 0);
+    // Completing it again (a retry after a crash) records nothing twice.
+    assert_eq!(db.complete_digest(&both, 10, now).await.unwrap(), 0);
+    assert_eq!(count(&dir, "SELECT count(*) FROM deliveries"), 2);
+    // An update of a story the digest already recorded is recorded as its own row.
+    let update = QueueItem {
+        kind: NoticeKind::Update,
+        ..first
+    };
+    assert_eq!(
+        db.complete_digest(&[(update, SNAPSHOT)], 10, now)
+            .await
+            .unwrap(),
+        1
+    );
+    assert_eq!(count(&dir, "SELECT count(*) FROM deliveries"), 3);
+}
+
+#[tokio::test]
 async fn losing_the_last_endpoint_deactivates_the_subscriber_and_drops_its_queue() {
     // subscribers.md#subscribers-and-endpoints.
     let (db, dir) = setup();
