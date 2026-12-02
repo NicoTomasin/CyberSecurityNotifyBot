@@ -61,6 +61,7 @@ by your instance directly; your inventory is never sent to any of them.
 | [CVE Program delta log](https://github.com/CVEProject/cvelistV5) | CVE records added or updated in the official CVE List, as they change. | 1 hour |
 | [Kubernetes official CVE feed](https://kubernetes.io/docs/reference/issues-security/official-cve-feed/) | Security issues in Kubernetes, for subscribers who watch it. | 6 hours |
 | [Have I Been Pwned](https://haveibeenpwned.com) breaches | Data breaches added to the Have I Been Pwned catalog, with record counts and the kinds of data exposed. Breach data by Have I Been Pwned, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). | 6 hours |
+| [ransomware.live](https://www.ransomware.live) recent victims | Organizations that ransomware groups claim to have attacked, for subscribers who watch them. Only the claim is used, never leaked data. Victim claims by ransomware.live. | 30 minutes |
 | [Ubuntu security notices](https://ubuntu.com/security/notices) | Security updates for Ubuntu packages. | 1 hour |
 | [Debian security advisories](https://www.debian.org/security/) (DSA and LTS DLA) | Security updates for Debian packages. | 1 hour |
 | [Microsoft Security Response Center](https://api.msrc.microsoft.com/update-guide/rss) | Security Update Guide: Microsoft vulnerabilities and advisories. | 1 hour |
@@ -162,8 +163,8 @@ The first person to pair becomes the admin. Then:
 | Command | What it does |
 |---|---|
 | `/inventory` | List, add, or remove components (`/inventory add pkg:npm/lodash 4.17.20`). |
-| `/watch`, `/watching` | Follow technologies such as Node.js without an inventory. |
-| `/rules` | Choose what gets notified and the minimum severity. |
+| `/watch`, `/watching` | Follow technologies such as Node.js, vendors such as Cisco, and organizations (`/watch org adobe.com`) without an inventory. |
+| `/rules` | Choose what gets notified: the minimum severity, and news, breaches, attacks, and outages on or off. |
 | `/mutes` | List, add, and remove mutes; notification buttons create them too. |
 | `/report` | Everything currently known to affect you, with PDF and Markdown downloads. |
 | `/history` | What you received, newest first; `/history scan` shows the last upload report again. |

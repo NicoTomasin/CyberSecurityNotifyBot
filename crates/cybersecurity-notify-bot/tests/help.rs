@@ -95,7 +95,7 @@ async fn start_from_a_subscriber_opens_the_menu() {
     assert!(
         home.starts_with(
             "🏠 Your summary
-📦 0 packages · 👀 0 technologies watched · 🔕 no mutes · Filter: all alerts
+📦 0 packages · 👀 0 watches · 🔕 no mutes · Filter: all alerts
 "
         ),
         "{home}"

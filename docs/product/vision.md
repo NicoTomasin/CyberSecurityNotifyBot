@@ -79,12 +79,17 @@ software, infrastructure, services, and identities.
 
 ## Ethical boundaries
 
-> Status: `Proposed`
+> Status: `Decided`
 
 - CyberSecurityNotifyBot MUST NOT collect, store, or redistribute leaked data. It reports that a breach
   happened and which kinds of data were exposed, never the data itself.
 - Sources MUST NOT connect directly to criminal leak sites, underground forums, or marketplaces.
   Breach and ransomware information comes from public reporting and public aggregators.
+- Names of organizations reported as victims by a public aggregator (for example ransomware.live)
+  MAY be stored and notified, as the organization of an `attack` story, so that the people who
+  watch that organization are warned. Only the claim is used (group, victim name or domain,
+  link to the aggregator's page); descriptions, screenshots, claim pages, and any leaked data are
+  never read or stored.
 - No offensive capability: the project does not distribute exploit code and does not scan systems
   it does not own. It links to public references only.
 - No telemetry. Instances never report usage to the project or anyone else.

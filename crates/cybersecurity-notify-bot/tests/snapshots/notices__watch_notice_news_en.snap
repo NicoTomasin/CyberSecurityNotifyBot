@@ -1,0 +1,11 @@
+---
+source: crates/cybersecurity-notify-bot/tests/notices.rs
+expression: text
+---
+⚪ UNKNOWN SEVERITY · News
+WordPress core 6.9.1 ships security fixes
+👀 You watch WordPress.
+│ Short summary from the source.
+Reported by one source · Report (https://example.com/story)
+[🔕 Mute this] /mutes add story 1  (ℹ️ Details)
+[🔕 Mute WordPress] /mutes add entity tech:wordpress

@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: MIT
+
+id = "vendor:ivanti"
+name = "Ivanti"
+aliases = ["Pulse Secure"]
+keywords = ["ivanti"]
+
+[mappings]
+cpe = ["cpe:2.3:*:ivanti"]

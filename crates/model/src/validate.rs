@@ -285,6 +285,37 @@ fn check_cpe(cpe: &str) -> Result<(), String> {
     Ok(())
 }
 
+/// A taxonomy CPE mapping: `cpe:2.3:<part>:<vendor>` or `cpe:2.3:<part>:<vendor>:<product>`, where
+/// the part may be `*` to cover every part of the vendor.
+pub(crate) fn check_cpe_mapping(mapping: &str) -> Result<(), String> {
+    let parts = split_cpe(mapping);
+    let shaped = (parts.len() == 4 || parts.len() == 5)
+        && parts[0] == "cpe"
+        && parts[1] == "2.3"
+        && !parts[2].is_empty()
+        && parts[3..].iter().all(|p| !p.is_empty() && p != "*");
+    if shaped {
+        Ok(())
+    } else {
+        Err(format!(
+            "`{mapping}` must be `cpe:2.3:<part>:<vendor>[:<product>]` (part may be `*`)"
+        ))
+    }
+}
+
+/// Whether a component's CPE 2.3 string is covered by a taxonomy CPE mapping (a prefix of the
+/// CPE's fields, compared exactly; a `*` part in the mapping matches any part).
+pub fn cpe_matches(mapping: &str, cpe: &str) -> bool {
+    let mapping = split_cpe(mapping);
+    let cpe = split_cpe(cpe);
+    mapping.len() <= cpe.len()
+        && mapping
+            .iter()
+            .zip(&cpe)
+            .enumerate()
+            .all(|(i, (m, c))| (i == 2 && m == "*") || m == c)
+}
+
 /// Splits a CPE 2.3 formatted string on unescaped colons.
 fn split_cpe(cpe: &str) -> Vec<String> {
     let mut parts = vec![String::new()];
@@ -385,6 +416,44 @@ impl Errors {
             Ok(())
         } else {
             Err(ValidationError::Rules(self.0))
+        }
+    }
+}
+
+#[cfg(test)]
+mod cpe_mapping_tests {
+    use super::{check_cpe_mapping, cpe_matches};
+
+    #[test]
+    fn mappings_cover_vendors_and_products() {
+        let cpe = "cpe:2.3:o:fortinet:fortios:*:*:*:*:*:*:*:*";
+        let cases = [
+            ("cpe:2.3:*:fortinet", true),
+            ("cpe:2.3:o:fortinet", true),
+            ("cpe:2.3:a:fortinet", false),
+            ("cpe:2.3:o:fortinet:fortios", true),
+            ("cpe:2.3:o:fortinet:fortiweb", false),
+            ("cpe:2.3:*:fortinet:fortios", true),
+            ("cpe:2.3:*:forti", false),
+        ];
+        for (mapping, expected) in cases {
+            assert_eq!(cpe_matches(mapping, cpe), expected, "{mapping}");
+        }
+    }
+
+    #[test]
+    fn mapping_shapes_are_checked() {
+        for ok in ["cpe:2.3:*:cisco", "cpe:2.3:o:cisco:ios_xe"] {
+            assert!(check_cpe_mapping(ok).is_ok(), "{ok}");
+        }
+        for bad in [
+            "cpe:2.3:*",
+            "cpe:2.3:a:x:*",
+            "cpe:2.2:a:x",
+            "cpe:2.3:a:x:y:z",
+            "cpe:2.3:a::y",
+        ] {
+            assert!(check_cpe_mapping(bad).is_err(), "{bad}");
         }
     }
 }

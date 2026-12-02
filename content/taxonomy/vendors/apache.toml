@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MIT
+# Apache is also the name of a web server and of many projects; "apache" alone is not a keyword.
+
+id = "vendor:apache"
+name = "Apache Software Foundation"
+aliases = ["Apache", "ASF"]
+keywords = ["apache software foundation"]
+
+[mappings]
+cpe = ["cpe:2.3:*:apache"]

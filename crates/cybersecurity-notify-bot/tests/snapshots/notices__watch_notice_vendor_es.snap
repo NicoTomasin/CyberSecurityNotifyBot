@@ -1,0 +1,11 @@
+---
+source: crates/cybersecurity-notify-bot/tests/notices.rs
+expression: text
+---
+🟠 Vulnerabilidad · ALTA
+FortiWeb - Authentication bypass in the management interface
+👀 Seguís Fortinet.
+│ Short summary from the source.
+Reportado por una fuente · Aviso (https://example.com/story)
+[🔕 Silenciar esto] /mutes add story 1  (ℹ️ Detalles)
+[🔕 Silenciar Fortinet] /mutes add entity vendor:fortinet

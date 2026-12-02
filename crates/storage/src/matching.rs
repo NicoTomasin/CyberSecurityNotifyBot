@@ -323,6 +323,37 @@ impl cybersecurity_notify_bot_core::rules::RuleStore for Database {
             .await?)
     }
 
+    async fn set_rules(
+        &self,
+        subscriber: SubscriberId,
+        rules: Vec<Rule>,
+    ) -> Result<(), StoreError> {
+        Ok(self
+            .write(move |tx| {
+                tx.execute("DELETE FROM rules WHERE subscriber_id = ?1", [subscriber.0])?;
+                for (position, rule) in rules.iter().enumerate() {
+                    let conditions = serde_json::to_string(&rule.conditions).map_err(corrupt)?;
+                    let action = match rule.action {
+                        RuleAction::Notify => "notify",
+                        RuleAction::Ignore => "ignore",
+                    };
+                    tx.execute(
+                        "INSERT INTO rules (subscriber_id, position, match, action, min_severity) \
+                         VALUES (?1, ?2, ?3, ?4, ?5)",
+                        params![
+                            subscriber.0,
+                            i64::try_from(position).unwrap_or(i64::MAX),
+                            conditions,
+                            action,
+                            rule.min_severity.map(SeverityLevel::as_str)
+                        ],
+                    )?;
+                }
+                Ok(())
+            })
+            .await?)
+    }
+
     async fn reset_rules(&self, subscriber: SubscriberId) -> Result<(), StoreError> {
         Ok(self
             .write(move |tx| {

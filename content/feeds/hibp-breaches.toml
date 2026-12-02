@@ -24,6 +24,7 @@ other = [{ namespace = "breach", prefix = "hibp:", path = "$.Name" }]
 breach_records = "$.PwnCount"
 breach_data_classes = "$.DataClasses"
 breach_occurred = "$.BreachDate"
+organization = ["$.Domain", "$.Title"]
 
 [defaults]
 kind = "breach"

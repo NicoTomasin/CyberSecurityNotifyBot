@@ -4,7 +4,9 @@
 //! (docs/architecture/plugin-runtimes.md#json-mapping): a compiled form of the `[json]` table, and
 //! the extraction of an item's fields from its JSON.
 
-use cybersecurity_notify_bot_model::{Breach, DataClass, JsonMapping, JsonPath, PathSpec};
+use cybersecurity_notify_bot_model::{
+    Breach, DataClass, JsonMapping, JsonPath, PathSpec, org_id, render_template,
+};
 use jiff::Timestamp;
 use jiff::civil::DateTime;
 use jiff::tz::TimeZone;
@@ -13,6 +15,8 @@ use std::fmt::Write as _;
 
 /// Most pages a paginated source reads per fetch when the definition says nothing.
 const DEFAULT_MAX_PAGES: u32 = 10;
+/// Most organization entities kept per item.
+const MAX_ORGANIZATIONS: usize = 4;
 /// Most data classes kept per breach.
 const MAX_DATA_CLASSES: usize = 40;
 
@@ -86,6 +90,7 @@ pub(crate) struct CompiledJson {
     breach_records: Option<Paths>,
     breach_data_classes: Option<Paths>,
     breach_occurred: Option<Paths>,
+    organization: Option<Paths>,
     pub(crate) next: Option<JsonPath>,
     pub(crate) max_pages: u32,
 }
@@ -103,6 +108,8 @@ pub(crate) struct Extracted {
     /// Mapped namespaced identifiers.
     pub(crate) other: Vec<String>,
     pub(crate) breach: Option<Breach>,
+    /// Free-form `org:` entity IDs of the mapped organization values.
+    pub(crate) organizations: Vec<String>,
 }
 
 impl CompiledJson {
@@ -127,6 +134,7 @@ impl CompiledJson {
             breach_records: None,
             breach_data_classes: None,
             breach_occurred: None,
+            organization: None,
             next: None,
             max_pages: 1,
         })
@@ -161,6 +169,7 @@ impl CompiledJson {
             breach_records: Paths::optional(mapping.breach_records.as_ref())?,
             breach_data_classes: Paths::optional(mapping.breach_data_classes.as_ref())?,
             breach_occurred: Paths::optional(mapping.breach_occurred.as_ref())?,
+            organization: Paths::optional(mapping.organization.as_ref())?,
             next: mapping.next.as_deref().map(JsonPath::parse).transpose()?,
             max_pages: if mapping.next.is_some() {
                 mapping.max_pages.unwrap_or(DEFAULT_MAX_PAGES)
@@ -186,7 +195,14 @@ impl CompiledJson {
             })
         };
         let title = match &self.title_template {
-            Some(template) => Some(template.replace("{id}", id)),
+            Some(template) => render_template(template, |placeholder| {
+                if placeholder == "id" {
+                    return Some(id.to_string());
+                }
+                Paths::from_strs(&[placeholder])
+                    .ok()
+                    .and_then(|p| p.first(item))
+            }),
             None => first(&self.title),
         };
         let link = match &self.url_template {
@@ -209,6 +225,17 @@ impl CompiledJson {
                 ));
             }
         }
+        let mut organizations: Vec<String> = Vec::new();
+        if let Some(paths) = &self.organization {
+            for value in paths.all(item) {
+                if let Some(org) = org_id(&value)
+                    && !organizations.contains(&org)
+                    && organizations.len() < MAX_ORGANIZATIONS
+                {
+                    organizations.push(org);
+                }
+            }
+        }
         Extracted {
             title,
             link,
@@ -217,11 +244,12 @@ impl CompiledJson {
             updated: time(&self.updated),
             id_text,
             other,
-            breach: self.breach(item),
+            breach: self.breach(item, organizations.first()),
+            organizations,
         }
     }
 
-    fn breach(&self, item: &Value) -> Option<Breach> {
+    fn breach(&self, item: &Value, organization: Option<&String>) -> Option<Breach> {
         let records = self.breach_records.as_ref().and_then(|p| {
             p.select(item).into_iter().find_map(|v| match v {
                 Value::Number(n) => n.as_u64(),
@@ -243,8 +271,12 @@ impl CompiledJson {
                 .into_iter()
                 .find_map(|v| parse_time(v.as_str()?))
         });
-        (records.is_some() || !data_classes.is_empty() || occurred_at.is_some()).then_some(Breach {
-            organization: None,
+        (records.is_some()
+            || !data_classes.is_empty()
+            || occurred_at.is_some()
+            || organization.is_some())
+        .then_some(Breach {
+            organization: organization.cloned(),
             disclosed_at: None,
             occurred_at,
             records,

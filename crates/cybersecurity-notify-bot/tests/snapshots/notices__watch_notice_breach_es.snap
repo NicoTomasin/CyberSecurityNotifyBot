@@ -1,0 +1,11 @@
+---
+source: crates/cybersecurity-notify-bot/tests/notices.rs
+expression: text
+---
+🔴 Filtración · CRÍTICA
+Adobe
+🏢 Tiene que ver con adobe.com, una organización que seguís.
+│ Short summary from the source.
+Reportado por una fuente · Informe (https://example.com/story)
+[🔕 Silenciar esto] /mutes add story 1  (ℹ️ Detalles)
+[🔕 Silenciar adobe.com] /mutes add entity org:adobe.com

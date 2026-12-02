@@ -4,3 +4,6 @@ id = "vendor:cisco"
 name = "Cisco"
 aliases = ["Cisco Systems"]
 keywords = ["cisco"]
+
+[mappings]
+cpe = ["cpe:2.3:*:cisco"]
