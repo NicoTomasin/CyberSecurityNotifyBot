@@ -2,9 +2,10 @@
 # CIRCL Vulnerability-Lookup, latest records. The API is public and free; robots.txt allows
 # non-aggressive clients, and the response states its limit of 20 requests per minute (`rate`).
 # An optional free key (CIRCL_API_KEY) is sent as `X-API-KEY`. The endpoint mixes record shapes
-# (OSV advisories, CVE records, and Docker Hardened Image advisories), so each field lists the
-# paths of every shape. Malicious-package records (MAL-*) arrive as `vulnerability` too: the
-# endpoint does not say which is which in a field the mapping can test.
+# (OSV advisories, CVE records, Docker Hardened Image advisories, and CSAF documents such as
+# Red Hat's), so each field lists the paths of every shape. Malicious-package records (MAL-*)
+# arrive as `vulnerability` too: the endpoint does not say which is which in a field the mapping
+# can test.
 
 id = "circl-vuln-lookup-last"
 name = "CIRCL Vulnerability-Lookup (latest)"
@@ -21,12 +22,12 @@ header = "X-API-KEY"
 
 [json]
 items = "$[*]"
-id = ["$.id", "$.cveMetadata.cveId"]
-title = ["$.summary", "$.containers.cna.title", "$.containers.cna.descriptions[0].value", "$.details"]
+id = ["$.id", "$.cveMetadata.cveId", "$.document.tracking.id"]
+title = ["$.summary", "$.containers.cna.title", "$.containers.cna.descriptions[0].value", "$.details", "$.document.title"]
 url_template = "https://vulnerability.circl.lu/vuln/{id}"
-summary = ["$.details", "$.containers.cna.descriptions[0].value", "$.summary"]
-published = ["$.published", "$.cveMetadata.datePublished"]
-updated = ["$.modified", "$.cveMetadata.dateUpdated"]
+summary = ["$.details", "$.containers.cna.descriptions[0].value", "$.summary", "$.document.notes[0].text"]
+published = ["$.published", "$.cveMetadata.datePublished", "$.document.tracking.initial_release_date"]
+updated = ["$.modified", "$.cveMetadata.dateUpdated", "$.document.tracking.current_release_date"]
 cve = ["$.cveMetadata.cveId", "$.aliases", "$.upstream"]
 ghsa = "$.aliases"
 
