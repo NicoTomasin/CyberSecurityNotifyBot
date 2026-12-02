@@ -8,6 +8,7 @@ use cybersecurity_notify_bot_core::app::Store;
 use cybersecurity_notify_bot_core::delivery::Notice;
 use cybersecurity_notify_bot_core::matching::{NoticeKind, Relevance};
 use cybersecurity_notify_bot_core::severity;
+use cybersecurity_notify_bot_model::EventKind;
 use fluent_bundle::FluentArgs;
 
 use crate::display::{component_name, severity_badge};
@@ -18,12 +19,13 @@ use crate::message::{Action, Block, Message, Span};
 const MAX_SUMMARY_CHARS: usize = 1500;
 
 impl<S: Store> Conversation<S> {
-    fn entity_name(&self, id: &str) -> String {
-        self.core()
-            .watches
-            .taxonomy()
-            .get(id)
-            .map_or_else(|| id.to_string(), |e| e.name.clone())
+    /// An entity as people read it: the taxonomy name, or a free-form organization without its
+    /// `org:` prefix.
+    pub(crate) fn entity_name(&self, id: &str) -> String {
+        self.core().watches.taxonomy().get(id).map_or_else(
+            || id.strip_prefix("org:").unwrap_or(id).to_string(),
+            |e| e.name.clone(),
+        )
     }
 
     /// Renders a notification for a subscriber who reads `language`.
@@ -98,7 +100,12 @@ impl<S: Store> Conversation<S> {
                 for entity in &notice.reason.entities {
                     let mut args = FluentArgs::new();
                     args.set("name", self.entity_name(entity));
-                    blocks.push(Block::Text(text("reason-watch", Some(&args))));
+                    let key = if notice.reason.relevance == Relevance::Organization {
+                        "reason-organization"
+                    } else {
+                        "reason-watch"
+                    };
+                    blocks.push(Block::Text(text(key, Some(&args))));
                 }
             }
         }
@@ -127,8 +134,15 @@ impl<S: Store> Conversation<S> {
         let mut line = vec![Span::Text(text("notice-sources", Some(&sources)))];
         if let Some(url) = &story.url {
             line.push(Span::Text(" · ".to_string()));
+            // Incident and news stories link to a report, not to an advisory.
+            let link_key = match story.kind {
+                EventKind::Breach | EventKind::Attack | EventKind::Outage | EventKind::News => {
+                    "notice-link-report"
+                }
+                _ => "notice-link",
+            };
             line.push(Span::Link {
-                label: text("notice-link", None),
+                label: text(link_key, None),
                 url: url.clone(),
             });
         }

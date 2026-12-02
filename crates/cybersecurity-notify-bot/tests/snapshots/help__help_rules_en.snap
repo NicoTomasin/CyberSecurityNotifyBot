@@ -4,7 +4,8 @@ expression: rules
 ---
 ℹ️ /rules — Choose which alerts reach you (minimum severity)
 /rules decides which alerts reach you. Every alert has a severity: 🔴 critical, 🟠 high, 🟡 medium, 🟢 low, ⚪ unrated.
-Each line says what an alert is about and from which severity it reaches you. By default: vulnerabilities known to be exploited, always; a version you use is affected, from medium; a package you use whose version is unknown, from high; news about a technology you watch, from high.
+Each line says what an alert is about and from which severity it reaches you. By default: vulnerabilities known to be exploited, always; a version you use is affected, from medium; a package you use whose version is unknown, from high; news about something you watch, always; security alerts about a vendor or product you watch, from medium; about a technology you watch, from high; a breach or attack at an organization you watch, from medium; an outage there, from high.
+/rules kind news off turns a kind of alert off (news, breach, attack, outage, and others) and /rules kind news on turns it back on.
 The filter applies on top of those lines, except to exploited vulnerabilities: “All”, “🟡 Medium and up”, “🟠 High and up”, or “🔴 Critical only”. By command: /rules severity high, /rules severity off.
 After a change, the reply says how many of today’s issues would reach you. /rules reset goes back to the defaults.
 [▶ /rules] /rules  (◀ All commands)

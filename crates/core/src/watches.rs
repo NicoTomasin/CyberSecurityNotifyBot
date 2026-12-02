@@ -5,7 +5,7 @@
 use std::future::Future;
 use std::sync::Arc;
 
-use cybersecurity_notify_bot_model::TaxonomyEntity;
+use cybersecurity_notify_bot_model::{Mappings, TaxonomyEntity, org_id};
 use jiff::Timestamp;
 
 use crate::ports::{Clock, StoreError};
@@ -79,6 +79,12 @@ pub enum UnwatchOutcome {
     Unknown,
 }
 
+/// The shown name of a watch that is not in the taxonomy: a free-form organization without its
+/// prefix, anything else by ID.
+fn free_form_name(id: &str) -> String {
+    id.strip_prefix("org:").unwrap_or(id).to_string()
+}
+
 /// Watch operations.
 pub struct Watches<S> {
     store: S,
@@ -101,13 +107,66 @@ impl<S: WatchStore> Watches<S> {
         &self.taxonomy
     }
 
+    /// What a subscriber means by `query` (docs/architecture/platforms.md#command-set): a
+    /// taxonomy entity by ID, name, or alias; `org <name or domain>` or an `org:` ID for an
+    /// organization, which is a taxonomy organization when one matches and otherwise the
+    /// free-form entity of the domain or name (docs/architecture/taxonomy.md#free-form-organizations).
+    pub fn resolve(&self, query: &str) -> Option<TaxonomyEntity> {
+        let query = query.trim();
+        let organization = query
+            .split_once(char::is_whitespace)
+            .filter(|(word, _)| word.eq_ignore_ascii_case("org"))
+            .map(|(_, rest)| rest.trim());
+        if let Some(rest) = organization {
+            return self.organization(rest);
+        }
+        if let Some(entity) = self.taxonomy.resolve(query) {
+            return Some(entity.clone());
+        }
+        query
+            .to_lowercase()
+            .starts_with("org:")
+            .then(|| self.organization(query))
+            .flatten()
+    }
+
+    fn organization(&self, query: &str) -> Option<TaxonomyEntity> {
+        if let Some(entity) = self
+            .taxonomy
+            .resolve(query)
+            .filter(|e| e.id.starts_with("org:"))
+        {
+            return Some(entity.clone());
+        }
+        let id = org_id(query)?;
+        let name = query
+            .trim()
+            .strip_prefix("org:")
+            .unwrap_or(query.trim())
+            .trim()
+            .to_string();
+        Some(TaxonomyEntity {
+            name: if name.is_empty() {
+                free_form_name(&id)
+            } else {
+                name
+            },
+            id,
+            parent: None,
+            aliases: Vec::new(),
+            keywords: Vec::new(),
+            requires_any: Vec::new(),
+            mappings: Mappings::default(),
+        })
+    }
+
     /// `/watch <query>`.
     pub async fn watch(
         &self,
         subscriber: SubscriberId,
         query: &str,
     ) -> Result<WatchOutcome, StoreError> {
-        let Some(entity) = self.taxonomy.resolve(query).cloned() else {
+        let Some(entity) = self.resolve(query) else {
             return Ok(WatchOutcome::Unknown);
         };
         let already = self
@@ -149,7 +208,7 @@ impl<S: WatchStore> Watches<S> {
         subscriber: SubscriberId,
         query: &str,
     ) -> Result<UnwatchOutcome, StoreError> {
-        let Some(entity) = self.taxonomy.resolve(query).cloned() else {
+        let Some(entity) = self.resolve(query) else {
             return Ok(UnwatchOutcome::Unknown);
         };
         Ok(if self.store.remove_watch(subscriber, &entity.id).await? {
@@ -172,7 +231,7 @@ impl<S: WatchStore> Watches<S> {
                 let name = self
                     .taxonomy
                     .get(&id)
-                    .map_or_else(|| id.clone(), |e| e.name.clone());
+                    .map_or_else(|| free_form_name(&id), |e| e.name.clone());
                 (id, name, origin)
             })
             .collect())

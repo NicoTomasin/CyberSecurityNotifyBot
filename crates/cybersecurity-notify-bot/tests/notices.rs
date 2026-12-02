@@ -61,6 +61,92 @@ async fn update_notices_render_in_english_and_spanish() {
     }
 }
 
+/// A notice about something the subscriber watches, not about their inventory.
+fn watch_notice(
+    kind: EventKind,
+    severity: SeverityLevel,
+    title: &str,
+    relevance: Relevance,
+    watched: &str,
+) -> Notice {
+    let mut base = notice();
+    base.kind = NoticeKind::New;
+    base.previous = None;
+    base.story = StoryView {
+        kind,
+        title: title.to_string(),
+        severity,
+        exploited: false,
+        fix_available: false,
+        cvss: None,
+        url: Some("https://example.com/story".to_string()),
+        summary: Some("Short summary from the source.".to_string()),
+        sources: 1,
+        entities: vec![watched.to_string()],
+        ..base.story
+    };
+    base.reason = Reason {
+        relevance,
+        entries: Vec::new(),
+        entities: vec![watched.to_string()],
+    };
+    base
+}
+
+#[tokio::test]
+async fn breach_attack_and_news_notices_render_in_english_and_spanish() {
+    // matching-and-rules.md#relevance: product, organization, and technology relevance.
+    let instance = Instance::new();
+    let cases = [
+        (
+            "breach",
+            watch_notice(
+                EventKind::Breach,
+                SeverityLevel::Critical,
+                "Adobe",
+                Relevance::Organization,
+                "org:adobe.com",
+            ),
+        ),
+        (
+            "attack",
+            watch_notice(
+                EventKind::Attack,
+                SeverityLevel::Unknown,
+                "interlock claims attack on Batten & Shaw, Inc.",
+                Relevance::Organization,
+                "org:batten-shaw",
+            ),
+        ),
+        (
+            "news",
+            watch_notice(
+                EventKind::News,
+                SeverityLevel::Unknown,
+                "WordPress core 6.9.1 ships security fixes",
+                Relevance::Technology,
+                "tech:wordpress",
+            ),
+        ),
+        (
+            "vendor",
+            watch_notice(
+                EventKind::Vulnerability,
+                SeverityLevel::High,
+                "FortiWeb - Authentication bypass in the management interface",
+                Relevance::Product,
+                "vendor:fortinet",
+            ),
+        ),
+    ];
+    for (name, notice) in cases {
+        for language in ["en", "es"] {
+            let text = render_plain(&instance.conversation.render_notice(&notice, language));
+            insta::assert_snapshot!(format!("watch_notice_{name}_{language}"), text);
+        }
+    }
+}
+
 #[tokio::test]
 async fn mutes_are_added_listed_and_removed() {
     let instance = Instance::with_admin().await;

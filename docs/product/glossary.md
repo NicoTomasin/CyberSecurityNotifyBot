@@ -74,7 +74,7 @@ elsewhere.
 | **Technology** | A language, framework, runtime, or tool (e.g. `tech:node`, `tech:postgresql`). |
 | **Product** | A piece of software or hardware sold or distributed by a vendor, usually identified by CPE (e.g. `product:fortinet/fortios`). |
 | **Vendor** | A company or project that publishes products (e.g. `vendor:fortinet`). |
-| **Organization** | A company or online service that can suffer a breach, an attack, or an outage (e.g. `org:github`). |
+| **Organization** | A company or online service that can suffer a breach, an attack, or an outage (e.g. `org:github`, or the free-form `org:adobe.com`; see [taxonomy.md](../architecture/taxonomy.md#free-form-organizations)). |
 | **Taxonomy** | The curated, contributable catalog of entities with their aliases, keywords, and identifier mappings. |
 | **Watch** | A subscriber's declared interest in an entity. |
 | **Component** | A package (identified by purl) or product (identified by CPE), optionally with an exact version, as recorded in an inventory. |

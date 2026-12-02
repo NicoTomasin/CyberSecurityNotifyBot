@@ -40,8 +40,8 @@ events of different families are never merged into one story.
 | Target | Declared through | Produces relevance | Doc |
 |---|---|---|---|
 | Component (package by purl, product by CPE, optional exact version) | Uploaded manifests, lock files, and SBOMs; `/inventory add` | `exact-version`, `component` | [../architecture/inventory.md](../architecture/inventory.md) |
-| Product or vendor | `/watch` | `product` | [../architecture/taxonomy.md](../architecture/taxonomy.md) |
-| Organization (company or online service) | `/watch` | `organization` | [../architecture/taxonomy.md](../architecture/taxonomy.md) |
+| Product or vendor | `/watch <name>` | `product` | [../architecture/taxonomy.md](../architecture/taxonomy.md) |
+| Organization (company or online service) | `/watch org <name or domain>` | `organization` | [../architecture/taxonomy.md](../architecture/taxonomy.md) |
 | Technology | `/watch`; derived automatically from uploads | `technology` | [../architecture/taxonomy.md](../architecture/taxonomy.md) |
 | Watched identity (email address or domain) | `/identities add`, after ownership verification | `identity` | [../architecture/exposure-monitoring.md](../architecture/exposure-monitoring.md) |
 

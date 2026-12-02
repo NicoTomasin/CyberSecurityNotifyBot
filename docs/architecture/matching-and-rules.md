@@ -15,7 +15,7 @@ both with the story's kind, entities, components, source, and exploitation signa
 
 ## Relevance
 
-> Status: `Proposed`
+> Status: `Decided`
 
 Computed per subscriber; the highest level wins.
 
@@ -24,18 +24,20 @@ Computed per subscriber; the highest level wins.
 | `identity` | One of the subscriber's verified watched identities appears in the story's breach (see [exposure-monitoring.md](exposure-monitoring.md)). |
 | `exact-version` | A story's `affected` entry matches a component in the subscriber's inventory **and** that component's exact version is inside the affected range. |
 | `component` | A story's `affected` component is in the inventory but its version is unknown (manifest with ranges only, or product added without version). |
-| `product` | The story is tagged with a product or vendor the subscriber watches (watching a vendor includes its products). |
-| `organization` | The story is tagged with an organization the subscriber watches (breach, attack, or outage at a service they use). |
+| `product` | The story is tagged with a product or vendor the subscriber watches (watching a vendor includes its products: a story tagged with a product is also tagged with its vendor). |
+| `organization` | The story is a `breach`, `attack`, or `outage` tagged with an organization the subscriber watches (a taxonomy organization or a [free-form one](taxonomy.md#free-form-organizations)). Other kinds never produce this level. |
 | `technology` | The story is tagged with a technology the subscriber watches. |
 | none | Not relevant; nothing is queued. |
 
 If the inventory has the component at an exact version that is **not** affected, the story is not
 relevant at the `exact-version` or `component` level for that component.
 
-The levels computed today are `exact-version`, `component`, and `technology`. `identity`,
-`product`, and `organization` need exposure monitoring and product and organization watches, which
-are not built yet (see [../roadmap.md](../roadmap.md)); rules that only match them never match, and
-`/rules` does not show them.
+The levels computed today are `exact-version`, `component`, `product`, `organization`, and
+`technology`. `identity` needs exposure monitoring, which is not built yet (see
+[../roadmap.md](../roadmap.md)); rules that only match it never match, and `/rules` does not show
+them. The tags a story carries come from the source, from exact purl and CPE mappings, and from
+keywords in its text ([taxonomy.md](taxonomy.md#tagging)), so a vendor advisory, a CPE-only
+vulnerability record, and a news item about a watched technology all reach their watchers.
 
 ## Matching at scale
 
@@ -109,6 +111,12 @@ A story's severity is the highest level among its events (see [data-model.md](da
 
 > Status: `Proposed`
 
+Subscribers switch a whole kind of alert off and on (`/rules kind news off`, `/rules kind breach
+on`, and likewise `attack`, `outage`, and the other kinds): off puts an `ignore` rule matching only
+that `kind` in front of the rules that apply, which become the subscriber's own; on takes it out
+again, and the subscriber is back on the defaults when their rules equal them. `/rules` shows one
+toggle per kind of `news`, `breach`, `attack`, and `outage`.
+
 Rules are evaluated in order; the first matching rule decides. Subscribers edit rules through the
 bot or the web panel; TOML is shown for clarity:
 
@@ -161,7 +169,7 @@ or component version; optionally time-limited) are applied before rules, and the
 
 ## Default rules for new subscribers
 
-> Status: `Proposed`
+> Status: `Decided`
 
 New subscribers start with this rule set, so the bot is useful without configuration. Subscribers
 can reset to defaults at any time. A subscriber without rules of their own uses this set, and
@@ -174,10 +182,17 @@ severity; `/rules severity <level>` and `/rules severity off` set and remove it.
 | 2 | `relevance = identity` | notify |
 | 3 | `relevance = exact-version` | notify, `min_severity = medium` |
 | 4 | `relevance = component` | notify, `min_severity = high` |
-| 5 | `relevance = product` | notify, `min_severity = high` |
-| 6 | `relevance = organization`, `kind = [breach, attack]` | notify, `min_severity = medium` |
-| 7 | `relevance = organization`, `kind = outage` | notify, `min_severity = high` |
-| 8 | `relevance = technology` | notify, `min_severity = high` |
+| 5 | `relevance = [product, technology]`, `kind = news` | notify |
+| 6 | `relevance = product` | notify, `min_severity = medium` |
+| 7 | `relevance = organization`, `kind = [breach, attack]` | notify, `min_severity = medium` |
+| 8 | `relevance = organization`, `kind = outage` | notify, `min_severity = high` |
+| 9 | `relevance = technology` | notify, `min_severity = high` |
 
+News has no severity of its own (`unknown`, which counts as `medium`): row 5 notifies news about
+something the subscriber watches whatever its level, and the subscriber's
+[minimum severity](#minimum-severity) still applies, so a minimum of `high` holds news back.
+Kinds other than news are filtered by rows 6 to 9. Row 6 is `medium` because vendor advisories
+often carry no severity (`unknown`, which counts as `medium`) and watching a vendor is an explicit
+choice; watching a technology (row 9) stays at `high`.
 Relevance is always required: rules filter relevant stories, they never make an irrelevant story
 relevant.
