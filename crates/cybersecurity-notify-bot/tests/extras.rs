@@ -184,3 +184,59 @@ async fn small_actions_confirm_with_a_toast_and_destructive_buttons_are_red() {
         .unwrap();
     assert_eq!(clear.style, ButtonStyle::Danger);
 }
+
+#[tokio::test]
+async fn search_says_stories_of_watched_technologies_and_vendors_concern_you() {
+    let instance = Instance::with_admin().await;
+    instance.send("alice", "/watch wordpress").await.unwrap();
+    instance.send("alice", "/watch fortinet").await.unwrap();
+    // More stories than `/report` lists for watches, so the status cannot come from that list.
+    instance
+        .database
+        .write(|tx| {
+            for i in 0..8 {
+                tx.execute(
+                    &format!(
+                        "INSERT INTO stories (id, kind, title, title_priority, severity_level, \
+                         first_seen_at, updated_at, backfill) \
+                         VALUES ({}, 'news', 'WordPress release {i}', 1, 'unknown', \
+                         '2026-11-01T00:00:00Z', '2026-11-01T00:00:00Z', 0)",
+                        i + 1
+                    ),
+                    [],
+                )?;
+                tx.execute(
+                    "INSERT INTO story_entities (story_id, entity_id) VALUES (?1, 'tech:wordpress')",
+                    [i + 1],
+                )?;
+            }
+            tx.execute(
+                "INSERT INTO stories (id, kind, title, title_priority, severity_level, \
+                 first_seen_at, updated_at, backfill) \
+                 VALUES (100, 'vulnerability', 'Fortinet patches a FortiOS flaw', 1, 'high', \
+                 '2026-11-01T00:00:00Z', '2026-11-01T00:00:00Z', 0), \
+                 (101, 'news', 'Unrelated gadget review', 1, 'unknown', \
+                 '2026-11-01T00:00:00Z', '2026-11-01T00:00:00Z', 0)",
+                [],
+            )?;
+            tx.execute(
+                "INSERT INTO story_entities (story_id, entity_id) VALUES \
+                 (100, 'product:fortinet/fortios'), (100, 'vendor:fortinet')",
+                [],
+            )?;
+            Ok(())
+        })
+        .await
+        .unwrap();
+    let wordpress = instance.send("alice", "/search wordpress").await.unwrap();
+    assert_eq!(
+        wordpress.matches("👀 about what you watch").count(),
+        8,
+        "{wordpress}"
+    );
+    assert!(!wordpress.contains("does not affect"), "{wordpress}");
+    let fortinet = instance.send("alice", "/search fortios").await.unwrap();
+    assert!(fortinet.contains("👀 about what you watch"), "{fortinet}");
+    let other = instance.send("alice", "/search gadget").await.unwrap();
+    assert!(other.contains("does not affect your inventory"), "{other}");
+}

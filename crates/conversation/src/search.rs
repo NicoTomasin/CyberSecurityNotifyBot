@@ -61,13 +61,19 @@ impl<S: Store> Conversation<S> {
             "search-header",
             Some(&args),
         ))];
+        let ids: Vec<_> = found.iter().map(|s| s.id).collect();
+        let watched = self
+            .core()
+            .reports
+            .watched_among(subscriber.id, &ids)
+            .await?;
         let mut numbers = Vec::new();
         for (i, story) in found.iter().enumerate() {
             let status = if report.stories.iter().any(|(s, _)| s.id == story.id) {
                 "search-affects"
             } else if report.held.iter().any(|(s, _, _)| s.id == story.id) {
                 "search-held"
-            } else if report.watched.iter().any(|(s, _)| s.id == story.id) {
+            } else if watched.contains(&story.id) {
                 "search-watched"
             } else {
                 "search-not-affected"
