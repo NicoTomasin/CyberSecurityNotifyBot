@@ -304,7 +304,10 @@ mod tests {
         let some = |purl: &str, version: Option<&str>| {
             Some((purl.to_string(), version.map(str::to_string)))
         };
-        assert_eq!(pair("Django==4.2.7"), some("pkg:pypi/django", Some("4.2.7")));
+        assert_eq!(
+            pair("Django==4.2.7"),
+            some("pkg:pypi/django", Some("4.2.7"))
+        );
         assert_eq!(
             pair("requests[security,socks] == 2.31.0 ; python_version >= '3.8'"),
             some("pkg:pypi/requests", Some("2.31.0"))
@@ -340,7 +343,12 @@ mod tests {
         ] {
             assert!(is_requirements(name), "{name}");
         }
-        for name in ["notes.txt", "requirements.md", "requirements", "my-requirements-list.txt"] {
+        for name in [
+            "notes.txt",
+            "requirements.md",
+            "requirements",
+            "my-requirements-list.txt",
+        ] {
             assert!(!is_requirements(name), "{name}");
         }
     }
