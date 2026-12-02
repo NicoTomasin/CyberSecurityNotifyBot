@@ -175,10 +175,22 @@ fn response_error(message: impl Into<String>) -> SourceError {
     SourceError::Response(message.into())
 }
 
-/// A record as a raw item, or `None` for content that is not an OSV record.
-fn raw_item(data: Value) -> Option<RawItem> {
+/// Whether the record affects a package of the ecosystem. Folders of the bucket also hold records
+/// of other ecosystems (Drupal records in `Packagist`), which are not part of the mirror.
+fn belongs_to(ecosystem: &Ecosystem, data: &Value) -> bool {
+    data.get("affected")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|entry| entry.get("package"))
+        .any(|package| text(package, "ecosystem") == Some(ecosystem.osv_name))
+}
+
+/// A record as a raw item, or `None` for content that is not an OSV record or that does not
+/// belong to the ecosystem; such records are skipped silently, not dropped.
+fn raw_item(ecosystem: &Ecosystem, data: Value) -> Option<RawItem> {
     let id = data.get("id")?.as_str()?.to_string();
-    Some(RawItem { id, data })
+    belongs_to(ecosystem, &data).then_some(RawItem { id, data })
 }
 
 fn is_withdrawn(data: &Value) -> bool {
@@ -188,6 +200,7 @@ fn is_withdrawn(data: &Value) -> bool {
 /// Reads the records of `all.zip` in batches. Withdrawn records are skipped: nothing of them is
 /// stored yet.
 struct ZipBatches {
+    ecosystem: &'static Ecosystem,
     archive: zip::ZipArchive<std::fs::File>,
     next: usize,
 }
@@ -217,7 +230,7 @@ impl Iterator for ZipBatches {
                 ))));
             }
             match serde_json::from_str::<Value>(&text) {
-                Ok(data) if !is_withdrawn(&data) => items.extend(raw_item(data)),
+                Ok(data) if !is_withdrawn(&data) => items.extend(raw_item(self.ecosystem, data)),
                 Ok(_) => {}
                 Err(e) => return Some(Err(response_error(format!("record is not JSON: {e}")))),
             }
@@ -253,7 +266,11 @@ impl OsvSource {
         let archive = zip::ZipArchive::new(download.file)
             .map_err(|e| response_error(format!("all.zip is not a zip archive: {e}")))?;
         state.insert(CURSOR.to_string(), cursor.to_string());
-        let batches: Batches = Box::new(ZipBatches { archive, next: 0 });
+        let batches: Batches = Box::new(ZipBatches {
+            ecosystem: self.ecosystem,
+            archive,
+            next: 0,
+        });
         Ok(FetchOutput {
             batches,
             withdrawn: Vec::new(),
@@ -324,7 +341,7 @@ impl OsvSource {
             if is_withdrawn(&data) {
                 withdrawn.push(id);
             } else {
-                items.extend(raw_item(data));
+                items.extend(raw_item(self.ecosystem, data));
             }
         }
         state.insert(CURSOR.to_string(), newest.to_string());
@@ -355,6 +372,39 @@ impl Source for OsvSource {
     fn normalize(&self, item: &RawItem) -> Result<NormalizedEvent, String> {
         normalize_with(self.ecosystem, &self.info.id, &item.data)
     }
+}
+
+/// An alias without the whitespace and punctuation upstream data sometimes leaves around it
+/// (`GHSA-jf66-3q76-h5p5,`).
+fn clean_alias(alias: &str) -> &str {
+    alias.trim_matches(|c: char| c.is_whitespace() || c.is_ascii_punctuation())
+}
+
+/// Longest alias kept.
+const MAX_ALIAS_BYTES: usize = 128;
+
+/// Whether a cleaned alias is a well-formed identifier; others are left out of the identifiers
+/// instead of invalidating the whole record.
+fn is_usable_alias(alias: &str) -> bool {
+    let digits = |s: &str| !s.is_empty() && s.chars().all(|c| c.is_ascii_digit());
+    if alias.is_empty() || alias.len() > MAX_ALIAS_BYTES || alias.chars().any(char::is_whitespace) {
+        return false;
+    }
+    if let Some(rest) = alias.strip_prefix("CVE-") {
+        return rest.split_once('-').is_some_and(|(year, number)| {
+            year.len() == 4 && digits(year) && number.len() >= 4 && digits(number)
+        });
+    }
+    if let Some(rest) = alias.strip_prefix("GHSA-") {
+        let groups: Vec<&str> = rest.split('-').collect();
+        return groups.len() == 3
+            && groups.iter().all(|g| {
+                g.len() == 4
+                    && g.chars()
+                        .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit())
+            });
+    }
+    true
 }
 
 fn text<'a>(data: &'a Value, key: &str) -> Option<&'a str> {
@@ -469,9 +519,13 @@ fn normalize_with(
     let id = text(data, "id").ok_or("record without id")?;
     let mut identifiers = Identifiers::default();
     let aliases = data.get("aliases").and_then(Value::as_array);
-    let all_ids =
-        std::iter::once(id).chain(aliases.into_iter().flatten().filter_map(Value::as_str));
-    for value in all_ids {
+    let aliases = aliases
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .map(clean_alias)
+        .filter(|alias| is_usable_alias(alias));
+    for value in std::iter::once(id).chain(aliases) {
         let list = if value.starts_with("CVE-") {
             &mut identifiers.cve
         } else if value.starts_with("GHSA-") {
