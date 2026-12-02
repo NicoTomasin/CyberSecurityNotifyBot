@@ -84,6 +84,10 @@ impl Parser for PnpmParser {
         "pnpm"
     }
 
+    fn files(&self) -> &'static [&'static str] {
+        &["pnpm-lock.yaml"]
+    }
+
     fn accepts(&self, filename: &str) -> bool {
         filename == "pnpm-lock.yaml"
     }

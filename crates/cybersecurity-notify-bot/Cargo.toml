@@ -35,8 +35,15 @@ cybersecurity-notify-bot-source-vulncheck-kev = { workspace = true }
 cybersecurity-notify-bot-source-wordfence-production = { workspace = true }
 serde_json = { workspace = true }
 cybersecurity-notify-bot-parser-bun = { workspace = true }
+cybersecurity-notify-bot-parser-cargo = { workspace = true }
+cybersecurity-notify-bot-parser-dotnet = { workspace = true }
+cybersecurity-notify-bot-parser-go = { workspace = true }
+cybersecurity-notify-bot-parser-java = { workspace = true }
 cybersecurity-notify-bot-parser-npm = { workspace = true }
+cybersecurity-notify-bot-parser-php = { workspace = true }
 cybersecurity-notify-bot-parser-pnpm = { workspace = true }
+cybersecurity-notify-bot-parser-python = { workspace = true }
+cybersecurity-notify-bot-parser-ruby = { workspace = true }
 cybersecurity-notify-bot-platform-telegram = { workspace = true }
 cybersecurity-notify-bot-core = { workspace = true }
 cybersecurity-notify-bot-model = { workspace = true }

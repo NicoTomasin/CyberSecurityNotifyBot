@@ -13,8 +13,15 @@ members = [
     "crates/versions",
     "crates/web",
     "plugins/parsers/bun",
+    "plugins/parsers/cargo",
+    "plugins/parsers/dotnet",
+    "plugins/parsers/go",
+    "plugins/parsers/java",
     "plugins/parsers/npm",
+    "plugins/parsers/php",
     "plugins/parsers/pnpm",
+    "plugins/parsers/python",
+    "plugins/parsers/ruby",
     "plugins/platforms/telegram",
     "plugins/sources/cisa-kev",
     "plugins/sources/msrc-cvrf",
@@ -50,8 +57,15 @@ cybersecurity-notify-bot-source-wordfence-production = { path = "plugins/sources
 cybersecurity-notify-bot-declarative = { path = "crates/declarative" }
 cybersecurity-notify-bot-plugin-host = { path = "crates/plugin-host" }
 cybersecurity-notify-bot-parser-bun = { path = "plugins/parsers/bun" }
+cybersecurity-notify-bot-parser-cargo = { path = "plugins/parsers/cargo" }
+cybersecurity-notify-bot-parser-dotnet = { path = "plugins/parsers/dotnet" }
+cybersecurity-notify-bot-parser-go = { path = "plugins/parsers/go" }
+cybersecurity-notify-bot-parser-java = { path = "plugins/parsers/java" }
 cybersecurity-notify-bot-parser-npm = { path = "plugins/parsers/npm" }
+cybersecurity-notify-bot-parser-php = { path = "plugins/parsers/php" }
 cybersecurity-notify-bot-parser-pnpm = { path = "plugins/parsers/pnpm" }
+cybersecurity-notify-bot-parser-python = { path = "plugins/parsers/python" }
+cybersecurity-notify-bot-parser-ruby = { path = "plugins/parsers/ruby" }
 cybersecurity-notify-bot-platform-telegram = { path = "plugins/platforms/telegram" }
 cybersecurity-notify-bot-conversation = { path = "crates/conversation" }
 cybersecurity-notify-bot-core = { path = "crates/core" }

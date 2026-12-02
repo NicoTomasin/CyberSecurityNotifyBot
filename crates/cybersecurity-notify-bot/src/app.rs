@@ -23,8 +23,15 @@ use cybersecurity_notify_bot_core::sources::{
 };
 use cybersecurity_notify_bot_core::sources::{FETCH_CONCURRENCY, HealthObserver};
 use cybersecurity_notify_bot_parser_bun::BunParser;
+use cybersecurity_notify_bot_parser_cargo::CargoParser;
+use cybersecurity_notify_bot_parser_dotnet::DotnetParser;
+use cybersecurity_notify_bot_parser_go::GoParser;
+use cybersecurity_notify_bot_parser_java::JavaParser;
 use cybersecurity_notify_bot_parser_npm::NpmParser;
+use cybersecurity_notify_bot_parser_php::PhpParser;
 use cybersecurity_notify_bot_parser_pnpm::PnpmParser;
+use cybersecurity_notify_bot_parser_python::PythonParser;
+use cybersecurity_notify_bot_parser_ruby::RubyParser;
 use cybersecurity_notify_bot_platform_telegram::Telegram;
 use cybersecurity_notify_bot_storage::Database;
 
@@ -49,6 +56,13 @@ pub(crate) fn parsers() -> Arc<[Arc<dyn Parser>]> {
         Arc::new(NpmParser) as Arc<dyn Parser>,
         Arc::new(PnpmParser),
         Arc::new(BunParser),
+        Arc::new(PythonParser),
+        Arc::new(CargoParser),
+        Arc::new(GoParser),
+        Arc::new(RubyParser),
+        Arc::new(PhpParser),
+        Arc::new(JavaParser),
+        Arc::new(DotnetParser),
     ])
 }
 

@@ -161,6 +161,10 @@ impl Parser for NpmParser {
         "npm"
     }
 
+    fn files(&self) -> &'static [&'static str] {
+        &["package.json", "package-lock.json", "npm-shrinkwrap.json"]
+    }
+
     fn accepts(&self, filename: &str) -> bool {
         matches!(
             filename,
