@@ -300,8 +300,15 @@ dependencies = [
  "cybersecurity-notify-bot-enricher-first-epss",
  "cybersecurity-notify-bot-model",
  "cybersecurity-notify-bot-parser-bun",
+ "cybersecurity-notify-bot-parser-cargo",
+ "cybersecurity-notify-bot-parser-dotnet",
+ "cybersecurity-notify-bot-parser-go",
+ "cybersecurity-notify-bot-parser-java",
  "cybersecurity-notify-bot-parser-npm",
+ "cybersecurity-notify-bot-parser-php",
  "cybersecurity-notify-bot-parser-pnpm",
+ "cybersecurity-notify-bot-parser-python",
+ "cybersecurity-notify-bot-parser-ruby",
  "cybersecurity-notify-bot-platform-telegram",
  "cybersecurity-notify-bot-plugin-host",
  "cybersecurity-notify-bot-source-cisa-kev",
@@ -405,7 +412,50 @@ dependencies = [
 ]
 
 [[package]]
+name = "cybersecurity-notify-bot-parser-cargo"
+version = "0.4.0"
+dependencies = [
+ "cybersecurity-notify-bot-core",
+ "cybersecurity-notify-bot-model",
+ "toml",
+]
+
+[[package]]
+name = "cybersecurity-notify-bot-parser-dotnet"
+version = "0.4.0"
+dependencies = [
+ "cybersecurity-notify-bot-core",
+ "cybersecurity-notify-bot-model",
+ "serde_json",
+]
+
+[[package]]
+name = "cybersecurity-notify-bot-parser-go"
+version = "0.4.0"
+dependencies = [
+ "cybersecurity-notify-bot-core",
+ "cybersecurity-notify-bot-model",
+]
+
+[[package]]
+name = "cybersecurity-notify-bot-parser-java"
+version = "0.4.0"
+dependencies = [
+ "cybersecurity-notify-bot-core",
+ "cybersecurity-notify-bot-model",
+]
+
+[[package]]
 name = "cybersecurity-notify-bot-parser-npm"
+version = "0.4.0"
+dependencies = [
+ "cybersecurity-notify-bot-core",
+ "cybersecurity-notify-bot-model",
+ "serde_json",
+]
+
+[[package]]
+name = "cybersecurity-notify-bot-parser-php"
 version = "0.4.0"
 dependencies = [
  "cybersecurity-notify-bot-core",
@@ -421,6 +471,24 @@ dependencies = [
  "cybersecurity-notify-bot-model",
  "serde",
  "serde-saphyr",
+]
+
+[[package]]
+name = "cybersecurity-notify-bot-parser-python"
+version = "0.4.0"
+dependencies = [
+ "cybersecurity-notify-bot-core",
+ "cybersecurity-notify-bot-model",
+ "serde_json",
+ "toml",
+]
+
+[[package]]
+name = "cybersecurity-notify-bot-parser-ruby"
+version = "0.4.0"
+dependencies = [
+ "cybersecurity-notify-bot-core",
+ "cybersecurity-notify-bot-model",
 ]
 
 [[package]]

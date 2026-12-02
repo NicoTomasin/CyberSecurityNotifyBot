@@ -76,7 +76,7 @@ help-help =
 help-about =
     Shows the running version, the license (MIT), and where to get the source code of this instance.
 help-upload =
-    Send a file in this chat to fill your inventory: package-lock.json, npm-shrinkwrap.json, pnpm-lock.yaml, bun.lock, or package.json.
+    Send a file in this chat to fill your inventory: package.json, package-lock.json, npm-shrinkwrap.json, pnpm-lock.yaml, bun.lock, requirements.txt, poetry.lock, Pipfile.lock, uv.lock, Cargo.lock, go.mod, go.sum, Gemfile.lock, composer.lock, pom.xml, gradle.lockfile, or packages.lock.json.
     The file is read once and never stored; only package names and versions are kept.
     Lock files list the packages you install directly and the ones they pull in; the bot asks whether to add all of them (recommended) or only the direct ones.
     A few minutes later you get a first report with the known vulnerabilities that affect those versions. After that, new ones arrive as alerts.

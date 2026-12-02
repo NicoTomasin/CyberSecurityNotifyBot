@@ -14,14 +14,14 @@ For a WASM parser, also load [wasm-plugin](../wasm-plugin/SKILL.md).
 - [plugins.md: Parsers](../../../docs/architecture/plugins.md#parsers)
 - [inventory.md: Privacy](../../../docs/architecture/inventory.md#privacy),
   [Entries and maintenance](../../../docs/architecture/inventory.md#entries-and-maintenance),
-  [Planned file support](../../../docs/architecture/inventory.md#planned-file-support)
+  [Supported files](../../../docs/architecture/inventory.md#supported-files)
 - [security.md: Threats and mitigations](../../../docs/architecture/security.md#threats-and-mitigations)
   (hostile uploads)
 - [performance.md: Budgets](../../../docs/architecture/performance.md#budgets) (10 MB lock file)
 
 ## Procedure
 
-1. **Check the plan** (planned file support, MVP scope in [roadmap.md](../../../docs/roadmap.md)).
+1. **Check the plan** (supported files in inventory.md, open formats in [roadmap.md](../../../docs/roadmap.md)).
    Detection is by filename; add `detect` only to disambiguate formats sharing a name.
 2. **Output only components and technologies:** purl (or CPE) without version in the identifier,
    plus the exact version from lock files and SBOMs, transitive ones included; manifests with ranges
