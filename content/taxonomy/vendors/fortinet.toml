@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: MIT
+
+id = "vendor:fortinet"
+name = "Fortinet"
+aliases = ["FortiGuard"]
+keywords = ["fortinet", "fortiguard"]
+
+[mappings]
+cpe = ["cpe:2.3:*:fortinet"]

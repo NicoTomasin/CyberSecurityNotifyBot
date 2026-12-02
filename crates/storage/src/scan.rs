@@ -24,6 +24,30 @@ fn corrupt(message: impl std::fmt::Display) -> StorageError {
     StorageError::Corrupt(message.to_string())
 }
 
+/// The story as a hit for `subscriber`, or `None` when the story is gone or the subscriber is not
+/// a candidate of it.
+fn scan_hit(
+    conn: &rusqlite::Connection,
+    story: i64,
+    subscriber: SubscriberId,
+    now: &str,
+) -> Result<Option<ScanHit>, StorageError> {
+    let (Some(view), Some(facts)) = (story_view(conn, story)?, story_facts(conn, story)?) else {
+        return Ok(None);
+    };
+    let Some(candidate) = candidates(conn, story, &facts, now)?
+        .into_iter()
+        .find(|c| c.subscriber == subscriber)
+    else {
+        return Ok(None);
+    };
+    Ok(Some(ScanHit {
+        view,
+        facts,
+        candidate,
+    }))
+}
+
 impl ScanStore for Database {
     async fn add_pending_scans(
         &self,
@@ -110,22 +134,7 @@ impl ScanStore for Database {
                 stories.dedup();
                 let mut hits = Vec::new();
                 for story in stories {
-                    let (Some(view), Some(facts)) =
-                        (story_view(conn, story)?, story_facts(conn, story)?)
-                    else {
-                        continue;
-                    };
-                    let Some(candidate) = candidates(conn, story, &facts, &now)?
-                        .into_iter()
-                        .find(|c| c.subscriber == subscriber)
-                    else {
-                        continue;
-                    };
-                    hits.push(ScanHit {
-                        view,
-                        facts,
-                        candidate,
-                    });
+                    hits.extend(scan_hit(conn, story, subscriber, &now)?);
                 }
                 Ok(hits)
             })
@@ -152,22 +161,25 @@ impl ScanStore for Database {
                     .collect::<Result<_, _>>()?;
                 let mut hits = Vec::new();
                 for story in stories {
-                    let (Some(view), Some(facts)) =
-                        (story_view(conn, story)?, story_facts(conn, story)?)
-                    else {
-                        continue;
-                    };
-                    let Some(candidate) = candidates(conn, story, &facts, &now)?
-                        .into_iter()
-                        .find(|c| c.subscriber == subscriber)
-                    else {
-                        continue;
-                    };
-                    hits.push(ScanHit {
-                        view,
-                        facts,
-                        candidate,
-                    });
+                    hits.extend(scan_hit(conn, story, subscriber, &now)?);
+                }
+                Ok(hits)
+            })
+            .await?)
+    }
+
+    async fn story_input(
+        &self,
+        subscriber: SubscriberId,
+        stories: Vec<StoryId>,
+        now: jiff::Timestamp,
+    ) -> Result<Vec<ScanHit>, StoreError> {
+        let now = to_text(now);
+        Ok(self
+            .read(move |conn| {
+                let mut hits = Vec::new();
+                for story in stories {
+                    hits.extend(scan_hit(conn, story.0, subscriber, &now)?);
                 }
                 Ok(hits)
             })

@@ -57,7 +57,7 @@ fn items(output: FetchOutput) -> Vec<RawItem> {
 
 #[tokio::test]
 async fn catalog_entries_become_exploited_events_for_their_cve() {
-    let source = KevSource::new();
+    let source = KevSource::new().unwrap();
     let http = Recorded {
         requests: Mutex::new(Vec::new()),
     };
@@ -100,7 +100,7 @@ async fn catalog_entries_become_exploited_events_for_their_cve() {
 
 #[tokio::test]
 async fn an_unchanged_catalog_is_not_downloaded_again() {
-    let source = KevSource::new();
+    let source = KevSource::new().unwrap();
     let http = Recorded {
         requests: Mutex::new(Vec::new()),
     };

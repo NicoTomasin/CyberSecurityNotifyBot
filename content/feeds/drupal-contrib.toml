@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: MIT
+# Drupal contributed module and theme security advisories (SA-CONTRIB). The feed is public;
+# https://www.drupal.org/robots.txt does not disallow /security/ (it asks for a crawl delay of 10
+# seconds, far below the poll interval). Entry GUIDs contain spaces, so the engine uses the entry link
+# as the item ID.
+
+id = "drupal-contrib"
+name = "Drupal contributed project security advisories"
+type = "rss"
+url = "https://www.drupal.org/security/contrib/rss.xml"
+interval = "6h"
+default_enabled = true
+
+[defaults]
+kind = "vulnerability"
+entities = ["tech:drupal"]
+severity = "medium"
+
+[[identifiers]]
+namespace = "drupal-sa"
+pattern = '(?i)sa-(?:core|contrib)-\d{4}-\d{3}'
+case = "upper"

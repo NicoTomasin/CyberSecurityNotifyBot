@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: MIT
+# ransomware.live public API v2, recent victims: https://api.ransomware.live/v2/recentvictims.
+# Public and unauthenticated; the free tier is limited to 1 request per minute per endpoint and
+# is not meant for commercial use (https://www.ransomware.live/api), which this self-hosted,
+# non-profit bot respects at a 30 minute interval. https://www.ransomware.live/robots.txt does
+# not disallow the API.
+# Attribution: victim claims are tracked by ransomware.live (Julien Mousqueton).
+# Only the claim itself is used (group, victim name, victim domain, aggregator page). The
+# aggregator's description, screenshot, and claim URL are never read, and nothing leaked is
+# stored (docs/product/vision.md#ethical-boundaries).
+
+id = "ransomwarelive-v2"
+name = "ransomware.live recent victims"
+type = "json-api"
+url = "https://api.ransomware.live/v2/recentvictims"
+interval = "30m"
+default_enabled = true
+
+[json]
+items = "$[*]"
+id = "$.url"
+title_template = "{$.group} claims attack on {$.victim}"
+url = "$.url"
+published = "$.discovered"
+organization = ["$.domain", "$.victim"]
+
+[defaults]
+kind = "attack"

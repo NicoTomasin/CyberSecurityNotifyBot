@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: MIT
+# CERT-EU security advisories. The feed is public; https://www.cert.europa.eu/robots.txt does not
+# disallow /publications/.
+
+id = "cert-eu"
+name = "CERT-EU security advisories"
+type = "rss"
+url = "https://www.cert.europa.eu/publications/security-advisories-rss"
+interval = "1h"
+default_enabled = true
+
+[defaults]
+kind = "vulnerability"
+severity = "high"

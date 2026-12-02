@@ -107,9 +107,9 @@ fn unparseable_versions_and_unsupported_ranges_are_unknown() {
     let mut git = lodash.clone();
     git.ranges[0].kind = RangeType::Git;
     assert_eq!(evaluate(&git, "4.17.20"), Evaluation::Unknown);
-    let mut cargo = lodash.clone();
-    cargo.component.purl = Some("pkg:cargo/lodash".to_string());
-    assert_eq!(evaluate(&cargo, "4.17.20"), Evaluation::Unknown);
+    let mut deb = lodash.clone();
+    deb.component.purl = Some("pkg:deb/lodash".to_string());
+    assert_eq!(evaluate(&deb, "4.17.20"), Evaluation::Unknown);
     let broken = affected("lodash", &[&[("introduced", "0"), ("fixed", "four")]]);
     assert_eq!(evaluate(&broken, "4.17.20"), Evaluation::Unknown);
     // One range that cannot be read makes the whole entry unknown, even if another range does
@@ -193,12 +193,12 @@ fn only_later_fixes_matter_for_an_installed_version() {
     assert!(fixes_for(&affected, "4.0.4").is_empty());
     assert_eq!(fixes_for(&affected, "not-a-version"), affected.fixed);
     // Without an ordering for the purl type, every fixed version is kept.
-    let cargo = Affected {
+    let deb = Affected {
         component: Component {
-            purl: Some("pkg:cargo/form-data".to_string()),
+            purl: Some("pkg:deb/form-data".to_string()),
             cpe: None,
         },
         ..affected.clone()
     };
-    assert_eq!(fixes_for(&cargo, "4.0.0"), affected.fixed);
+    assert_eq!(fixes_for(&deb, "4.0.0"), affected.fixed);
 }

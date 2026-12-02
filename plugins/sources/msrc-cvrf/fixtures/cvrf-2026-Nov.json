@@ -1,0 +1,761 @@
+{
+  "DocumentTitle": {
+    "Value": "November 2026 Security Updates"
+  },
+  "DocumentType": {
+    "Value": "Security Update"
+  },
+  "DocumentPublisher": {
+    "ContactDetails": {
+      "Value": "secure@microsoft.com"
+    },
+    "IssuingAuthority": {
+      "Value": "The Microsoft Security Response Center (MSRC) identifies, monitors, resolves, and responds to security incidents and Microsoft software security vulnerabilities. For more information, see http://www.microsoft.com/security/msrc."
+    },
+    "Type": 0
+  },
+  "DocumentTracking": {
+    "Identification": {
+      "ID": {
+        "Value": "2026-Nov"
+      },
+      "Alias": {
+        "Value": "2026-Nov"
+      }
+    },
+    "Status": 2,
+    "Version": "1.0",
+    "RevisionHistory": [
+      {
+        "Number": "3384",
+        "Date": "2026-12-01T01:36:39",
+        "Description": {
+          "Value": "November 2026 Security Updates"
+        }
+      }
+    ],
+    "InitialReleaseDate": "2026-11-10T08:00:00",
+    "CurrentReleaseDate": "2026-12-01T01:36:39"
+  },
+  "DocumentNotes": [
+    {
+      "Title": "Release Notes",
+      "Audience": "Public",
+      "Type": 1,
+      "Ordinal": "0",
+      "Value": "<h2 id=\"this-release-consists-of-1094-microsoft-cves\">This release consists of 1094 Microsoft CVEs:</h2>\n<table>\n<thead>\n<tr>\n<th>Product Family</th>\n<th>Updates per Product/Version</th>\n<th>Vulnerabilities Addressed</th>\n<th>Distinct Updates</th>\n<th>Type of Update</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Azure</td>\n<td>1</td>\n<td>20</td>\n<td></td>\n<td>Individual</td>\n</tr>\n<tr>\n<td>Defender</td>\n<td>1</td>\n<td>1</td>\n<td>1</td>\n<td>Cumulative</td>\n</tr>\n<tr>\n<td>Developer Tools</td>\n<td>1</td>\n<td>53</td>\n<td>28</td>\n<td>Cumulative</td>\n</tr>\n<tr>\n<td>Exchange Server</td>\n<td>1</td>\n<td>9</td>\n<td>1</td>\n<td>Cumulative</td>\n</tr>\n<tr>\n<td>Office</td>\n<td>1</td>\n<td>174</td>\n<td>7</td>\n<td>Cumulative (except 2016)</td>\n</tr>\n<tr>\n<td>Other</td>\n<td>1</td>\n<td>25</td>\n<td></td>\n<td>Individual</td>\n</tr>\n<tr>\n<td>SQL Server</td>\n<td>1</td>\n<td>59</td>\n<td>13</td>\n<td>Cumulative</td>\n</tr>\n<tr>\n<td>SharePoint Server</td>\n<td>1</td>\n<td>27</td>\n<td>3</td>\n<td>Cumulative</td>\n</tr>\n<tr>\n<td>Windows</td>\n<td>1</td>\n<td>726</td>\n<td></td>\n<td>Cumulative</td>\n</tr>\n</tbody>\n</table>\n<h3 id=\"notable-cves\">Notable CVEs</h3>\n<table>\n<thead>\n<tr>\n<th>CVE ID</th>\n<th>Title</th>\n<th>Notable Item</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><a href=\"https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-124194\">CVE-2026-124194</a></td>\n<td>Microsoft Outlook Spoofing Vulnerability</td>\n<td>Exploitation Detected</td>\n</tr>\n</tbody>\n</table>\n<h2 id=\"we-are-republishing-165-non-microsoft-cve-chrome-cves-not-listed\">We are republishing 165 non-Microsoft CVE (Chrome CVEs not listed):</h2>\n<h2 id=\"security-update-guide-blog-posts\">Security Update Guide Blog Posts</h2>\n<table>\n<thead>\n<tr>\n<th>Date</th>\n<th>Blog Post</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Date</td>\n<td>Blog Post</td>\n</tr>\n<tr>\n<td>-----</td>\n<td>-----</td>\n</tr>\n<tr>\n<td>October 13, 2026</td>\n<td><a href=\"https://www.microsoft.com/en-us/msrc/blog/2026/10/using-risk-cohorts-to-prioritize-security-updates\">Using risk cohorts to prioritize security updates</a></td>\n</tr>\n<tr>\n<td>October 31, 2025</td>\n<td><a href=\"https://www.microsoft.com/en-us/msrc/blog/2025/10/introducing-new-features-improved-security-experience\">You asked, we delivered: Introducing new features for an improved security experience</a></td>\n</tr>\n<tr>\n<td>October 28, 2025</td>\n<td><a href=\"https://www.microsoft.com/en-us/msrc/blog/2025/10/understanding-cve-2025-55315\">Understanding CVE-2025-55315: What CISOs, security engineers, and sysadmins should know</a></td>\n</tr>\n<tr>\n<td>October 22, 2025</td>\n<td><a href=\"https://www.microsoft.com/en-us/msrc/blog/2025/10/toward-greater-transparency-machine-readable-vulnerability-exploitability-xchange-for-azure-linux\">Toward greater transparency: Introducing machine-readable Vulnerability Exploitability Xchange (VEX) for Azure Linux and beyond</a></td>\n</tr>\n<tr>\n<td>November 12, 2024</td>\n<td><a href=\"https://aka.ms/MSRC-CSAF-Blog\">Toward greater transparency: Publishing machine-readable CSAF files</a></td>\n</tr>\n<tr>\n<td>June 27, 2024</td>\n<td><a href=\"https://msrc.microsoft.com/blog/2024/06/toward-greater-transparency-unveiling-cloud-service-cves/\">Toward greater transparency: Unveiling Cloud Service CVEs</a></td>\n</tr>\n<tr>\n<td>April 9, 2024</td>\n<td><a href=\"https://aka.ms/MSRC-CWE-Blog\">Toward greater transparency: Security Update Guide now shares CWEs for CVEs</a></td>\n</tr>\n</tbody>\n</table>\n<h2 id=\"relevant-resources\">Relevant Resources</h2>\n<ul>\n<li>The new Hotpatching feature is now generally available. Please see <a href=\"https://docs.microsoft.com/en-us/azure/automanage/automanage-hotpatch?WT.mc_id=modinfra-18529-thmaure\">Hotpatching feature for Windows Server Azure Edition virtual machines (VMs)</a> for more information.</li>\n<li>Windows 10 and Windows 11 updates are cumulative. The monthly security release includes all security fixes for vulnerabilities that affect Windows 10 and Windows 11, in addition to non-security updates. The updates are available via the <a href=\"https://www.catalog.update.microsoft.com/Home.aspx\">Microsoft Update Catalog</a>. For information on lifecycle and support dates for Windows 10  and Windows 11 operating systems, please see <a href=\"https://docs.microsoft.com/en-us/lifecycle/faq/windows\">Windows Lifecycle Facts Sheet</a>.</li>\n<li>Microsoft is improving Windows Release Notes. For more information, please see <a href=\"https://techcommunity.microsoft.com/t5/windows-it-pro-blog/what-s-next-for-windows-release-notes/ba-p/1754399\">What's next for Windows release notes</a>.</li>\n<li>A list of the latest servicing stack updates for each operating system can be found in <a href=\"https://msrc.microsoft.com/update-guide/en-us/vulnerability/ADV990001\">ADV990001</a>. This list will be updated whenever a new servicing stack update is released. It is important to install the latest servicing stack update.</li>\n<li>In addition to security changes for the vulnerabilities, updates include defense-in-depth updates to help improve security-related features.</li>\n<li>Customers running Windows Server 2008 R2, or Windows Server 2008 need to purchase the Extended Security Update to continue receiving security updates. See <a href=\"https://support.microsoft.com/en-us/topic/procedure-to-continue-receiving-security-updates-after-extended-support-ends-on-january-14-2020-48c59204-fe67-3f42-84fc-c3c3145ff28e\">4522133</a> for more information.</li>\n</ul>\n<h2 id=\"known-issues\">Known Issues</h2>\n<p>You can see these in more detail from the Deployments tab by selecting <strong>Known Issues</strong> column in the <strong>Edit Columns</strong> panel.</p>\n<p>For more information about Windows Known Issues, please see <a href=\"https://docs.microsoft.com/en-us/windows/release-information/windows-message-center\">Windows message center</a> (links to currently-supported versions of Windows are in the left pane).</p>\n<table>\n<thead>\n<tr>\n<th>KB Article</th>\n<th>Product</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><a href=\"https://support.microsoft.com/help/5129299\">5129299</a></td>\n<td>SQL Server 2025 CU10</td>\n</tr>\n<tr>\n<td><a href=\"https://support.microsoft.com/help/5129300\">5129300</a></td>\n<td>SQL Server 2022 CU27</td>\n</tr>\n<tr>\n<td><a href=\"https://support.microsoft.com/help/5131077\">5131077</a></td>\n<td>Windows Server 2025 (Hotpatch)</td>\n</tr>\n<tr>\n<td><a href=\"https://support.microsoft.com/help/5131080\">5131080</a></td>\n<td>Windows Server 2025</td>\n</tr>\n<tr>\n<td><a href=\"https://support.microsoft.com/help/5131085\">5131085</a></td>\n<td>Windows 10, version 1809, Windows Server 2019</td>\n</tr>\n<tr>\n<td><a href=\"https://support.microsoft.com/help/5131090\">5131090</a></td>\n<td>Windows Server 2022</td>\n</tr>\n<tr>\n<td><a href=\"https://support.microsoft.com/help/5131096\">5131096</a></td>\n<td>Windows 10, versions 21H2,  22H2</td>\n</tr>\n<tr>\n<td><a href=\"https://support.microsoft.com/help/5131291\">5131291</a></td>\n<td>Windows 10, version 1607. Windows Server 2016</td>\n</tr>\n<tr>\n<td><a href=\"https://support.microsoft.com/help/5135242\">5135242</a></td>\n<td>.NET 9.0 Update</td>\n</tr>\n<tr>\n<td><a href=\"https://support.microsoft.com/help/5135243\">5135243</a></td>\n<td>.NET 8.0 Update</td>\n</tr>\n</tbody>\n</table>\n"
+    },
+    {
+      "Title": "Legal Disclaimer",
+      "Audience": "Public",
+      "Type": 5,
+      "Ordinal": "1",
+      "Value": "The information provided in the Microsoft Knowledge Base is provided \"as is\" without warranty of any kind. Microsoft disclaims all warranties, either express or implied, including the warranties of merchantability and fitness for a particular purpose. In no event shall Microsoft Corporation or its suppliers be liable for any damages whatsoever including direct, indirect, incidental, consequential, loss of business profits or special damages, even if Microsoft Corporation or its suppliers have been advised of the possibility of such damages. Some states do not allow the exclusion or limitation of liability for consequential or incidental damages so the foregoing limitation may not apply."
+    }
+  ],
+  "Vulnerability": [
+    {
+      "Title": {
+        "Value": "Microsoft jxrlib through 1.1 Global Buffer Over-read via DecodeSignificantRun"
+      },
+      "Notes": [
+        {
+          "Title": "Description",
+          "Type": 2,
+          "Ordinal": "0"
+        },
+        {
+          "Title": "Mariner",
+          "Type": 7,
+          "Ordinal": "20",
+          "Value": "Mariner"
+        },
+        {
+          "Title": "VulnCheck",
+          "Type": 8,
+          "Ordinal": "30",
+          "Value": "VulnCheck"
+        },
+        {
+          "Title": "Customer Action Required",
+          "Type": 6,
+          "Ordinal": "40",
+          "Value": "Yes"
+        }
+      ],
+      "DiscoveryDate": "0001-01-01T00:00:00",
+      "DiscoveryDateSpecified": false,
+      "ReleaseDate": "0001-01-01T00:00:00",
+      "ReleaseDateSpecified": false,
+      "CVE": "CVE-2024-58407",
+      "CWE": [
+        {
+          "ID": "CWE-125",
+          "Value": "Out-of-bounds Read"
+        }
+      ],
+      "Threats": [
+        {
+          "Description": {},
+          "ProductID": [
+            "23010-22078"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Moderate"
+          },
+          "ProductID": [
+            "23010-22078"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        }
+      ],
+      "CVSSScoreSets": [
+        {
+          "BaseScore": 6.1,
+          "TemporalScore": 6.1,
+          "EnvironmentalScore": 0,
+          "Vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:L/I:N/A:H",
+          "ProductID": [
+            "23010-22078"
+          ],
+          "IsTemporalScoreFieldSpecified": false
+        }
+      ],
+      "Acknowledgments": [],
+      "Ordinal": "0",
+      "RevisionHistory": [
+        {
+          "Number": "2.0",
+          "Date": "2026-11-18T22:04:37",
+          "Description": {
+            "Value": "<p>Information published.</p>\n"
+          }
+        },
+        {
+          "Number": "3.0",
+          "Date": "2026-11-21T01:09:50",
+          "Description": {
+            "Value": "<p>Information published.</p>\n"
+          }
+        },
+        {
+          "Number": "1.0",
+          "Date": "2026-11-16T22:27:22",
+          "Description": {
+            "Value": "<p>Information published.</p>\n"
+          }
+        }
+      ]
+    },
+    {
+      "Title": {
+        "Value": "xen-netback: defer xenvif_mcast_addr_list_free()"
+      },
+      "Notes": [
+        {
+          "Title": "Description",
+          "Type": 2,
+          "Ordinal": "0"
+        },
+        {
+          "Title": "Mariner",
+          "Type": 7,
+          "Ordinal": "20",
+          "Value": "Mariner"
+        },
+        {
+          "Title": "Linux",
+          "Type": 8,
+          "Ordinal": "30",
+          "Value": "Linux"
+        },
+        {
+          "Title": "Customer Action Required",
+          "Type": 6,
+          "Ordinal": "40",
+          "Value": "Yes"
+        }
+      ],
+      "DiscoveryDate": "0001-01-01T00:00:00",
+      "DiscoveryDateSpecified": false,
+      "ReleaseDate": "0001-01-01T00:00:00",
+      "ReleaseDateSpecified": false,
+      "CVE": "CVE-2026-100081",
+      "Threats": [
+        {
+          "Description": {},
+          "ProductID": [
+            "23495-22078"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {},
+          "ProductID": [
+            "22400-17084"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {},
+          "ProductID": [
+            "22515-22078"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {},
+          "ProductID": [
+            "22812-22078"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Important"
+          },
+          "ProductID": [
+            "23495-22078"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Moderate"
+          },
+          "ProductID": [
+            "22400-17084"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Important"
+          },
+          "ProductID": [
+            "22515-22078"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Important"
+          },
+          "ProductID": [
+            "22812-22078"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        }
+      ],
+      "CVSSScoreSets": [
+        {
+          "BaseScore": 7.8,
+          "TemporalScore": 7.8,
+          "EnvironmentalScore": 0,
+          "Vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:C/C:H/I:H/A:H",
+          "ProductID": [
+            "23495-22078"
+          ],
+          "IsTemporalScoreFieldSpecified": false
+        },
+        {
+          "BaseScore": 6.0,
+          "TemporalScore": 6.0,
+          "EnvironmentalScore": 0,
+          "Vector": "CVSS:3.1/AV:L/AC:L/PR:H/UI:N/S:C/C:N/I:N/A:H",
+          "ProductID": [
+            "22400-17084"
+          ],
+          "IsTemporalScoreFieldSpecified": false
+        },
+        {
+          "BaseScore": 7.8,
+          "TemporalScore": 7.8,
+          "EnvironmentalScore": 0,
+          "Vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:C/C:H/I:H/A:H",
+          "ProductID": [
+            "22515-22078"
+          ],
+          "IsTemporalScoreFieldSpecified": false
+        },
+        {
+          "BaseScore": 7.8,
+          "TemporalScore": 7.8,
+          "EnvironmentalScore": 0,
+          "Vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:C/C:H/I:H/A:H",
+          "ProductID": [
+            "22812-22078"
+          ],
+          "IsTemporalScoreFieldSpecified": false
+        }
+      ],
+      "Acknowledgments": [],
+      "Ordinal": "4",
+      "RevisionHistory": [
+        {
+          "Number": "6.0",
+          "Date": "2026-11-25T01:05:45",
+          "Description": {
+            "Value": "<p>Information published.</p>\n"
+          }
+        },
+        {
+          "Number": "5.0",
+          "Date": "2026-11-20T01:08:55",
+          "Description": {
+            "Value": "<p>Information published.</p>\n"
+          }
+        },
+        {
+          "Number": "7.0",
+          "Date": "2026-11-26T14:03:18",
+          "Description": {
+            "Value": "<p>Information published.</p>\n"
+          }
+        },
+        {
+          "Number": "1.0",
+          "Date": "2026-11-08T01:01:29",
+          "Description": {
+            "Value": "<p>Information published.</p>\n"
+          }
+        },
+        {
+          "Number": "3.0",
+          "Date": "2026-11-13T20:44:09",
+          "Description": {
+            "Value": "<p>Information published.</p>\n"
+          }
+        },
+        {
+          "Number": "4.0",
+          "Date": "2026-11-14T09:57:41",
+          "Description": {
+            "Value": "<p>Information published.</p>\n"
+          }
+        },
+        {
+          "Number": "2.0",
+          "Date": "2026-11-09T14:42:43",
+          "Description": {
+            "Value": "<p>Information published.</p>\n"
+          }
+        }
+      ]
+    },
+    {
+      "Title": {
+        "Value": "Integer overflow vulnerability in QTextCodec fromUnicode() and toUnicode() impacts Qt"
+      },
+      "Notes": [
+        {
+          "Title": "Description",
+          "Type": 2,
+          "Ordinal": "0"
+        },
+        {
+          "Title": "Mariner",
+          "Type": 7,
+          "Ordinal": "20",
+          "Value": "Mariner"
+        },
+        {
+          "Title": "Qt",
+          "Type": 8,
+          "Ordinal": "30",
+          "Value": "Qt"
+        },
+        {
+          "Title": "Customer Action Required",
+          "Type": 6,
+          "Ordinal": "40",
+          "Value": "Yes"
+        }
+      ],
+      "DiscoveryDate": "0001-01-01T00:00:00",
+      "DiscoveryDateSpecified": false,
+      "ReleaseDate": "0001-01-01T00:00:00",
+      "ReleaseDateSpecified": false,
+      "CVE": "CVE-2026-103645",
+      "CWE": [
+        {
+          "ID": "CWE-190",
+          "Value": "Integer Overflow or Wraparound"
+        }
+      ],
+      "Threats": [
+        {
+          "Description": {},
+          "ProductID": [
+            "23031-22078"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Low"
+          },
+          "ProductID": [
+            "23031-22078"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        }
+      ],
+      "CVSSScoreSets": [],
+      "Acknowledgments": [],
+      "Ordinal": "8",
+      "RevisionHistory": [
+        {
+          "Number": "3.0",
+          "Date": "2026-11-18T22:04:58",
+          "Description": {
+            "Value": "<p>Information published.</p>\n"
+          }
+        },
+        {
+          "Number": "1.0",
+          "Date": "2026-11-13T20:49:25",
+          "Description": {
+            "Value": "<p>Information published.</p>\n"
+          }
+        },
+        {
+          "Number": "2.0",
+          "Date": "2026-11-16T22:36:37",
+          "Description": {
+            "Value": "<p>Information published.</p>\n"
+          }
+        }
+      ]
+    },
+    {
+      "Title": {
+        "Value": "Microsoft Outlook Spoofing Vulnerability"
+      },
+      "Notes": [
+        {
+          "Title": "Description",
+          "Type": 2,
+          "Ordinal": "0",
+          "Value": "<p>Product ui does not warn user of unsafe actions in Microsoft Office Outlook allows an unauthorized attacker to perform spoofing over a network.</p>\n"
+        },
+        {
+          "Title": "FAQ",
+          "Type": 4,
+          "Ordinal": "10",
+          "Value": "<p><strong>How could an attacker exploit this vulnerability?</strong></p>\n<p>An unauthenticated attacker could send a specially crafted message file and convince a user to open it in an affected version of Microsoft Outlook. Opening the file could cause Outlook to connect to an attacker-controlled network location without displaying the usual external-content warning, potentially disclosing authentication information that could be used to impersonate the user. Exploitation requires network connectivity and user interaction.</p>\n"
+        },
+        {
+          "Title": "FAQ",
+          "Type": 4,
+          "Ordinal": "10",
+          "Value": "<p><strong>Is the Preview Pane an attack vector for this vulnerability?</strong></p>\n<p>No, the Preview Pane is not an attack vector.</p>\n"
+        },
+        {
+          "Title": "FAQ",
+          "Type": 4,
+          "Ordinal": "10",
+          "Value": "<p><strong>According to the CVSS metric, user interaction is required (UI:R). What interaction would the user have to do?</strong></p>\n<p>An attacker must send a user a malicious Office file and convince them to open it.</p>\n"
+        },
+        {
+          "Title": "FAQ",
+          "Type": 4,
+          "Ordinal": "10",
+          "Value": "<p><strong>According to the CVSS metrics, successful exploitation of this vulnerability could lead to major loss of confidentiality (C:H). What does that mean for this vulnerability?</strong></p>\n<p>This vulnerability discloses a user's NTLMv2 hash to the attacker who could use this to authenticate as the user.</p>\n"
+        },
+        {
+          "Title": "Microsoft Office Outlook",
+          "Type": 7,
+          "Ordinal": "20",
+          "Value": "Microsoft Office Outlook"
+        },
+        {
+          "Title": "Microsoft",
+          "Type": 8,
+          "Ordinal": "30",
+          "Value": "Microsoft"
+        },
+        {
+          "Title": "Customer Action Required",
+          "Type": 6,
+          "Ordinal": "40",
+          "Value": "Yes"
+        }
+      ],
+      "DiscoveryDate": "0001-01-01T00:00:00",
+      "DiscoveryDateSpecified": false,
+      "ReleaseDate": "0001-01-01T00:00:00",
+      "ReleaseDateSpecified": false,
+      "CVE": "CVE-2026-124194",
+      "CWE": [
+        {
+          "ID": "CWE-356",
+          "Value": "Product UI does not Warn User of Unsafe Actions"
+        }
+      ],
+      "Threats": [
+        {
+          "Description": {
+            "Value": "Spoofing"
+          },
+          "ProductID": [
+            "11952"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Spoofing"
+          },
+          "ProductID": [
+            "11953"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Spoofing"
+          },
+          "ProductID": [
+            "12421"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Spoofing"
+          },
+          "ProductID": [
+            "12420"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Spoofing"
+          },
+          "ProductID": [
+            "11763"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Spoofing"
+          },
+          "ProductID": [
+            "11762"
+          ],
+          "Type": 0,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Moderate"
+          },
+          "ProductID": [
+            "11952"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Moderate"
+          },
+          "ProductID": [
+            "11953"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Moderate"
+          },
+          "ProductID": [
+            "12421"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Moderate"
+          },
+          "ProductID": [
+            "12420"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Moderate"
+          },
+          "ProductID": [
+            "11763"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Moderate"
+          },
+          "ProductID": [
+            "11762"
+          ],
+          "Type": 3,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        },
+        {
+          "Description": {
+            "Value": "Publicly Disclosed:No;Exploited:Yes;Latest Software Release:Exploitation Detected"
+          },
+          "Type": 1,
+          "Date": "0001-01-01T00:00:00",
+          "DateSpecified": false
+        }
+      ],
+      "CVSSScoreSets": [
+        {
+          "BaseScore": 6.5,
+          "TemporalScore": 6.2,
+          "EnvironmentalScore": 0,
+          "Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:N/A:N/E:H/RL:O/RC:C",
+          "ProductID": [
+            "11952"
+          ],
+          "IsTemporalScoreFieldSpecified": false
+        },
+        {
+          "BaseScore": 6.5,
+          "TemporalScore": 6.2,
+          "EnvironmentalScore": 0,
+          "Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:N/A:N/E:H/RL:O/RC:C",
+          "ProductID": [
+            "11953"
+          ],
+          "IsTemporalScoreFieldSpecified": false
+        },
+        {
+          "BaseScore": 6.5,
+          "TemporalScore": 6.2,
+          "EnvironmentalScore": 0,
+          "Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:N/A:N/E:H/RL:O/RC:C",
+          "ProductID": [
+            "12421"
+          ],
+          "IsTemporalScoreFieldSpecified": false
+        },
+        {
+          "BaseScore": 6.5,
+          "TemporalScore": 6.2,
+          "EnvironmentalScore": 0,
+          "Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:N/A:N/E:H/RL:O/RC:C",
+          "ProductID": [
+            "12420"
+          ],
+          "IsTemporalScoreFieldSpecified": false
+        },
+        {
+          "BaseScore": 6.5,
+          "TemporalScore": 6.2,
+          "EnvironmentalScore": 0,
+          "Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:N/A:N/E:H/RL:O/RC:C",
+          "ProductID": [
+            "11763"
+          ],
+          "IsTemporalScoreFieldSpecified": false
+        },
+        {
+          "BaseScore": 6.5,
+          "TemporalScore": 6.2,
+          "EnvironmentalScore": 0,
+          "Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:N/A:N/E:H/RL:O/RC:C",
+          "ProductID": [
+            "11762"
+          ],
+          "IsTemporalScoreFieldSpecified": false
+        }
+      ],
+      "Acknowledgments": [
+        {
+          "Name": [
+            {
+              "Value": "Benoit Sevens using Claude with Anthropic"
+            }
+          ],
+          "URL": [
+            ""
+          ]
+        },
+        {
+          "Name": [
+            {
+              "Value": "nono"
+            }
+          ],
+          "URL": [
+            ""
+          ]
+        }
+      ],
+      "Ordinal": "2148",
+      "RevisionHistory": [
+        {
+          "Number": "1.0",
+          "Date": "2026-11-10T08:00:00",
+          "Description": {
+            "Value": "<p>Information published.</p>\n"
+          }
+        }
+      ]
+    }
+  ]
+}

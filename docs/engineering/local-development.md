@@ -58,7 +58,7 @@ to verify every change locally is in [workflow.md](workflow.md#local-verificatio
 | `cargo run --features dev -- dev console --script <file>` | Run a console session from a script, print the transcript, and exit. |
 | `cargo run -- migrate` | Apply pending migrations (normally done at startup). |
 | `cargo run -- backup <path>` | Write a consistent backup of the database. |
-| `cargo run -- plugin test <id>` | Run a plugin against its fixtures. |
+| `cargo run -- plugin test <id>` | Run a plugin against its fixtures; an enricher prints the rows of its dataset. |
 | `cargo run -- plugin test <id> --live` | Run a plugin once against its real source. |
 | `cargo run -- plugin record <id>` | Record new fixtures from the real source. |
 | `cargo run -- content verify` | Validate content files and manifests against their schemas. |

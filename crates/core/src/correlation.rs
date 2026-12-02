@@ -17,6 +17,7 @@ use cybersecurity_notify_bot_model::{
 };
 use jiff::{SignedDuration, Timestamp};
 
+use crate::enrichers::{self, EnrichInput, Enricher, EnrichmentLookup};
 use crate::identifiers;
 use crate::ports::{Clock, StoreError};
 use crate::severity;
@@ -118,7 +119,7 @@ pub struct IngestCounts {
 }
 
 /// Operations inside the correlation transaction.
-pub trait CorrelationTx {
+pub trait CorrelationTx: EnrichmentLookup {
     /// The stored event `(source, item)`.
     fn find_event(&mut self, source: &str, item: &str) -> Result<Option<StoredEvent>, StoreError>;
     /// The story holding identifier `(kind, value)`.
@@ -265,10 +266,25 @@ fn linked_identifiers(event: &NormalizedEvent) -> Vec<(String, String)> {
     );
     let (cves, ghsas) = identifiers::extract(&text);
     let explicit = explicit_identifiers(event);
+    // A namespaced ID is cited when the event has no explicit ID of the same namespace.
+    let namespace = |id: &str| id.split_once(':').map(|(ns, _)| ns.to_string());
+    let own: Vec<String> = event
+        .identifiers
+        .other
+        .iter()
+        .filter_map(|id| namespace(id))
+        .collect();
+    let cited = event
+        .identifiers
+        .cited
+        .iter()
+        .filter(|id| namespace(id).is_some_and(|ns| !own.contains(&ns)))
+        .map(|id| ("other".to_string(), id.clone()));
     cves.into_iter()
         .map(|v| ("cve".to_string(), v))
         .chain(ghsas.into_iter().map(|v| ("ghsa".to_string(), v)))
         .filter(|(kind, _)| !explicit.iter().any(|(k, _)| k == kind))
+        .chain(cited)
         .collect()
 }
 
@@ -409,6 +425,21 @@ fn aggregate(events: &[EventRecord], taxonomy: &Taxonomy) -> Option<Aggregate> {
         aggregate
             .source_entities
             .extend(event.entities.iter().map(str::to_string));
+        // The organization of a breach or incident is an entity of the story even when the
+        // source did not list it (docs/architecture/taxonomy.md#free-form-organizations).
+        let organizations = [
+            event
+                .breach
+                .as_ref()
+                .and_then(|b| b.organization.as_deref()),
+            event
+                .incident
+                .as_ref()
+                .and_then(|i| i.organization.as_deref()),
+        ];
+        aggregate
+            .source_entities
+            .extend(organizations.into_iter().flatten().map(str::to_string));
         aggregate.core_entities.extend(taxonomy.tag(event));
     }
     let source_entities = aggregate.source_entities.clone();
@@ -424,6 +455,7 @@ pub struct Correlator<S> {
     taxonomy: Arc<Taxonomy>,
     clock: Arc<dyn Clock>,
     grace: SignedDuration,
+    enrichers: Arc<[Arc<dyn Enricher>]>,
 }
 
 impl<S: CorrelationStore> Correlator<S> {
@@ -439,7 +471,16 @@ impl<S: CorrelationStore> Correlator<S> {
             taxonomy,
             clock,
             grace,
+            enrichers: Arc::new([]),
         }
+    }
+
+    /// The correlator with the enabled enrichers, which add their fields to every story it
+    /// rebuilds (docs/architecture/plugins.md#enrichers).
+    #[must_use]
+    pub fn with_enrichers(mut self, enrichers: Vec<Arc<dyn Enricher>>) -> Self {
+        self.enrichers = enrichers.into();
+        self
     }
 
     /// Ingests events of one source.
@@ -458,6 +499,7 @@ impl<S: CorrelationStore> Correlator<S> {
                 taxonomy: Arc::clone(&self.taxonomy),
                 now: self.clock.now(),
                 grace: self.grace,
+                enrichers: Arc::clone(&self.enrichers),
             };
             let counts = self
                 .store
@@ -495,6 +537,7 @@ impl<S: CorrelationStore> Correlator<S> {
             taxonomy: Arc::clone(&self.taxonomy),
             now: self.clock.now(),
             grace: self.grace,
+            enrichers: Arc::clone(&self.enrichers),
         };
         let source = source.to_string();
         let counts = self
@@ -543,6 +586,7 @@ struct Context {
     taxonomy: Arc<Taxonomy>,
     now: Timestamp,
     grace: SignedDuration,
+    enrichers: Arc<[Arc<dyn Enricher>]>,
 }
 
 impl Context {
@@ -677,6 +721,16 @@ impl Context {
             || (agg.fix_available && !old.fix_available)
             || agg.kind != old.kind
             || old.compacted;
+        // Enrichment is the latest dataset value, so it wins over what events carry. It is never a
+        // material change by itself: no update notice for a score that moved.
+        let enrichment = enrichers::enrich(
+            &self.enrichers,
+            &EnrichInput {
+                identifiers: &agg.identifiers,
+            },
+            tx,
+        )?;
+        let epss = enrichment.epss.or(agg.epss);
         let notify = material && !triggered_by_backfill;
         let record = StoryRecord {
             kind: agg.kind,
@@ -687,7 +741,7 @@ impl Context {
             published_at: agg.published_at,
             severity: agg.severity,
             cvss: agg.cvss,
-            epss: agg.epss,
+            epss,
             exploited: agg.exploited,
             exploit_available: agg.exploit_available,
             fix_available: agg.fix_available,

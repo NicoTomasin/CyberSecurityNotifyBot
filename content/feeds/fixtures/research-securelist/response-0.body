@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>Securelist</title>
+	<atom:link href="https://securelist.com/feed/" rel="self" type="application/rss+xml" />
+	<link>https://securelist.com</link>
+	<description></description>
+	<lastBuildDate>Mon, 30 Nov 2026 11:35:51 +0000</lastBuildDate>
+	<language>en-US</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	<generator>https://wordpress.org/?v=7.1.5</generator>
+
+<image>
+	<url>https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2018/11/06125514/cropped-sl_favicon-32x32.png</url>
+	<title>Securelist</title>
+	<link>https://securelist.com</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+	<item>
+		<title>Exploits and vulnerabilities in Q3 2026</title>
+		<link>https://securelist.com/vulnerabilities-and-exploits-in-q3-2026/122124/</link>
+					<comments>https://securelist.com/vulnerabilities-and-exploits-in-q3-2026/122124/#respond</comments>
+		
+		<dc:creator><![CDATA[Alexander Kolesnikov]]></dc:creator>
+		<pubDate>Tue, 01 Dec 2026 10:00:35 +0000</pubDate>
+				<category><![CDATA[Vulnerability reports]]></category>
+		<category><![CDATA[Browser]]></category>
+		<category><![CDATA[Havoc]]></category>
+		<category><![CDATA[Sliver]]></category>
+		<category><![CDATA[AdaptixC2]]></category>
+		<category><![CDATA[Microsoft Sharepoint]]></category>
+		<category><![CDATA[Artificial intelligence]]></category>
+		<category><![CDATA[CobaltStrike]]></category>
+		<category><![CDATA[Metasploit]]></category>
+		<category><![CDATA[Microsoft Exchange]]></category>
+		<category><![CDATA[APT]]></category>
+		<category><![CDATA[Vulnerability Statistics]]></category>
+		<category><![CDATA[Vulnerabilities and exploits]]></category>
+		<category><![CDATA[Microsoft Windows]]></category>
+		<category><![CDATA[Linux]]></category>
+<category><![CDATA[APT (Targeted attacks)]]></category>
+					<category><![CDATA[Vulnerabilities and exploits]]></category>
+					<category><![CDATA[Windows malware]]></category>
+					<category><![CDATA[Unix and macOS malware]]></category>
+							<guid isPermaLink="false">https://kasperskycontenthub.com/securelist/?p=122124</guid>
+
+					<description><![CDATA[This report covers statistics on vulnerabilities, exploits, and C2 frameworks in Q3 2026. We continue to describe noteworthy vulnerabilities observed during the quarter, including issues in AI tools.]]></description>
+										
+					
+					<wfw:commentRss>https://securelist.com/vulnerabilities-and-exploits-in-q3-2026/122124/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+		<media:content xmlns:media="http://search.yahoo.com/mrss/" url="https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2026/11/30112853/exploit-report-q3-2026-featured-image.jpg" width="2400" height="1200"><media:keywords>full</media:keywords></media:content>
+<media:content xmlns:media="http://search.yahoo.com/mrss/" url="https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2026/11/30112853/exploit-report-q3-2026-featured-image-1024x512.jpg" width="1024" height="512"><media:keywords>large</media:keywords></media:content>
+<media:content xmlns:media="http://search.yahoo.com/mrss/" url="https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2026/11/30112853/exploit-report-q3-2026-featured-image-300x150.jpg" width="300" height="150"><media:keywords>medium</media:keywords></media:content>
+<media:content xmlns:media="http://search.yahoo.com/mrss/" url="https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2026/11/30112853/exploit-report-q3-2026-featured-image-150x150.jpg" width="150" height="150"><media:keywords>thumbnail</media:keywords></media:content>
+	</item>
+		<item>
+		<title>How to protect against preinstalled Android malware</title>
+		<link>https://securelist.com/tr/how-to-protect-against-preinstalled-android-malware/122093/</link>
+					<comments>https://securelist.com/tr/how-to-protect-against-preinstalled-android-malware/122093/#respond</comments>
+		
+		<dc:creator><![CDATA[Denis Parinov, Ivan Salikhov]]></dc:creator>
+		<pubDate>Wed, 25 Nov 2026 09:00:35 +0000</pubDate>
+				<category><![CDATA[Botnets]]></category>
+		<category><![CDATA[Google Android]]></category>
+		<category><![CDATA[Mobile Malware]]></category>
+		<category><![CDATA[Malware Descriptions]]></category>
+		<category><![CDATA[Malware]]></category>
+		<category><![CDATA[Trojan]]></category>
+		<category><![CDATA[Mobile security]]></category>
+		<category><![CDATA[Backdoor]]></category>
+		<category><![CDATA[Supply-chain attack]]></category>
+		<category><![CDATA[Firmware]]></category>
+		<category><![CDATA[Triada]]></category>
+		<category><![CDATA[Keenadu]]></category>
+		<category><![CDATA[BADBOX]]></category>
+		<guid isPermaLink="false">https://kasperskycontenthub.com/securelist/?post_type=threat_response&#038;p=122093</guid>
+
+					<description><![CDATA[We look at Trojans in the firmware of Android devices, share some statistics, and discuss the risks to corporate users and ways to counter the threat with Kaspersky Next.]]></description>
+										
+					
+					<wfw:commentRss>https://securelist.com/tr/how-to-protect-against-preinstalled-android-malware/122093/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+		<media:content xmlns:media="http://search.yahoo.com/mrss/" url="https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2026/11/24091842/preinstalled-malware-featured-image.jpg" width="1200" height="600"><media:keywords>full</media:keywords></media:content>
+<media:content xmlns:media="http://search.yahoo.com/mrss/" url="https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2026/11/24091842/preinstalled-malware-featured-image-1024x512.jpg" width="1024" height="512"><media:keywords>large</media:keywords></media:content>
+<media:content xmlns:media="http://search.yahoo.com/mrss/" url="https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2026/11/24091842/preinstalled-malware-featured-image-300x150.jpg" width="300" height="150"><media:keywords>medium</media:keywords></media:content>
+<media:content xmlns:media="http://search.yahoo.com/mrss/" url="https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2026/11/24091842/preinstalled-malware-featured-image-150x150.jpg" width="150" height="150"><media:keywords>thumbnail</media:keywords></media:content>
+	</item>
+		<item>
+		<title>Black Friday, red flags: too-good-to-be-true deals hiding real threats</title>
+		<link>https://securelist.com/black-friday-threat-report-2026/122061/</link>
+					<comments>https://securelist.com/black-friday-threat-report-2026/122061/#respond</comments>
+		
+		<dc:creator><![CDATA[Kaspersky]]></dc:creator>
+		<pubDate>Mon, 23 Nov 2026 10:00:43 +0000</pubDate>
+				<category><![CDATA[Publications]]></category>
+		<category><![CDATA[Malware Statistics]]></category>
+		<category><![CDATA[Spam Statistics]]></category>
+		<category><![CDATA[Online Games]]></category>
+		<category><![CDATA[Phishing]]></category>
+		<category><![CDATA[Fraud]]></category>
+		<category><![CDATA[Trojan Banker]]></category>
+		<category><![CDATA[Trojan]]></category>
+		<category><![CDATA[Financial malware]]></category>
+		<category><![CDATA[Thematic phishing]]></category>
+		<category><![CDATA[Scam]]></category>
+<category><![CDATA[Spam and Phishing]]></category>
+					<category><![CDATA[Windows malware]]></category>
+					<category><![CDATA[Financial threats]]></category>
+							<guid isPermaLink="false">https://kasperskycontenthub.com/securelist/?p=122061</guid>
+
+					<description><![CDATA[How cybercriminals prepare for Black Friday: phishing, scams and malware targeting online shoppers and gamers, GTA VI- and wellness-related schemes, and fake sales spam.]]></description>
+										
+					
+					<wfw:commentRss>https://securelist.com/black-friday-threat-report-2026/122061/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+		<media:content xmlns:media="http://search.yahoo.com/mrss/" url="https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2026/11/23085614/black-friday2_securelist-featured_1200x600.png" width="1200" height="600"><media:keywords>full</media:keywords></media:content>
+<media:content xmlns:media="http://search.yahoo.com/mrss/" url="https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2026/11/23085614/black-friday2_securelist-featured_1200x600-1024x512.png" width="1024" height="512"><media:keywords>large</media:keywords></media:content>
+<media:content xmlns:media="http://search.yahoo.com/mrss/" url="https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2026/11/23085614/black-friday2_securelist-featured_1200x600-300x150.png" width="300" height="150"><media:keywords>medium</media:keywords></media:content>
+<media:content xmlns:media="http://search.yahoo.com/mrss/" url="https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2026/11/23085614/black-friday2_securelist-featured_1200x600-150x150.png" width="150" height="150"><media:keywords>thumbnail</media:keywords></media:content>
+	</item>
+		<item>
+		<title>The forced audit: how AuditTeam&#8217;s OpsAgent framework masks ransomware as consulting</title>
+		<link>https://securelist.com/auditteam-opsagent-forced-audit/122031/</link>
+					<comments>https://securelist.com/auditteam-opsagent-forced-audit/122031/#respond</comments>
+		
+		<dc:creator><![CDATA[Vladimir Nestor]]></dc:creator>
+		<pubDate>Wed, 18 Nov 2026 07:00:07 +0000</pubDate>
+				<category><![CDATA[GReAT research]]></category>
+		<category><![CDATA[Malware descriptions]]></category>
+		<category><![CDATA[Malware Technologies]]></category>
+		<category><![CDATA[Cybercrime Legislation]]></category>
+		<category><![CDATA[Data leaks]]></category>
+		<category><![CDATA[Ransomware]]></category>
+		<category><![CDATA[LLM]]></category>
+		<category><![CDATA[OpsAgent]]></category>
+		<category><![CDATA[AuditTeam]]></category>
+<category><![CDATA[Cybersecurity]]></category>
+							<guid isPermaLink="false">https://kasperskycontenthub.com/securelist/?p=122031</guid>
+
+					<description><![CDATA[How does a ransomware gang sell a “forced audit”? We break down AuditTeam’s OpsAgent implant, its Rust rewrite, and the extortion model demanding a consulting fee to delete stolen data.]]></description>
+										
+					
+					<wfw:commentRss>https://securelist.com/auditteam-opsagent-forced-audit/122031/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+		<media:content xmlns:media="http://search.yahoo.com/mrss/" url="https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2026/11/17122553/audit-team-feature.jpg" width="1024" height="512"><media:keywords>full</media:keywords></media:content>
+<media:content xmlns:media="http://search.yahoo.com/mrss/" url="https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2026/11/17122553/audit-team-feature.jpg" width="1024" height="512"><media:keywords>large</media:keywords></media:content>
+<media:content xmlns:media="http://search.yahoo.com/mrss/" url="https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2026/11/17122553/audit-team-feature-300x150.jpg" width="300" height="150"><media:keywords>medium</media:keywords></media:content>
+<media:content xmlns:media="http://search.yahoo.com/mrss/" url="https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2026/11/17122553/audit-team-feature-150x150.jpg" width="150" height="150"><media:keywords>thumbnail</media:keywords></media:content>
+	</item>
+		<item>
+		<title>Operation ShadowCloud: cloud service–based backdoors targeting government networks in Asia and Africa. Part 2</title>
+		<link>https://securelist.com/operation-shadowcloud-graphdoor/122005/</link>
+					<comments>https://securelist.com/operation-shadowcloud-graphdoor/122005/#respond</comments>
+		
+		<dc:creator><![CDATA[Saurabh Sharma, Noushin Shabab]]></dc:creator>
+		<pubDate>Tue, 17 Nov 2026 08:00:43 +0000</pubDate>
+				<category><![CDATA[GReAT research]]></category>
+		<category><![CDATA[APT reports]]></category>
+		<category><![CDATA[Malware Technologies]]></category>
+		<category><![CDATA[Malware Descriptions]]></category>
+		<category><![CDATA[Malware]]></category>
+		<category><![CDATA[Backdoor]]></category>
+		<category><![CDATA[Microsoft Sharepoint]]></category>
+		<category><![CDATA[COFF]]></category>
+		<category><![CDATA[Operation ShadowCloud]]></category>
+		<category><![CDATA[GraphDoor]]></category>
+<category><![CDATA[Windows malware]]></category>
+							<guid isPermaLink="false">https://kasperskycontenthub.com/securelist/?p=122005</guid>
+
+					<description><![CDATA[In part 2 of our analysis of the recently uncovered Operation ShadowCloud, we discuss the GraphDoor backdoor, additional plug-ins, and technical attribution.]]></description>
+										
+					
+					<wfw:commentRss>https://securelist.com/operation-shadowcloud-graphdoor/122005/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+		<media:content xmlns:media="http://search.yahoo.com/mrss/" url="https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2026/11/16202435/shadowcloud-2_securelist-featured_1200x600_x2.jpg" width="2400" height="1200"><media:keywords>full</media:keywords></media:content>
+<media:content xmlns:media="http://search.yahoo.com/mrss/" url="https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2026/11/16202435/shadowcloud-2_securelist-featured_1200x600_x2-1024x512.jpg" width="1024" height="512"><media:keywords>large</media:keywords></media:content>
+<media:content xmlns:media="http://search.yahoo.com/mrss/" url="https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2026/11/16202435/shadowcloud-2_securelist-featured_1200x600_x2-300x150.jpg" width="300" height="150"><media:keywords>medium</media:keywords></media:content>
+<media:content xmlns:media="http://search.yahoo.com/mrss/" url="https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2026/11/16202435/shadowcloud-2_securelist-featured_1200x600_x2-150x150.jpg" width="150" height="150"><media:keywords>thumbnail</media:keywords></media:content>
+	</item>
+	</channel>
+</rss>

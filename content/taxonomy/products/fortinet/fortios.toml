@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MIT
+
+id = "product:fortinet/fortios"
+name = "FortiOS"
+parent = "vendor:fortinet"
+aliases = ["Fortinet FortiOS", "FortiGate OS"]
+keywords = ["fortios"]
+
+[mappings]
+cpe = ["cpe:2.3:o:fortinet:fortios"]

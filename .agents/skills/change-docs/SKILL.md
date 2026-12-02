@@ -43,7 +43,7 @@ description: Change CyberSecurityNotifyBot's docs or rules correctly. Find the s
 ## Verify
 
 - Every link you added or touched resolves, including anchors (the docs link check in CI; locally,
-  `cargo xtask ci` once it exists, or any Markdown link checker).
+  `cargo xtask ci`).
 - Read the rendered Markdown of every changed file.
 
 ## Done when

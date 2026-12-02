@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: MIT
+# UK National Cyber Security Centre reports, guidance, and blog posts. The feed is public; the host
+# publishes no robots.txt.
+
+id = "ncsc-uk"
+name = "NCSC UK news and reports"
+type = "rss"
+url = "https://www.ncsc.gov.uk/api/1/services/v1/all-rss-feed.xml"
+interval = "1h"
+default_enabled = true
+
+[defaults]
+kind = "news"
+severity = "low"

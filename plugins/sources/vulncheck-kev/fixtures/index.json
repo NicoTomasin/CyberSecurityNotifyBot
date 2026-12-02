@@ -1,0 +1,4 @@
+{
+  "https://api.vulncheck.com/v3/backup/vulncheck-kev": "backup.json",
+  "https://serve.vulncheck.com/latest/vulncheck-kev-1761154239000000000.zip?x-vc-req-id=fixture&Expires=1&Signature=fixture&Key-Pair-Id=fixture": "vulncheck-kev.zip"
+}

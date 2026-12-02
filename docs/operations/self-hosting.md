@@ -52,13 +52,23 @@ as unset):
 | `CONFIG_FILE` | `cybersecurity-notify-bot.toml` in `DATA_DIR`, when present | Instance config file; when set, the file MUST exist. |
 | `SOURCE_URL` | the canonical repository URL | Source link shown by `/about`. |
 | `TELEGRAM_BOT_TOKEN` | none | Telegram bot token (secret; `TELEGRAM_BOT_TOKEN_FILE` reads it from a file). |
+| `VULNCHECK_API_KEY` | none | Free community API key of VulnCheck, from <https://vulncheck.com/community>. The `vulncheck-kev` source stays disabled until it is set (secret; `VULNCHECK_API_KEY_FILE` reads it from a file). |
+| `WORDFENCE_API_KEY` | none | Free API key of Wordfence Intelligence, from a wordfence.com account (Account, Integrations). The `wordfence-production` source stays disabled until it is set (secret; `WORDFENCE_API_KEY_FILE` reads it from a file). |
+| `NVD_API_KEY` | none | Optional free key for the NVD CVE API (secret; `NVD_API_KEY_FILE`). The `nvd-cves` source runs without it; the key raises the API limit from 5 to 50 requests per 30 seconds. The source keeps polling at the slower rate either way (`rate = "5/30s"` in its manifest). |
+| `GITHUB_API_KEY` | none | Optional GitHub token for the GitHub Advisory Database (secret; `GITHUB_API_KEY_FILE`). The `ghsa-global` source runs without it; a token (no scopes needed) raises the API limit from 60 to 5000 requests per hour. It is named after the provider, per the [naming rule](../engineering/configuration.md#naming), not `GITHUB_TOKEN`. |
+| `CIRCL_API_KEY` | none | Optional key for CIRCL Vulnerability-Lookup (secret; `CIRCL_API_KEY_FILE`), shared by the `circl-vuln-lookup-last` and `circl-csaf-*` sources. They run without it. |
 
 - At least one platform MUST be configured.
 - `SOURCE_URL` defaults to the canonical repository URL and SHOULD point to the operator's source
   if they run a modified version (see [../product/licensing.md](../product/licensing.md)).
 - Settings for content updates are in [../architecture/content-registry.md](../architecture/content-registry.md);
   registration settings in [../architecture/subscribers.md](../architecture/subscribers.md).
-- Sources and plugins that require a missing secret are disabled and listed in `/status`.
+- Sources and plugins that require a missing secret are not run and are listed in `/status` as
+  missing that secret.
+- Keyed sources: a source that needs an API key names the environment variable it reads (for
+  example `NVD_API_KEY`); set it, or set `<NAME>_FILE` to a file holding the value (never both).
+  A source whose key is optional runs without it. The declaration format is in
+  [../architecture/plugin-runtimes.md](../architecture/plugin-runtimes.md#source-secrets).
 
 ## First run
 
@@ -87,11 +97,42 @@ as unset):
   backup (see [../engineering/migrations.md](../engineering/migrations.md)). Automatic backups
   are written to `backups/` in the data directory, and the three most recent are kept.
 
+## Verifying a release
+
+> Status: `Decided`
+
+Releases are signed keylessly and carry build provenance and SBOM attestations (see
+[../engineering/releases.md](../engineering/releases.md#integrity)). The accepted signer is the
+release workflow of the project's repository, on a release tag; the canonical repository name is
+in the root `README.md`. In the commands below, `<owner>/<repo>` is that name, in the case GitHub
+shows it, and the image name is the lowercase form.
+
+```sh
+identity='https://github.com/<owner>/<repo>/.github/workflows/release.yml@refs/tags/v.*'
+issuer=https://token.actions.githubusercontent.com
+
+# Container image: resolve the digest of the tag you run, then verify it.
+digest=$(docker buildx imagetools inspect ghcr.io/<owner>/<repo>:X.Y.Z --format '{{.Manifest.Digest}}')
+cosign verify "ghcr.io/<owner>/<repo>@$digest" \
+  --certificate-identity-regexp "$identity" --certificate-oidc-issuer "$issuer"
+gh attestation verify "oci://ghcr.io/<owner>/<repo>@$digest" --repo <owner>/<repo>
+
+# A binary (or SHA256SUMS, or the SBOM) with its bundle from the release assets.
+cosign verify-blob --bundle cybersecurity-notify-bot-x86_64-unknown-linux-musl.sigstore.json \
+  --certificate-identity-regexp "$identity" --certificate-oidc-issuer "$issuer" \
+  cybersecurity-notify-bot-x86_64-unknown-linux-musl
+gh attestation verify cybersecurity-notify-bot-x86_64-unknown-linux-musl --repo <owner>/<repo>
+```
+
+- An image or binary that fails verification MUST NOT be run; report it as described in
+  [../../SECURITY.md](../../SECURITY.md).
+- The SBOM is the `cybersecurity-notify-bot.cdx.json` release asset (CycloneDX JSON).
+
 ## Operations
 
 > Status: `Proposed`
 
-- `/status` (admin) and the admin pages of the web panel show each source's and plugin's state
+- `/status` (admin) and the admin pages of the web panel show each source's, enricher's, and plugin's state
   (disabled, first synchronization pending, healthy, or failing), last success, last error,
   consecutive failures, and items ingested; the binary and content bundle versions; pending
   capability approvals; and instance counters (active subscribers, stories, events, queued

@@ -1,7 +1,7 @@
 {
   "$defs": {
     "DeclarativeType": {
-      "description": "Declarative source types. Only the feed types are implemented so far.",
+      "description": "Declarative source types.",
       "oneOf": [
         {
           "const": "rss",
@@ -11,6 +11,16 @@
         {
           "const": "atom",
           "description": "An Atom feed.",
+          "type": "string"
+        },
+        {
+          "const": "json-feed",
+          "description": "A JSON Feed (version 1 or 1.1).",
+          "type": "string"
+        },
+        {
+          "const": "json-api",
+          "description": "A JSON endpoint mapped with the `[json]` table.",
           "type": "string"
         }
       ]
@@ -102,6 +112,268 @@
         }
       ]
     },
+    "IdentifierCase": {
+      "description": "How a matched advisory ID is cased.",
+      "oneOf": [
+        {
+          "const": "preserve",
+          "description": "Keep the match as published.",
+          "type": "string"
+        },
+        {
+          "const": "upper",
+          "description": "Uppercase the match.",
+          "type": "string"
+        },
+        {
+          "const": "lower",
+          "description": "Lowercase the match.",
+          "type": "string"
+        }
+      ]
+    },
+    "IdentifierPattern": {
+      "additionalProperties": false,
+      "description": "A pattern whose matches in an entry's title, summary, or link become `identifiers.other`\nentries `<namespace>:<match>`.",
+      "properties": {
+        "case": {
+          "$ref": "#/$defs/IdentifierCase",
+          "description": "Case applied to each match before it becomes an identifier; defaults to `preserve`."
+        },
+        "namespace": {
+          "description": "Namespace: lowercase letters, digits, and `-`; not `cve`, `ghsa`, `osv`, `url`, or `other`.",
+          "type": "string"
+        },
+        "pattern": {
+          "description": "Regular expression (Rust `regex` syntax) for the ID as published; it MUST NOT match the\nempty string.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "namespace",
+        "pattern"
+      ],
+      "type": "object"
+    },
+    "JsonMapping": {
+      "additionalProperties": false,
+      "description": "Field mapping of a `json-api` source. Paths are relative to the item (`$` is the item).",
+      "properties": {
+        "breach_data_classes": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PathSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Breach data classes path (array of strings); only with `defaults.kind = \"breach\"`."
+        },
+        "breach_occurred": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PathSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "When the breach occurred (RFC 3339 or `YYYY-MM-DD`); only with `defaults.kind = \"breach\"`."
+        },
+        "breach_records": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PathSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Breach record count path; only with `defaults.kind = \"breach\"`."
+        },
+        "cve": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PathSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "CVE ID path(s): a string or an array of strings; values that are not CVE IDs are ignored."
+        },
+        "ghsa": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PathSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "GHSA ID path(s), like `cve`."
+        },
+        "id": {
+          "$ref": "#/$defs/PathSpec",
+          "description": "Stable item ID (`source_item_id`): a string or an integer."
+        },
+        "items": {
+          "$ref": "#/$defs/PathSpec",
+          "description": "Path(s) selecting the items in the response (`$[*]` for a top-level array). Several paths\nare concatenated in order."
+        },
+        "max_pages": {
+          "description": "Pages read per fetch when `next` is set, at most 10; default 10.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "next": {
+          "description": "Path, relative to the response, of the next page URL (`https`, the source's host).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "organization": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PathSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Organization path(s) (a domain or a name; strings): every usable value becomes a free-form\n`org:` entity of the event, the first also `breach.organization`. Only with\n`defaults.kind` `breach`, `attack`, or `outage`."
+        },
+        "other": {
+          "description": "Namespaced identifiers.",
+          "items": {
+            "$ref": "#/$defs/OtherIdentifier"
+          },
+          "type": "array"
+        },
+        "published": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PathSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Publication time path (RFC 3339 or `YYYY-MM-DD`, UTC)."
+        },
+        "summary": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PathSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Summary path (HTML is stripped, capped at 1000 characters)."
+        },
+        "title": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PathSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Title path. One of `title` and `title_template` is required."
+        },
+        "title_template": {
+          "description": "Title template; `{id}` is replaced with the item ID and `{$.path}` with the first usable\nvalue of that item path (an item with an unusable placeholder is dropped).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "updated": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PathSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Modification time path (RFC 3339 or `YYYY-MM-DD`, UTC)."
+        },
+        "url": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PathSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Event URL path (`http` or `https` values only)."
+        },
+        "url_template": {
+          "description": "Event URL template, an `http(s)` URL; `{id}` is replaced with the percent-encoded item ID.\nExclusive with `url`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "items",
+        "id"
+      ],
+      "type": "object"
+    },
+    "OtherIdentifier": {
+      "additionalProperties": false,
+      "description": "A namespaced identifier read from the item: `<namespace>:<value>`.",
+      "properties": {
+        "namespace": {
+          "description": "Namespace, under the same rules as `[[identifiers]]`.",
+          "type": "string"
+        },
+        "path": {
+          "$ref": "#/$defs/PathSpec",
+          "description": "Path of the value (a string, a number, or an array of them), relative to the item."
+        },
+        "prefix": {
+          "description": "Text put before the value, such as `hibp:` for `breach:hibp:<Name>`; no whitespace, at most\n100 characters.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "namespace",
+        "path"
+      ],
+      "type": "object"
+    },
+    "PathSpec": {
+      "anyOf": [
+        {
+          "description": "A single path.",
+          "type": "string"
+        },
+        {
+          "description": "Several paths.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      ],
+      "description": "One `JSONPath` or several; the first that selects a usable value wins (identifier paths\ncontribute every value)."
+    },
     "SeverityLevel": {
       "description": "Severity levels.",
       "oneOf": [
@@ -131,6 +403,53 @@
           "type": "string"
         }
       ]
+    },
+    "SourceSecret": {
+      "additionalProperties": false,
+      "description": "A secret a source needs. The operator provides it as the environment variable `name` (or\n`<name>_FILE`); the source never sees the value, the HTTP layer adds it to requests.",
+      "properties": {
+        "header": {
+          "description": "Send the value in this request header. Exactly one of `header` and `query`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hosts": {
+          "description": "Hosts that receive the value, a subset of the source's declared hosts (native and WASM\nsources). Default: all declared hosts.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "name": {
+          "description": "Environment variable name (`UPPER_SNAKE_CASE`, e.g. `NVD_API_KEY`).",
+          "type": "string"
+        },
+        "prefix": {
+          "description": "Text placed before the value (header only), such as `Bearer `.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "query": {
+          "description": "Send the value in this query parameter. Exactly one of `header` and `query`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "required": {
+          "description": "Whether the source needs the secret to run (default `true`).",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "Source secret",
+      "type": "object"
     }
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -153,13 +472,49 @@
       "description": "Source ID: lowercase letters, digits, and `-`; equal to the file name; never changes.",
       "type": "string"
     },
+    "identifiers": {
+      "description": "Advisory ID patterns extracted as namespaced identifiers (`[[identifiers]]` tables).",
+      "items": {
+        "$ref": "#/$defs/IdentifierPattern"
+      },
+      "type": "array"
+    },
     "interval": {
       "description": "Schedule (`30m`, `1h`).",
       "type": "string"
     },
+    "json": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/JsonMapping"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Field mapping of a `json-api` source (`[json]` table)."
+    },
     "name": {
       "description": "Display name.",
       "type": "string"
+    },
+    "rate": {
+      "description": "Request limit to the source's host, `<requests>/<duration>` (`5/30s`); the host's pacing\nis the strictest of this and the default.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "secret": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SourceSecret"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "An API key the HTTP layer adds to requests (`[secret]` table)."
     },
     "type": {
       "$ref": "#/$defs/DeclarativeType",

@@ -11,9 +11,9 @@ command-about = Versión, licencia y código fuente
 command-upload = Mandar un lockfile o package.json para armar tu inventario
 command-inventory = Los paquetes que se revisan por vos: ver, buscar, agregar, quitar
 command-report = Qué te afecta ahora mismo y cómo arreglarlo
-command-watch = Recibir novedades de una tecnología, como Node.js
-command-unwatch = Dejar de recibir novedades de una tecnología
-command-watching = Las tecnologías de las que recibís novedades
+command-watch = Recibir novedades de una tecnología, un proveedor o una empresa, como Node.js o Cisco
+command-unwatch = Dejar de recibir novedades de algo que seguís
+command-watching = Lo que seguís
 command-rules = Elegir qué alertas te llegan (severidad mínima)
 command-language = Cambiar el idioma del bot
 command-invite = Invitar a una persona a esta instancia (admins)
@@ -62,7 +62,7 @@ help-intro = Tocá un comando de abajo para ver cómo se usa, o mandá `/help <c
 help-line = /{ $command } — { $description }
 help-group-stack = 📦 Tu inventario
 help-group-alerts = 🔔 Alertas
-help-group-watching = 👀 Tecnologías
+help-group-watching = 👀 Seguimiento
 help-group-bot = ⚙️ Este bot
 help-group-admin = 🛡 Admins
 help-unknown-topic = No hay ningún comando llamado “{ $topic }”.
@@ -73,7 +73,7 @@ help-help =
 help-about =
     Muestra la versión que está corriendo, la licencia (MIT) y dónde conseguir el código fuente de esta instancia.
 help-upload =
-    Mandá un archivo en este chat para armar tu inventario: package-lock.json, npm-shrinkwrap.json, pnpm-lock.yaml, bun.lock o package.json.
+    Mandá un archivo en este chat para armar tu inventario: package.json, package-lock.json, npm-shrinkwrap.json, pnpm-lock.yaml, bun.lock, requirements.txt, poetry.lock, Pipfile.lock, uv.lock, Cargo.lock, go.mod, go.sum, Gemfile.lock, composer.lock, pom.xml, gradle.lockfile o packages.lock.json.
     El archivo se lee una vez y nunca se guarda; solo se conservan nombres de paquetes y versiones.
     Los lockfiles listan los paquetes que instalás directamente y los que esos traen; el bot te pregunta si agregar todos (recomendado) o solo los directos.
     Unos minutos después llega un primer reporte con las vulnerabilidades conocidas que afectan esas versiones. Desde ahí, las nuevas llegan como alertas.
@@ -85,23 +85,24 @@ help-inventory =
     `/inventory remove <paquete>` quita todas las versiones de un paquete; `/inventory clear` vacía el inventario después de preguntarte.
     Las alertas también tienen un botón “✕ Ya no uso …” que quita esa versión.
 help-report =
-    /report revisa ahora mismo todo lo que se sabe que te afecta: vulnerabilidades de tu inventario, de la más grave a la menos, y lo último de las tecnologías que seguís.
+    /report revisa ahora mismo todo lo que se sabe que te afecta: vulnerabilidades de tu inventario, de la más grave a la menos, y lo último de lo que seguís.
     Cada línea dice qué versión tenés y qué versión lo arregla. Tocá un número para ver esa alerta tal como llegaría.
     También dice cuántos problemas retienen tu filtro, tus reglas y tus silencios; “🙈 Retenidas” (`/report held`) los lista con el motivo.
     “📥 PDF” y “📥 Markdown” (`/report file pdf`, `/report file md`) mandan el reporte completo como archivo, para guardarlo o compartirlo.
     El reporte no marca nada como enviado, así que podés pedirlo las veces que quieras.
 help-watch =
-    Seguir una tecnología te trae sus novedades: lanzamientos de seguridad y vulnerabilidades de la tecnología misma, aunque no hayas mandado ningún archivo.
-    /watch muestra el catálogo; tocá una para seguirla, o mandá `/watch <nombre>`, por ejemplo `/watch Node.js`.
+    Seguir algo te trae lo que le concierne, aunque no hayas mandado ningún archivo: lanzamientos de seguridad, vulnerabilidades y noticias de una tecnología (`/watch Node.js`) o de un proveedor y sus productos (`/watch Cisco`), y filtraciones, ataques y caídas de una empresa o servicio (`/watch org adobe.com`, o `/watch org Adobe`).
+    /watch muestra el catálogo; tocá una para seguirla, o mandá `/watch <nombre>`. Lo que no está en el catálogo igual se puede seguir como organización con `/watch org <nombre o dominio>`.
     Las tecnologías que aparecen en tus archivos se siguen solas.
 help-unwatch =
-    `/unwatch <nombre>` deja de traerte novedades de una tecnología, por ejemplo `/unwatch Bun`. También podés tocar ✕ en /watching.
+    `/unwatch <nombre>` deja de traerte lo de una tecnología, un proveedor o una organización, por ejemplo `/unwatch Bun` o `/unwatch org adobe.com`. También podés tocar ✕ en /watching.
 help-watching =
-    /watching lista las tecnologías de las que recibís novedades, por páginas. “por tus archivos” marca las que salieron de una subida.
+    /watching lista lo que seguís, por páginas. “por tus archivos” marca las que salieron de una subida.
     Tocá ✕ para dejar de seguir una, o “➕ Seguir más” para abrir el catálogo.
 help-rules =
     /rules decide qué alertas te llegan. Cada alerta tiene una severidad: 🔴 crítica, 🟠 alta, 🟡 media, 🟢 baja, ⚪ sin calificar.
-    Cada línea dice de qué se trata una alerta y desde qué severidad te llega. Por defecto: las vulnerabilidades que se sabe que están siendo explotadas, siempre; una versión que usás está afectada, desde media; un paquete que usás cuya versión no se conoce, desde alta; novedades de una tecnología que seguís, desde alta.
+    Cada línea dice de qué se trata una alerta y desde qué severidad te llega. Por defecto: las vulnerabilidades que se sabe que están siendo explotadas, siempre; una versión que usás está afectada, desde media; un paquete que usás cuya versión no se conoce, desde alta; noticias de algo que seguís, siempre; alertas de seguridad de un proveedor o producto que seguís, desde media; de una tecnología que seguís, desde alta; una filtración o un ataque en una organización que seguís, desde media; una caída ahí, desde alta.
+    `/rules kind news off` apaga un tipo de alerta (noticias, filtraciones, ataques, caídas y otros) y `/rules kind news on` lo vuelve a prender.
     El filtro se aplica encima de esas líneas, salvo a las vulnerabilidades explotadas: “Todas”, “🟡 Media o más”, “🟠 Alta o más” o “🔴 Solo críticas”. Por comando: `/rules severity high`, `/rules severity off`.
     Después de un cambio, la respuesta dice cuántos de los problemas de hoy te llegarían. `/rules reset` vuelve a la configuración por defecto.
 help-mutes =
@@ -244,9 +245,9 @@ count-unknown = { $count } sin calificar
 
 watch-added = Ahora seguís { $name }.
 watch-already = Ya seguís { $name }.
-watch-usage = Tocá una tecnología para seguirla, o mandá `/watch <nombre>`, por ejemplo `/watch Node.js`.
+watch-usage = Tocá una para seguirla, o mandá `/watch <nombre>`, por ejemplo `/watch Node.js` o `/watch Cisco`. Para una empresa o servicio, mandá `/watch org <nombre o dominio>`.
 watch-all = Ya seguís todo lo del catálogo.
-watch-unknown = “{ $query }” no está en el catálogo.
+watch-unknown = “{ $query }” no está en el catálogo. Si es una empresa o servicio, mandá `/watch org <nombre o dominio>`.
 watch-unknown-suggest = “{ $query }” no está en el catálogo. ¿Quisiste decir:
 unwatch-removed = Ya no seguís { $name }.
 unwatch-not-watched = No seguís { $name }.
@@ -270,6 +271,11 @@ rules-severity-set = ✅ Guardado.
 rules-severity-off = ✅ Guardado: sin severidad mínima.
 rules-severity-invalid = “{ $level }” no es un nivel. Usá critical, high, medium, low u off, por ejemplo `/rules severity high`.
 rules-reset = ✅ Volviste a la configuración por defecto.
+rules-kind-on = ✅ Las alertas de tipo { $kind } están prendidas.
+rules-kind-off = ✅ Las alertas de tipo { $kind } están apagadas.
+rules-kind-invalid = “{ $kind }” no es un tipo de alerta. Usá news, breach, attack, outage, vulnerability, exploit, malicious-package, release o bug, por ejemplo `/rules kind news off`.
+button-kind-on = ✓ { $kind }
+button-kind-off = ✗ { $kind }
 level-critical = crítica
 level-high = alta
 level-medium = media
@@ -359,6 +365,7 @@ reason-version-fixed = 📦 En tu inventario: { $component } { $version } → ac
 reason-version = 📦 En tu inventario: { $component } { $version } (todavía sin corrección).
 reason-component = 📦 En tu inventario: { $component } (versión desconocida).
 reason-watch = 👀 Seguís { $name }.
+reason-organization = 🏢 Tiene que ver con { $name }, una organización que seguís.
 field-cvss = CVSS
 field-epss = EPSS
 notice-sources = { $count ->
@@ -366,6 +373,7 @@ notice-sources = { $count ->
    *[other] Reportado por { $count } fuentes
 }
 notice-link = Aviso
+notice-link-report = Informe
 action-mute-story = 🔕 Silenciar esto
 action-mute-component = 🔕 Silenciar { $component }
 action-no-longer-used = ✕ Ya no uso { $component } { $version }
@@ -424,6 +432,7 @@ status-stats = Suscriptores: { $subscribers } · Historias: { $stories } · Even
 status-sources = Fuentes:
 status-never = nunca
 status-source-disabled = { $name }: deshabilitada
+status-source-missing-secret = { $name }: no se ejecuta, falta el secreto { $secret }
 status-source-first-sync = { $name }: primera sincronización pendiente o en curso
 status-source-healthy = { $name }: último éxito { $success } · { $items } ítems
 status-source-failing = { $name }: { $failures } ejecuciones fallidas seguidas, la última { $failed }: { $error } · último éxito { $success } · { $items } ítems
@@ -436,8 +445,8 @@ home-summary = 📦 { $entries ->
     [one] un paquete
    *[other] { $entries } paquetes
 } · 👀 { $watches ->
-    [one] una tecnología seguida
-   *[other] { $watches } tecnologías seguidas
+    [one] un seguimiento
+   *[other] { $watches } seguimientos
 } · 🔕 { $mutes ->
     [0] sin silencios
     [one] un silencio
@@ -450,7 +459,7 @@ ask-inventory-add = Mandá el paquete y su versión, por ejemplo `lodash 4.17.21
 ask-inventory-add-placeholder = lodash 4.17.21
 ask-inventory-find = Mandá parte del nombre del paquete que buscás.
 ask-inventory-find-placeholder = lodash
-ask-watch = Mandá el nombre de la tecnología que querés seguir.
+ask-watch = Mandá el nombre de lo que querés seguir: una tecnología, un proveedor, o `org <nombre o dominio>` para una empresa.
 ask-watch-placeholder = Node.js
 
 ## Filtro (severidad mínima)
@@ -469,10 +478,13 @@ rules-impact = Hoy te llegarían { $shown } de los { $total } problemas conocido
 rules-what-exploited = Se sabe que está siendo explotada
 rules-what-exact-version = Una versión que usás está afectada
 rules-what-component = Un paquete que usás puede estar afectado (versión desconocida)
-rules-what-technology = Novedades de una tecnología que seguís
+rules-what-technology = Alertas de seguridad de una tecnología que seguís
+rules-what-news = Noticias de algo que seguís
 rules-what-identity = Una identidad que seguís aparece en una filtración
-rules-what-product = Un producto que seguís
-rules-what-organization = Una organización que seguís
+rules-what-product = Alertas de seguridad de un proveedor o producto que seguís
+rules-what-organization = Algo que le pasa a una organización que seguís
+rules-what-organization-incident = Una filtración o un ataque en una organización que seguís
+rules-what-organization-outage = Una caída en una organización que seguís
 rules-what-custom = Cuando { $conditions }
 rules-line-always = { $what }: siempre
 rules-line-from = { $what }: { $badge } { $level } o más
@@ -484,6 +496,7 @@ button-inventory-add = ➕ Agregar
 button-inventory-find = 🔎 Buscar
 button-all-inventory = 📦 Todo el inventario
 button-watch-search = 🔎 Buscar
+button-watch-as-org = 🏢 Seguir “{ $name }” como organización
 button-report-held = 🙈 Retenidas ({ $count })
 button-back-report = ◀ Reporte
 button-remove-confirm = ✕ Sí, eliminar
@@ -556,7 +569,7 @@ export-filter = Filtro: { $level } o más, salvo vulnerabilidades explotadas
 export-filter-none = Filtro: ninguno
 export-section-affected = Problemas que afectan tu inventario
 export-section-held = Retenidos por tu filtro, tus reglas o tus silencios
-export-section-watched = Lo último de las tecnologías que seguís
+export-section-watched = Lo último de lo que seguís
 export-none = Ninguno.
 export-exploited = se sabe que está siendo explotada
 export-sources = Datos: { $sources }

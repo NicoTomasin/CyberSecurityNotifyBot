@@ -72,6 +72,53 @@
           "type": "string"
         }
       ]
+    },
+    "SourceSecret": {
+      "additionalProperties": false,
+      "description": "A secret a source needs. The operator provides it as the environment variable `name` (or\n`<name>_FILE`); the source never sees the value, the HTTP layer adds it to requests.",
+      "properties": {
+        "header": {
+          "description": "Send the value in this request header. Exactly one of `header` and `query`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hosts": {
+          "description": "Hosts that receive the value, a subset of the source's declared hosts (native and WASM\nsources). Default: all declared hosts.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "name": {
+          "description": "Environment variable name (`UPPER_SNAKE_CASE`, e.g. `NVD_API_KEY`).",
+          "type": "string"
+        },
+        "prefix": {
+          "description": "Text placed before the value (header only), such as `Bearer `.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "query": {
+          "description": "Send the value in this query parameter. Exactly one of `header` and `query`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "required": {
+          "description": "Whether the source needs the secret to run (default `true`).",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "Source secret",
+      "type": "object"
     }
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -134,9 +181,27 @@
       "description": "Display name.",
       "type": "string"
     },
+    "rate": {
+      "description": "Request limit to the source's hosts, `<requests>/<duration>` (`5/30s`); sources only.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "runtime": {
       "$ref": "#/$defs/PluginRuntime",
       "description": "Runtime."
+    },
+    "secret": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SourceSecret"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The API key the HTTP layer adds to requests (`[secret]` table); sources only. Its name must\nalso be listed in `capabilities.secrets`."
     },
     "version": {
       "description": "Plugin version.",

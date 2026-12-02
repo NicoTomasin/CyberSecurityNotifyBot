@@ -67,7 +67,7 @@ Field rules:
 |---|---|
 | `source`, `source_item_id` | Unique together; `source_item_id` MUST be stable across fetches. |
 | `kind` | One of the event kinds defined in [../product/scope.md](../product/scope.md). |
-| `identifiers` | Strong IDs only. `other` holds namespaced IDs such as `rustsec:RUSTSEC-2026-0001`, `breach:<provider>:<name>`, `statuspage:<host>:<incident-id>`. |
+| `identifiers` | Strong IDs only. `other` holds namespaced IDs such as `rustsec:RUSTSEC-2026-0001`, `breach:<provider>:<name>`, `statuspage:<host>:<incident-id>`. `cited` (optional) holds namespaced IDs found only in a summary; they are not the event's identifiers ([deduplication.md](deduplication.md#correlation-signals)). |
 | `affected[].component` | Exactly one of `purl` (without version) or `cpe` (CPE 2.3 with the version part as `*`). |
 | `affected[].ranges` | OSV-style events (`introduced`, `fixed`, `last_affected`, `limit`). Range `type`: `semver`, `ecosystem` (ordering defined by the purl type), `cpe` (generic version ordering), or `git` (not evaluated against inventories). |
 | `entities` | Taxonomy IDs (see [taxonomy.md](taxonomy.md)). Sources MAY set them; the core adds more through deterministic tagging. |
@@ -100,6 +100,46 @@ Kind-specific blocks, present only when relevant:
   `incident.impact`: `none`, `minor`, `major`, `critical`. `incident` is used by `attack` and
   `outage` events.
 
+## Advisory ID namespaces
+
+> Status: `Proposed`
+
+`identifiers.other` entries are `<namespace>:<id>`, where the namespace is lowercase letters,
+digits, and `-`, and the ID is kept exactly as the publisher writes it (case included). They are
+explicit identifiers: events sharing one join the same story, exactly like CVE and GHSA IDs
+(see [deduplication.md](deduplication.md#correlation-signals)). The namespaces `cve`, `ghsa`,
+`osv`, `url`, and `other` are reserved for the built-in kinds.
+
+Declarative sources opt in per feed with `[[identifiers]]` patterns
+([plugin-runtimes.md](plugin-runtimes.md#declarative-runtime)); there is no built-in extraction
+beyond CVE and GHSA, because an unanchored advisory-ID pattern applied to every feed would turn
+look-alikes in news text into false merges. Namespaces this project uses:
+
+| Namespace | ID format | Publisher |
+|---|---|---|
+| `zdi` | `ZDI-YY-NNN` to `ZDI-YY-NNNNN` | Zero Day Initiative |
+| `usn` | `USN-NNNN-N` | Ubuntu Security Notices |
+| `dsa` | `DSA-NNNN-N` | Debian Security Advisories |
+| `dla` | `DLA-NNNN-N` | Debian LTS Advisories |
+| `msrc` | `ADVYYNNNN` | Microsoft security advisories without a CVE |
+| `cisco-sa` | `cisco-sa-<slug>` | Cisco Security Advisories |
+| `fg-ir` | `FG-IR-YY-NNN` | Fortinet PSIRT |
+| `pan-sa` | `PAN-SA-YYYY-NNNN` | Palo Alto Networks |
+| `icsa` | `ICSA-YY-DDD-NN` | CISA ICS advisories |
+| `cisa-aa` | `AAYY-DDDA` | CISA joint cybersecurity advisories |
+| `edb` | `NNNNN` (numeric Exploit-DB ID) | Exploit-DB |
+| `drupal-sa` | `SA-CORE-YYYY-NNN`, `SA-CONTRIB-YYYY-NNN` | Drupal security team |
+| `vu` | `VU#NNNNNN` | CERT/CC vulnerability notes |
+| `cccs-av` | `AVYY-NNN` to `AVYY-NNNNN` | Canadian Centre for Cyber Security |
+| `svd` | `SVD-YYYY-NNNN` | Splunk security advisories |
+| `aws-bulletin` | `YYYY-NNN-AWS` | AWS security bulletins |
+| `tns` | `TNS-YYYY-NN` | Tenable product security advisories |
+| `wordfence` | UUID, lowercase (`xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`) | Wordfence Intelligence (WordPress) |
+| `ssa` | `SSA-NNNNNN` | Siemens ProductCERT |
+
+A new namespace is added to this table in the same change that first uses it. Other namespaces in
+use are defined where they are produced: `rustsec`, `breach`, `statuspage`.
+
 ## Story
 
 > Status: `Proposed`
@@ -123,7 +163,7 @@ A story aggregates its events:
 > Status: `Proposed`
 
 Entities and their key fields. The migrations in `crates/storage/migrations/` hold the exact tables
-and columns; entities not used by the MVP get their tables with the feature that needs them.
+and columns; entities not used yet get their tables with the feature that needs them.
 
 | Entity | Key fields | Notes |
 |---|---|---|
@@ -141,6 +181,7 @@ and columns; entities not used by the MVP get their tables with the feature that
 | `source_state` | source_id, key, value | Cursors, backfill status, health (last success, last error). |
 | `events` | id, source, source_item_id (unique together), story_id, payload, content_hash, fetched_at, backfill | |
 | `stories` | id, title, kind, severity_level, cvss, epss, exploited, exploit_available, fix_available, first_seen_at, updated_at, eligible_at, needs_match, backfill, compacted | `eligible_at` implements the grace window; `needs_match` marks stories the matcher has not processed since they became new or materially changed; `compacted` marks a minimal deduplication record (see "Retention" in [deduplication.md](deduplication.md)). |
+| `epss_scores` | cve (primary key), score, percentile | The latest EPSS value per CVE, synchronized daily by the `first-epss` enricher (see [plugins.md](plugins.md#enrichers)). It mirrors an external dataset and can be dropped and re-synchronized. |
 | `story_identifiers` | story_id, kind, value (unique kind+value) | Identifier correlation index. |
 | `story_affected` | story_id, component, ranges, fixed | Union of events' `affected`. |
 | `story_entities` | story_id, entity_id | |

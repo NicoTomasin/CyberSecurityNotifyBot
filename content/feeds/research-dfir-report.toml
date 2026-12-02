@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+# The DFIR Report headlines. The feed is public; https://thedfirreport.com/robots.txt does not disallow /feed/.
+
+id = "research-dfir-report"
+name = "The DFIR Report"
+type = "rss"
+url = "https://thedfirreport.com/feed/"
+interval = "6h"
+default_enabled = true
+
+[defaults]
+kind = "news"

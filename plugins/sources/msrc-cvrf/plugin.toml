@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: MIT
+# Microsoft Security Response Center, CVRF API v3 (public, no key; documented at
+# https://api.msrc.microsoft.com/cvrf/v3.0/swagger/index.html).
+
+id = "msrc-cvrf"
+name = "Microsoft Security Update Guide (CVRF)"
+kind = "source"
+runtime = "native"
+version = "0.1.0"
+license = "MIT"
+interval = "1h"
+default_enabled = true
+
+[capabilities]
+hosts = ["api.msrc.microsoft.com"]
+state = true

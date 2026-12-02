@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: MIT
+# Microsoft Security Update Guide feed, published by MSRC for automated consumption. The host
+# serves no robots.txt (404), so no path is disallowed. Items are CVE-keyed; advisories without a
+# CVE carry an ADVYYNNNN ID.
+
+id = "msrc-rss"
+name = "Microsoft Security Response Center"
+type = "rss"
+url = "https://api.msrc.microsoft.com/update-guide/rss"
+interval = "1h"
+default_enabled = true
+
+[defaults]
+kind = "vulnerability"
+entities = ["vendor:microsoft"]
+
+[[identifiers]]
+namespace = "msrc"
+pattern = 'ADV\d{6}'

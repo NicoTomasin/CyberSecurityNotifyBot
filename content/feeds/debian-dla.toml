@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: MIT
+# Debian LTS advisories (DLA). The feed is public; the host publishes no robots.txt.
+
+id = "debian-dla"
+name = "Debian LTS advisories"
+type = "rss"
+url = "https://www.debian.org/lts/security/dla"
+interval = "1h"
+default_enabled = true
+
+[defaults]
+kind = "vulnerability"
+severity = "medium"
+
+[[identifiers]]
+namespace = "dla"
+pattern = 'DLA-\d{4}-\d{1,2}'

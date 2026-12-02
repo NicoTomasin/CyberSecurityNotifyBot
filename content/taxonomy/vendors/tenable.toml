@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: MIT
+
+id = "vendor:tenable"
+name = "Tenable"
+aliases = ["Tenable Inc", "Tenable Security"]
+keywords = ["tenable"]
+
+[mappings]
+cpe = ["cpe:2.3:*:tenable"]

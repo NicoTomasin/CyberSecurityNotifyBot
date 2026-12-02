@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Latest Vulnerabilities</title><link>https://cvefeed.io/vuln/latest/</link><description>Updates on the latest vulnerabilities detected.</description><atom:link href="https://cvefeed.io/rssfeed/latest.xml" rel="self"/><language>en</language><lastBuildDate>Tue, 01 Dec 2026 12:54:13 +0000</lastBuildDate><item><title>CVE-2026-65428 - A Privilege Escalation Vulnerability in the Support Daemon of SR Linux</title><link>https://cvefeed.io/vuln/detail/CVE-2026-65428</link><description>
+  &lt;strong&gt;CVE ID :&lt;/strong&gt;CVE-2026-65428
+  &lt;br /&gt;
+  &lt;strong&gt;Published :&lt;/strong&gt; Dec. 1, 2026, 12:54 p.m. | 6 minutes ago
+  &lt;br /&gt;
+  &lt;strong&gt;Description :&lt;/strong&gt;A vulnerability was discovered in the support daemon service in SR Linux.  An authenticated user could modify system files which could potentially give elevated access to information, allow modification of configuration, or affect system stability and availability.
+  &lt;br /&gt;
+  &lt;strong&gt;Severity:&lt;/strong&gt; 0.0 | NA
+  &lt;br /&gt;
+  Visit the link for more details, such as CVSS details, affected products, timeline, and more...
+
+</description><pubDate>Tue, 01 Dec 2026 12:54:13 +0000</pubDate><guid>https://cvefeed.io/vuln/detail/CVE-2026-65428</guid></item><item><title>CVE-2026-65427 - SR Linux Improper File Permissions Privilege Escalation</title><link>https://cvefeed.io/vuln/detail/CVE-2026-65427</link><description>
+  &lt;strong&gt;CVE ID :&lt;/strong&gt;CVE-2026-65427
+  &lt;br /&gt;
+  &lt;strong&gt;Published :&lt;/strong&gt; Dec. 1, 2026, 12:51 p.m. | 8 minutes ago
+  &lt;br /&gt;
+  &lt;strong&gt;Description :&lt;/strong&gt;Improper file permissions vulnerability was discovered in some system files and directories in SR Linux.  An authenticated user who can reach CLI or other management paths could potentially alter system files or invoke commands to gain elevated privileges.
+  &lt;br /&gt;
+  &lt;strong&gt;Severity:&lt;/strong&gt; 0.0 | NA
+  &lt;br /&gt;
+  Visit the link for more details, such as CVSS details, affected products, timeline, and more...
+
+</description><pubDate>Tue, 01 Dec 2026 12:51:45 +0000</pubDate><guid>https://cvefeed.io/vuln/detail/CVE-2026-65427</guid></item><item><title>CVE-2026-108045 - Routing service without caller authorization and route validation</title><link>https://cvefeed.io/vuln/detail/CVE-2026-108045</link><description>
+  &lt;strong&gt;CVE ID :&lt;/strong&gt;CVE-2026-108045
+  &lt;br /&gt;
+  &lt;strong&gt;Published :&lt;/strong&gt; Dec. 1, 2026, 12:19 p.m. | 40 minutes ago
+  &lt;br /&gt;
+  &lt;strong&gt;Description :&lt;/strong&gt;An authenticated local attacker with low privileges can use the routing service of the legacy VPN client, which runs with elevated privileges and performs no authorization or route validation, to modify the Windows routing table. This allows redirection of network traffic.
+  &lt;br /&gt;
+  &lt;strong&gt;Severity:&lt;/strong&gt; 8.5 | HIGH
+  &lt;br /&gt;
+  Visit the link for more details, such as CVSS details, affected products, timeline, and more...
+
+</description><pubDate>Tue, 01 Dec 2026 12:19:37 +0000</pubDate><guid>https://cvefeed.io/vuln/detail/CVE-2026-108045</guid></item><item><title>CVE-2026-108044 - Unauthenticated routing service with ineffective route validation</title><link>https://cvefeed.io/vuln/detail/CVE-2026-108044</link><description>
+  &lt;strong&gt;CVE ID :&lt;/strong&gt;CVE-2026-108044
+  &lt;br /&gt;
+  &lt;strong&gt;Published :&lt;/strong&gt; Dec. 1, 2026, 12:19 p.m. | 41 minutes ago
+  &lt;br /&gt;
+  &lt;strong&gt;Description :&lt;/strong&gt;An unauthenticated remote attacker can use the routing service of the VPN client, which runs with elevated privileges, to modify the Windows routing table. The route validation is ineffective, which allows redirection of network traffic.
+  &lt;br /&gt;
+  &lt;strong&gt;Severity:&lt;/strong&gt; 9.8 | CRITICAL
+  &lt;br /&gt;
+  Visit the link for more details, such as CVSS details, affected products, timeline, and more...
+
+</description><pubDate>Tue, 01 Dec 2026 12:19:13 +0000</pubDate><guid>https://cvefeed.io/vuln/detail/CVE-2026-108044</guid></item><item><title>CVE-2026-108043 - Command injection and arbitrary file write via unvalidated server-supplied VPN configuration</title><link>https://cvefeed.io/vuln/detail/CVE-2026-108043</link><description>
+  &lt;strong&gt;CVE ID :&lt;/strong&gt;CVE-2026-108043
+  &lt;br /&gt;
+  &lt;strong&gt;Published :&lt;/strong&gt; Dec. 1, 2026, 12:19 p.m. | 41 minutes ago
+  &lt;br /&gt;
+  &lt;strong&gt;Description :&lt;/strong&gt;An unauthenticated remote attacker who controls the server responses (e.g. through a man-in-the-middle position or a compromised server) can inject arbitrary OpenVPN options into the command line of openvpn.exe and write server-controlled files to arbitrary paths, which leads to code execution in the context of the logged-in user.
+  &lt;br /&gt;
+  &lt;strong&gt;Severity:&lt;/strong&gt; 9.2 | CRITICAL
+  &lt;br /&gt;
+  Visit the link for more details, such as CVSS details, affected products, timeline, and more...
+
+</description><pubDate>Tue, 01 Dec 2026 12:19:02 +0000</pubDate><guid>https://cvefeed.io/vuln/detail/CVE-2026-108043</guid></item><item><title>CVE-2026-90468 - Quiz Cat &lt;= 3.1.1 - Authenticated (Author+) SQL Injection via 'meta_key' Parameter in Quiz Clone</title><link>https://cvefeed.io/vuln/detail/CVE-2026-90468</link><description>
+  &lt;strong&gt;CVE ID :&lt;/strong&gt;CVE-2026-90468
+  &lt;br /&gt;
+  &lt;strong&gt;Published :&lt;/strong&gt; Dec. 1, 2026, 12:17 p.m. | 42 minutes ago
+  &lt;br /&gt;
+  &lt;strong&gt;Description :&lt;/strong&gt;The Quiz Cat – WordPress Quiz Plugin plugin for WordPress is vulnerable to generic SQL Injection via the 'meta_key' parameter in all versions up to, and including, 3.1.1 due to insufficient escaping on the user supplied parameter and lack of sufficient preparation on the existing SQL query. This makes it possible for authenticated attackers, with author-level access and above, to append additional SQL queries into already existing queries that can be used to extract sensitive information from the database. The vulnerability requires planting a malicious meta_key value via the WordPress XML-RPC API (wp.editPost) on the attacker's own quiz before triggering the clone action, bypassing the plugin's custom-fields restriction.
+  &lt;br /&gt;
+  &lt;strong&gt;Severity:&lt;/strong&gt; 6.5 | MEDIUM
+  &lt;br /&gt;
+  Visit the link for more details, such as CVSS details, affected products, timeline, and more...
+
+</description><pubDate>Tue, 01 Dec 2026 12:17:35 +0000</pubDate><guid>https://cvefeed.io/vuln/detail/CVE-2026-90468</guid></item>
+</channel></rss>

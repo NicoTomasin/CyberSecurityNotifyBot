@@ -14,7 +14,7 @@ publish.workspace = true
 workspace = true
 
 [dev-dependencies]
-tokio = { workspace = true, features = ["rt", "macros"] }
+tokio = { workspace = true, features = ["rt", "macros", "test-util"] }
 
 [dependencies]
 jiff = { workspace = true }
@@ -23,6 +23,6 @@ cybersecurity-notify-bot-versions = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
-tokio = { workspace = true, features = ["rt", "time"] }
+tokio = { workspace = true, features = ["rt", "time", "sync"] }
 tracing = { workspace = true }
 url = { workspace = true }

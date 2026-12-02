@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+# Dark Reading headlines. The feed is public; https://www.darkreading.com/robots.txt does not disallow /rss.xml.
+
+id = "news-darkreading"
+name = "Dark Reading"
+type = "rss"
+url = "https://www.darkreading.com/rss.xml"
+interval = "15m"
+default_enabled = true
+
+[defaults]
+kind = "news"

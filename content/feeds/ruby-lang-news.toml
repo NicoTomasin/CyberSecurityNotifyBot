@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: MIT
+# Ruby news in English: releases and security advisories. https://www.ruby-lang.org/robots.txt
+# allows all paths.
+
+id = "ruby-lang-news"
+name = "Ruby news"
+type = "rss"
+url = "https://www.ruby-lang.org/en/feeds/news.rss"
+interval = "6h"
+default_enabled = true
+
+[defaults]
+kind = "release"
+entities = ["tech:ruby"]

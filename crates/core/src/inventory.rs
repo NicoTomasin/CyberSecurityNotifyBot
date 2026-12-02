@@ -67,6 +67,9 @@ pub trait Parser: Send + Sync {
     fn id(&self) -> &'static str;
     /// Whether the parser handles files with this name.
     fn accepts(&self, filename: &str) -> bool;
+    /// The file names the parser supports, as shown in help texts (a pattern such as
+    /// `requirements.txt` stands for its variants).
+    fn files(&self) -> &'static [&'static str];
     /// Parses a file.
     fn parse(&self, filename: &str, bytes: &[u8]) -> Result<Parsed, ParseError>;
 }
@@ -115,6 +118,13 @@ pub trait InventoryStore: Send + Sync {
         component: &str,
         version: Option<Option<String>>,
     ) -> impl Future<Output = Result<usize, StoreError>> + Send;
+
+    /// Whether any inventory has a component of the purl type (`pypi`): a cheap, indexed check
+    /// the scheduler runs before every run of a mirror ([`crate::mirror_gate`]).
+    fn inventory_has_ecosystem(
+        &self,
+        purl_type: &str,
+    ) -> impl Future<Output = Result<bool, StoreError>> + Send;
 
     /// Removes every entry of a subscriber. Returns how many were removed.
     fn clear_inventory(
@@ -232,15 +242,13 @@ impl<S: InventoryStore + WatchStore + ScanStore + SourceStateStore> Inventory<S>
             .unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 
-    /// File names the parsers accept, for help texts.
-    pub fn supported_files(&self) -> &'static [&'static str] {
-        &[
-            "package.json",
-            "package-lock.json",
-            "npm-shrinkwrap.json",
-            "pnpm-lock.yaml",
-            "bun.lock",
-        ]
+    /// File names the parsers support, for help texts, in parser order.
+    pub fn supported_files(&self) -> Vec<&'static str> {
+        self.parsers
+            .iter()
+            .flat_map(|p| p.files())
+            .copied()
+            .collect()
     }
 
     /// The upload flow: select the parser by name, enforce limits, and parse off the async

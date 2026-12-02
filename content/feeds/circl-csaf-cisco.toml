@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: MIT
+# Cisco PSIRT advisories (CSAF 2.0) as served by CIRCL Vulnerability-Lookup, newest first. The API
+# is public and free; robots.txt allows non-aggressive clients, and the response states its limit
+# of 20 requests per minute (`rate`). An optional free key (CIRCL_API_KEY) is sent as
+# `X-API-KEY`. The CVEs of the advisory's `vulnerabilities` list are not mapped, since a long list
+# would merge the stories of unrelated CVEs; CVE IDs named in the summary are extracted as for
+# every feed. The advisory ID is mapped (the `cisco-sa` namespace of the Cisco RSS feed), so both
+# feeds correlate into one story per advisory.
+
+id = "circl-csaf-cisco"
+name = "Cisco security advisories (CSAF via CIRCL)"
+type = "json-api"
+url = "https://vulnerability.circl.lu/api/vulnerability/last/csaf_cisco/20"
+interval = "1h"
+default_enabled = true
+rate = "20/1m"
+
+[secret]
+name = "CIRCL_API_KEY"
+required = false
+header = "X-API-KEY"
+
+[json]
+items = "$[*]"
+id = "$.document.tracking.id"
+title = "$.document.title"
+url = "$.document.references[0].url"
+summary = "$.document.notes[0].text"
+published = "$.document.tracking.initial_release_date"
+updated = "$.document.tracking.current_release_date"
+other = [{ namespace = "cisco-sa", path = "$.document.tracking.id" }]
+
+[defaults]
+kind = "vulnerability"
+entities = ["vendor:cisco"]

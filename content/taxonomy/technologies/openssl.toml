@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: MIT
+
+id = "tech:openssl"
+name = "OpenSSL"
+keywords = ["openssl"]
+
+[mappings]
+cpe = ["cpe:2.3:a:openssl:openssl"]

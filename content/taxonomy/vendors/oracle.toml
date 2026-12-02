@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MIT
+# "Oracle" alone is also a common noun; only specific phrases tag text.
+
+id = "vendor:oracle"
+name = "Oracle"
+aliases = ["Oracle Corporation"]
+keywords = ["oracle corporation", "oracle critical patch update"]
+
+[mappings]
+cpe = ["cpe:2.3:*:oracle"]

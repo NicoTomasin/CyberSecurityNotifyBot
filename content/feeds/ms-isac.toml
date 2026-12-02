@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: MIT
+# CIS MS-ISAC cybersecurity advisories. The feed is public; https://www.cisecurity.org/robots.txt
+# disallows nothing.
+
+id = "ms-isac"
+name = "MS-ISAC cybersecurity advisories"
+type = "rss"
+url = "https://www.cisecurity.org/feed/advisories"
+interval = "1h"
+default_enabled = true
+
+[defaults]
+kind = "vulnerability"
+severity = "medium"

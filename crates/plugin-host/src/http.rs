@@ -39,6 +39,9 @@ pub struct HttpSettings {
     pub retries: u32,
     /// Delay before the first retry; doubled for each further retry.
     pub retry_delay: Duration,
+    /// Longest `Retry-After` the client waits for; a longer one ends the request with
+    /// [`HttpError::RateLimited`] and blocks the host for that long.
+    pub max_retry_after: Duration,
     /// Redirects followed per request.
     pub max_redirects: usize,
     /// Allows loopback addresses. Only for tests against a local server; no setting enables it.
@@ -57,6 +60,7 @@ impl HttpSettings {
             min_interval_per_host: Duration::from_secs(1),
             retries: 2,
             retry_delay: Duration::from_secs(2),
+            max_retry_after: Duration::from_secs(120),
             max_redirects: 5,
             allow_loopback: false,
         }
@@ -98,7 +102,18 @@ impl Resolve for SafeResolver {
 pub struct SharedHttpClient {
     client: reqwest::Client,
     settings: HttpSettings,
-    last_request: Mutex<HashMap<String, Instant>>,
+    hosts: Mutex<HashMap<String, HostPacing>>,
+}
+
+/// What the client knows about the pace of one host.
+#[derive(Default)]
+struct HostPacing {
+    /// Start of the latest scheduled request.
+    last: Option<Instant>,
+    /// Spacing declared by sources (`rate`); the longest of them wins.
+    declared: Duration,
+    /// No request before this instant (`Retry-After`).
+    blocked_until: Option<Instant>,
 }
 
 impl SharedHttpClient {
@@ -118,7 +133,7 @@ impl SharedHttpClient {
         Ok(Arc::new(Self {
             client,
             settings,
-            last_request: Mutex::new(HashMap::new()),
+            hosts: Mutex::new(HashMap::new()),
         }))
     }
 
@@ -130,24 +145,55 @@ impl SharedHttpClient {
         }
     }
 
-    /// Waits until the host may be contacted again.
-    async fn pace(&self, host: &str) {
+    /// Declares that `hosts` must be spaced at least `interval` apart. The pacing of a host is the
+    /// longest of the default and every declared interval.
+    pub fn declare_interval(&self, hosts: &[String], interval: Duration) {
+        let mut map = self.lock();
+        for host in hosts {
+            let entry = map.entry(host.to_ascii_lowercase()).or_default();
+            entry.declared = entry.declared.max(interval);
+        }
+    }
+
+    fn lock(&self) -> std::sync::MutexGuard<'_, HashMap<String, HostPacing>> {
+        self.hosts
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+
+    /// Blocks the host until `delay` from now.
+    fn block(&self, host: &str, delay: Duration) {
+        let until = Instant::now() + delay;
+        let mut map = self.lock();
+        let entry = map.entry(host.to_string()).or_default();
+        entry.blocked_until = Some(entry.blocked_until.map_or(until, |t| t.max(until)));
+    }
+
+    /// Waits until the host may be contacted again. A host blocked for longer than the client
+    /// waits for is refused at once, so a source does not hold a fetch slot while it is blocked.
+    async fn pace(&self, host: &str) -> Result<(), HttpError> {
         let wait = {
-            let mut last = self
-                .last_request
-                .lock()
-                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            let mut map = self.lock();
             let now = Instant::now();
-            let next = last
-                .get(host)
-                .map_or(now, |t| *t + self.settings.min_interval_per_host);
-            let start = next.max(now);
-            last.insert(host.to_string(), start);
+            let entry = map.entry(host.to_string()).or_default();
+            let blocked = entry.blocked_until.filter(|t| *t > now).map(|t| t - now);
+            if let Some(remaining) = blocked
+                && remaining > self.settings.max_retry_after
+            {
+                return Err(HttpError::RateLimited {
+                    retry_after: Some(remaining),
+                });
+            }
+            let spacing = self.settings.min_interval_per_host.max(entry.declared);
+            let next = entry.last.map_or(now, |t| t + spacing);
+            let start = next.max(now + blocked.unwrap_or_default());
+            entry.last = Some(start);
             start - now
         };
         if !wait.is_zero() {
             tokio::time::sleep(wait).await;
         }
+        Ok(())
     }
 }
 
@@ -190,7 +236,7 @@ impl ScopedHttp {
         body: &mut dyn BodySink,
     ) -> Result<Hop, HttpError> {
         let host = self.check(url)?;
-        self.shared.pace(&host).await;
+        self.shared.pace(&host).await?;
         let mut request = self.shared.client.get(url.clone()).timeout(timeout);
         for (name, value) in headers {
             request = request.header(name.as_str(), value.as_str());
@@ -202,6 +248,9 @@ impl ScopedHttp {
             .iter()
             .filter_map(|(n, v)| Some((n.as_str().to_string(), v.to_str().ok()?.to_string())))
             .collect();
+        if let Some(delay) = retry_after_of(status, &response_headers) {
+            self.shared.block(&host, delay);
+        }
         if (300..400).contains(&status) && status != 304 {
             let location = response_headers
                 .iter()
@@ -251,27 +300,43 @@ impl ScopedHttp {
         Err(HttpError::Transport("too many redirects".to_string()))
     }
 
-    /// Retries `attempt` after transport errors, timeouts, `429`, and `5xx`.
+    /// Retries `attempt` after transport errors, timeouts, `429`, and `5xx`. A `429` or `503` with
+    /// `Retry-After` is waited out when the delay is within `max_retry_after` (instead of the
+    /// backoff); otherwise, or when retries run out, the request ends with
+    /// [`HttpError::RateLimited`].
     async fn with_retries<T, F, Fut>(&self, mut attempt: F) -> Result<T, HttpError>
     where
         F: FnMut() -> Fut,
-        Fut: std::future::Future<Output = Result<(u16, T), HttpError>>,
+        Fut: std::future::Future<Output = Result<(u16, Option<Duration>, T), HttpError>>,
     {
         let settings = &self.shared.settings;
         let mut delay = settings.retry_delay;
         let mut tries = 0;
         loop {
             let result = attempt().await;
+            let mut requested = None;
             let retryable = match &result {
-                Ok((status, _)) => *status == 429 || *status >= 500,
+                Ok((status, retry_after, _)) => {
+                    requested = *retry_after;
+                    *status == 429 || *status >= 500
+                }
                 Err(HttpError::Timeout | HttpError::Transport(_)) => true,
-                Err(HttpError::Refused(_) | HttpError::TooLarge(_)) => false,
+                Err(
+                    HttpError::Refused(_) | HttpError::TooLarge(_) | HttpError::RateLimited { .. },
+                ) => false,
             };
+            if let Some(asked) = requested
+                && (asked > settings.max_retry_after || tries >= settings.retries)
+            {
+                return Err(HttpError::RateLimited {
+                    retry_after: Some(asked),
+                });
+            }
             if !retryable || tries >= settings.retries {
-                return result.map(|(_, value)| value);
+                return result.map(|(_, _, value)| value);
             }
             tries += 1;
-            tokio::time::sleep(delay).await;
+            tokio::time::sleep(requested.unwrap_or(delay)).await;
             delay *= 2;
         }
     }
@@ -287,6 +352,7 @@ impl ScopedHttp {
                 .await?;
             Ok((
                 status,
+                retry_after_of(status, &headers),
                 HttpResponse {
                     status,
                     headers,
@@ -321,6 +387,7 @@ impl ScopedHttp {
                 .map_err(|e| HttpError::Transport(format!("temporary file: {e}")))?;
             Ok((
                 status,
+                retry_after_of(status, &headers),
                 Download {
                     status,
                     headers,
@@ -357,6 +424,26 @@ impl BodySink for FileSink {
             .write_all(chunk)
             .map_err(|e| HttpError::Transport(format!("temporary file: {e}")))
     }
+}
+
+/// The delay a `429` or `503` response asks for with `Retry-After`: seconds or an HTTP date.
+fn retry_after_of(status: u16, headers: &[(String, String)]) -> Option<Duration> {
+    if status != 429 && status != 503 {
+        return None;
+    }
+    let value = headers
+        .iter()
+        .find(|(n, _)| n.eq_ignore_ascii_case("retry-after"))?
+        .1
+        .trim();
+    if let Ok(seconds) = value.parse::<u64>() {
+        return Some(Duration::from_secs(seconds));
+    }
+    let date = jiff::fmt::rfc2822::DateTimeParser::new()
+        .parse_timestamp(value)
+        .ok()?;
+    let wait = date.duration_since(jiff::Timestamp::now());
+    Some(Duration::try_from(wait).unwrap_or(Duration::ZERO))
 }
 
 enum Hop {

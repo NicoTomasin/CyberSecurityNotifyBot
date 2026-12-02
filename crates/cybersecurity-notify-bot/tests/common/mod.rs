@@ -21,8 +21,15 @@ use cybersecurity_notify_bot_core::sources::{RawItem, Source};
 use cybersecurity_notify_bot_core::subscribers::EndpointRef;
 use cybersecurity_notify_bot_core::taxonomy::Taxonomy;
 use cybersecurity_notify_bot_parser_bun::BunParser;
+use cybersecurity_notify_bot_parser_cargo::CargoParser;
+use cybersecurity_notify_bot_parser_dotnet::DotnetParser;
+use cybersecurity_notify_bot_parser_go::GoParser;
+use cybersecurity_notify_bot_parser_java::JavaParser;
 use cybersecurity_notify_bot_parser_npm::NpmParser;
+use cybersecurity_notify_bot_parser_php::PhpParser;
 use cybersecurity_notify_bot_parser_pnpm::PnpmParser;
+use cybersecurity_notify_bot_parser_python::PythonParser;
+use cybersecurity_notify_bot_parser_ruby::RubyParser;
 use cybersecurity_notify_bot_source_osv::OsvSource;
 use cybersecurity_notify_bot_storage::{Database, OpenOptions};
 use jiff::{SignedDuration, Timestamp};
@@ -54,6 +61,13 @@ pub fn parsers() -> Arc<[Arc<dyn Parser>]> {
         Arc::new(NpmParser) as Arc<dyn Parser>,
         Arc::new(PnpmParser),
         Arc::new(BunParser),
+        Arc::new(PythonParser),
+        Arc::new(CargoParser),
+        Arc::new(GoParser),
+        Arc::new(RubyParser),
+        Arc::new(PhpParser),
+        Arc::new(JavaParser),
+        Arc::new(DotnetParser),
     ])
 }
 
@@ -104,6 +118,7 @@ impl Instance {
                     enabled: true,
                     mirror: true,
                     ecosystems: m.ecosystems,
+                    missing_secret: None,
                 })
                 .collect(),
         )
@@ -262,9 +277,30 @@ pub fn shrinkwrap() -> Vec<u8> {
 }
 
 impl Instance {
+    /// Ingests the OSV record `tests/fixtures/osv/<id>.json`, normalized by the mirror `source`
+    /// (`osv-crates-io`, `osv-pypi`, ...), as that mirror's backfill.
+    pub async fn backfill_osv_record(&self, source: &str, id: &str) {
+        let path = format!(
+            "{}/tests/fixtures/osv/{id}.json",
+            env!("CARGO_MANIFEST_DIR")
+        );
+        let data = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+        let event = cybersecurity_notify_bot_source_osv::normalize(source, &data).unwrap();
+        let correlator = Correlator::new(
+            self.database.clone(),
+            Arc::new(repository_taxonomy()),
+            self.clock.clone(),
+            SignedDuration::from_mins(5),
+        );
+        correlator
+            .ingest_events(true, true, vec![event], true)
+            .await
+            .unwrap();
+    }
+
     /// Ingests [`OSV_FIXTURES`], normalized by the OSV source, as the OSV mirror's backfill.
     pub async fn backfill_osv_fixtures(&self) {
-        let source = OsvSource::new();
+        let source = OsvSource::new().unwrap();
         let mut events = Vec::new();
         for id in OSV_FIXTURES {
             let path = format!(

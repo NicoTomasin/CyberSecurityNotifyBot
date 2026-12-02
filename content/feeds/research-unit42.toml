@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+# Unit 42 (Palo Alto Networks) headlines. The feed is public; https://unit42.paloaltonetworks.com/robots.txt does not disallow /feed/.
+
+id = "research-unit42"
+name = "Unit 42 (Palo Alto Networks)"
+type = "rss"
+url = "https://unit42.paloaltonetworks.com/feed/"
+interval = "2h"
+default_enabled = true
+
+[defaults]
+kind = "news"

@@ -25,6 +25,7 @@ fn entry(enabled: bool) -> SourceEntry {
         enabled,
         mirror: true,
         ecosystems: vec!["npm".to_string()],
+        missing_secret: None,
     }
 }
 
@@ -79,6 +80,29 @@ fn a_source_is_disabled_syncing_healthy_or_failing() {
 }
 
 #[test]
+fn a_source_missing_its_required_secret_is_reported_and_does_not_run() {
+    let waiting = entry(true).missing_secret("EXAMPLE_API_KEY");
+    assert!(!waiting.runs());
+    assert_eq!(
+        source_status(&waiting, &SourceState::new()).health,
+        SourceHealth::MissingSecret {
+            name: "EXAMPLE_API_KEY".to_string()
+        }
+    );
+    // Disabled by the operator wins: nothing to ask of them.
+    assert_eq!(
+        source_status(
+            &entry(false).missing_secret("EXAMPLE_API_KEY"),
+            &SourceState::new()
+        )
+        .health,
+        SourceHealth::Disabled
+    );
+    // A mirror that never runs does not defer initial scans.
+    assert!(mirrors(&[waiting]).is_empty());
+}
+
+#[test]
 fn only_enabled_mirrors_defer_scans() {
     let cisa = SourceEntry {
         id: "cisa-kev".to_string(),
@@ -86,6 +110,7 @@ fn only_enabled_mirrors_defer_scans() {
         enabled: true,
         mirror: false,
         ecosystems: Vec::new(),
+        missing_secret: None,
     };
     let found = mirrors(&[entry(true), cisa.clone()]);
     assert_eq!(found.len(), 1);

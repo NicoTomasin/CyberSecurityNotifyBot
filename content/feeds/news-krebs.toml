@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+# Krebs on Security headlines. The feed is public; https://krebsonsecurity.com/robots.txt does not disallow /feed/.
+
+id = "news-krebs"
+name = "Krebs on Security"
+type = "rss"
+url = "https://krebsonsecurity.com/feed/"
+interval = "2h"
+default_enabled = true
+
+[defaults]
+kind = "news"

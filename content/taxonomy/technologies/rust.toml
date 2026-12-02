@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Derived from uploaded Cargo.lock files; the name is too common in advisories to be a keyword.
+
+id = "tech:rust"
+name = "Rust"
+aliases = ["Rust language"]

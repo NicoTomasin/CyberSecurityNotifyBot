@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?><feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en"><id>https://cyber.gc.ca/api/cccs/atom/v1/get?feed=alerts_advisories&amp;lang=en</id><link rel="self" href="https://cyber.gc.ca/api/cccs/atom/v1/get?feed=alerts_advisories&amp;lang=en"/><title>Alerts and advisories</title><updated>2026-11-30T15:07:51Z</updated><entry><id>https://cyber.gc.ca/en/alerts-advisories/control-systems-abb-security-advisory-av26-1215</id><link rel="alternate" href="https://cyber.gc.ca/en/alerts-advisories/control-systems-abb-security-advisory-av26-1215"/><title><![CDATA[[Control systems] ABB security advisory (AV26-1215)]]></title><updated>2026-11-30T15:07:51Z</updated><summary><![CDATA[]]></summary><content><![CDATA[<article data-history-node-id="8569" about="/en/alerts-advisories/control-systems-abb-security-advisory-av26-1215" class="cccs-threats full clearfix">
+
+  
+    
+
+  
+  <div class="content">
+      <div class="layout layout--onecol">
+    <div  class="layout__region layout__region--content">
+      
+<div data-block-plugin-id="extra_field_block:node:cccs_threats:links" class="block block-layout-builder block-extra-field-blocknodecccs-threatslinks clearfix">
+  
+    
+
+      
+  </div>
+
+<div data-block-plugin-id="field_block:node:cccs_threats:body" class="block block-layout-builder block-field-blocknodecccs-threatsbody clearfix">
+  
+    
+
+      
+            <div class="field field--name-body field--type-text-with-summary field--label-hidden field--item"><p><strong>Serial number: </strong>AV26-1215<br /><strong>Date: </strong>November 30, 2026</p>
+
+<p>As of November 30, 2026, ABB is affected by a vulnerability in the following product:</p>
+
+<ul><li>KNXnet/IP Interface IPS/S3.1.1
+	<ul><li>Prior to or equal to 1.0.494</li>
+	</ul></li>
+</ul><p class="mrgn-bttm-md">The Cyber Centre encourages users and administrators to review the provided web links and apply any necessary updates as they become available.</p>
+
+<ul class="list-unstyled"><li><a href="https://search.abb.com/library/Download.aspx?DocumentID=9AKK108472A9168&amp;LanguageCode=en&amp;DocumentPartId=pdf&amp;Action=Launch">Cyber Security Advisory for KNXnet/IP Interface</a></li>
+	<li><a href="https://www.abb.com/global/en/company/about/cybersecurity/alerts-and-notifications">Cyber security alerts and notifications</a></li>
+</ul></div>
+      
+  </div>
+
+    </div>
+  </div>
+
+  </div>
+
+</article>
+]]></content><author><name><![CDATA[Canadian Centre for Cyber Security]]></name></author></entry><entry><id>https://cyber.gc.ca/en/alerts-advisories/dell-security-advisory-av26-1213</id><link rel="alternate" href="https://cyber.gc.ca/en/alerts-advisories/dell-security-advisory-av26-1213"/><title><![CDATA[Dell security advisory (AV26-1213)]]></title><updated>2026-11-30T14:18:03Z</updated><summary><![CDATA[]]></summary><content><![CDATA[<article data-history-node-id="8568" about="/en/alerts-advisories/dell-security-advisory-av26-1213" class="cccs-threats full clearfix">
+
+  
+    
+
+  
+  <div class="content">
+      <div class="layout layout--onecol">
+    <div  class="layout__region layout__region--content">
+      
+<div data-block-plugin-id="extra_field_block:node:cccs_threats:links" class="block block-layout-builder block-extra-field-blocknodecccs-threatslinks clearfix">
+  
+    
+
+      
+  </div>
+
+<div data-block-plugin-id="field_block:node:cccs_threats:body" class="block block-layout-builder block-field-blocknodecccs-threatsbody clearfix">
+  
+    
+
+      
+            <div class="field field--name-body field--type-text-with-summary field--label-hidden field--item"><p><strong>Serial number: </strong>AV26-1213<br /><strong>Date: </strong>November 30, 2026</p>
+
+<p>As of November 30, 2026, Dell is affected by vulnerabilities in the following products:</p>
+
+<ul><li>Enterprise Sonic Distribution
+	<ul><li>Prior to 4.6.1</li>
+	</ul></li>
+	<li>Secure Connect Gateway
+	<ul><li>Prior to 5.36.00.16 or later</li>
+	</ul></li>
+	<li>Secure Connect Gateway - Virtual Edition
+	<ul><li>Prior to 5.36.00.16 or later</li>
+	</ul></li>
+</ul><p class="mrgn-bttm-md">The Cyber Centre encourages users and administrators to review the provided web links and apply any necessary updates as they become available.</p>
+
+<ul class="list-unstyled"><li><a href="https://www.dell.com/support/kbdoc/en-us/000535884/dsa-2026-451-security-update-for-dell-enterprise-sonic-distribution-vulnerabilities">DSA-2026-451: Security Update for Dell Enterprise SONiC Distribution Vulnerabilities</a></li>
+	<li><a href="https://www.dell.com/support/kbdoc/en-cv/000534756/dsa-2026-507-security-update-for-dell-secure-connect-gateway-virtual-edition-multiple-vulnerabilities-version-2">DSA-2026-507: Security Update for Dell Secure Connect Gateway Virtual Edition Multiple Vulnerabilities</a></li>
+	<li><a href="https://www.dell.com/support/kbdoc/en-us/000503504/dsa-2026-386-security-update-for-dell-secure-connect-gateway-virtual-edition-multiple-vulnerabilities">DSA-2026-386: Security Update for Dell Secure Connect Gateway Virtual Edition Multiple Vulnerabilities</a></li>
+	<li><a href="https://www.dell.com/support/security/en-ca">Security Advisories, Notices and Resources</a></li>
+</ul></div>
+      
+  </div>
+
+    </div>
+  </div>
+
+  </div>
+
+</article>
+]]></content><author><name><![CDATA[Canadian Centre for Cyber Security]]></name></author></entry><entry><id>https://cyber.gc.ca/en/alerts-advisories/drupal-security-advisory-av26-1209</id><link rel="alternate" href="https://cyber.gc.ca/en/alerts-advisories/drupal-security-advisory-av26-1209"/><title><![CDATA[Drupal security advisory (AV26-1209) – Update 1]]></title><updated>2026-11-27T18:42:19Z</updated><summary><![CDATA[]]></summary><content><![CDATA[<article data-history-node-id="8564" about="/en/alerts-advisories/drupal-security-advisory-av26-1209" class="cccs-threats full clearfix">
+
+  
+    
+
+  
+  <div class="content">
+      <div class="layout layout--onecol">
+    <div  class="layout__region layout__region--content">
+      
+<div data-block-plugin-id="extra_field_block:node:cccs_threats:links" class="block block-layout-builder block-extra-field-blocknodecccs-threatslinks clearfix">
+  
+    
+
+      
+  </div>
+
+<div data-block-plugin-id="field_block:node:cccs_threats:body" class="block block-layout-builder block-field-blocknodecccs-threatsbody clearfix">
+  
+    
+
+      
+            <div class="field field--name-body field--type-text-with-summary field--label-hidden field--item"><p><strong>Serial number: </strong>AV26-1209<br /><strong>Date: </strong>November 25, 2026<br /><strong>Updated: </strong>November 27, 2026</p>
+
+<p>As of November 25, 2026, Drupal is affected by a vulnerability in the following product:</p>
+
+<ul><li>Drupal core
+	<ul><li>Prior to 10.6.23</li>
+		<li>Prior to 11.3.23</li>
+		<li>Prior to 11.4.14</li>
+	</ul></li>
+</ul><p>Drupal indicates that CVE-2026-136716 is exploited in the wild.</p>
+
+<h2 class="h3">Update 1</h2>
+
+<p>On November 27, 2026, Cybersecurity and Infrastructure Security Agency (CISA) added CVE-2026-136716 their Known Exploited Vulnerabilities (KEV) Catalog.</p>
+
+<p class="mrgn-bttm-md">The Cyber Centre encourages users and administrators to review the provided web links and apply any necessary updates as they become available.</p>
+
+<ul class="list-unstyled"><li><a href="https://www.drupal.org/sa-core-2026-019">Drupal core - Highly critical - Access bypass - SA-CORE-2026-019</a></li>
+	<li><a href="https://www.drupal.org/security">Drupal Security Advisories</a></li>
+	<li><a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-136716">CISA KEV: CVE-2026-136716</a></li>
+</ul></div>
+      
+  </div>
+
+    </div>
+  </div>
+
+  </div>
+
+</article>
+]]></content><author><name><![CDATA[Canadian Centre for Cyber Security]]></name></author></entry>
+
+</feed>

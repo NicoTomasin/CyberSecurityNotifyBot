@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MIT
+# "Apple" alone is also a fruit and a common name; only specific phrases tag text.
+
+id = "vendor:apple"
+name = "Apple"
+aliases = ["Apple Inc."]
+keywords = ["apple security update", "apple inc"]
+
+[mappings]
+cpe = ["cpe:2.3:*:apple"]

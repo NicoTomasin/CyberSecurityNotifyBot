@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: MIT
+# Ubuntu security notices. The feed is public; https://ubuntu.com/robots.txt does not disallow
+# /security/notices/.
+
+id = "ubuntu-usn"
+name = "Ubuntu security notices"
+type = "rss"
+url = "https://ubuntu.com/security/notices/rss.xml"
+interval = "1h"
+default_enabled = true
+
+[defaults]
+kind = "vulnerability"
+severity = "medium"
+
+[[identifiers]]
+namespace = "usn"
+pattern = 'USN-\d{1,5}-\d{1,2}'

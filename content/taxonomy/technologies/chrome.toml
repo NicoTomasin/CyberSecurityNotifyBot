@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MIT
+# "Chrome" alone also names extensions, UI chrome, and Chrome OS devices, so only "google chrome"
+# and "chromium" are keywords.
+
+id = "tech:chrome"
+name = "Google Chrome"
+aliases = ["Chrome", "Chromium"]
+keywords = ["google chrome", "chromium"]
+
+[mappings]
+cpe = ["cpe:2.3:a:google:chrome"]

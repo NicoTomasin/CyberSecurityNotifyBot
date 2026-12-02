@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: MIT
+
+id = "vendor:splunk"
+name = "Splunk"
+aliases = ["Splunk Inc."]
+keywords = ["splunk"]
+
+[mappings]
+cpe = ["cpe:2.3:*:splunk"]

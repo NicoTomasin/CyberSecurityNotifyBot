@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss xmlns:dc="http://purl.org/dc/elements/1.1/" version="2.0" xml:base="https://www.ncsc.gov.uk/">
+  <channel>
+    <title>All Feed</title>
+    <link>https://www.ncsc.gov.uk/</link>
+    <description>This includes feeds from report, guidance and blog-post</description>
+    <language>en</language>
+    
+    <item>
+  <title>Introducing CORNERSTONE: delivering external services for the NCSC</title>
+  <link>https://www.ncsc.gov.uk/blogs/introducing-cornerstone-delivering-external-services-for-the-ncsc</link>
+  <description>The NCSC is seeking industry feedback on a new delivery model for modernising external cyber security services.</description>
+  <pubDate>Tue, 24 Nov 2026 12:00:00 +0000</pubDate>
+    <dc:creator/>
+    <guid isPermaLink="true">https://www.ncsc.gov.uk/blogs/introducing-cornerstone-delivering-external-services-for-the-ncsc</guid>
+    </item>
+<item>
+  <title>Familiar weaknesses, exploited faster: defending against agentic cyber attacks</title>
+  <link>https://www.ncsc.gov.uk/blogs/familiar-weaknesses-exploited-faster-defending-against-agentic-cyber-attacks</link>
+  <description>How to protect your organisation from cyber attacks created using ‘agentic offensive frameworks’.</description>
+  <pubDate>Tue, 24 Nov 2026 12:00:00 +0000</pubDate>
+    <dc:creator/>
+    <guid isPermaLink="true">https://www.ncsc.gov.uk/blogs/familiar-weaknesses-exploited-faster-defending-against-agentic-cyber-attacks</guid>
+    </item>
+<item>
+  <title>Why threat hunting should matter to every board</title>
+  <link>https://www.ncsc.gov.uk/blogs/why-threat-hunting-should-matter-to-every-board</link>
+  <description>Monitoring alone cannot detect every threat. Proactive threat hunting can expose gaps in defences and help organisations learn from others facing common threats.</description>
+  <pubDate>Tue, 17 Nov 2026 12:00:00 +0000</pubDate>
+    <dc:creator/>
+    <guid isPermaLink="true">https://www.ncsc.gov.uk/blogs/why-threat-hunting-should-matter-to-every-board</guid>
+    </item>
+<item>
+  <title>NCSC scheme will help critical organisations test their cyber defences</title>
+  <link>https://www.ncsc.gov.uk/news/ncsc-scheme-help-critical-organisations-test-their-cyber-defences</link>
+  <description>New NCSC Cyber Adversary Simulation scheme will help critical organisations strengthen their resilience through rigorous, real-world testing by trusted providers.</description>
+  <pubDate>Wed, 11 Nov 2026 12:00:00 +0000</pubDate>
+    <dc:creator/>
+    <guid isPermaLink="true">https://www.ncsc.gov.uk/news/ncsc-scheme-help-critical-organisations-test-their-cyber-defences</guid>
+    </item>
+<item>
+  <title>Artificial intelligence and cyber intrusion</title>
+  <link>https://www.ncsc.gov.uk/report/artificial-intelligence-and-cyber-intrusion</link>
+  <description>An NCSC assessment that examines current AI-enabled threat trends and projections of the threat landscape to 2028.</description>
+  <pubDate>Tue, 03 Nov 2026 12:00:00 +0000</pubDate>
+    <dc:creator/>
+    <guid isPermaLink="true">https://www.ncsc.gov.uk/report/artificial-intelligence-and-cyber-intrusion</guid>
+    </item>
+
+
+  </channel>
+</rss>

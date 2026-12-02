@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+# Troy Hunt headlines. The feed is public; https://www.troyhunt.com/robots.txt does not disallow /rss/.
+
+id = "news-troyhunt"
+name = "Troy Hunt"
+type = "rss"
+url = "https://www.troyhunt.com/rss/"
+interval = "2h"
+default_enabled = true
+
+[defaults]
+kind = "news"

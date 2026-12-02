@@ -291,20 +291,34 @@ dependencies = [
 
 [[package]]
 name = "cybersecurity-notify-bot"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "clap",
  "cybersecurity-notify-bot-conversation",
  "cybersecurity-notify-bot-core",
  "cybersecurity-notify-bot-declarative",
+ "cybersecurity-notify-bot-enricher-first-epss",
  "cybersecurity-notify-bot-model",
  "cybersecurity-notify-bot-parser-bun",
+ "cybersecurity-notify-bot-parser-cargo",
+ "cybersecurity-notify-bot-parser-dotnet",
+ "cybersecurity-notify-bot-parser-go",
+ "cybersecurity-notify-bot-parser-java",
  "cybersecurity-notify-bot-parser-npm",
+ "cybersecurity-notify-bot-parser-php",
  "cybersecurity-notify-bot-parser-pnpm",
+ "cybersecurity-notify-bot-parser-python",
+ "cybersecurity-notify-bot-parser-ruby",
  "cybersecurity-notify-bot-platform-telegram",
  "cybersecurity-notify-bot-plugin-host",
  "cybersecurity-notify-bot-source-cisa-kev",
+ "cybersecurity-notify-bot-source-cvelist-v5-deltalog",
+ "cybersecurity-notify-bot-source-ghsa-global",
+ "cybersecurity-notify-bot-source-msrc-cvrf",
+ "cybersecurity-notify-bot-source-nvd-cves",
  "cybersecurity-notify-bot-source-osv",
+ "cybersecurity-notify-bot-source-vulncheck-kev",
+ "cybersecurity-notify-bot-source-wordfence-production",
  "cybersecurity-notify-bot-storage",
  "dotenvy",
  "getrandom 0.4.3",
@@ -322,7 +336,7 @@ dependencies = [
 
 [[package]]
 name = "cybersecurity-notify-bot-conversation"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "cybersecurity-notify-bot-core",
  "cybersecurity-notify-bot-model",
@@ -337,7 +351,7 @@ dependencies = [
 
 [[package]]
 name = "cybersecurity-notify-bot-core"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "cybersecurity-notify-bot-model",
  "cybersecurity-notify-bot-versions",
@@ -352,21 +366,35 @@ dependencies = [
 
 [[package]]
 name = "cybersecurity-notify-bot-declarative"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
+ "chrono",
  "cybersecurity-notify-bot-core",
  "cybersecurity-notify-bot-model",
  "feed-rs",
  "jiff 0.2.46",
+ "regex",
  "serde_json",
  "tokio",
 ]
 
 [[package]]
+name = "cybersecurity-notify-bot-enricher-first-epss"
+version = "0.5.0"
+dependencies = [
+ "cybersecurity-notify-bot-core",
+ "flate2",
+ "jiff 0.2.46",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
 name = "cybersecurity-notify-bot-model"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "jiff 0.2.46",
+ "regex",
  "schemars 1.2.3",
  "serde",
  "serde_json",
@@ -376,7 +404,7 @@ dependencies = [
 
 [[package]]
 name = "cybersecurity-notify-bot-parser-bun"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "cybersecurity-notify-bot-core",
  "cybersecurity-notify-bot-model",
@@ -384,8 +412,51 @@ dependencies = [
 ]
 
 [[package]]
+name = "cybersecurity-notify-bot-parser-cargo"
+version = "0.5.0"
+dependencies = [
+ "cybersecurity-notify-bot-core",
+ "cybersecurity-notify-bot-model",
+ "toml",
+]
+
+[[package]]
+name = "cybersecurity-notify-bot-parser-dotnet"
+version = "0.5.0"
+dependencies = [
+ "cybersecurity-notify-bot-core",
+ "cybersecurity-notify-bot-model",
+ "serde_json",
+]
+
+[[package]]
+name = "cybersecurity-notify-bot-parser-go"
+version = "0.5.0"
+dependencies = [
+ "cybersecurity-notify-bot-core",
+ "cybersecurity-notify-bot-model",
+]
+
+[[package]]
+name = "cybersecurity-notify-bot-parser-java"
+version = "0.5.0"
+dependencies = [
+ "cybersecurity-notify-bot-core",
+ "cybersecurity-notify-bot-model",
+]
+
+[[package]]
 name = "cybersecurity-notify-bot-parser-npm"
-version = "0.4.0"
+version = "0.5.0"
+dependencies = [
+ "cybersecurity-notify-bot-core",
+ "cybersecurity-notify-bot-model",
+ "serde_json",
+]
+
+[[package]]
+name = "cybersecurity-notify-bot-parser-php"
+version = "0.5.0"
 dependencies = [
  "cybersecurity-notify-bot-core",
  "cybersecurity-notify-bot-model",
@@ -394,7 +465,7 @@ dependencies = [
 
 [[package]]
 name = "cybersecurity-notify-bot-parser-pnpm"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "cybersecurity-notify-bot-core",
  "cybersecurity-notify-bot-model",
@@ -403,8 +474,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "cybersecurity-notify-bot-parser-python"
+version = "0.5.0"
+dependencies = [
+ "cybersecurity-notify-bot-core",
+ "cybersecurity-notify-bot-model",
+ "serde_json",
+ "toml",
+]
+
+[[package]]
+name = "cybersecurity-notify-bot-parser-ruby"
+version = "0.5.0"
+dependencies = [
+ "cybersecurity-notify-bot-core",
+ "cybersecurity-notify-bot-model",
+]
+
+[[package]]
 name = "cybersecurity-notify-bot-platform-telegram"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "cybersecurity-notify-bot-conversation",
  "cybersecurity-notify-bot-core",
@@ -418,9 +507,11 @@ dependencies = [
 
 [[package]]
 name = "cybersecurity-notify-bot-plugin-host"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "cybersecurity-notify-bot-core",
+ "cybersecurity-notify-bot-model",
+ "jiff 0.2.46",
  "reqwest",
  "tempfile",
  "tokio",
@@ -430,7 +521,7 @@ dependencies = [
 
 [[package]]
 name = "cybersecurity-notify-bot-source-cisa-kev"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "cybersecurity-notify-bot-core",
  "cybersecurity-notify-bot-model",
@@ -440,8 +531,55 @@ dependencies = [
 ]
 
 [[package]]
+name = "cybersecurity-notify-bot-source-cvelist-v5-deltalog"
+version = "0.5.0"
+dependencies = [
+ "cybersecurity-notify-bot-core",
+ "cybersecurity-notify-bot-model",
+ "jiff 0.2.46",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "cybersecurity-notify-bot-source-ghsa-global"
+version = "0.5.0"
+dependencies = [
+ "cybersecurity-notify-bot-core",
+ "cybersecurity-notify-bot-model",
+ "jiff 0.2.46",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "cybersecurity-notify-bot-source-msrc-cvrf"
+version = "0.5.0"
+dependencies = [
+ "cybersecurity-notify-bot-core",
+ "cybersecurity-notify-bot-model",
+ "jiff 0.2.46",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "cybersecurity-notify-bot-source-nvd-cves"
+version = "0.5.0"
+dependencies = [
+ "cybersecurity-notify-bot-core",
+ "cybersecurity-notify-bot-model",
+ "jiff 0.2.46",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "cybersecurity-notify-bot-source-osv"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "cybersecurity-notify-bot-core",
  "cybersecurity-notify-bot-model",
@@ -452,8 +590,32 @@ dependencies = [
 ]
 
 [[package]]
+name = "cybersecurity-notify-bot-source-vulncheck-kev"
+version = "0.5.0"
+dependencies = [
+ "cybersecurity-notify-bot-core",
+ "cybersecurity-notify-bot-model",
+ "jiff 0.2.46",
+ "serde_json",
+ "tokio",
+ "zip",
+]
+
+[[package]]
+name = "cybersecurity-notify-bot-source-wordfence-production"
+version = "0.5.0"
+dependencies = [
+ "cybersecurity-notify-bot-core",
+ "cybersecurity-notify-bot-model",
+ "jiff 0.2.46",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "cybersecurity-notify-bot-storage"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "cybersecurity-notify-bot-core",
  "cybersecurity-notify-bot-model",
@@ -468,7 +630,7 @@ dependencies = [
 
 [[package]]
 name = "cybersecurity-notify-bot-versions"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "cybersecurity-notify-bot-model",
  "proptest",
@@ -476,7 +638,7 @@ dependencies = [
 
 [[package]]
 name = "cybersecurity-notify-bot-web"
-version = "0.4.0"
+version = "0.5.0"
 
 [[package]]
 name = "darling"
@@ -2995,7 +3157,7 @@ checksum = "3ad82d2a33cdc9674dc7465672f271e096168fcdbe0f799d9e6db8c5892679dc"
 
 [[package]]
 name = "xtask"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "cybersecurity-notify-bot-model",
  "serde_json",

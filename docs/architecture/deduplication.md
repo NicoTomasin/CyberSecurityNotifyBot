@@ -48,7 +48,10 @@ Applied in order; the first strong match wins.
    post linking to `GHSA-xxxx-xxxx-xxxx`) are treated as the event's identifiers, subject to the
    family rule above. Linked identifiers of a kind the event already carries explicitly (CVE,
    GHSA) are ignored: an advisory with its own CVE that cites another CVE in its references
-   describes a different vulnerability.
+   describes a different vulnerability. The same holds for namespaced IDs found only in a summary
+   (`identifiers.cited`): they are ignored when the event has an explicit ID of that namespace. Which IDs a feed entry
+   carries explicitly is defined in
+   [plugin-runtimes.md](plugin-runtimes.md#declarative-runtime).
 3. **Canonical URL (strong).** URLs are normalized (lowercase host, no tracking parameters such as
    `utm_*`, no fragment, no trailing slash). The same canonical URL means the same story.
 4. **Organization and time (weak, incident family).** Same organization entity, compatible kind,
@@ -157,6 +160,8 @@ Deduplication MUST NOT swallow material changes. An already-delivered story trig
 - a fix became available,
 - an outage was resolved,
 - a breach expanded (record count at least doubled, or a more sensitive data class was added).
+
+An EPSS change is not a trigger (see [plugins.md](plugins.md#enrichers)).
 
 Subscribers can enable or disable each trigger (see [delivery.md](delivery.md)). Update notices are
 labeled as updates, not new stories, and go through the same rules and double check.

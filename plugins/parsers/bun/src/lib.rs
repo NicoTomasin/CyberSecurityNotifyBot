@@ -46,6 +46,10 @@ impl Parser for BunParser {
         "bun"
     }
 
+    fn files(&self) -> &'static [&'static str] {
+        &["bun.lock"]
+    }
+
     fn accepts(&self, filename: &str) -> bool {
         matches!(filename, "bun.lock" | "bun.lockb")
     }

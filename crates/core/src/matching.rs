@@ -23,15 +23,16 @@ use crate::subscribers::SubscriberId;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Relevance {
-    /// A verified watched identity appears in a breach (not computed in the MVP).
+    /// A verified watched identity appears in a breach (not computed until exposure monitoring
+    /// exists).
     Identity,
     /// A component's exact version is inside an affected range.
     ExactVersion,
     /// An affected component is in the inventory, its version unknown.
     Component,
-    /// A watched product or vendor (not computed in the MVP).
+    /// A watched product or vendor (a vendor includes its products).
     Product,
-    /// A watched organization (not computed in the MVP).
+    /// A watched organization, in a breach, attack, or outage.
     Organization,
     /// A watched technology.
     Technology,
@@ -41,10 +42,7 @@ impl Relevance {
     /// Whether this build computes the level; rules about the others never match yet
     /// (docs/architecture/matching-and-rules.md#relevance).
     pub fn is_computed(self) -> bool {
-        matches!(
-            self,
-            Self::ExactVersion | Self::Component | Self::Technology
-        )
+        !matches!(self, Self::Identity)
     }
 
     /// The level's documented name.
@@ -78,7 +76,7 @@ pub struct Reason {
     pub relevance: Relevance,
     /// Inventory entries behind `exact-version` or `component` relevance.
     pub entries: Vec<MatchedEntry>,
-    /// Watched entities behind `technology` relevance.
+    /// Watched entities behind `product`, `organization`, or `technology` relevance.
     pub entities: Vec<String>,
 }
 
@@ -185,9 +183,21 @@ pub fn default_rules() -> Vec<Rule> {
             relevance(Relevance::Component, vec![]),
             Some(SeverityLevel::High),
         ),
+        // News has no severity of its own: an item about something the subscriber watches is
+        // worth reading whatever its level, so only the subscriber's minimum applies.
+        notify(
+            RuleMatch {
+                relevance: vec![Relevance::Product, Relevance::Technology],
+                kind: vec![EventKind::News],
+                ..RuleMatch::default()
+            },
+            None,
+        ),
+        // Vendor advisories often carry no severity (`unknown`, which counts as medium), and
+        // watching a vendor is an explicit choice, so the threshold is medium.
         notify(
             relevance(Relevance::Product, vec![]),
-            Some(SeverityLevel::High),
+            Some(SeverityLevel::Medium),
         ),
         notify(
             relevance(
@@ -376,25 +386,43 @@ pub fn relevance(story_id: StoryId, story: &StoryFacts, candidate: &Candidate) -
             }
         }
     }
-    let watched: Vec<String> = candidate
-        .watched
-        .iter()
-        .filter(|e| e.starts_with("tech:") && story.entities.contains(e))
-        .cloned()
-        .collect();
-    let (relevance, entries) = if !exact.is_empty() {
-        (Relevance::ExactVersion, exact)
+    // Watched entities among the story's, by the kind of entity.
+    let watched = |prefixes: &[&str]| -> Vec<String> {
+        candidate
+            .watched
+            .iter()
+            .filter(|e| prefixes.iter().any(|p| e.starts_with(p)) && story.entities.contains(e))
+            .cloned()
+            .collect()
+    };
+    let products = watched(&["vendor:", "product:"]);
+    // Organizations are about incidents: a breach, attack, or outage at the organization.
+    let organizations = if matches!(
+        story.kind,
+        EventKind::Breach | EventKind::Attack | EventKind::Outage
+    ) {
+        watched(&["org:"])
+    } else {
+        Vec::new()
+    };
+    let technologies = watched(&["tech:"]);
+    let (relevance, entries, entities) = if !exact.is_empty() {
+        (Relevance::ExactVersion, exact, Vec::new())
     } else if !unknown.is_empty() {
-        (Relevance::Component, unknown)
-    } else if !watched.is_empty() {
-        (Relevance::Technology, Vec::new())
+        (Relevance::Component, unknown, Vec::new())
+    } else if !products.is_empty() {
+        (Relevance::Product, Vec::new(), products)
+    } else if !organizations.is_empty() {
+        (Relevance::Organization, Vec::new(), organizations)
+    } else if !technologies.is_empty() {
+        (Relevance::Technology, Vec::new(), technologies)
     } else {
         return None;
     };
     Some(Reason {
         relevance,
         entries,
-        entities: watched,
+        entities,
     })
 }
 

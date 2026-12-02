@@ -25,19 +25,29 @@ uses locally mirrored data, so the inventory never leaves the instance.
 
 ## Inventory stays local
 
-> Status: `Decided` (single-ecosystem mirror from the first start) / `Proposed` (rest)
+> Status: `Decided`
 
 - Inventory entries MUST NOT be sent to any third party, including vulnerability database APIs.
 - Exact-version matching uses vulnerability data mirrored locally by sources (see
   [matching-and-rules.md](matching-and-rules.md)). Bulk databases are mirrored only for the
-  ecosystems present in at least one inventory, then kept current incrementally. While an instance
-  supports a single ecosystem for uploads (the MVP, see [../roadmap.md](../roadmap.md#phase-1-mvp)),
-  that ecosystem is mirrored from the first start, so its data is ready before the first upload.
-- The MVP mirror is the `osv` source (`plugins/sources/osv/`), the npm ecosystem of OSV. Its first
-  synchronization downloads `npm/all.zip` from the public OSV bucket to a temporary file in the data
-  directory and reads it in batches; later runs read `npm/modified_id.csv` and fetch only records
-  modified since the last synchronization, or the whole archive again when more than 2,000 changed.
-  Records OSV withdraws are removed, with stories left without events.
+  ecosystems present in at least one inventory, then kept current incrementally. npm, the ecosystem
+  of the most common uploads, is mirrored from the first start, so its data is ready before the
+  first upload; every other ecosystem waits for its first entry (see the mirror gate below).
+- Each mirrored ecosystem of OSV is its own source, with its own state, cursor, and health: `osv`
+  (npm), `osv-pypi`, `osv-crates-io`, `osv-go`, `osv-rubygems`, `osv-packagist`, `osv-maven`, and
+  `osv-nuget`. They share the code of `plugins/sources/osv/`. The first synchronization of one
+  downloads `<ecosystem>/all.zip` from the public OSV bucket to a temporary file in the data
+  directory and reads it in batches; later runs read `<ecosystem>/modified_id.csv` and fetch only
+  records modified since the last synchronization, or the whole archive again when more than 2,000
+  changed. Records OSV withdraws are removed, with stories left without events.
+- **Mirror gate.** The scheduler asks, before every run of a mirror, whether some inventory has a
+  component of one of its `ecosystems` (a purl type, such as `pypi`). A mirror whose answer is no
+  does not run and writes no state; it is asked again every minute, so it starts as soon as the
+  first entry of its ecosystem arrives (an upload or a manual addition) and then follows its own
+  schedule. The ecosystem mirrored from the first start (npm) is always open. Entries of a gated ecosystem wait for that mirror's first synchronization like any other
+  (see [Initial scan before the first synchronization](#initial-scan-before-the-first-synchronization)).
+  When an ecosystem later disappears from every inventory, its mirror stops running and its data
+  stays.
 
 ## Entries and maintenance
 
@@ -69,7 +79,7 @@ uses locally mirrored data, so the inventory never leaves the instance.
 - `/inventory add <component> [version]` adds one entry. The component is a purl
   (`pkg:cargo/tokio 1.40.0`), a product resolved through the taxonomy
   (`product:fortinet/fortios 7.2.3`, see [taxonomy.md](taxonomy.md)), or an npm package name, the
-  MVP ecosystem: `lodash 4.17.21`, `lodash@4.17.21`, `@scope/name@1.2.3`, or a name without
+  supported upload ecosystem: `lodash 4.17.21`, `lodash@4.17.21`, `@scope/name@1.2.3`, or a name without
   version. Names are lowercased and turned into their purl.
 - A manual entry gets the same initial scan as an upload (see [Upload flow](#upload-flow)), so the
   subscriber learns at once whether a known story affects it.
@@ -127,24 +137,26 @@ because the stories that synchronization backfills are never notified as new (se
 - The initial scan for those entries runs when that synchronization completes, and its report is
   sent then.
 
-## Planned file support
+## Supported files
 
-> Status: `Proposed`
+> Status: `Decided`
 
-| Ecosystem or format | Files |
-|---|---|
-| JavaScript | `package.json`, `package-lock.json`, `npm-shrinkwrap.json`, `pnpm-lock.yaml`, `yarn.lock`, `bun.lock` |
-| Rust | `Cargo.toml`, `Cargo.lock` |
-| Python | `pyproject.toml`, `poetry.lock`, `uv.lock`, `Pipfile.lock`, `requirements.txt` |
-| PHP | `composer.json`, `composer.lock` |
-| Go | `go.mod`, `go.sum` |
-| Ruby | `Gemfile.lock` |
-| Java/Kotlin | `pom.xml`, `gradle.lockfile` |
-| .NET | `packages.lock.json`, `*.csproj` |
-| Other ecosystems | `pubspec.lock` (Dart), `mix.lock` (Elixir), `Package.resolved` (Swift) |
-| SBOM | CycloneDX (JSON, XML), SPDX (JSON, tag-value) |
-| Containers and tools | `Dockerfile` (base image → OS and runtime), `docker-compose.yml` (service images such as postgres or redis), `.nvmrc`, `.tool-versions` |
+Uploads support every ecosystem the OSV mirrors cover, with exact versions wherever the file pins
+them. Detection is by file name.
 
-The MVP supports the JavaScript formats for npm, pnpm, and Bun (see [../roadmap.md](../roadmap.md)).
-Bun's binary lockfile (`bun.lockb`) is not parsed; the bot replies with how to produce the text
-lockfile (`bun.lock`) instead. Other formats are added after the MVP.
+| Ecosystem | Files | Notes |
+|---|---|---|
+| JavaScript (npm) | `package.json`, `package-lock.json`, `npm-shrinkwrap.json`, `pnpm-lock.yaml`, `bun.lock` | `package.json` gives components without version. |
+| Python (PyPI) | `requirements.txt` (and `requirements-*.txt`, `*-requirements.txt`), `poetry.lock`, `Pipfile.lock`, `uv.lock` | A requirement pinned with `==` gives its version; any other requirement is a component without version. Git, URL, and path packages are skipped. |
+| Rust (crates.io) | `Cargo.lock` | The workspace's own crates are never entries. |
+| Go | `go.mod`, `go.sum` | Versions are written without the leading `v`. `go.mod` tells direct requirements from `// indirect` ones. |
+| Ruby (RubyGems) | `Gemfile.lock` | Platform suffixes are removed from versions; `GIT` and `PATH` gems are skipped. |
+| PHP (Packagist) | `composer.lock` | Branch versions (`dev-main`, `1.x-dev`) are skipped. |
+| Java (Maven) | `gradle.lockfile`, `pom.xml` | `gradle.lockfile` is exact. `pom.xml` is unresolved by nature: only the project's direct `<dependencies>` are read; a literal `<version>` is exact, a property placeholder, a range, or a version managed by a parent gives a component without version. |
+| .NET (NuGet) | `packages.lock.json` | Project references are skipped. |
+
+Every parser applies the same rules: only component names and versions leave the file, the
+project itself is never an entry, and malformed input is refused. Bun's binary lockfile
+(`bun.lockb`) is not parsed; the bot replies with how to produce the text lockfile (`bun.lock`)
+instead. Formats not listed (SBOMs, `yarn.lock`, `pubspec.lock`, `Dockerfile`, and others) are not
+supported yet and are tracked in [../roadmap.md](../roadmap.md).

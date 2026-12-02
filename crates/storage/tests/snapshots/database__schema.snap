@@ -45,6 +45,12 @@ CREATE TABLE endpoints (
 
 CREATE INDEX endpoints_subscriber ON endpoints (subscriber_id);
 
+CREATE TABLE epss_scores (
+    cve TEXT PRIMARY KEY,
+    score REAL NOT NULL,
+    percentile REAL NOT NULL
+) STRICT, WITHOUT ROWID;
+
 CREATE TABLE events (
     id INTEGER PRIMARY KEY,
     source TEXT NOT NULL,

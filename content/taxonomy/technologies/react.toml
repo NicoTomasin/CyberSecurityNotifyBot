@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MIT
+# "React" is an everyday word, so only the project-specific phrases are keywords.
+
+id = "tech:react"
+name = "React"
+parent = "tech:javascript"
+aliases = ["React.js", "ReactJS"]
+keywords = ["react server components"]
+
+[mappings]
+purl = ["pkg:npm/react"]

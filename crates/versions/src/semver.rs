@@ -97,16 +97,6 @@ impl SemVer {
             pre,
         })
     }
-
-    /// The lowest version, used for OSV's `introduced: "0"`.
-    pub fn zero() -> Self {
-        Self {
-            major: 0,
-            minor: 0,
-            patch: 0,
-            pre: vec![Identifier::Numeric(0)],
-        }
-    }
 }
 
 impl Ord for SemVer {

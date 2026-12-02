@@ -1,0 +1,11 @@
+---
+source: crates/cybersecurity-notify-bot/tests/notices.rs
+expression: text
+---
+🔴 CRITICAL · Breach
+Adobe
+🏢 It concerns adobe.com, an organization you watch.
+│ Short summary from the source.
+Reported by one source · Report (https://example.com/story)
+[🔕 Mute this] /mutes add story 1  (ℹ️ Details)
+[🔕 Mute adobe.com] /mutes add entity org:adobe.com

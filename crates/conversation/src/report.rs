@@ -114,13 +114,7 @@ impl<S: Store> Conversation<S> {
             reason
                 .entities
                 .iter()
-                .map(|e| {
-                    self.core()
-                        .watches
-                        .taxonomy()
-                        .get(e)
-                        .map_or_else(|| e.clone(), |t| t.name.clone())
-                })
+                .map(|e| self.entity_name(e))
                 .collect::<Vec<_>>()
                 .join(", ")
         } else {
@@ -141,7 +135,7 @@ impl<S: Store> Conversation<S> {
                 let mut args = FluentArgs::new();
                 args.set("name", source.name);
                 let key = match source.health {
-                    SourceHealth::Disabled => return None,
+                    SourceHealth::Disabled | SourceHealth::MissingSecret { .. } => return None,
                     SourceHealth::FirstSync => "report-source-syncing",
                     SourceHealth::Healthy { last_success } => {
                         args.set("time", format_time(last_success, timezone));
@@ -396,7 +390,7 @@ impl<S: Store> Conversation<S> {
                 let mut args = FluentArgs::new();
                 args.set("name", source.name);
                 let key = match source.health {
-                    SourceHealth::Disabled => return None,
+                    SourceHealth::Disabled | SourceHealth::MissingSecret { .. } => return None,
                     SourceHealth::FirstSync => "export-source-syncing",
                     SourceHealth::Healthy { last_success } => {
                         args.set("time", format_time(last_success, &subscriber.timezone));

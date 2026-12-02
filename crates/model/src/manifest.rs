@@ -5,6 +5,9 @@
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
+use crate::rate::RateLimit;
+use crate::source_secret::SourceSecret;
+
 /// Kinds of plugins (docs/architecture/plugins.md#plugin-kinds).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "kebab-case")]
@@ -91,6 +94,13 @@ pub struct PluginManifest {
     /// Purl types (`npm`) a mirror covers; required for mirrors, only for mirrors.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub ecosystems: Vec<String>,
+    /// Request limit to the source's hosts, `<requests>/<duration>` (`5/30s`); sources only.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rate: Option<String>,
+    /// The API key the HTTP layer adds to requests (`[secret]` table); sources only. Its name must
+    /// also be listed in `capabilities.secrets`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub secret: Option<SourceSecret>,
     /// Declared capabilities.
     #[serde(default)]
     pub capabilities: Capabilities,
@@ -150,6 +160,25 @@ pub fn load_manifest(
     if manifest.mirror == manifest.ecosystems.is_empty() {
         problems.push("mirrors, and only mirrors, list the `ecosystems` they cover".to_string());
     }
+    if manifest.kind != PluginKind::Source && (manifest.rate.is_some() || manifest.secret.is_some())
+    {
+        problems.push("only sources can set `rate` and `[secret]`".to_string());
+    }
+    if let Some(rate) = &manifest.rate
+        && let Err(problem) = RateLimit::parse(rate)
+    {
+        problems.push(problem);
+    }
+    if let Some(secret) = &manifest.secret {
+        problems.extend(secret.validate());
+        problems.extend(secret.validate_hosts(&manifest.capabilities.hosts));
+        if !manifest.capabilities.secrets.contains(&secret.name) {
+            problems.push(format!(
+                "secret `{}` must also be listed in `capabilities.secrets`",
+                secret.name
+            ));
+        }
+    }
     if problems.is_empty() {
         Ok(manifest)
     } else {
@@ -162,6 +191,9 @@ mod tests {
     use super::*;
 
     const PARSER: &str = "id = \"npm\"\nname = \"npm\"\nkind = \"parser\"\nruntime = \"native\"\nversion = \"0.1.0\"\nlicense = \"MIT\"\n";
+
+    const SOURCE: &str = "id = \"npm\"\nname = \"npm\"\nkind = \"source\"\nruntime = \"native\"\nversion = \"0.1.0\"\nlicense = \"MIT\"\n";
+    const SECRET: &str = "[secret]\nname = \"NPM_API_KEY\"\nheader = \"apiKey\"\n";
 
     #[test]
     fn manifest_rules_are_enforced() {
@@ -211,7 +243,46 @@ mod tests {
                 ),
                 "list the `ecosystems`",
             ),
+            (
+                "parsers",
+                "npm",
+                &format!("{PARSER}rate = \"5/30s\"\n"),
+                "only sources can set",
+            ),
+            (
+                "sources",
+                "npm",
+                &format!("{SOURCE}rate = \"often\"\n"),
+                "is not a limit",
+            ),
+            (
+                "sources",
+                "npm",
+                &format!("{SOURCE}{SECRET}"),
+                "must also be listed in `capabilities.secrets`",
+            ),
+            (
+                "sources",
+                "npm",
+                &format!("{SOURCE}[secret]\nname = \"lower\"\nheader = \"k\"\n"),
+                "UPPER_SNAKE_CASE",
+            ),
+            (
+                "sources",
+                "npm",
+                &format!(
+                    "{SOURCE}[secret]\nname = \"NPM_API_KEY\"\nheader = \"k\"\nhosts = [\"other.example\"]\n\
+                     [capabilities]\nsecrets = [\"NPM_API_KEY\"]\nhosts = [\"registry.npmjs.org\"]\n"
+                ),
+                "must also be one of the declared hosts",
+            ),
         ];
+        let keyed = format!(
+            "{SOURCE}rate = \"5/30s\"\n{SECRET}[capabilities]\nsecrets = [\"NPM_API_KEY\"]\n"
+        );
+        let manifest = load_manifest("sources", "npm", &keyed).unwrap();
+        assert_eq!(manifest.rate.as_deref(), Some("5/30s"));
+        assert_eq!(manifest.secret.unwrap().name, "NPM_API_KEY");
         let mirror = format!(
             "{}mirror = true\necosystems = [\"npm\"]\n",
             PARSER.replace("\"parser\"", "\"source\"")

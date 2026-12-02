@@ -1,0 +1,11 @@
+---
+source: crates/cybersecurity-notify-bot/tests/notices.rs
+expression: text
+---
+⚪ UNKNOWN SEVERITY · Attack
+interlock claims attack on Batten & Shaw, Inc.
+🏢 It concerns batten-shaw, an organization you watch.
+│ Short summary from the source.
+Reported by one source · Report (https://example.com/story)
+[🔕 Mute this] /mutes add story 1  (ℹ️ Details)
+[🔕 Mute batten-shaw] /mutes add entity org:batten-shaw

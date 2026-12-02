@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+# Google Cloud threat intelligence headlines. The feed is public; https://cloudblog.withgoogle.com/robots.txt does not disallow /topics/threat-intelligence/rss/.
+
+id = "research-gcloud-ti"
+name = "Google Cloud threat intelligence"
+type = "rss"
+url = "https://cloudblog.withgoogle.com/topics/threat-intelligence/rss/"
+interval = "2h"
+default_enabled = true
+
+[defaults]
+kind = "news"

@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: MIT
+# Plugin and theme advisories mention "WordPress" in their titles, so a "wordpress" keyword would
+# tag every plugin vulnerability as WordPress core. WordPress core releases are tagged by their
+# source (the WordPress.org security feed); news and research about the core are tagged by the
+# phrase "wordpress core".
+
+id = "tech:wordpress"
+name = "WordPress"
+parent = "tech:php"
+aliases = ["WordPress core", "WP"]
+keywords = ["wordpress core"]
+
+[mappings]
+cpe = ["cpe:2.3:a:wordpress:wordpress"]

@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns="http://purl.org/rss/1.0/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+<channel rdf:about="https://www.debian.org/security/dsa.rdf">
+<title>Debian Security</title>
+<link>https://www.debian.org/security/dsa.rdf</link>
+<dc:date>2026-12-01T11:24:15Z</dc:date>
+<description>Debian Security Advisories</description>
+<items>
+<rdf:Seq>
+<rdf:li rdf:resource="https://lists.debian.org/debian-security-announce/2026/msg00597.html" />
+<rdf:li rdf:resource="https://lists.debian.org/debian-security-announce/2026/msg00596.html" />
+<rdf:li rdf:resource="https://lists.debian.org/debian-security-announce/2026/msg00595.html" />
+<rdf:li rdf:resource="https://lists.debian.org/debian-security-announce/2026/msg00594.html" />
+<rdf:li rdf:resource="https://lists.debian.org/debian-security-announce/2026/msg00593.html" />
+<rdf:li rdf:resource="https://lists.debian.org/debian-security-announce/2026/msg00592.html" />
+<rdf:li rdf:resource="https://lists.debian.org/debian-security-announce/2026/msg00591.html" />
+<rdf:li rdf:resource="https://lists.debian.org/debian-security-announce/2026/msg00590.html" />
+<rdf:li rdf:resource="https://lists.debian.org/debian-security-announce/2026/msg00589.html" />
+<rdf:li rdf:resource="https://lists.debian.org/debian-security-announce/2026/msg00588.html" />
+<rdf:li rdf:resource="https://lists.debian.org/debian-security-announce/2026/msg00587.html" />
+<rdf:li rdf:resource="https://lists.debian.org/debian-security-announce/2026/msg00586.html" />
+<rdf:li rdf:resource="https://lists.debian.org/debian-security-announce/2026/msg00585.html" />
+<rdf:li rdf:resource="https://lists.debian.org/debian-security-announce/2026/msg00584.html" />
+<rdf:li rdf:resource="https://lists.debian.org/debian-security-announce/2026/msg00583.html" />
+<rdf:li rdf:resource="https://lists.debian.org/debian-security-announce/2026/msg00582.html" />
+<rdf:li rdf:resource="https://lists.debian.org/debian-security-announce/2026/msg00581.html" />
+<rdf:li rdf:resource="https://lists.debian.org/debian-security-announce/2026/msg00580.html" />
+<rdf:li rdf:resource="https://lists.debian.org/debian-security-announce/2026/msg00579.html" />
+<rdf:li rdf:resource="https://lists.debian.org/debian-security-announce/2026/msg00578.html" />
+<rdf:li rdf:resource="https://lists.debian.org/debian-security-announce/2026/msg00577.html" />
+<rdf:li rdf:resource="https://lists.debian.org/debian-security-announce/2026/msg00576.html" />
+<rdf:li rdf:resource="https://lists.debian.org/debian-security-announce/2026/msg00575.html" />
+<rdf:li rdf:resource="https://lists.debian.org/debian-security-announce/2026/msg00574.html" />
+<rdf:li rdf:resource="https://lists.debian.org/debian-security-announce/2026/msg00573.html" />
+<rdf:li rdf:resource="https://lists.debian.org/debian-security-announce/2026/msg00572.html" />
+<rdf:li rdf:resource="https://lists.debian.org/debian-security-announce/2026/msg00571.html" />
+<rdf:li rdf:resource="https://lists.debian.org/debian-security-announce/2026/msg00570.html" />
+<rdf:li rdf:resource="https://lists.debian.org/debian-security-announce/2026/msg00569.html" />
+<rdf:li rdf:resource="https://lists.debian.org/debian-security-announce/2026/msg00568.html" />
+</rdf:Seq>
+</items>
+</channel>
+<item rdf:about="https://lists.debian.org/debian-security-announce/2026/msg00597.html">
+<title>DSA-6675-1 libreoffice - security update</title>
+<link>https://lists.debian.org/debian-security-announce/2026/msg00597.html</link>
+<dc:date>2026-11-30</dc:date>
+<description>&lt;a href=&quot;https://security-tracker.debian.org/tracker/DSA-6675-1&quot;&gt;https://security-tracker.debian.org/tracker/DSA-6675-1&lt;/a&gt;</description>
+</item>
+<item rdf:about="https://lists.debian.org/debian-security-announce/2026/msg00596.html">
+<title>DSA-6674-1 libapache2-mod-perl2 - security update</title>
+<link>https://lists.debian.org/debian-security-announce/2026/msg00596.html</link>
+<dc:date>2026-11-30</dc:date>
+<description>&lt;a href=&quot;https://security-tracker.debian.org/tracker/DSA-6674-1&quot;&gt;https://security-tracker.debian.org/tracker/DSA-6674-1&lt;/a&gt;</description>
+</item>
+<item rdf:about="https://lists.debian.org/debian-security-announce/2026/msg00595.html">
+<title>DSA-6673-1 wordpress - security update</title>
+<link>https://lists.debian.org/debian-security-announce/2026/msg00595.html</link>
+<dc:date>2026-11-30</dc:date>
+<description>&lt;a href=&quot;https://security-tracker.debian.org/tracker/DSA-6673-1&quot;&gt;https://security-tracker.debian.org/tracker/DSA-6673-1&lt;/a&gt;</description>
+</item>
+<item rdf:about="https://lists.debian.org/debian-security-announce/2026/msg00594.html">
+<title>DSA-6672-1 pdns - security update</title>
+<link>https://lists.debian.org/debian-security-announce/2026/msg00594.html</link>
+<dc:date>2026-11-30</dc:date>
+<description>&lt;a href=&quot;https://security-tracker.debian.org/tracker/DSA-6672-1&quot;&gt;https://security-tracker.debian.org/tracker/DSA-6672-1&lt;/a&gt;</description>
+</item>
+<item rdf:about="https://lists.debian.org/debian-security-announce/2026/msg00593.html">
+<title>DSA-6671-1 shibboleth-sp - security update</title>
+<link>https://lists.debian.org/debian-security-announce/2026/msg00593.html</link>
+<dc:date>2026-11-30</dc:date>
+<description>&lt;a href=&quot;https://security-tracker.debian.org/tracker/DSA-6671-1&quot;&gt;https://security-tracker.debian.org/tracker/DSA-6671-1&lt;/a&gt;</description>
+</item>
+<item rdf:about="https://lists.debian.org/debian-security-announce/2026/msg00592.html">
+<title>DSA-6670-1 opensaml - security update</title>
+<link>https://lists.debian.org/debian-security-announce/2026/msg00592.html</link>
+<dc:date>2026-11-30</dc:date>
+<description>&lt;a href=&quot;https://security-tracker.debian.org/tracker/DSA-6670-1&quot;&gt;https://security-tracker.debian.org/tracker/DSA-6670-1&lt;/a&gt;</description>
+</item>
+
+</rdf:RDF>

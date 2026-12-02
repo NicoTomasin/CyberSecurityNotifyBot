@@ -78,6 +78,24 @@ HTTP defaults: one request per second per host, a 60-second timeout per request,
 most five redirects, each checked against the declared hosts and the SSRF rules. TLS uses rustls
 with embedded web PKI roots.
 
+Pacing and limits (`Proposed`):
+
+- **Declared rate.** A source MAY declare `rate = "<requests>/<duration>"` (`5/30s`, `20/1m`; units
+  `s`, `m`, `h`, `d`) for its hosts. Requests are spaced evenly, `duration / requests` apart. The
+  spacing of a host is the longest of the default (one second) and the interval declared by every
+  enabled source that uses the host, so a declared rate can only slow a host down.
+- **`Retry-After`.** On `429` and `503` the client reads `Retry-After` (seconds or an HTTP date).
+  A delay of up to 120 seconds replaces the exponential backoff of that retry. A longer delay, or
+  a delay still requested after the last retry, ends the request with a rate-limited error that
+  carries the delay. In both cases the host is blocked for that delay: other requests to it wait
+  (up to 120 seconds) or fail at once with the same error, without reaching the host.
+- **Scheduling.** A rate-limited run counts as a failure for health. The source runs again after
+  the longer of its failure backoff and the requested delay, never later than the maximum backoff
+  below.
+- **Concurrency.** At most four source runs fetch at once; the others wait their turn. The first
+  run of a source that is not a mirror starts after a stable spread (a hash of its ID, within the
+  shorter of its interval and five minutes), so sources do not all fetch at startup.
+
 The runner keeps each source's state in `source_state`: the source's own cursors, whether the first
 synchronization (the backfill) finished, and health (last attempt, last success, last error,
 consecutive failures, events ingested). A failed run keeps the previous cursors; the next attempt
@@ -102,13 +120,28 @@ waits one interval, doubled for each consecutive failure, up to one day.
 
 ## Enrichers
 
-> Status: `Proposed`
+> Status: `Decided`
 
-- Enrichers run after correlation, on stories that are new or changed.
+- Enrichers run after correlation, on stories that are new or changed: the correlator asks every
+  enabled enricher each time it rebuilds a story.
 - They MAY only add or update the fields they declare (e.g. `severity.epss`,
   `severity.exploit_available`, entity tags); they MUST NOT delete data or change identifiers.
 - Enrichers that need bulk data (e.g. the daily EPSS file) fetch it on their own schedule and
-  answer from local state, never with one request per story.
+  answer from local state, never with one request per story. A scheduled enricher has an
+  `interval`, shares the source scheduler (startup spread, failure backoff, `Retry-After`, the
+  fetch concurrency limit, failure alerts) and its health appears in `/status` like a source's.
+  `[sources.<id>]` overrides (`enabled`, `interval`) apply to it.
+- A scheduled run downloads the dataset as a stream, writes it in batches to a local table, then
+  updates the stories that carry matching identifiers. It never holds the whole dataset in memory.
+  A failed run keeps the data already stored.
+- **EPSS** (`first-epss`, native): one download per day of the FIRST gzip CSV
+  (`https://epss.empiricalsecurity.com/epss_scores-current.csv.gz`), conditional on the previous
+  validators, stored as the latest `(score, percentile)` per CVE. A story with several CVEs takes the
+  highest score. An EPSS change is never a material change: it triggers no update notice and does not
+  change the severity level. It only moves the stored value, and a story whose score changed by 0.01
+  or more (or had none) goes back to the matcher so `min_epss` rules see the new value; the delivery
+  ledger still prevents a second notification of a story already sent. Backfilled stories get the
+  value without being matched again.
 
 ## Exposure providers
 
@@ -146,16 +179,36 @@ interval = "1h"                              # sources and scheduled enrichers o
 default_enabled = true
 mirror = false                               # true for sources that mirror a whole database (exempt from retention)
 ecosystems = []                              # mirrors only: purl types covered, e.g. ["npm"]
+rate = "5/30s"                               # sources only, optional: request limit to the hosts
+
+[secret]                                     # sources only, optional: the API key the HTTP layer adds
+name = "EXAMPLE_API_KEY"                     # must also be listed in capabilities.secrets
+header = "apiKey"
 
 [capabilities]
 hosts = ["www.cisa.gov"]                     # the only hosts the plugin may contact
-secrets = []                                 # named secrets the operator must provide
+secrets = ["EXAMPLE_API_KEY"]                # named secrets the operator must provide
 state = true
 ```
+
+- The manifest is what the instance reads: a native source embeds its `plugin.toml` in the binary
+  and takes its schedule, mirror settings, hosts, `rate`, and `[secret]` from it, so nothing is
+  declared twice. A manifest that does not load is a startup error.
+- `rate` has the same form as in declarative sources
+  ([source context](#source-context)). The `[secret]` table has one definition, in
+  [plugin-runtimes.md](plugin-runtimes.md#source-secrets); here its `name` MUST also appear in
+  `capabilities.secrets`.
 
 - A mirror source MUST list the purl types it covers in `ecosystems`, and only mirrors list them;
   initial scans of entries of those types wait for its first synchronization (see
   [inventory.md](inventory.md#initial-scan-before-the-first-synchronization)).
+- One manifest describes one plugin, and its `id` equals its directory name. Several plugins MAY
+  share the code of one crate: the extra plugins are directories holding only a `plugin.toml` and
+  `fixtures/`, and the crate embeds their manifests (the OSV mirrors, one source per ecosystem,
+  see [inventory.md](inventory.md#inventory-stays-local)).
+- A mirror runs only while some inventory has a component of one of its `ecosystems`, except for
+  the ecosystems mirrored from the first start (the gate is described in
+  [inventory.md](inventory.md#inventory-stays-local)).
 - The core enforces capabilities; a plugin cannot reach a host or secret it did not declare.
 - A plugin that requires a secret stays disabled until the operator provides it.
 - An update that expands a plugin's capabilities is not activated until an admin approves it.

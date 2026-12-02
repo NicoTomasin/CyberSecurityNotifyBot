@@ -86,6 +86,13 @@ pub enum HttpError {
     /// The response exceeded the size limit.
     #[error("response larger than {0} bytes")]
     TooLarge(usize),
+    /// The host asked for a pause (`429` or `503` with `Retry-After`) longer than the client
+    /// waits, or is blocked by an earlier request. `retry_after` is the delay it asked for.
+    #[error("rate limited by the host (retry after {retry_after:?})")]
+    RateLimited {
+        /// The delay requested, when the host stated one.
+        retry_after: Option<std::time::Duration>,
+    },
     /// The request timed out.
     #[error("request timed out")]
     Timeout,

@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: MIT
+# Have I Been Pwned breach list: the public, unauthenticated /api/v3/breaches endpoint. It only
+# requires a User-Agent, which the shared HTTP client always sends. https://haveibeenpwned.com/robots.txt
+# does not disallow /api/.
+# Attribution: breach data by Have I Been Pwned (Troy Hunt), licensed CC BY 4.0
+# (https://creativecommons.org/licenses/by/4.0/); see https://haveibeenpwned.com/API/v3#License.
+
+id = "hibp-breaches"
+name = "Have I Been Pwned breaches"
+type = "json-api"
+url = "https://haveibeenpwned.com/api/v3/breaches"
+interval = "6h"
+default_enabled = true
+
+[json]
+items = "$[*]"
+id = "$.Name"
+title = "$.Title"
+url_template = "https://haveibeenpwned.com/PwnedWebsites#{id}"
+summary = "$.Description"
+published = "$.AddedDate"
+updated = "$.ModifiedDate"
+other = [{ namespace = "breach", prefix = "hibp:", path = "$.Name" }]
+breach_records = "$.PwnCount"
+breach_data_classes = "$.DataClasses"
+breach_occurred = "$.BreachDate"
+organization = ["$.Domain", "$.Title"]
+
+[defaults]
+kind = "breach"

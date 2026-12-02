@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+# Security Affairs headlines. The feed is public; https://securityaffairs.com/robots.txt gives no usable rules for it (no robots.txt or a non-text response).
+
+id = "news-securityaffairs"
+name = "Security Affairs"
+type = "rss"
+url = "https://securityaffairs.com/feed"
+interval = "30m"
+default_enabled = true
+
+[defaults]
+kind = "news"

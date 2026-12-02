@@ -1,0 +1,339 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xml:lang="en-us" xmlns="http://www.w3.org/2005/Atom"><title>CERT Recently Published Vulnerability Notes</title><link href="https://kb.cert.org/vuls/" rel="alternate"/><link href="https://kb.cert.org/vuls/atomfeed/" rel="self"/><id>https://kb.cert.org/vuls/</id><updated>2026-11-20T15:42:38.938743+00:00</updated><author><name>CERT</name><email>cert@cert.org</email><uri>https://www.sei.cmu.edu</uri></author><subtitle>CERT publishes vulnerability advisories called "Vulnerability Notes." Vulnerability Notes include summaries, technical details, remediation information, and lists of affected vendors.  Many vulnerability notes are the result of private coordination and disclosure efforts.</subtitle><entry><title>VU#604762: Multiple vendors vulnerable to Unicode Normalization Collision on macOS (APFS)</title><link href="https://kb.cert.org/vuls/id/604762" rel="alternate"/><published>2026-11-16T16:17:31.751246+00:00</published><updated>2026-11-17T17:12:49.354980+00:00</updated><id>https://kb.cert.org/vuls/id/604762</id><summary type="html">
+
+&lt;h3 id="overview"&gt;Overview&lt;/h3&gt;
+&lt;p&gt;A mismatch between Apple File System (APFS) filesystem and path resolution for multiple applications allows attackers to bypass security exclusions using alternative Unicode spellings. By supplying an alternative Unicode spelling or case-folded variant (such as &lt;code&gt;ß&lt;/code&gt; versus &lt;code&gt;ss&lt;/code&gt;) that bypasses the application's file write checks, a local attacker can overwrite files wherever the process has write permissions, potentially leading to data corruption, configuration hijacking, or code execution. Multiple vendors have assigned CVEs and issued patches to address this flaw.&lt;/p&gt;
+&lt;h3 id="description"&gt;Description&lt;/h3&gt;
+&lt;p&gt;Several archive tools, packaging systems, and runtimes enforce exclusion filters using pathname comparisons that do not match the underlying filesystem's resolution behavior.&lt;br&gt;
+By using a byte-for-byte comparison (such as &lt;code&gt;ß&lt;/code&gt; versus &lt;code&gt;ss&lt;/code&gt;), rather than full case folding, a vulnerable application can be tricked into silently overwriting protected files. This vulnerability exposes backup tools, forensic workflows, and CI/CD pipelines to unauthorized file modification.&lt;/p&gt;
+&lt;p&gt;The CVEs assigned during coordination are as follows:&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;CVE-2026-14978&lt;/strong&gt;&lt;br&gt;
+HashiCorp go-slug could allow an attacker with local filesystem access to bypass .terraformignore exclusions and cause sensitive files to be included in Terraform slug uploads due to improper handling of Unicode normalization during path matching.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;CVE-2026-49401&lt;/strong&gt;&lt;br&gt;
+Denos permission system enforces filesystem and execution restrictions by comparing the requested path against the path supplied to --deny-read, --deny-write, --deny-run, or --deny-ffi. On macOS, those comparison were performed using raw-byte pathname matching while the APFS filesystem treats different Unicode spellings of the same name as the same file.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;CVE-2026-45110&lt;/strong&gt;&lt;br&gt;
+Libarchive contains a file overwrite bypass and a directory exclusion bypass, which could allow an attacker to add a file, such as password\u### to an archive. The Apple File System will treat the file as /etc/passwd and silently overwritten. &lt;br&gt;
+The fix is pending release. &lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;CVE-2026-59890&lt;/strong&gt;&lt;br&gt;
+setuptools is a package that allows users to download, build, install, upgrade, and uninstall Python packages. Prior to 83.0.0, FileList applied MANIFEST.in exclude, global-exclude, recursive-exclude, and prune directives by matching compiled glob patterns against on-disk file names without Unicode normalization, so on macOS APFS or HFS+ an NFD file name could bypass an NFC exclusion rule and be packed into a source distribution. This issue is fixed in version 83.0.0.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;VU#604762.8&lt;/strong&gt;&lt;br&gt;
+VU# 604762.8 is a general tracking for this type of flaw.&lt;br&gt;
+Multiple vendors are vulnerable to an incomplete handling of Unicode path collisions. On case-insensitive or normalization-insensitive filesystems (such as macOS APFS) the library fails to lock colliding paths (e.g., ß and ss), allowing them to be processed in parallel.&lt;/p&gt;
+&lt;h3 id="impact"&gt;Impact&lt;/h3&gt;
+&lt;p&gt;Local attackers can bypass file exclusion filters or path locks during archive extraction to overwrite files anywhere the process has write permissions, potentially leading to data corruption, configuration hijacking, or code execution. This risk extends to supply chain workflows, where the failure to correctly exclude items can result in the inadvertent inclusion of sensitive files in distributed artifacts or the corruption of CI/CD build steps.&lt;/p&gt;
+&lt;h3 id="solution"&gt;Solution&lt;/h3&gt;
+&lt;p&gt;The CERT/CC recommends updating affected softwares to the latest version. &lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Remediation Guidance&lt;/strong&gt;&lt;br&gt;
+Developers should implement path validation that accounts for the underlying filesystem's normalization behavior rather than relying on byte-for-byte comparisons. Ensure that all security filters use path formats that match the resolution logic used by the operating system. &lt;/p&gt;
+&lt;h3 id="acknowledgements"&gt;Acknowledgements&lt;/h3&gt;
+&lt;p&gt;Thanks to the reporter Tomas Illuminati, a Cyber Security Researcher &amp;amp; Threat Intelligence Analyst. This vulnerability note was written by Christopher Cullen. The CERT/CC and the reporter, Tomas Illuminati, would like to thank the maintainers of the various projects who acted quickly to resolve these issues.&lt;/p&gt;
+
+</summary><content type="html">
+
+&lt;div class="row" id="content"&gt;
+  &lt;div class="large-9 medium-9 columns"&gt;
+    &lt;div class="blog-post"&gt;
+      &lt;div class="row"&gt;
+        &lt;div class="large-12 columns"&gt;
+	  
+	  &lt;h3 id="overview"&gt;Overview&lt;/h3&gt;
+&lt;p&gt;A mismatch between Apple File System (APFS) filesystem and path resolution for multiple applications allows attackers to bypass security exclusions using alternative Unicode spellings. By supplying an alternative Unicode spelling or case-folded variant (such as &lt;code&gt;ß&lt;/code&gt; versus &lt;code&gt;ss&lt;/code&gt;) that bypasses the application's file write checks, a local attacker can overwrite files wherever the process has write permissions, potentially leading to data corruption, configuration hijacking, or code execution. Multiple vendors have assigned CVEs and issued patches to address this flaw.&lt;/p&gt;
+&lt;h3 id="description"&gt;Description&lt;/h3&gt;
+&lt;p&gt;Several archive tools, packaging systems, and runtimes enforce exclusion filters using pathname comparisons that do not match the underlying filesystem's resolution behavior.&lt;br&gt;
+By using a byte-for-byte comparison (such as &lt;code&gt;ß&lt;/code&gt; versus &lt;code&gt;ss&lt;/code&gt;), rather than full case folding, a vulnerable application can be tricked into silently overwriting protected files. This vulnerability exposes backup tools, forensic workflows, and CI/CD pipelines to unauthorized file modification.&lt;/p&gt;
+&lt;p&gt;The CVEs assigned during coordination are as follows:&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;CVE-2026-14978&lt;/strong&gt;&lt;br&gt;
+HashiCorp go-slug could allow an attacker with local filesystem access to bypass .terraformignore exclusions and cause sensitive files to be included in Terraform slug uploads due to improper handling of Unicode normalization during path matching.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;CVE-2026-49401&lt;/strong&gt;&lt;br&gt;
+Denos permission system enforces filesystem and execution restrictions by comparing the requested path against the path supplied to --deny-read, --deny-write, --deny-run, or --deny-ffi. On macOS, those comparison were performed using raw-byte pathname matching while the APFS filesystem treats different Unicode spellings of the same name as the same file.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;CVE-2026-45110&lt;/strong&gt;&lt;br&gt;
+Libarchive contains a file overwrite bypass and a directory exclusion bypass, which could allow an attacker to add a file, such as password\u### to an archive. The Apple File System will treat the file as /etc/passwd and silently overwritten. &lt;br&gt;
+The fix is pending release. &lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;CVE-2026-59890&lt;/strong&gt;&lt;br&gt;
+setuptools is a package that allows users to download, build, install, upgrade, and uninstall Python packages. Prior to 83.0.0, FileList applied MANIFEST.in exclude, global-exclude, recursive-exclude, and prune directives by matching compiled glob patterns against on-disk file names without Unicode normalization, so on macOS APFS or HFS+ an NFD file name could bypass an NFC exclusion rule and be packed into a source distribution. This issue is fixed in version 83.0.0.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;VU#604762.8&lt;/strong&gt;&lt;br&gt;
+VU# 604762.8 is a general tracking for this type of flaw.&lt;br&gt;
+Multiple vendors are vulnerable to an incomplete handling of Unicode path collisions. On case-insensitive or normalization-insensitive filesystems (such as macOS APFS) the library fails to lock colliding paths (e.g., ß and ss), allowing them to be processed in parallel.&lt;/p&gt;
+&lt;h3 id="impact"&gt;Impact&lt;/h3&gt;
+&lt;p&gt;Local attackers can bypass file exclusion filters or path locks during archive extraction to overwrite files anywhere the process has write permissions, potentially leading to data corruption, configuration hijacking, or code execution. This risk extends to supply chain workflows, where the failure to correctly exclude items can result in the inadvertent inclusion of sensitive files in distributed artifacts or the corruption of CI/CD build steps.&lt;/p&gt;
+&lt;h3 id="solution"&gt;Solution&lt;/h3&gt;
+&lt;p&gt;The CERT/CC recommends updating affected softwares to the latest version. &lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Remediation Guidance&lt;/strong&gt;&lt;br&gt;
+Developers should implement path validation that accounts for the underlying filesystem's normalization behavior rather than relying on byte-for-byte comparisons. Ensure that all security filters use path formats that match the resolution logic used by the operating system. &lt;/p&gt;
+&lt;h3 id="acknowledgements"&gt;Acknowledgements&lt;/h3&gt;
+&lt;p&gt;Thanks to the reporter Tomas Illuminati, a Cyber Security Researcher &amp;amp; Threat Intelligence Analyst. This vulnerability note was written by Christopher Cullen. The CERT/CC and the reporter, Tomas Illuminati, would like to thank the maintainers of the various projects who acted quickly to resolve these issues.&lt;/p&gt;
+	  
+	&lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div class="row"&gt;
+	&lt;div class="large-12 columns"&gt;
+	  &lt;h3&gt; Vendor Information &lt;/h3&gt;
+	  
+	  &lt;div id="vendorinfo"&gt;
+	    One or more vendors are listed for this advisory. Please reference the full report for more information.
+	  &lt;/div&gt;
+	  
+	&lt;/div&gt;
+      &lt;/div&gt;
+      &lt;br/&gt;
+      
+      
+      &lt;div class="row"&gt;
+	&lt;div class="large-12 columns"&gt;
+	  &lt;h3&gt; References &lt;/h3&gt;
+	  &lt;ul&gt;
+	    
+	    
+	    
+            &lt;li&gt;&lt;a href="https://www.ibm.com/support/pages/node/7284170" class="vulreflink safereflink" target="_blank" rel="noopener"&gt;https://www.ibm.com/support/pages/node/7284170&lt;/a&gt;&lt;/li&gt;
+            
+          
+	    
+            &lt;li&gt;&lt;a href="https://github.com/pypa/setuptools/security/advisories/GHSA-h35f-9h28-mq5c" class="vulreflink safereflink" target="_blank" rel="noopener"&gt;https://github.com/pypa/setuptools/security/advisories/GHSA-h35f-9h28-mq5c&lt;/a&gt;&lt;/li&gt;
+            
+          
+	    
+            &lt;li&gt;&lt;a href="https://github.com/pypa/setuptools/commit/" class="vulreflink safereflink" target="_blank" rel="noopener"&gt;https://github.com/pypa/setuptools/commit/&lt;/a&gt;&lt;/li&gt;
+            
+          
+	    
+            &lt;li&gt;&lt;a href="https://www.cve.org/CVERecord?id=CVE-2026-59890" class="vulreflink safereflink" target="_blank" rel="noopener"&gt;https://www.cve.org/CVERecord?id=CVE-2026-59890&lt;/a&gt;&lt;/li&gt;
+            
+          
+	    
+            &lt;li&gt;&lt;a href="https://nvd.nist.gov/vuln/detail/CVE-2026-59890" class="vulreflink safereflink" target="_blank" rel="noopener"&gt;https://nvd.nist.gov/vuln/detail/CVE-2026-59890&lt;/a&gt;&lt;/li&gt;
+            
+          
+	    
+            &lt;li&gt;&lt;a href="https://github.com/denoland/deno/security/advisories/GHSA-8xpq-cjcf-3wh9" class="vulreflink safereflink" target="_blank" rel="noopener"&gt;https://github.com/denoland/deno/security/advisories/GHSA-8xpq-cjcf-3wh9&lt;/a&gt;&lt;/li&gt;
+            
+          
+	    
+            &lt;li&gt;&lt;a href="https://nvd.nist.gov/vuln/detail/CVE-2026-49401" class="vulreflink safereflink" target="_blank" rel="noopener"&gt;https://nvd.nist.gov/vuln/detail/CVE-2026-49401&lt;/a&gt;&lt;/li&gt;
+            
+          
+	    
+            &lt;li&gt;&lt;a href="https://www.cve.org/CVERecord?id=CVE-2026-49401" class="vulreflink safereflink" target="_blank" rel="noopener"&gt;https://www.cve.org/CVERecord?id=CVE-2026-49401&lt;/a&gt;&lt;/li&gt;
+            
+          
+	    
+            &lt;li&gt;&lt;a href="https://github.com/libarchive/libarchive/blob/master/libarchive/archive_match.c#L784" class="vulreflink safereflink" target="_blank" rel="noopener"&gt;https://github.com/libarchive/libarchive/blob/master/libarchive/archive_match.c#L784&lt;/a&gt;&lt;/li&gt;
+            
+          
+	    
+            &lt;li&gt;&lt;a href="https://unicode.org/reports/tr15/" class="vulreflink safereflink" target="_blank" rel="noopener"&gt;https://unicode.org/reports/tr15/&lt;/a&gt;&lt;/li&gt;
+            
+          
+	    
+            &lt;li&gt;&lt;a href="https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/APFS_Guide/FAQ/FAQ.html" class="vulreflink safereflink" target="_blank" rel="noopener"&gt;https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/APFS_Guide/FAQ/FAQ.html&lt;/a&gt;&lt;/li&gt;
+            
+          
+	    
+            &lt;li&gt;&lt;a href="https://github.com/tomasilluminati/security-research/blob/main/CVE-2026-45110/README.md" class="vulreflink safereflink" target="_blank" rel="noopener"&gt;https://github.com/tomasilluminati/security-research/blob/main/CVE-2026-45110/README.md&lt;/a&gt;&lt;/li&gt;
+            
+          
+	    
+            &lt;li&gt;&lt;a href="https://github.com/tomasilluminati/security-research/blob/main/CVE-2026-14978/README.md" class="vulreflink safereflink" target="_blank" rel="noopener"&gt;https://github.com/tomasilluminati/security-research/blob/main/CVE-2026-14978/README.md&lt;/a&gt;&lt;/li&gt;
+            
+          
+	    
+            &lt;li&gt;&lt;a href="https://github.com/tomasilluminati/security-research/blob/main/CVE-2026-59890/README.md" class="vulreflink safereflink" target="_blank" rel="noopener"&gt;https://github.com/tomasilluminati/security-research/blob/main/CVE-2026-59890/README.md&lt;/a&gt;&lt;/li&gt;
+            
+          
+	    
+            &lt;li&gt;&lt;a href="https://github.com/tomasilluminati/security-research/blob/main/CVE-2026-49401/README.md" class="vulreflink safereflink" target="_blank" rel="noopener"&gt;https://github.com/tomasilluminati/security-research/blob/main/CVE-2026-49401/README.md&lt;/a&gt;&lt;/li&gt;
+            
+          
+	    
+            &lt;li&gt;&lt;a href="https://github.com/tomasilluminati/security-research/blob/main/CVE-2026-23950/README.md" class="vulreflink safereflink" target="_blank" rel="noopener"&gt;https://github.com/tomasilluminati/security-research/blob/main/CVE-2026-23950/README.md&lt;/a&gt;&lt;/li&gt;
+            
+          
+	  
+	  &lt;/ul&gt;
+	&lt;/div&gt;
+      &lt;/div&gt;
+      
+      &lt;h3&gt;Other Information&lt;/h3&gt;
+        &lt;div class="vulcontent"&gt;
+          &lt;table class="unstriped"&gt;
+            &lt;tbody&gt;
+	      
+              &lt;tr&gt;
+                &lt;td width="200"&gt;&lt;b&gt;CVE IDs:&lt;/b&gt;&lt;/td&gt;
+		&lt;td&gt;
+		
+		
+                
+		
+                &lt;a href="http://web.nvd.nist.gov/view/vuln/detail?vulnId=2026-45110"&gt;CVE-2026-45110  &lt;/a&gt;
+		
+                
+		
+                &lt;a href="http://web.nvd.nist.gov/view/vuln/detail?vulnId=2026-49401"&gt;CVE-2026-49401  &lt;/a&gt;
+		
+                
+		
+                &lt;a href="http://web.nvd.nist.gov/view/vuln/detail?vulnId=2026-59890"&gt;CVE-2026-59890  &lt;/a&gt;
+		
+                
+		
+                &lt;a href="http://web.nvd.nist.gov/view/vuln/detail?vulnId=2026-14978"&gt;CVE-2026-14978  &lt;/a&gt;
+		
+                
+		&lt;/td&gt;
+	      &lt;/tr&gt;
+	      
+	      &lt;tr&gt;
+		&lt;td&gt;
+		  &lt;b&gt;Date Public:&lt;/b&gt;
+		&lt;/td&gt;
+                &lt;td&gt;2026-11-16&lt;/td&gt;
+              &lt;/tr&gt;
+              &lt;tr&gt;
+                &lt;td&gt;&lt;b&gt;Date First Published:&lt;/b&gt;&lt;/td&gt;
+                &lt;td id="datefirstpublished"&gt;2026-11-16&lt;/td&gt;
+              &lt;/tr&gt;
+              &lt;tr&gt;
+                &lt;td&gt;&lt;b&gt;Date Last Updated: &lt;/b&gt;&lt;/td&gt;
+                &lt;td&gt;2026-11-17 17:12 UTC&lt;/td&gt;
+              &lt;/tr&gt;
+              &lt;tr&gt;
+                &lt;td&gt;&lt;b&gt;Document Revision: &lt;/b&gt;&lt;/td&gt;
+                &lt;td&gt;3 &lt;/td&gt;
+              &lt;/tr&gt;
+            &lt;/tbody&gt;
+          &lt;/table&gt;
+	&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="large-3 medium-3 columns" data-sticky-container&gt;
+  &lt;div class="sticky" data-sticky data-anchor="content"&gt;
+    &lt;div class="sidebar-links"&gt;
+      &lt;ul class="menu vertical"&gt;
+	&lt;li&gt;&lt;a href="" target="_blank" rel="noopener"&gt;About vulnerability notes&lt;/a&gt;&lt;/li&gt;
+	&lt;li&gt;&lt;a href="mailto:cert@cert.org?Subject=VU%23604762 Feedback"&gt;Contact us about this vulnerability&lt;/a&gt;&lt;/li&gt;
+	&lt;li&gt;&lt;a href="" target="_blank" &gt;Provide a vendor statement&lt;/a&gt;&lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;/div&gt;
+
+
+
+</content></entry><entry><title>VU#644655: TightVNC and UltraVNC Viewer contains a heap-based buffer overflow</title><link href="https://kb.cert.org/vuls/id/644655" rel="alternate"/><published>2026-11-13T00:08:48.263098+00:00</published><updated>2026-11-13T00:08:48.090879+00:00</updated><id>https://kb.cert.org/vuls/id/644655</id><summary type="html">
+
+&lt;h3 id="overview"&gt;Overview&lt;/h3&gt;
+&lt;p&gt;A heap-based buffer overflow exists in the Tight JPEG decoding component of the TightVNC Windows Viewer version 1.3.10 and affected UltraVNC Windows Viewers. An attacker controlling a malicious VNC server can trigger memory corruption by sending a specially crafted screen update. Successful exploitation can crash the viewer and may allow arbitrary code execution, although only denial of service conditions were demonstrated during testing.&lt;/p&gt;
+&lt;h3 id="description"&gt;Description&lt;/h3&gt;
+&lt;p&gt;TightVNC and UltraVNC provide remote desktop access using the Remote Framebuffer (RFB) protocol. Their viewer applications connect to VNC servers and decode screen updates for local display. Tight encoding supports JPEG compression of image data within these updates.&lt;/p&gt;
+&lt;p&gt;The Windows viewer function &lt;code&gt;DecompressJpegRect()&lt;/code&gt; allocates a heap buffer using a hardcoded maximum row width of 8,192 pixels but converts JPEG pixel data using the server-supplied rectangle width without adequately checking that the output fits within the buffer. A malicious server can supply an oversized Tight JPEG rectangle that causes the conversion loop to write beyond the allocated memory. In an allocation demonstrated during testing, which included 256 bytes of padding, the out-of-bounds write began at a rectangle width of 8,257 pixels.&lt;/p&gt;
+&lt;p&gt;Exploitation requires a vulnerable viewer to establish a session with an attacker-controlled or compromised VNC server and process its crafted update. The server can advertise a sufficiently large framebuffer, so checking that the rectangle fits within the advertised framebuffer does not, by itself, prevent this overflow. Authentication or transport encryption does not prevent exploitation by a malicious server participating in the session.&lt;/p&gt;
+&lt;h3 id="impact"&gt;Impact&lt;/h3&gt;
+&lt;p&gt;An attacker controlling a VNC server can corrupt heap memory in a connected vulnerable viewer, terminating the application and interrupting the remote desktop session. Memory corruption may also permit arbitrary code execution with the privileges of the user running the viewer, but only denial of service was confirmed during testing.&lt;/p&gt;
+&lt;h3 id="solution"&gt;Solution&lt;/h3&gt;
+&lt;p&gt;Review the Vendor Information section for product-specific patch information.&lt;/p&gt;
+&lt;p&gt;According to UltraVNC’s release notes, the Tight JPEG heap overflow vulnerability was addressed in version 1.8.2.8. Users should upgrade to a current supported release containing that fix, such as version 1.8.3.1.&lt;/p&gt;
+&lt;p&gt;Unfortunately, we were unable to reach TightVNC to coordinate a fix for the affected 1.3.10 Windows viewer. Users should replace affected viewers with a maintained version or an alternative solution that has been confirmed to address the vulnerability.&lt;/p&gt;
+&lt;p&gt;Until a corrected viewer is deployed, restrict connections to trusted VNC servers only. This reduces exposure but does not protect against a compromised trusted server.&lt;/p&gt;
+&lt;h3 id="acknowledgements"&gt;Acknowledgements&lt;/h3&gt;
+&lt;p&gt;Thank you to re9rch for reporting this vulnerability. This document was written by Michael Bragg.&lt;/p&gt;
+
+</summary><content type="html">
+
+&lt;div class="row" id="content"&gt;
+  &lt;div class="large-9 medium-9 columns"&gt;
+    &lt;div class="blog-post"&gt;
+      &lt;div class="row"&gt;
+        &lt;div class="large-12 columns"&gt;
+	  
+	  &lt;h3 id="overview"&gt;Overview&lt;/h3&gt;
+&lt;p&gt;A heap-based buffer overflow exists in the Tight JPEG decoding component of the TightVNC Windows Viewer version 1.3.10 and affected UltraVNC Windows Viewers. An attacker controlling a malicious VNC server can trigger memory corruption by sending a specially crafted screen update. Successful exploitation can crash the viewer and may allow arbitrary code execution, although only denial of service conditions were demonstrated during testing.&lt;/p&gt;
+&lt;h3 id="description"&gt;Description&lt;/h3&gt;
+&lt;p&gt;TightVNC and UltraVNC provide remote desktop access using the Remote Framebuffer (RFB) protocol. Their viewer applications connect to VNC servers and decode screen updates for local display. Tight encoding supports JPEG compression of image data within these updates.&lt;/p&gt;
+&lt;p&gt;The Windows viewer function &lt;code&gt;DecompressJpegRect()&lt;/code&gt; allocates a heap buffer using a hardcoded maximum row width of 8,192 pixels but converts JPEG pixel data using the server-supplied rectangle width without adequately checking that the output fits within the buffer. A malicious server can supply an oversized Tight JPEG rectangle that causes the conversion loop to write beyond the allocated memory. In an allocation demonstrated during testing, which included 256 bytes of padding, the out-of-bounds write began at a rectangle width of 8,257 pixels.&lt;/p&gt;
+&lt;p&gt;Exploitation requires a vulnerable viewer to establish a session with an attacker-controlled or compromised VNC server and process its crafted update. The server can advertise a sufficiently large framebuffer, so checking that the rectangle fits within the advertised framebuffer does not, by itself, prevent this overflow. Authentication or transport encryption does not prevent exploitation by a malicious server participating in the session.&lt;/p&gt;
+&lt;h3 id="impact"&gt;Impact&lt;/h3&gt;
+&lt;p&gt;An attacker controlling a VNC server can corrupt heap memory in a connected vulnerable viewer, terminating the application and interrupting the remote desktop session. Memory corruption may also permit arbitrary code execution with the privileges of the user running the viewer, but only denial of service was confirmed during testing.&lt;/p&gt;
+&lt;h3 id="solution"&gt;Solution&lt;/h3&gt;
+&lt;p&gt;Review the Vendor Information section for product-specific patch information.&lt;/p&gt;
+&lt;p&gt;According to UltraVNC’s release notes, the Tight JPEG heap overflow vulnerability was addressed in version 1.8.2.8. Users should upgrade to a current supported release containing that fix, such as version 1.8.3.1.&lt;/p&gt;
+&lt;p&gt;Unfortunately, we were unable to reach TightVNC to coordinate a fix for the affected 1.3.10 Windows viewer. Users should replace affected viewers with a maintained version or an alternative solution that has been confirmed to address the vulnerability.&lt;/p&gt;
+&lt;p&gt;Until a corrected viewer is deployed, restrict connections to trusted VNC servers only. This reduces exposure but does not protect against a compromised trusted server.&lt;/p&gt;
+&lt;h3 id="acknowledgements"&gt;Acknowledgements&lt;/h3&gt;
+&lt;p&gt;Thank you to re9rch for reporting this vulnerability. This document was written by Michael Bragg.&lt;/p&gt;
+	  
+	&lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div class="row"&gt;
+	&lt;div class="large-12 columns"&gt;
+	  &lt;h3&gt; Vendor Information &lt;/h3&gt;
+	  
+	  &lt;div id="vendorinfo"&gt;
+	    One or more vendors are listed for this advisory. Please reference the full report for more information.
+	  &lt;/div&gt;
+	  
+	&lt;/div&gt;
+      &lt;/div&gt;
+      &lt;br/&gt;
+      
+      
+      &lt;h3&gt;Other Information&lt;/h3&gt;
+        &lt;div class="vulcontent"&gt;
+          &lt;table class="unstriped"&gt;
+            &lt;tbody&gt;
+	      
+              &lt;tr&gt;
+                &lt;td width="200"&gt;&lt;b&gt;CVE IDs:&lt;/b&gt;&lt;/td&gt;
+		&lt;td&gt;
+		
+		
+                &lt;a href="http://web.nvd.nist.gov/view/vuln/detail?vulnId=2026-128321"&gt;CVE-2026-128321  &lt;/a&gt;
+		
+                
+		&lt;/td&gt;
+	      &lt;/tr&gt;
+	      
+	      &lt;tr&gt;
+		&lt;td&gt;
+		  &lt;b&gt;Date Public:&lt;/b&gt;
+		&lt;/td&gt;
+                &lt;td&gt;2026-11-13&lt;/td&gt;
+              &lt;/tr&gt;
+              &lt;tr&gt;
+                &lt;td&gt;&lt;b&gt;Date First Published:&lt;/b&gt;&lt;/td&gt;
+                &lt;td id="datefirstpublished"&gt;2026-11-13&lt;/td&gt;
+              &lt;/tr&gt;
+              &lt;tr&gt;
+                &lt;td&gt;&lt;b&gt;Date Last Updated: &lt;/b&gt;&lt;/td&gt;
+                &lt;td&gt;2026-11-13 00:08 UTC&lt;/td&gt;
+              &lt;/tr&gt;
+              &lt;tr&gt;
+                &lt;td&gt;&lt;b&gt;Document Revision: &lt;/b&gt;&lt;/td&gt;
+                &lt;td&gt;1 &lt;/td&gt;
+              &lt;/tr&gt;
+            &lt;/tbody&gt;
+          &lt;/table&gt;
+	&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="large-3 medium-3 columns" data-sticky-container&gt;
+  &lt;div class="sticky" data-sticky data-anchor="content"&gt;
+    &lt;div class="sidebar-links"&gt;
+      &lt;ul class="menu vertical"&gt;
+	&lt;li&gt;&lt;a href="" target="_blank" rel="noopener"&gt;About vulnerability notes&lt;/a&gt;&lt;/li&gt;
+	&lt;li&gt;&lt;a href="mailto:cert@cert.org?Subject=VU%23644655 Feedback"&gt;Contact us about this vulnerability&lt;/a&gt;&lt;/li&gt;
+	&lt;li&gt;&lt;a href="" target="_blank" &gt;Provide a vendor statement&lt;/a&gt;&lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;/div&gt;
+
+
+
+</content></entry>
+
+</feed>

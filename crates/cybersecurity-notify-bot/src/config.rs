@@ -5,11 +5,13 @@
 //! config file `cybersecurity-notify-bot.toml` for instance-wide behavior
 //! (docs/operations/self-hosting.md#configuration).
 
+use std::collections::BTreeMap;
 use std::fmt;
 use std::io;
 use std::path::{Path, PathBuf};
 
 use cybersecurity_notify_bot_core::Secret;
+use cybersecurity_notify_bot_core::sources::SourceInfo;
 use cybersecurity_notify_bot_core::time::parse_duration;
 use jiff::SignedDuration;
 use serde::{Deserialize, Deserializer};
@@ -32,6 +34,9 @@ pub(crate) struct Settings {
     pub(crate) source_url: String,
     /// `TELEGRAM_BOT_TOKEN`.
     pub(crate) telegram_bot_token: Option<Secret>,
+    /// Secrets declared by enabled sources (API keys), by environment variable name; absent when
+    /// the operator did not provide them. Redacted in `Debug` output.
+    pub(crate) source_secrets: BTreeMap<String, Secret>,
     /// The instance config file, or defaults.
     pub(crate) instance: InstanceConfig,
 }
@@ -46,6 +51,16 @@ pub(crate) struct InstanceConfig {
     pub(crate) retention: RetentionConfig,
     /// `[sources.<id>]`: per-source overrides (docs/architecture/plugins.md#sources).
     pub(crate) sources: std::collections::BTreeMap<String, SourceSettings>,
+}
+
+impl InstanceConfig {
+    /// Whether a source runs, from `[sources.<id>] enabled` or its default.
+    pub(crate) fn source_enabled(&self, info: &SourceInfo) -> bool {
+        self.sources
+            .get(&info.id)
+            .and_then(|o| o.enabled)
+            .unwrap_or(info.default_enabled)
+    }
 }
 
 /// `[correlation]` (docs/architecture/deduplication.md#grace-window).
@@ -195,6 +210,28 @@ fn secret(source: &dyn Source, name: &str) -> Result<Option<Secret>, ConfigError
     }
 }
 
+/// The secrets of the enabled `sources`, each read from its environment variable or `_FILE`
+/// variant. Secrets of disabled sources are not read.
+fn source_secrets(
+    source: &dyn Source,
+    instance: &InstanceConfig,
+    sources: &[SourceInfo],
+) -> Result<BTreeMap<String, Secret>, ConfigError> {
+    let mut secrets = BTreeMap::new();
+    for info in sources {
+        let Some(declared) = &info.secret else {
+            continue;
+        };
+        if !instance.source_enabled(info) || secrets.contains_key(&declared.name) {
+            continue;
+        }
+        if let Some(value) = secret(source, &declared.name)? {
+            secrets.insert(declared.name.clone(), value);
+        }
+    }
+    Ok(secrets)
+}
+
 fn log_level(source: &dyn Source) -> Result<tracing::Level, ConfigError> {
     let Some(value) = var(source, "LOG_LEVEL") else {
         return Ok(tracing::Level::INFO);
@@ -268,11 +305,18 @@ fn instance_config(source: &dyn Source, data_dir: &Path) -> Result<InstanceConfi
 /// Reads and validates every setting.
 pub(crate) fn load(source: &dyn Source) -> Result<Settings, ConfigError> {
     let data_dir = PathBuf::from(var(source, "DATA_DIR").unwrap_or(DEFAULT_DATA_DIR.to_string()));
+    let instance = instance_config(source, &data_dir)?;
+    let sources: Vec<SourceInfo> = crate::sources::registry()
+        .map_err(|e| error("sources", e))?
+        .iter()
+        .map(|s| s.info().clone())
+        .collect();
     Ok(Settings {
         log_level: log_level(source)?,
         source_url: source_url(source)?,
         telegram_bot_token: secret(source, "TELEGRAM_BOT_TOKEN")?,
-        instance: instance_config(source, &data_dir)?,
+        source_secrets: source_secrets(source, &instance, &sources)?,
+        instance,
         data_dir,
     })
 }
@@ -431,6 +475,65 @@ mod tests {
             settings.telegram_bot_token.unwrap().expose(),
             "123:from-file"
         );
+    }
+
+    fn keyed_source(default_enabled: bool) -> SourceInfo {
+        SourceInfo {
+            id: "keyed".to_string(),
+            name: "Keyed".to_string(),
+            interval: SignedDuration::from_secs(3600),
+            mirror: false,
+            ecosystems: Vec::new(),
+            default_enabled,
+            structured: false,
+            hosts: vec!["api.example.com".to_string()],
+            rate: None,
+            secret: Some(cybersecurity_notify_bot_model::SourceSecret {
+                name: "EXAMPLE_API_KEY".to_string(),
+                required: true,
+                placement: cybersecurity_notify_bot_model::SecretPlacement::Query {
+                    param: "key".to_string(),
+                },
+                hosts: Vec::new(),
+            }),
+        }
+    }
+
+    #[test]
+    fn source_secrets_come_from_the_variable_or_its_file_variant() {
+        let instance = InstanceConfig::default();
+        let sources = [keyed_source(true)];
+        let none = source_secrets(&FakeSource::default(), &instance, &sources).unwrap();
+        assert!(none.is_empty());
+        let from_var = FakeSource::default().var("EXAMPLE_API_KEY", "abc");
+        let found = source_secrets(&from_var, &instance, &sources).unwrap();
+        assert_eq!(found["EXAMPLE_API_KEY"].expose(), "abc");
+        assert!(!format!("{found:?}").contains("abc"));
+        let from_file = FakeSource::default()
+            .var("EXAMPLE_API_KEY_FILE", "/run/secrets/key")
+            .file("/run/secrets/key", "from-file\n");
+        let found = source_secrets(&from_file, &instance, &sources).unwrap();
+        assert_eq!(found["EXAMPLE_API_KEY"].expose(), "from-file");
+    }
+
+    #[test]
+    fn both_source_secret_variants_are_an_error_without_the_value() {
+        let both = FakeSource::default()
+            .var("EXAMPLE_API_KEY", "do-not-print")
+            .var("EXAMPLE_API_KEY_FILE", "/run/secrets/key");
+        let error =
+            source_secrets(&both, &InstanceConfig::default(), &[keyed_source(true)]).unwrap_err();
+        assert_eq!(error.setting, "EXAMPLE_API_KEY");
+        assert!(!error.to_string().contains("do-not-print"), "{error}");
+    }
+
+    #[test]
+    fn secrets_of_disabled_sources_are_not_read() {
+        let both = FakeSource::default()
+            .var("EXAMPLE_API_KEY", "x")
+            .var("EXAMPLE_API_KEY_FILE", "/run/secrets/key");
+        let found = source_secrets(&both, &InstanceConfig::default(), &[keyed_source(false)]);
+        assert!(found.unwrap().is_empty());
     }
 
     #[test]

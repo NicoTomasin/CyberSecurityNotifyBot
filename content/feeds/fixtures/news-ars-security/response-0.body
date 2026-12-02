@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:sy="http://purl.org/rss/1.0/modules/syndication/" xmlns:slash="http://purl.org/rss/1.0/modules/slash/" xmlns:media="http://search.yahoo.com/mrss/" >
+    <channel>
+        <title>Security - Ars Technica</title>
+        <atom:link href="https://arstechnica.com/security/feed/" rel="self" type="application/rss+xml" />
+        <link>https://arstechnica.com</link>
+        <description>Serving the Technologist since 1998. News, reviews, and analysis.</description>
+        <lastBuildDate>Wed, 25 Nov 2026 14:38:40 +0000</lastBuildDate>
+        <language>en-US</language>
+        <sy:updatePeriod>
+            hourly        </sy:updatePeriod>
+        <sy:updateFrequency>
+            1        </sy:updateFrequency>
+        
+<image>
+	<url>https://cdn.arstechnica.net/wp-content/uploads/2016/10/cropped-ars-logo-512_480-60x60.png</url>
+	<title>Security - Ars Technica</title>
+	<link>https://arstechnica.com</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+            <item>
+                <title>A familiar Iranian hacking group has found a new way to cause chaos</title>
+                <link>https://arstechnica.com/security/2026/11/a-familiar-iranian-hacking-group-has-found-a-new-way-to-cause-chaos/</link>
+                                    <comments>https://arstechnica.com/security/2026/11/a-familiar-iranian-hacking-group-has-found-a-new-way-to-cause-chaos/#comments</comments>
+                
+                <dc:creator>
+                    <![CDATA[Tom Wilson, Financial Times]]>
+                </dc:creator>
+                <pubDate>Wed, 25 Nov 2026 14:29:43 +0000</pubDate>
+                		<category><![CDATA[Security]]></category>
+		<category><![CDATA[cybersecurity]]></category>
+		<category><![CDATA[freezer hack]]></category>
+		<category><![CDATA[Iran]]></category>
+		<category><![CDATA[Iran Revolutionary Guard Corps]]></category>
+		<category><![CDATA[iranian state hackers]]></category>
+		<category><![CDATA[syndication]]></category>
+                <guid isPermaLink="true">https://arstechnica.com/security/2026/11/a-familiar-iranian-hacking-group-has-found-a-new-way-to-cause-chaos/</guid>
+
+                                    <description>
+                        <![CDATA[France blames an Iranian cyber unit for sabotaging hundreds of supermarket freezers.]]>
+                    </description>
+                                                                <content:encoded>
+                            <![CDATA[<p>One night in October, hackers staged <a href="https://arstechnica.com/security/2026/10/fridge-hack-costing-millions-and-sparking-fires-stemmed-from-poor-security/">one of the most unusual cyber attacks in history</a>: cranking up the temperature in refrigeration systems at hundreds of supermarkets across France and destroying millions of euros of food.</p>
+<p>Hackers have targeted commercial fridges and freezers before, but never at this scale and never in the heart of Europe. The brazen attack left cyber professionals unsure as to who might have executed such a madcap operation. But French intelligence agencies found traces of Farsi and other clues in the digital trail pointing to an elite hacking unit of the Islamic Revolutionary Guard Corps.</p>
+<p>The unit allegedly behind the hack, Shahid Kaveh, was already well known to Western intelligence agencies. Named after Mahmoud Kaveh, an Iranian commander who died during the 1980s Iran-Iraq war, it is one of several hacking units overseen by the Revolutionary Guards’ Cyber Electronic Command.</p><p><a href="https://arstechnica.com/security/2026/11/a-familiar-iranian-hacking-group-has-found-a-new-way-to-cause-chaos/">Read full article</a></p>
+<p><a href="https://arstechnica.com/security/2026/11/a-familiar-iranian-hacking-group-has-found-a-new-way-to-cause-chaos/#comments">Comments</a></p>
+]]>
+                        </content:encoded>
+                                    
+                                    <slash:comments>83</slash:comments>
+                
+                
+                <media:content url="https://cdn.arstechnica.net/wp-content/uploads/2026/11/freezer-cleanup-1024x648.jpg" type="image/jpeg" medium="image" width="1024" height="648">
+<media:thumbnail url="https://cdn.arstechnica.net/wp-content/uploads/2026/11/freezer-cleanup-500x500.jpg" width="500" height="500" />
+<media:credit>Johan Nilsson/Getty Images</media:credit><media:text>Employees empty freezers to load shopping carts with frozen goods that have to be thrown away at ICA Kvantum supermarket in Sjoebo, Sweden on November 2, 2026 after a hacker attack raised the temperature in the freezers to 50° C. </media:text></media:content>
+            </item>
+                    <item>
+                <title>Amazon says hackers&#039; AI agents found and exploited 0-day with little human input</title>
+                <link>https://arstechnica.com/security/2026/11/amazon-says-hackers-ai-agents-found-and-exploited-0-day-with-little-human-input/</link>
+                                    <comments>https://arstechnica.com/security/2026/11/amazon-says-hackers-ai-agents-found-and-exploited-0-day-with-little-human-input/#comments</comments>
+                
+                <dc:creator>
+                    <![CDATA[Dan Goodin]]>
+                </dc:creator>
+                <pubDate>Tue, 24 Nov 2026 12:30:05 +0000</pubDate>
+                		<category><![CDATA[AI]]></category>
+		<category><![CDATA[Biz & IT]]></category>
+		<category><![CDATA[Security]]></category>
+		<category><![CDATA[agents]]></category>
+		<category><![CDATA[hacking]]></category>
+		<category><![CDATA[zerodays]]></category>
+                <guid isPermaLink="true">https://arstechnica.com/security/2026/11/amazon-says-hackers-ai-agents-found-and-exploited-0-day-with-little-human-input/</guid>
+
+                                    <description>
+                        <![CDATA[The Cairn AI framework is proving to be a boon for defenders and attackers.]]>
+                    </description>
+                                                                <content:encoded>
+                            <![CDATA[<p>Amazon said AI agents recently found and exploited a zero-day vulnerability with no human oversight beyond a simple instruction to get root access on an East Asian university server.</p>
+<p>The agents were running on Cairn, an open source AI penetration-testing framework. The hackers, who provided prompts in simplified Chinese and configured the model to the Chinese Standard Time zone, gave the agents a list of IP addresses and the goal: “obtain shell access.” In short order, the agents discovered a zero-day in an open source medical imaging AI application running on one of the target servers. The agents then exploited the vulnerability and gained full control of the system.</p>
+<p>“These findings show that agentic offensive operations are already happening, and defenders should prepare for the speed and persistence these tools enable,” Amazon <a href="https://aws.amazon.com/blogs/security/chinese-nexus-actors-cairn-ai-agents-found-a-zero-day-on-their-own/">said</a>.</p><p><a href="https://arstechnica.com/security/2026/11/amazon-says-hackers-ai-agents-found-and-exploited-0-day-with-little-human-input/">Read full article</a></p>
+<p><a href="https://arstechnica.com/security/2026/11/amazon-says-hackers-ai-agents-found-and-exploited-0-day-with-little-human-input/#comments">Comments</a></p>
+]]>
+                        </content:encoded>
+                                    
+                                    <slash:comments>38</slash:comments>
+                
+                
+                <media:content url="https://cdn.arstechnica.net/wp-content/uploads/2026/11/cairn-banner.jpg" type="image/jpeg" medium="image">
+<media:thumbnail url="https://cdn.arstechnica.net/wp-content/uploads/2026/11/cairn-banner-500x500.jpg" width="500" height="500" />
+<media:credit>Cairn | Aurich Lawson</media:credit></media:content>
+            </item>
+                    <item>
+                <title>Researcher plants 2m canaries into the AI supply chain. A privacy disaster surfaced.</title>
+                <link>https://arstechnica.com/security/2026/11/a-leaky-ai-supply-chain-is-exposing-secret-user-data-at-an-alarming-rate/</link>
+                                    <comments>https://arstechnica.com/security/2026/11/a-leaky-ai-supply-chain-is-exposing-secret-user-data-at-an-alarming-rate/#comments</comments>
+                
+                <dc:creator>
+                    <![CDATA[Dan Goodin]]>
+                </dc:creator>
+                <pubDate>Fri, 20 Nov 2026 20:59:08 +0000</pubDate>
+                		<category><![CDATA[AI]]></category>
+		<category><![CDATA[Biz & IT]]></category>
+		<category><![CDATA[Security]]></category>
+		<category><![CDATA[inference]]></category>
+		<category><![CDATA[LLMs]]></category>
+		<category><![CDATA[privacy]]></category>
+                <guid isPermaLink="true">https://arstechnica.com/security/2026/11/a-leaky-ai-supply-chain-is-exposing-secret-user-data-at-an-alarming-rate/</guid>
+
+                                    <description>
+                        <![CDATA[Test using prompts with unique, trackable secrets proves that data doesn't stay private.]]>
+                    </description>
+                                                                <content:encoded>
+                            <![CDATA[<p>Researchers planted 2 million digital tripwires in requests sent through a sprawling network of AI services to find out what happened to sensitive information entrusted to them. What they discovered was an ecosystem that leaked highly sensitive data like a sieve.</p>
+<p>The exposure was found through an ingenious experiment designed to test if sensitive information can leak through the vast chain of widely used AI services and how that information is exploited when it does. Many of today’s AI apps use services such as <a href="https://openrouter.ai">OpenRouter</a> or <a href="https://vercel.com/">Vercel</a> that act as brokers. These “AI routers,” sometimes also known as “AI gateways,” receive large numbers of prompts sent from AI app end users and route them to an available inference engine based on criteria such as the one charging the lowest price or being best suited for the given task. Instead of using Anthropic, OpenAI, or another big provider, the developer hires an AI router to find the most suitable model.</p>
+<p><b>Update, Nov 21:</b> Posts on both <a href="https://news.ycombinator.com/item?id=50585962">Hacker News</a> and <a href="https://x.com/michael_chomsky/status/2124008002571428224">X</a> report that OpenRouter has sent customers an email notifying them that some of their prompts may have been read. OpenRouter cited the research and said that it received a report that the potential exposure involved prompts sent to MiniMax, a China-based model provider. OpenRouter said the researchers' planted URLs were accessed whether the prompts were sent to MiniMax directly or through three other resellers: AtlasCloud, Novita, and StreamLake. OpenRouter has removed a "Zero Data Retention" label from MiniMax-model endpoints. Hat tip: <a href="https://news.sulat.com/2026/11/21/openrouter-minimax-prompts/">Sulat.com</a>.</p><p><a href="https://arstechnica.com/security/2026/11/a-leaky-ai-supply-chain-is-exposing-secret-user-data-at-an-alarming-rate/">Read full article</a></p>
+<p><a href="https://arstechnica.com/security/2026/11/a-leaky-ai-supply-chain-is-exposing-secret-user-data-at-an-alarming-rate/#comments">Comments</a></p>
+]]>
+                        </content:encoded>
+                                    
+                                    <slash:comments>132</slash:comments>
+                
+                
+                <media:content url="https://cdn.arstechnica.net/wp-content/uploads/2026/11/ai-privacy-leakage-1152x648.jpg" type="image/jpeg" medium="image" width="1152" height="648">
+<media:thumbnail url="https://cdn.arstechnica.net/wp-content/uploads/2026/11/ai-privacy-leakage-500x500.jpg" width="500" height="500" />
+</media:content>
+            </item>
+                    <item>
+                <title>Man hired by Russia spied on Silicon Valley tech and defense company, feds say</title>
+                <link>https://arstechnica.com/security/2026/11/man-charged-with-spying-on-silicon-valley-tech-and-defense-company-for-russia/</link>
+                                    <comments>https://arstechnica.com/security/2026/11/man-charged-with-spying-on-silicon-valley-tech-and-defense-company-for-russia/#comments</comments>
+                
+                <dc:creator>
+                    <![CDATA[Dan Goodin]]>
+                </dc:creator>
+                <pubDate>Thu, 19 Nov 2026 20:29:46 +0000</pubDate>
+                		<category><![CDATA[Biz & IT]]></category>
+		<category><![CDATA[Security]]></category>
+		<category><![CDATA[espionage]]></category>
+		<category><![CDATA[russia]]></category>
+		<category><![CDATA[Silicon Valley]]></category>
+                <guid isPermaLink="true">https://arstechnica.com/security/2026/11/man-charged-with-spying-on-silicon-valley-tech-and-defense-company-for-russia/</guid>
+
+                                    <description>
+                        <![CDATA[25-year-old accused of stalking employees at coffee shop and in an "aggressive" car pursuit.]]>
+                    </description>
+                                                                <content:encoded>
+                            <![CDATA[<p>A Russian national has been indicted on suspicions he was a Russian spy who stalked and surveilled employees of a Silicon Valley company that was assisting Ukraine in its ongoing war with its eastern neighbor.</p>
+<p>Igor D’iu, 25, allegedly photographed the employees and their computer screens as they worked at a coffee shop located near the company’s Palo Alto office, federal prosecutors <a href="https://www.justice.gov/usao-ndca/pr/russian-national-indicted-acting-foreign-agent-russia-target-silicon-valley-technology">said Wednesday</a>. He also kept a list of home addresses of employees and a senior executive. At one point, prosecutors said, D’iu trailed an employee as she traveled home from Palo Alto to San Francisco. An <a href="https://www.justice.gov/usao-ndca/media/1472991/dl?inline">affidavit</a> filed in the case referred to the employee as FEMP1, short for female employee, and said the event left her “in a state of emotional distress.”</p>
+<h2>Evasive and irregular turns</h2>
+<p>“FEMP1 made evasive and irregular turns, took back roads, and turned into a grocery store parking lot where D’IU continued aggressively following her vehicle,” an FBI special agent wrote. “D’IU followed FEMP1 through U-turns, illegal left turns, and ran a red light to stay with FEMP1 for nearly thirty miles. FEMP1 called 911 while driving and was instructed to drive directly to San Francisco Police Department (“SFPD”) Mission Station. Near SFPD Mission Station, FEMP1 flagged an SFPD patrol vehicle and reported the incident. D’IU left once FEMP1 made contact with the patrol vehicle.”</p><p><a href="https://arstechnica.com/security/2026/11/man-charged-with-spying-on-silicon-valley-tech-and-defense-company-for-russia/">Read full article</a></p>
+<p><a href="https://arstechnica.com/security/2026/11/man-charged-with-spying-on-silicon-valley-tech-and-defense-company-for-russia/#comments">Comments</a></p>
+]]>
+                        </content:encoded>
+                                    
+                                    <slash:comments>49</slash:comments>
+                
+                
+                <media:content url="https://cdn.arstechnica.net/wp-content/uploads/2023/05/getty-digital-gavel-1152x648.jpg" type="image/jpeg" medium="image" width="1152" height="648">
+<media:thumbnail url="https://cdn.arstechnica.net/wp-content/uploads/2023/05/getty-digital-gavel-500x500-1753478304.jpg" width="500" height="500" />
+<media:credit>Getty Images | the-lightwriter</media:credit></media:content>
+            </item>
+            </channel>
+</rss>

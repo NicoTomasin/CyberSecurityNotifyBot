@@ -42,17 +42,206 @@ free access.
 
 > Status: `Proposed`
 
-| Category | Candidates | Likely runtime |
-|---|---|---|
-| Vulnerability databases | OSV (aggregates GitHub Advisory Database, PyPA, RustSec, Go vulnerability database, and other ecosystem databases), GitHub Advisory Database, NVD API, CVE Program records (cvelistV5), EU Vulnerability Database (EUVD) | native |
-| Distribution trackers | Debian, Ubuntu (USN), Red Hat and other CSAF publishers, Alpine secdb | native or WASM |
-| Exploitation signals | CISA KEV, FIRST EPSS (enricher), Exploit-DB, Metasploit module additions, nuclei-templates additions, tl;drCVE (tldrcve.com: RSS feed of curated, plain-English summaries of the most discussed CVEs, ranked by in-the-wild exploitation, KEV listing, and public exploit code) | native, WASM, or declarative |
-| Malicious packages | OSV `MAL-` entries (OpenSSF malicious packages), registry security announcements | native |
-| Vendor advisories | Vendor CSAF feeds and PSIRT RSS/APIs (e.g. Microsoft, Cisco, Fortinet, Palo Alto Networks, Ivanti, Citrix, VMware, Atlassian, Oracle, SAP, Siemens, Apple, Google Chrome, Mozilla) | declarative or WASM |
-| National CERTs | CISA advisories (including ICS), CERT-EU, NCSC (UK), CERT-Bund (CSAF), CERT-FR, JPCERT, other national CERTs with RSS or CSAF | declarative |
-| Breaches | Free public breach catalogs (e.g. the Have I Been Pwned breach list), official breach notification portals, data breach reporting sites | WASM or declarative |
-| Attacks and ransomware | Public ransomware tracking aggregators, security news outlets (e.g. BleepingComputer, The Record, SecurityWeek, Krebs on Security, The Hacker News, Help Net Security) | declarative |
-| Outages | Status pages with standard JSON APIs or feeds (e.g. GitHub, Cloudflare, Atlassian, Slack), cloud provider status feeds | declarative (`statuspage`, `rss`) |
-| Security releases | Project security release feeds (e.g. Node.js, Python, PHP, Go, Rust, Kubernetes, OpenSSL, nginx, PostgreSQL), repository release feeds | declarative |
-| Community signals | Security subreddits, Mastodon hashtags and instances with feeds | declarative |
-| Exposure providers | Free breach lookup APIs for email addresses and domains (e.g. XposedOrNot); paid-only lookup APIs are excluded | native or WASM |
+Each table lists the access method, whether a key is needed (`none`, `optional key` for a higher
+rate limit, `free key` for a free key that must be requested), and the likely runtime. Declarative
+runtimes are named by source type (`rss`, `atom`, `json-feed`, `json-api`); see
+[../architecture/plugin-runtimes.md](../architecture/plugin-runtimes.md).
+
+### Vulnerability databases
+
+| Candidate | Access | Key | Likely runtime |
+|---|---|---|---|
+| OSV (aggregates GitHub Advisory Database, PyPA, RustSec, Go vulnerability database, RubySec, and other ecosystem databases); implemented for npm, PyPI, crates.io, Go, RubyGems, Packagist, Maven, and NuGet | Per-ecosystem bulk dump | none | native |
+| GitHub Advisory Database | REST API (global advisories, incremental by publish date) | optional key | native |
+| NVD API 2.0 | REST API | optional key | native |
+| CVE Program records (cvelistV5); implemented as `cvelist-v5-deltalog` | `deltaLog` JSON file, polled and diffed | none | native |
+| EU Vulnerability Database (EUVD) | API or feed (to be checked) | none | native |
+| CIRCL Vulnerability-Lookup | REST API: latest CVEs, CSAF advisories per publisher | optional key | native or `json-api` |
+| VulnCheck KEV (extended KEV) | REST API | free key | `json-api` or native |
+| cvefeed.io | RSS: latest, and high and critical only | none | `rss` |
+
+### Distribution trackers
+
+| Candidate | Access | Key | Likely runtime |
+|---|---|---|---|
+| Ubuntu Security Notices (USN) | RSS | none | `rss` |
+| Debian Security Advisories (DSA) | RSS | none | `rss` |
+| Red Hat and other CSAF publishers | CSAF feeds | none | native or WASM |
+| Alpine secdb | JSON files | none | native or WASM |
+
+### Exploitation signals
+
+| Candidate | Access | Key | Likely runtime |
+|---|---|---|---|
+| CISA KEV | JSON file, polled and diffed | none | `json-api` or native |
+| FIRST EPSS | Daily gzip CSV of every CVE score; an enricher, not a source (implemented as the native `first-epss` enricher) | none | enricher |
+| Exploit-DB | RSS | none | `rss` |
+| Zero Day Initiative (ZDI): published advisories | RSS | none | `rss` |
+| Zero Day Initiative (ZDI): upcoming advisories (no details) | RSS | none | `rss` |
+| CERT/CC Vulnerability Notes | Atom | none | `atom` |
+| Metasploit module additions, nuclei-templates additions | Repository release or commit feeds (to be checked) | none | declarative or WASM |
+| tl;drCVE (tldrcve.com) | RSS of curated, plain-English summaries of the most discussed CVEs, ranked by in-the-wild exploitation, KEV listing, and public exploit code | none | `rss` |
+
+### Malicious packages
+
+| Candidate | Access | Key | Likely runtime |
+|---|---|---|---|
+| OSV `MAL-` entries (OpenSSF malicious packages) | Part of the OSV dumps | none | native |
+| Registry security announcements | Feeds or pages (to be checked) | none | declarative or WASM |
+
+### Vendor advisories
+
+| Candidate | Access | Key | Likely runtime |
+|---|---|---|---|
+| Microsoft Security Update Guide | RSS | none | `rss` |
+| Microsoft MSRC CVRF (Patch Tuesday); implemented as `msrc-cvrf` | REST API | none | native |
+| Cisco | RSS | none | `rss` |
+| Palo Alto Networks | RSS | none | `rss` |
+| Fortinet PSIRT | RSS | none | `rss` |
+| Fortinet outbreak alerts | RSS | none | `rss` |
+| SonicWall | RSS | none | `rss` |
+| AWS security bulletins | RSS | none | `rss` |
+| Splunk | RSS | none | `rss` |
+| Tenable | RSS | none | `rss` |
+| Ivanti, Citrix, VMware, Atlassian, Oracle, SAP, Siemens, Apple, Mozilla | PSIRT feeds or CSAF (to be checked) | none | declarative or WASM |
+
+### National CERTs and government advisories
+
+| Candidate | Access | Key | Likely runtime |
+|---|---|---|---|
+| CISA: all alerts and advisories | RSS | none | `rss` |
+| CISA: ICS advisories | RSS | none | `rss` |
+| CISA: weekly vulnerability bulletins | RSS | none | `rss` |
+| NCSC (UK) | RSS | none | `rss` |
+| CERT-EU | RSS | none | `rss` |
+| ACSC (Australia) | RSS | none | `rss` |
+| CCCS (Canada) | Atom | none | `atom` |
+| MS-ISAC (CIS) | RSS | none | `rss` |
+| CERT-Bund (CSAF), CERT-FR, JPCERT, other national CERTs | RSS or CSAF (to be checked) | none | declarative |
+
+### Language and ecosystem advisories
+
+| Candidate | Access | Key | Likely runtime |
+|---|---|---|---|
+| Packagist security advisories | REST API (incremental by update time) | none | `json-api` |
+| Wordfence Intelligence (WordPress core, plugins, themes) | REST API | free key | `json-api` or native |
+| WordPress.org security news | RSS | none | `rss` |
+| Drupal: core advisories | RSS | none | `rss` |
+| Drupal: contrib advisories | RSS | none | `rss` |
+| Drupal: public service announcements | JSON file | none | `json-api` |
+| Kubernetes official CVE feed | JSON Feed (an RSS variant of the same feed exists) | none | `json-feed` |
+| Spring security advisories | Atom | none | `atom` |
+
+### Security releases
+
+| Candidate | Access | Key | Likely runtime |
+|---|---|---|---|
+| Node.js vulnerability reports | RSS | none | `rss` |
+| React blog (includes server component advisories) | RSS | none | `rss` |
+| PHP.net news and releases | Atom | none | `atom` |
+| ruby-lang.org news | RSS | none | `rss` |
+| OpenSSL releases | Atom | none | `atom` |
+| Google Chrome releases (security fixes and zero-days) | Atom | none | `atom` |
+| Python, Go, Rust, nginx, PostgreSQL | Project release feeds (to be checked) | none | declarative |
+
+### Breaches
+
+| Candidate | Access | Key | Likely runtime |
+|---|---|---|---|
+| Have I Been Pwned breach catalog (CC BY 4.0, attribution required) | REST API, unauthenticated catalog endpoints | none | `json-api` |
+| Official breach notification portals, data breach reporting sites | Pages or feeds (to be checked) | none | WASM or declarative |
+
+### Attacks and ransomware
+
+Ransomware victim names from a public aggregator may be stored and notified, within the
+[ethical boundaries](vision.md#ethical-boundaries).
+
+| Candidate | Access | Key | Likely runtime |
+|---|---|---|---|
+| ransomware.live (public API v2 `recentvictims`, implemented as `ransomwarelive-v2`, every 30 minutes; the free tier allows 1 request per minute and is for non-commercial use; the PRO API needs a key) | REST API | none (PRO: free key) | `json-api` |
+| Other public ransomware tracking aggregators | To be checked | none | declarative |
+
+### News outlets
+
+| Candidate | Access | Key | Likely runtime |
+|---|---|---|---|
+| BleepingComputer | RSS | none | `rss` |
+| The Hacker News | RSS | none | `rss` |
+| The Record | RSS | none | `rss` |
+| SecurityWeek | RSS | none | `rss` |
+| Dark Reading | RSS | none | `rss` |
+| Help Net Security | RSS | none | `rss` |
+| Security Affairs | RSS | none | `rss` |
+| CyberScoop | RSS | none | `rss` |
+| The Register (security) | Atom | none | `atom` |
+| Ars Technica (security) | RSS | none | `rss` |
+| Wired (security) | RSS | none | `rss` |
+| Infosecurity Magazine | RSS | none | `rss` |
+| Krebs on Security | RSS | none | `rss` |
+| Schneier on Security | Atom | none | `atom` |
+| Troy Hunt | RSS | none | `rss` |
+| SANS Internet Storm Center | RSS | none | `rss` |
+
+### Vendor research blogs
+
+Research blogs map to the event kind `news`.
+
+| Candidate | Access | Key | Likely runtime |
+|---|---|---|---|
+| Cisco Talos | RSS | none | `rss` |
+| Unit 42 (Palo Alto Networks) | RSS | none | `rss` |
+| Google Cloud Threat Intelligence | RSS | none | `rss` |
+| Microsoft Security Blog | RSS | none | `rss` |
+| Google Project Zero | RSS | none | `rss` |
+| Securelist (Kaspersky) | RSS | none | `rss` |
+| WeLiveSecurity (ESET) | RSS | none | `rss` |
+| Check Point Research | RSS | none | `rss` |
+| SentinelLabs | RSS | none | `rss` |
+| Sophos Threat Research | RSS | none | `rss` |
+| The DFIR Report | RSS | none | `rss` |
+| Malwarebytes Labs | RSS | none | `rss` |
+
+### Outages
+
+| Candidate | Access | Key | Likely runtime |
+|---|---|---|---|
+| Status pages with standard JSON APIs or feeds (e.g. GitHub, Cloudflare, Atlassian, Slack), cloud provider status feeds | `statuspage` JSON or feeds | none | declarative (`statuspage`, `rss`) |
+
+### Community signals
+
+| Candidate | Access | Key | Likely runtime |
+|---|---|---|---|
+| Security subreddits, Mastodon hashtags and instances with feeds | Feeds | none | declarative |
+
+### Exposure providers
+
+| Candidate | Access | Key | Likely runtime |
+|---|---|---|---|
+| Free breach lookup APIs for email addresses and domains (e.g. XposedOrNot); paid-only lookup APIs are excluded | REST API | none or free key | native or WASM |
+
+## Not implemented and why
+
+> Status: `Proposed`
+
+- **Per-component on-demand queries** (OSV query API, npm bulk advisories endpoint, PyPI JSON
+  vulnerabilities, CIRCL search by vendor and product) are excluded. They would send inventory to a
+  third party, which [../architecture/inventory.md](../architecture/inventory.md#inventory-stays-local)
+  forbids.
+- **Ecosystem advisory databases published as git repositories** (PyPA, RustSec, Go vulnerability
+  database, RubySec) and per-ecosystem or per-framework GitHub Advisory queries are covered through
+  the OSV mirror, which aggregates them. There is no git source type.
+- **Duplicates.** The full CVE List v5 repository is covered by its `deltaLog`. VulnCheck NVD++
+  duplicates the NVD API. The Exploit-DB CSV duplicates its RSS feed. The GitHub Advisory Database
+  repository commit feed and the Have I Been Pwned latest breach endpoint duplicate the sources
+  above. A per-repository GitHub releases Atom feed is a pattern for individual `content/feeds/`
+  entries, not a source.
+- **Feeds that cannot be polled by an automated client.** The Exploit-DB RSS feed answers
+  automated requests with a 403 challenge, and the ACSC (Australia) site does not serve its feed to
+  automated clients. Both stay candidates until an official machine-readable alternative exists.
+- **CISA weekly vulnerability bulletins** are a single 26 MB feed of HTML tables per poll, which is
+  disproportionate for a weekly summary of CVEs that the NVD and cvefeed.io sources already cover.
+- **EPSS** is an enricher, not a source (see
+  [../architecture/plugin-runtimes.md](../architecture/plugin-runtimes.md) and
+  [../architecture/plugins.md](../architecture/plugins.md#enrichers)).
+- **Threat intelligence indicator feeds** (abuse.ch ThreatFox, URLhaus, MalwareBazaar, Feodo
+  Tracker; AlienVault OTX) are deferred: see [../open-questions.md](../open-questions.md).

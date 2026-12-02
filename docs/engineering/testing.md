@@ -96,6 +96,10 @@ snapshots, determinism, and changing existing tests.
   reserved names (`example.com`, `example.org`, `.test` from RFC 2606) and documentation addresses
   (RFC 5737, RFC 3849), keeping the original structure.
 - Fixtures are trimmed to the items the tests need.
+- `plugin test` serves a recorded response by URL and ignores query parameters whose name ends in
+  `Date` (a time window such as `lastModStartDate` changes on every run). A recorded `link`
+  header is kept next to its body as `response-N.headers.json`, so paginated sources replay their
+  pages.
 - Declarative sources that map fields (`html`, `json-api`) SHOULD ship a recorded fixture so their
   mapping is tested offline.
 

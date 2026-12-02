@@ -8,13 +8,13 @@ use cybersecurity_notify_bot_core::inventory::{
     AddOutcome, InventoryEntry, MAX_COMPONENTS, MAX_UPLOAD_BYTES, UploadChoice, UploadOutcome,
     parse_manual_entry,
 };
-use cybersecurity_notify_bot_core::matching::{RuleAction, RuleMatch};
+use cybersecurity_notify_bot_core::matching::{Relevance, RuleAction, RuleMatch};
 use cybersecurity_notify_bot_core::ports::StoreError;
 use cybersecurity_notify_bot_core::subscribers::{
     EndpointRef, Joined, RemoveOutcome, Role, Subscriber, SubscriberId, Subscribers,
 };
 use cybersecurity_notify_bot_core::watches::{UnwatchOutcome, WatchOrigin, WatchOutcome};
-use cybersecurity_notify_bot_model::SeverityLevel;
+use cybersecurity_notify_bot_model::{EventKind, SeverityLevel, org_id};
 use fluent_bundle::FluentArgs;
 use jiff::Timestamp;
 
@@ -27,6 +27,15 @@ use crate::message::{Action, Block, ButtonStyle, CodeKind, GeneratedCode, Messag
 const INVENTORY_PAGE: usize = 15;
 /// Watched entities per page of `/watching`.
 const WATCH_PAGE: usize = 10;
+/// The kinds of alert `/rules` offers to switch on and off.
+const TOGGLE_KINDS: [EventKind; 4] = [
+    EventKind::News,
+    EventKind::Breach,
+    EventKind::Attack,
+    EventKind::Outage,
+];
+/// Longest organization name offered as a button (command data is limited on some platforms).
+const MAX_ORG_BUTTON: usize = 30;
 /// Catalog entries per page of `/watch`.
 const CATALOG_PAGE: usize = 8;
 /// Most suggestions for a name that is not in the catalog.
@@ -1411,12 +1420,7 @@ impl<S: Store> Conversation<S> {
                 }
                 None => value.to_string(),
             },
-            "entity" => self
-                .core
-                .watches
-                .taxonomy()
-                .get(value)
-                .map_or_else(|| value.to_string(), |e| e.name.clone()),
+            "entity" => self.entity_name(value),
             _ => value.to_string(),
         };
         values.set("value", shown);
@@ -1588,6 +1592,26 @@ impl<S: Store> Conversation<S> {
                     .await?;
                 Some(self.i18n.text(language, "rules-severity-set", None))
             }
+            ["kind", name, state] if matches!(*state, "on" | "off") => {
+                let Some(kind) = EventKind::parse(&name.to_ascii_lowercase()) else {
+                    let mut values = FluentArgs::new();
+                    values.set("kind", name.to_ascii_lowercase());
+                    return Ok(self.say(language, "rules-kind-invalid", Some(&values)));
+                };
+                let enabled = *state == "on";
+                service.set_kind(subscriber.id, kind, enabled).await?;
+                let mut values = FluentArgs::new();
+                values.set("kind", self.kind_name(language, kind));
+                Some(self.i18n.text(
+                    language,
+                    if enabled {
+                        "rules-kind-on"
+                    } else {
+                        "rules-kind-off"
+                    },
+                    Some(&values),
+                ))
+            }
             _ => return Ok(self.say(language, "rules-usage", None)),
         };
         let mut blocks: Vec<Block> = Vec::new();
@@ -1640,6 +1664,32 @@ impl<S: Store> Conversation<S> {
             let arg = level.map_or("off", SeverityLevel::as_str);
             Action::command(label, format!("/rules severity {arg}"))
         };
+        // One toggle per kind of alert that is not about a package: news, breaches, attacks,
+        // and outages.
+        let kind_buttons: Vec<Action> = TOGGLE_KINDS
+            .iter()
+            .map(|kind| {
+                let off = cybersecurity_notify_bot_core::rules::kind_is_off(&rules, *kind);
+                let mut args = FluentArgs::new();
+                args.set("kind", self.kind_name(language, *kind));
+                Action::command(
+                    self.i18n.text(
+                        language,
+                        if off {
+                            "button-kind-off"
+                        } else {
+                            "button-kind-on"
+                        },
+                        Some(&args),
+                    ),
+                    format!(
+                        "/rules kind {} {}",
+                        kind.as_str(),
+                        if off { "on" } else { "off" }
+                    ),
+                )
+            })
+            .collect();
         let mut actions = vec![
             vec![
                 filter_button(None, "button-filter-all"),
@@ -1650,6 +1700,7 @@ impl<S: Store> Conversation<S> {
                 filter_button(Some(SeverityLevel::Critical), "button-filter-critical"),
             ],
         ];
+        actions.extend(kind_buttons.chunks(2).map(<[Action]>::to_vec));
         if !defaults {
             actions.push(vec![Action::command(
                 self.i18n.text(language, "button-rules-reset", None),
@@ -1682,8 +1733,30 @@ impl<S: Store> Conversation<S> {
                 exploited: Some(true),
                 ..RuleMatch::default()
             };
+        let about_news = *conditions
+            == RuleMatch {
+                relevance: vec![Relevance::Product, Relevance::Technology],
+                kind: vec![EventKind::News],
+                ..RuleMatch::default()
+            };
+        let org_rule = |kinds: &[EventKind]| {
+            *conditions
+                == RuleMatch {
+                    relevance: vec![Relevance::Organization],
+                    kind: kinds.to_vec(),
+                    ..RuleMatch::default()
+                }
+        };
         let what = if only_exploited {
             self.i18n.text(language, "rules-what-exploited", None)
+        } else if org_rule(&[EventKind::Breach, EventKind::Attack]) {
+            self.i18n
+                .text(language, "rules-what-organization-incident", None)
+        } else if org_rule(&[EventKind::Outage]) {
+            self.i18n
+                .text(language, "rules-what-organization-outage", None)
+        } else if about_news {
+            self.i18n.text(language, "rules-what-news", None)
         } else if simple_relevance {
             self.i18n.text(
                 language,
@@ -1707,6 +1780,12 @@ impl<S: Store> Conversation<S> {
             }
         };
         self.i18n.text(language, key, Some(&values))
+    }
+
+    /// A kind of alert's localized name (`News`).
+    fn kind_name(&self, language: &str, kind: EventKind) -> String {
+        self.i18n
+            .text(language, &format!("kind-{}", kind.as_str()), None)
     }
 
     /// A severity level's localized name in running text (`high`).
@@ -1802,6 +1881,20 @@ impl<S: Store> Conversation<S> {
         };
         let mut reply = self.say(language, key, Some(&values));
         reply.actions = found.chunks(2).map(<[Action]>::to_vec).collect();
+        // Anything else can be watched as an organization: offered as a button for short names.
+        let name = query
+            .trim()
+            .strip_prefix("org ")
+            .unwrap_or(query.trim())
+            .trim();
+        if org_id(name).is_some() && name.chars().count() <= MAX_ORG_BUTTON {
+            let mut args = FluentArgs::new();
+            args.set("name", name.to_string());
+            reply.actions.push(vec![Action::command(
+                self.i18n.text(language, "button-watch-as-org", Some(&args)),
+                format!("/watch org {name}"),
+            )]);
+        }
         reply.actions.push(vec![Action::command(
             self.i18n.text(language, "button-browse-catalog", None),
             "/watch".to_string(),
@@ -1888,11 +1981,12 @@ impl<S: Store> Conversation<S> {
                         WatchOrigin::Derived => "derived",
                     },
                 );
-                blocks.push(Block::Item(self.i18n.text(
-                    language,
-                    "watching-line",
-                    Some(&values),
-                )));
+                let line = self.i18n.text(language, "watching-line", Some(&values));
+                blocks.push(Block::Item(if id.starts_with("org:") {
+                    format!("🏢 {line}")
+                } else {
+                    line
+                }));
                 stops.push(Action::command(
                     format!("✕ {name}"),
                     format!("/unwatch {id}"),
