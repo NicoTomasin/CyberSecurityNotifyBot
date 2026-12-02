@@ -98,7 +98,11 @@ impl Parser for RubyParser {
                     }
                 }
                 Section::Dependencies => {
-                    let name = line.trim().split([' ', '!', '(']).next().unwrap_or_default();
+                    let name = line
+                        .trim()
+                        .split([' ', '!', '('])
+                        .next()
+                        .unwrap_or_default();
                     if let Some(name) = gem_name(name) {
                         parsed.direct.push(gem_purl(name));
                     }

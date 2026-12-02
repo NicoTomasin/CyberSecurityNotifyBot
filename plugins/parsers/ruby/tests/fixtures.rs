@@ -41,9 +41,19 @@ fn gemfile_lock_reads_specs_without_platform_suffixes() {
     ] {
         assert!(pairs.contains(&expected.to_string()), "{expected}");
     }
-    assert!(pairs.iter().all(|p| !p.split(' ').nth(1).unwrap().contains('-')));
+    assert!(
+        pairs
+            .iter()
+            .all(|p| !p.split(' ').nth(1).unwrap().contains('-'))
+    );
     // One plain line and four platform variants; the core merges them into one pair.
-    assert_eq!(pairs.iter().filter(|p| p.starts_with("pkg:gem/rubydex ")).count(), 5);
+    assert_eq!(
+        pairs
+            .iter()
+            .filter(|p| p.starts_with("pkg:gem/rubydex "))
+            .count(),
+        5
+    );
     assert_eq!(parsed.technologies, ["tech:ruby"]);
     // The DEPENDENCIES section lists 37 gems.
     assert_eq!(parsed.direct.len(), 37);
@@ -69,7 +79,11 @@ fn git_and_path_gems_are_skipped() {
 #[test]
 fn malformed_input_fails_cleanly() {
     // Synthetic adversarial inputs.
-    for bytes in [vec![0xff, 0xfe], b"just text\nmore text\n".to_vec(), Vec::new()] {
+    for bytes in [
+        vec![0xff, 0xfe],
+        b"just text\nmore text\n".to_vec(),
+        Vec::new(),
+    ] {
         assert!(matches!(parse(&bytes), Err(ParseError::Malformed(_))));
     }
 }
