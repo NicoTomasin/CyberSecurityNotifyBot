@@ -12,10 +12,12 @@ use std::sync::Arc;
 use cybersecurity_notify_bot_model::{Affected, EventKind, SeverityLevel};
 use cybersecurity_notify_bot_versions::{Evaluation, evaluate, fixes_for};
 use jiff::Timestamp;
+use jiff::tz::TimeZone;
 use serde::{Deserialize, Serialize};
 
 use crate::correlation::StoryId;
 use crate::ports::{Clock, StoreError};
+use crate::schedule::{self, DeliveryPrefs};
 use crate::severity;
 use crate::subscribers::SubscriberId;
 
@@ -333,6 +335,10 @@ pub struct Candidate {
     pub mutes: Vec<Mute>,
     /// The last snapshot delivered, if the story was delivered.
     pub delivered: Option<Snapshot>,
+    /// Delivery modes and quiet hours.
+    pub prefs: DeliveryPrefs,
+    /// IANA time zone the preferences are read in; invalid names count as UTC.
+    pub timezone: String,
 }
 
 /// The relevance of a story for a candidate, after mutes; `None` when not relevant.
@@ -454,8 +460,10 @@ pub struct Enqueue {
     pub kind: NoticeKind,
     /// Why it is relevant.
     pub reason: Reason,
-    /// When it is due: `instant` mode, after the grace window.
+    /// When it is due: the next slot of the mode of its severity, after the grace window.
     pub due_at: Timestamp,
+    /// Sent in a digest instead of as a message of its own.
+    pub digest: bool,
 }
 
 /// Decides, for every candidate, whether to queue the story and as what.
@@ -485,11 +493,23 @@ pub fn plan(
             Some(sent) if update_due(sent, &snapshot) => NoticeKind::Update,
             Some(_) => continue,
         };
+        let zone = TimeZone::get(&candidate.timezone).unwrap_or(TimeZone::UTC);
+        let Some((due_at, digest)) = schedule::due_at(
+            &candidate.prefs,
+            story.severity,
+            story.exploited,
+            story.eligible_at,
+            now,
+            &zone,
+        ) else {
+            continue;
+        };
         queue.push(Enqueue {
             subscriber: candidate.subscriber,
             kind,
             reason,
-            due_at: story.eligible_at.max(now),
+            due_at,
+            digest,
         });
     }
     queue

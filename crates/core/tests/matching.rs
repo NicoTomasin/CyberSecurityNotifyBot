@@ -10,6 +10,7 @@ use cybersecurity_notify_bot_core::matching::{
     Candidate, Mute, NoticeKind, Reason, Relevance, Rule, RuleAction, RuleMatch, Snapshot,
     StoryFacts, decide, default_rules, plan, relevance, update_due,
 };
+use cybersecurity_notify_bot_core::schedule::{DeliveryMode, DeliveryPrefs};
 use cybersecurity_notify_bot_core::subscribers::SubscriberId;
 use cybersecurity_notify_bot_model::{
     Affected, Component, EventKind, Range, RangeEvent, RangeType, SeverityLevel,
@@ -65,6 +66,8 @@ fn candidate(entries: &[(&str, Option<&str>)], watched: &[&str]) -> Candidate {
         min_severity: None,
         mutes: Vec::new(),
         delivered: None,
+        prefs: DeliveryPrefs::default(),
+        timezone: "UTC".to_string(),
     }
 }
 
@@ -457,6 +460,42 @@ fn delivered_stories_are_queued_again_only_as_updates() {
     exploited.exploited = true;
     let update = plan(STORY, &exploited, &[c], now);
     assert_eq!(update[0].kind, NoticeKind::Update);
+}
+
+#[test]
+fn the_delivery_mode_of_the_severity_decides_whether_and_when_a_story_is_queued() {
+    let s = story(SeverityLevel::High);
+    let now = "2026-11-27T12:00:00Z".parse().unwrap();
+    let mut c = candidate(&[("pkg:npm/lodash", Some("4.17.20"))], &[]);
+
+    c.prefs.set_mode(SeverityLevel::High, DeliveryMode::Hourly);
+    let queued = plan(STORY, &s, &[c.clone()], now);
+    assert_eq!(queued[0].due_at.to_string(), "2026-11-27T13:00:00Z");
+    assert!(queued[0].digest);
+
+    // Exploited stories use the critical mode, which is still instant.
+    let mut exploited = s.clone();
+    exploited.exploited = true;
+    let queued = plan(STORY, &exploited, &[c.clone()], now);
+    assert_eq!(queued[0].due_at.to_string(), "2026-11-27T12:05:00Z");
+    assert!(!queued[0].digest);
+
+    // A named zone is honored; an unknown one counts as UTC.
+    c.prefs
+        .set_mode(SeverityLevel::High, DeliveryMode::Daily(9, 0));
+    c.timezone = "America/Argentina/Buenos_Aires".to_string();
+    assert_eq!(
+        plan(STORY, &s, &[c.clone()], now)[0].due_at.to_string(),
+        "2026-11-28T12:00:00Z"
+    );
+    c.timezone = "Not/AZone".to_string();
+    assert_eq!(
+        plan(STORY, &s, &[c.clone()], now)[0].due_at.to_string(),
+        "2026-11-28T09:00:00Z"
+    );
+
+    c.prefs.set_mode(SeverityLevel::High, DeliveryMode::Off);
+    assert!(plan(STORY, &s, &[c], now).is_empty());
 }
 
 #[test]

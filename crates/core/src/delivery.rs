@@ -14,6 +14,7 @@ use jiff::{SignedDuration, Timestamp};
 use crate::correlation::StoryId;
 use crate::matching::{NoticeKind, Reason, Snapshot, update_due};
 use crate::ports::{Clock, SendError, StoreError};
+use crate::schedule::{DeliveryMode, DeliveryPrefs, QuietHours};
 use crate::sources::BoxFuture;
 use crate::subscribers::{EndpointRef, SubscriberId};
 
@@ -35,6 +36,8 @@ pub struct QueueItem {
     pub reason: Reason,
     /// Failed attempts so far.
     pub attempts: u32,
+    /// Sent in a digest instead of as a message of its own.
+    pub digest: bool,
 }
 
 /// What a message shows about a story (docs/architecture/delivery.md#message-content).
@@ -175,6 +178,36 @@ pub trait DeliveryStore: Send + Sync {
     /// Deactivates an endpoint the bot lost; a subscriber left without active endpoints is
     /// deactivated and its queue dropped (docs/architecture/subscribers.md#subscribers-and-endpoints).
     fn endpoint_gone(&self, endpoint: i64) -> impl Future<Output = Result<(), StoreError>> + Send;
+}
+
+/// Persistence for delivery preferences (docs/architecture/delivery.md#per-severity-modes-and-quiet-hours).
+pub trait DeliveryPrefsStore: Send + Sync {
+    /// The preferences of a subscriber; the defaults when it never changed them.
+    fn prefs(
+        &self,
+        subscriber: SubscriberId,
+    ) -> impl Future<Output = Result<DeliveryPrefs, StoreError>> + Send;
+
+    /// Sets the mode of one severity level.
+    fn set_mode(
+        &self,
+        subscriber: SubscriberId,
+        severity: SeverityLevel,
+        mode: DeliveryMode,
+    ) -> impl Future<Output = Result<(), StoreError>> + Send;
+
+    /// Sets or, with `None`, removes the quiet hours.
+    fn set_quiet(
+        &self,
+        subscriber: SubscriberId,
+        quiet: Option<QuietHours>,
+    ) -> impl Future<Output = Result<(), StoreError>> + Send;
+
+    /// Restores the defaults.
+    fn reset(
+        &self,
+        subscriber: SubscriberId,
+    ) -> impl Future<Output = Result<(), StoreError>> + Send;
 }
 
 /// What a dispatcher pass did.

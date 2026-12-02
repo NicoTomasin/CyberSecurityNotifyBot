@@ -6,9 +6,12 @@
 #![allow(clippy::unwrap_used)]
 
 use cybersecurity_notify_bot_core::correlation::StoryId;
-use cybersecurity_notify_bot_core::delivery::{DeliveryStore, QueueItem};
-use cybersecurity_notify_bot_core::matching::{NoticeKind, Reason, Relevance, Snapshot};
+use cybersecurity_notify_bot_core::delivery::{DeliveryPrefsStore, DeliveryStore, QueueItem};
+use cybersecurity_notify_bot_core::matching::{
+    Enqueue, MatchStore, NoticeKind, Reason, Relevance, Snapshot,
+};
 use cybersecurity_notify_bot_core::mutes::MuteStore;
+use cybersecurity_notify_bot_core::schedule::{DeliveryMode, DeliveryPrefs, QuietHours};
 use cybersecurity_notify_bot_core::subscribers::SubscriberId;
 use cybersecurity_notify_bot_model::SeverityLevel;
 use cybersecurity_notify_bot_storage::{Database, OpenOptions};
@@ -56,6 +59,7 @@ fn item() -> QueueItem {
             entities: Vec::new(),
         },
         attempts: 0,
+        digest: false,
     }
 }
 
@@ -193,4 +197,92 @@ async fn the_history_reads_deliveries_back_with_their_reason() {
     assert_eq!(scan[0].reason, Some(item().reason));
     // Scan rows do not count as alerts.
     assert_eq!(db.last_alert(SubscriberId(1)).await.unwrap(), Some(now));
+}
+
+#[tokio::test]
+async fn delivery_preferences_default_then_round_trip_and_reset() {
+    let (db, _dir) = setup();
+    let alice = SubscriberId(1);
+    assert_eq!(db.prefs(alice).await.unwrap(), DeliveryPrefs::default());
+
+    db.set_mode(alice, SeverityLevel::Medium, DeliveryMode::Daily(9, 5))
+        .await
+        .unwrap();
+    db.set_mode(alice, SeverityLevel::Low, DeliveryMode::Off)
+        .await
+        .unwrap();
+    db.set_mode(alice, SeverityLevel::High, DeliveryMode::Hourly)
+        .await
+        .unwrap();
+    let quiet = QuietHours {
+        from: (23, 0),
+        to: (8, 30),
+        except: vec![SeverityLevel::Critical, SeverityLevel::High],
+    };
+    db.set_quiet(alice, Some(quiet.clone())).await.unwrap();
+
+    let prefs = db.prefs(alice).await.unwrap();
+    assert_eq!(prefs.mode(SeverityLevel::Critical), DeliveryMode::Instant);
+    assert_eq!(prefs.mode(SeverityLevel::High), DeliveryMode::Hourly);
+    assert_eq!(prefs.mode(SeverityLevel::Medium), DeliveryMode::Daily(9, 5));
+    assert_eq!(prefs.mode(SeverityLevel::Low), DeliveryMode::Off);
+    assert_eq!(prefs.mode(SeverityLevel::Unknown), DeliveryMode::Instant);
+    assert_eq!(prefs.quiet, Some(quiet));
+
+    // Another subscriber is unaffected.
+    assert_eq!(
+        db.prefs(SubscriberId(2)).await.unwrap(),
+        DeliveryPrefs::default()
+    );
+
+    db.set_quiet(alice, None).await.unwrap();
+    assert_eq!(db.prefs(alice).await.unwrap().quiet, None);
+    assert_eq!(
+        db.prefs(alice).await.unwrap().mode(SeverityLevel::Low),
+        DeliveryMode::Off
+    );
+
+    db.reset(alice).await.unwrap();
+    assert_eq!(db.prefs(alice).await.unwrap(), DeliveryPrefs::default());
+}
+
+#[tokio::test]
+async fn enqueueing_again_keeps_the_earlier_due_time_and_its_digest_flag() {
+    let (db, dir) = setup();
+    Connection::open(dir.path().join("db.sqlite3"))
+        .unwrap()
+        .execute("DELETE FROM notification_queue", [])
+        .unwrap();
+    let story = |due: &str, digest: bool| Enqueue {
+        subscriber: SubscriberId(1),
+        kind: NoticeKind::New,
+        reason: item().reason,
+        due_at: due.parse().unwrap(),
+        digest,
+    };
+    let queued = |sql: &str| -> (String, bool) {
+        Connection::open(dir.path().join("db.sqlite3"))
+            .unwrap()
+            .query_row(sql, [], |r| Ok((r.get(0)?, r.get(1)?)))
+            .unwrap()
+    };
+    let sql = "SELECT due_at, digest FROM notification_queue WHERE subscriber_id = 1";
+    let now = "2026-12-02T12:00:00Z".parse().unwrap();
+    let enqueue = |due: &str, digest: bool| db.enqueue(StoryId(1), vec![story(due, digest)], now);
+
+    enqueue("2026-12-03T09:00:00Z", true).await.unwrap();
+    assert_eq!(queued(sql), ("2026-12-03T09:00:00.000000Z".into(), true));
+    // A later slot does not postpone the item or change its flag.
+    enqueue("2026-12-04T09:00:00Z", false).await.unwrap();
+    assert_eq!(queued(sql), ("2026-12-03T09:00:00.000000Z".into(), true));
+    // An earlier one moves it and brings its flag.
+    enqueue("2026-12-02T12:00:00Z", false).await.unwrap();
+    assert_eq!(queued(sql), ("2026-12-02T12:00:00.000000Z".into(), false));
+    assert_eq!(
+        count(
+            &dir,
+            "SELECT count(*) FROM notification_queue WHERE subscriber_id = 1"
+        ),
+        1
+    );
 }
