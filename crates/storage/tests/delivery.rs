@@ -6,7 +6,9 @@
 #![allow(clippy::unwrap_used)]
 
 use cybersecurity_notify_bot_core::correlation::StoryId;
-use cybersecurity_notify_bot_core::delivery::{DeliveryPrefsStore, DeliveryStore, QueueItem};
+use cybersecurity_notify_bot_core::delivery::{
+    DeliveryPrefsStore, DeliveryStore, QueueItem, QueueRescheduleStore,
+};
 use cybersecurity_notify_bot_core::matching::{
     Enqueue, MatchStore, NoticeKind, Reason, Relevance, Snapshot,
 };
@@ -333,5 +335,60 @@ async fn enqueueing_again_keeps_the_earlier_due_time_and_its_digest_flag() {
             "SELECT count(*) FROM notification_queue WHERE subscriber_id = 1"
         ),
         1
+    );
+}
+
+#[tokio::test]
+async fn rescheduling_moves_or_removes_only_the_subscribers_queued_items_in_one_go() {
+    // delivery.md#per-severity-modes-and-quiet-hours: a change recomputes every queued item of the
+    // subscriber from the story's current severity; `off` removes it; others are untouched.
+    let (db, dir) = setup();
+    let conn = Connection::open(dir.path().join("db.sqlite3")).unwrap();
+    conn.execute_batch(
+        "UPDATE stories SET updated_at = '2026-12-02T10:00:00.000000Z' WHERE id = 1;
+         UPDATE notification_queue SET due_at = '2026-12-02T10:30:00.000000Z' WHERE id = 5;
+         INSERT INTO stories (id, kind, title, title_priority, severity_level, first_seen_at, updated_at, backfill)
+           VALUES (2, 'vulnerability', 'u', 2, 'low', 'x', '2026-12-02T10:00:00.000000Z', 0);
+         INSERT INTO notification_queue (id, subscriber_id, story_id, kind, reason, due_at, created_at)
+           VALUES (6, 1, 2, 'new', '{}', '2026-12-02T10:30:00.000000Z', 'x');
+         INSERT INTO subscribers (id, kind, role, created_at) VALUES (2, 'person', 'member', 'x');
+         INSERT INTO notification_queue (id, subscriber_id, story_id, kind, reason, due_at, created_at)
+           VALUES (7, 2, 1, 'new', '{}', '2026-12-02T10:30:00.000000Z', 'x');",
+    )
+    .unwrap();
+    let now = "2026-12-02T10:30:00Z".parse().unwrap();
+    let alice = SubscriberId(1);
+    // Nothing differs from the defaults: nothing moves.
+    assert_eq!(db.reschedule_queue(alice, now).await.unwrap(), 0);
+
+    db.set_mode(alice, SeverityLevel::High, DeliveryMode::Daily(9, 0))
+        .await
+        .unwrap();
+    db.set_mode(alice, SeverityLevel::Low, DeliveryMode::Off)
+        .await
+        .unwrap();
+    assert_eq!(db.reschedule_queue(alice, now).await.unwrap(), 2);
+    let queue = |id: i64| -> Option<(String, bool)> {
+        conn.query_row(
+            "SELECT due_at, digest FROM notification_queue WHERE id = ?1",
+            [id],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .ok()
+    };
+    assert_eq!(queue(5), Some(("2026-12-03T09:00:00.000000Z".into(), true)));
+    assert_eq!(queue(6), None);
+    // The other subscriber's item is untouched.
+    assert_eq!(
+        queue(7),
+        Some(("2026-12-02T10:30:00.000000Z".into(), false))
+    );
+
+    // Back to the defaults: the item is due now again, as a message of its own.
+    db.reset(alice).await.unwrap();
+    assert_eq!(db.reschedule_queue(alice, now).await.unwrap(), 1);
+    assert_eq!(
+        queue(5),
+        Some(("2026-12-02T10:30:00.000000Z".into(), false))
     );
 }
