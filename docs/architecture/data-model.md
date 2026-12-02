@@ -189,8 +189,8 @@ and columns; entities not used yet get their tables with the feature that needs 
 | `story_merges` | from_story_id, into_story_id | Stories merged into another one; ledger checks and inline actions resolve through it (see [deduplication.md](deduplication.md#story-merges)). |
 | `rules` | id, subscriber_id, position, match, action, min_severity | See [matching-and-rules.md](matching-and-rules.md). |
 | `mutes` | subscriber_id, scope (`story`/`entity`/`component`/`component-version`), value, until? | |
-| `delivery_prefs` | subscriber_id, per-severity mode and routing, quiet hours, update-notice triggers | See [delivery.md](delivery.md). |
-| `notification_queue` | subscriber_id, story_id, kind (`new`/`update`), due_at, status | |
+| `delivery_prefs` | subscriber_id, mode per severity (`mode_critical`, `mode_high`, `mode_medium`, `mode_low`, `mode_unknown`: `instant`, `hourly`, `daily@HH:MM`, or `off`), quiet_from?, quiet_to?, quiet_except (JSON list of severities) | See [delivery.md](delivery.md#per-severity-modes-and-quiet-hours). A subscriber without a row uses the defaults. Routing and update-notice triggers are not stored yet. |
+| `notification_queue` | subscriber_id, story_id, kind (`new`/`update`), due_at, digest, status | `digest` marks items sent in a digest instead of as a message of their own. |
 | `deliveries` | subscriber_id, story_id, kind, snapshot, sent_at, reason | The delivery ledger. `reason` is the JSON relevance and matched entries the subscriber saw, for `/history`; it is empty for rows written before it was recorded. |
 | `delivery_attempts` | delivery or queue item, endpoint_id, attempt, status, error, at | Per-endpoint retries. |
 | `web_sessions` | id, subscriber_id, created_at, last_seen_at, expires_at | See [web-panel.md](web-panel.md). |
