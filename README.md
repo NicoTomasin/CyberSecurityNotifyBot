@@ -19,9 +19,13 @@ inventory never leaves your instance.
 
 The project is in its first releases (`0.x`); the [roadmap](docs/roadmap.md) lists what comes next.
 
-- **Inventory from your files:** `package.json`, `package-lock.json`, `npm-shrinkwrap.json`,
-  `pnpm-lock.yaml`, and `bun.lock`, or components added by hand. After each upload the bot sends
-  one report of everything already known to affect the uploaded versions.
+- **Inventory from your files:** JavaScript (`package.json`, `package-lock.json`,
+  `npm-shrinkwrap.json`, `pnpm-lock.yaml`, `bun.lock`), Python (`requirements.txt`, `poetry.lock`,
+  `Pipfile.lock`, `uv.lock`), Rust (`Cargo.lock`), Go (`go.mod`, `go.sum`), Ruby (`Gemfile.lock`),
+  PHP (`composer.lock`), Java (`gradle.lockfile`, `pom.xml`), and .NET (`packages.lock.json`), or
+  components added by hand. Versions are checked exactly with each ecosystem's own version rules.
+  After each upload the bot sends one report of everything already known to affect the uploaded
+  versions.
 - **Sources:** vulnerability databases, exploitation signals, and vendor announcements; see
   [Sources](#sources).
 - **Deduplication:** reports from several sources about the same vulnerability become one story,

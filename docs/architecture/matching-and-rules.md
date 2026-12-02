@@ -47,15 +47,31 @@ subscriber. Budgets are in [performance.md](performance.md).
 
 ## Version evaluation
 
-> Status: `Proposed`
+> Status: `Decided`
 
 - Exact-version checks are evaluated locally, never through third-party APIs (see
   [inventory.md](inventory.md)).
-- Range semantics are implemented per ecosystem in `crates/versions`: semver (npm, Cargo, and
-  others), PEP 440 (Python), Maven, Go modules, RubyGems, NuGet, Debian, RPM, Alpine, and a generic
-  ordering for CPE products.
-- Ecosystems without a reliable implementation yield `component` relevance instead of guessing.
-- Every implementation is covered by property tests and by test vectors taken from real advisories.
+- Range semantics are implemented per purl type in `crates/versions`, each following the
+  ecosystem's own specification:
+
+  | Purl types | Ordering |
+  |---|---|
+  | `npm`, `cargo`, `golang` | Semantic Versioning 2.0.0. Go versions are compared without the leading `v`; pseudo-versions are pre-releases. |
+  | `pypi` | PEP 440 (epochs, pre/post/dev releases, local versions, normalized spellings). |
+  | `gem` | `Gem::Version` (letter segments are pre-releases, missing segments are zero). |
+  | `composer` | Composer's normalization with PHP `version_compare` ordering (`dev` < `alpha` < `beta` < `RC` < stable < `patch`); branch names are not versions. |
+  | `maven` | Maven `ComparableVersion` (qualifier order `alpha` < `beta` < `milestone` < `rc` < `snapshot` < release < `sp`). |
+  | `nuget` | SemVer with up to four numeric parts and case-insensitive pre-release labels. |
+
+- OSV `ecosystem` ranges use the purl type's ordering; `semver` ranges use semantic versioning in
+  any ecosystem; `git` ranges are not evaluated against inventories. Explicit version lists are
+  exact membership, compared with the same ordering (so `1.0` and `1.0.0` are the same version).
+- A version or range that cannot be read, a purl type without an implementation (for example
+  Debian, RPM, Alpine, or a CPE product), and ranges of type `git` only yield `component`
+  relevance instead of guessing. A range that cannot be read never hides an affected version
+  found by another range of the same entry.
+- Every implementation is covered by property tests (the order is total) and by test vectors taken
+  from real advisories, whose expected results are what the OSV API answers for each version.
 
 ## Severity normalization
 
