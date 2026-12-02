@@ -64,7 +64,9 @@ fn parse_gradle(text: &str) -> Result<Parsed, ParseError> {
             return Err(malformed("not a Gradle lock file"));
         };
         recognized = true;
-        parsed.components.extend(component(group, artifact, Some(version)));
+        parsed
+            .components
+            .extend(component(group, artifact, Some(version)));
     }
     if !recognized {
         return Err(malformed("not a Gradle lock file"));
@@ -105,16 +107,25 @@ fn parse_pom(text: &str) -> Result<Parsed, ParseError> {
         at += open;
         let rest = &text[at..];
         if let Some(body) = rest.strip_prefix("<!--") {
-            at += 4 + body.find("-->").ok_or_else(|| malformed("unclosed comment"))? + 3;
+            at += 4
+                + body
+                    .find("-->")
+                    .ok_or_else(|| malformed("unclosed comment"))?
+                + 3;
         } else if let Some(body) = rest.strip_prefix("<![CDATA[") {
-            let end = body.find("]]>").ok_or_else(|| malformed("unclosed CDATA"))?;
+            let end = body
+                .find("]]>")
+                .ok_or_else(|| malformed("unclosed CDATA"))?;
             if reading_field {
                 content.push_str(&body[..end]);
             }
             at += 9 + end + 3;
         } else if rest.starts_with("<?") || rest.starts_with("<!") {
             // The XML declaration and the DOCTYPE; neither is interpreted.
-            at += rest.find('>').ok_or_else(|| malformed("unclosed declaration"))? + 1;
+            at += rest
+                .find('>')
+                .ok_or_else(|| malformed("unclosed declaration"))?
+                + 1;
         } else {
             let end = rest.find('>').ok_or_else(|| malformed("unclosed tag"))?;
             let inner = rest[1..end].trim();
@@ -135,13 +146,14 @@ fn parse_pom(text: &str) -> Result<Parsed, ParseError> {
                         }
                     }
                     content.clear();
-                } else if path == DEPENDENCY[..2] && name.trim() == "dependency" {
-                    if let Some(entry) = declared.take() {
-                        let version = (!entry.version.is_empty()).then_some(entry.version.as_str());
-                        parsed
-                            .components
-                            .extend(component(&entry.group, &entry.artifact, version));
-                    }
+                } else if path == DEPENDENCY[..2]
+                    && name.trim() == "dependency"
+                    && let Some(entry) = declared.take()
+                {
+                    let version = (!entry.version.is_empty()).then_some(entry.version.as_str());
+                    parsed
+                        .components
+                        .extend(component(&entry.group, &entry.artifact, version));
                 }
             } else {
                 let self_closing = inner.ends_with('/');
