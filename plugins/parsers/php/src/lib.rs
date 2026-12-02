@@ -33,7 +33,8 @@ impl Parser for PhpParser {
 
     fn parse(&self, _filename: &str, bytes: &[u8]) -> Result<Parsed, ParseError> {
         // serde_json limits nesting depth, so deeply nested input fails instead of overflowing.
-        let value: Value = serde_json::from_slice(bytes).map_err(|_| malformed("not valid JSON"))?;
+        let value: Value =
+            serde_json::from_slice(bytes).map_err(|_| malformed("not valid JSON"))?;
         let root = value
             .as_object()
             .ok_or_else(|| malformed("not a JSON object"))?;
