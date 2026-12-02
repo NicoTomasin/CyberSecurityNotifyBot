@@ -41,7 +41,9 @@ fn registry_crates_get_exact_versions_and_workspace_crates_are_skipped() {
     }
     for local in ["ripgrep", "globset", "ignore", "grep-regex"] {
         assert!(
-            !pairs.iter().any(|p| p.starts_with(&format!("pkg:cargo/{local} "))),
+            !pairs
+                .iter()
+                .any(|p| p.starts_with(&format!("pkg:cargo/{local} "))),
             "{local}"
         );
     }
