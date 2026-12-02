@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: MIT
+
+id = "dotnet"
+name = ".NET lock files"
+kind = "parser"
+runtime = "native"
+version = "0.1.0"
+license = "MIT"
