@@ -353,6 +353,13 @@ kind-breach = Filtración
 kind-attack = Ataque
 kind-outage = Caída
 kind-news = Noticia
+digest-header = Resumen: { $count ->
+    [one] una historia
+   *[other] { $count } historias
+}
+digest-severity = { $badge } { $severity } ({ $count })
+digest-update-mark = 🔄 Actualización
+digest-hint = Tocá un número para ver esa historia en detalle.
 notice-header = { $badge } { $kind } · { $severity }
 notice-update-header = 🔄 Actualización · { $badge } { $kind } · { $severity }
 notice-exploited = 🔥 Se sabe que está siendo explotada.
