@@ -18,7 +18,7 @@ Unordered. Each item links to the doc that defines it.
 | Incident coverage | Breach sources, attack and ransomware reporting, status pages, organization taxonomy. |
 | Plugin platform | Declarative engine (all types), WASM host with capabilities and limits, WIT worlds, guest SDKs (Rust first, then other languages), `plugin test` and `plugin record` ([architecture/plugin-runtimes.md](architecture/plugin-runtimes.md)). |
 | Content | Content bundles, signing, registry updates, additional registries ([architecture/content-registry.md](architecture/content-registry.md)). |
-| Inventory | Parsers for every planned format, SBOM support, manual entries, initial scans ([architecture/inventory.md](architecture/inventory.md)). |
+| Inventory | Lock files of every OSV ecosystem (done), SBOM support, `yarn.lock` and other formats, manual entries, initial scans ([architecture/inventory.md](architecture/inventory.md)). |
 | Taxonomy | Technologies, products, vendors, organizations; tagging with qualifiers ([architecture/taxonomy.md](architecture/taxonomy.md)). |
 | Exposure monitoring | Identity verification, encryption, exposure providers ([architecture/exposure-monitoring.md](architecture/exposure-monitoring.md)). |
 | Subscribers | Teams, endpoint linking, invites, open registration, multiple admins ([architecture/subscribers.md](architecture/subscribers.md)). |

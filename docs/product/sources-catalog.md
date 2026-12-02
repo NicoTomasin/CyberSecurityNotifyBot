@@ -74,7 +74,7 @@ runtimes are named by source type (`rss`, `atom`, `json-feed`, `json-api`); see
 | Candidate | Access | Key | Likely runtime |
 |---|---|---|---|
 | CISA KEV | JSON file, polled and diffed | none | `json-api` or native |
-| FIRST EPSS | REST API; an enricher, not a source | none | enricher |
+| FIRST EPSS | Daily gzip CSV of every CVE score; an enricher, not a source (implemented as the native `first-epss` enricher) | none | enricher |
 | Exploit-DB | RSS | none | `rss` |
 | Zero Day Initiative (ZDI): published advisories | RSS | none | `rss` |
 | Zero Day Initiative (ZDI): upcoming advisories (no details) | RSS | none | `rss` |
@@ -153,12 +153,12 @@ runtimes are named by source type (`rss`, `atom`, `json-feed`, `json-api`); see
 
 ### Attacks and ransomware
 
-Ransomware victim sources are not implemented until the ethical question in
-[../open-questions.md](../open-questions.md) is answered.
+Ransomware victim names from a public aggregator may be stored and notified, within the
+[ethical boundaries](vision.md#ethical-boundaries).
 
 | Candidate | Access | Key | Likely runtime |
 |---|---|---|---|
-| ransomware.live (public API v2; the PRO API needs a key) | REST API | none (PRO: free key) | `json-api` |
+| ransomware.live (public API v2 `recentvictims`, implemented as `ransomwarelive-v2`, every 30 minutes; the free tier allows 1 request per minute and is for non-commercial use; the PRO API needs a key) | REST API | none (PRO: free key) | `json-api` |
 | Other public ransomware tracking aggregators | To be checked | none | declarative |
 
 ### News outlets

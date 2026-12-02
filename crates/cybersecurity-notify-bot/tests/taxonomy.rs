@@ -224,3 +224,130 @@ async fn the_catalog_is_paged_and_unknown_names_get_suggestions() {
     );
     assert!(!unknown.contains("Bun"), "only similar names: {unknown}");
 }
+
+#[test]
+fn cpe_components_and_vendor_keywords_use_the_repository_taxonomy() {
+    // taxonomy.md#tagging: CPE → product and vendor, from the CPE dictionary names in the files.
+    let taxonomy = repository_taxonomy();
+    let mut event = advisory("Heap overflow in the SSL VPN daemon", &[]);
+    event.affected = vec![Affected {
+        component: Component {
+            purl: None,
+            cpe: Some("cpe:2.3:o:fortinet:fortios:*:*:*:*:*:*:*:*".to_string()),
+        },
+        ranges: Vec::new(),
+        fixed: Vec::new(),
+    }];
+    let tags: Vec<String> = taxonomy.tag(&event).into_iter().collect();
+    assert_eq!(tags, ["product:fortinet/fortios", "vendor:fortinet"]);
+    // Vendors without a product entry are tagged by CPE vendor alone.
+    event.affected[0].component.cpe =
+        Some("cpe:2.3:a:splunk:splunk_enterprise:*:*:*:*:*:*:*:*".to_string());
+    let tags: Vec<String> = taxonomy.tag(&event).into_iter().collect();
+    assert_eq!(tags, ["vendor:splunk"]);
+    // News text: whole-word vendor names tag; ambiguous names do not.
+    let news = |title: &str| {
+        let mut event = advisory(title, &[]);
+        event.kind = EventKind::News;
+        taxonomy.tag(&event).into_iter().collect::<Vec<String>>()
+    };
+    assert_eq!(
+        news("Fortinet patches a FortiOS flaw"),
+        ["product:fortinet/fortios", "vendor:fortinet"]
+    );
+    assert_eq!(
+        news("WordPress core 6.9.1 ships security fixes"),
+        ["tech:wordpress"]
+    );
+    assert!(news("An apple a day and an oracle of doom").is_empty());
+    assert!(news("Plugin flaw lets WordPress sites be taken over").is_empty());
+}
+
+#[tokio::test]
+async fn vendors_products_and_organizations_are_watched_by_name() {
+    let instance = Instance::with_admin().await;
+    assert_eq!(
+        outcome(&instance, "/watch fortinet").await,
+        "You now watch Fortinet."
+    );
+    assert_eq!(
+        outcome(&instance, "/watch FortiOS").await,
+        "You now watch FortiOS."
+    );
+    assert_eq!(
+        outcome(&instance, "/watch Cisco Systems").await,
+        "You now watch Cisco."
+    );
+    // `org <name or domain>` watches a free-form organization; a domain and a name are
+    // different entities, and corporate suffixes do not matter.
+    assert_eq!(
+        outcome(&instance, "/watch org adobe.com").await,
+        "You now watch adobe.com."
+    );
+    assert_eq!(
+        outcome(&instance, "/watch org Adobe Inc").await,
+        "You now watch Adobe Inc."
+    );
+    assert_eq!(
+        outcome(&instance, "/watch org:adobe.com").await,
+        "You already watch adobe.com."
+    );
+    assert_eq!(
+        outcome(&instance, "/watch org WWW.Adobe.com").await,
+        "You already watch WWW.Adobe.com."
+    );
+    assert_eq!(
+        watched(&instance).await,
+        "👀 You watch 5 things:\n• 🏢 adobe\n• 🏢 adobe.com\n• FortiOS\n• Cisco\n• Fortinet"
+    );
+    assert_eq!(
+        outcome(&instance, "/unwatch org adobe.com").await,
+        "You no longer watch adobe.com."
+    );
+    assert_eq!(
+        outcome(&instance, "/unwatch org:adobe").await,
+        "You no longer watch adobe."
+    );
+    assert_eq!(
+        outcome(&instance, "/unwatch fortinet").await,
+        "You no longer watch Fortinet."
+    );
+    let watching = instance.send("alice", "/watching").await.unwrap();
+    assert!(
+        watching.contains("[✕ FortiOS] /unwatch product:fortinet/fortios"),
+        "{watching}"
+    );
+}
+
+#[tokio::test]
+async fn unknown_names_offer_to_watch_them_as_organizations() {
+    let instance = Instance::with_admin().await;
+    let unknown = instance.send("alice", "/watch Acme Corp").await.unwrap();
+    assert!(
+        unknown.starts_with(
+            "“Acme Corp” is not in the catalog. If it is a company or service, send \
+             /watch org <name or domain>."
+        ),
+        "{unknown}"
+    );
+    assert!(
+        unknown.contains("[🏢 Watch “Acme Corp” as an organization] /watch org Acme Corp"),
+        "{unknown}"
+    );
+    assert_eq!(
+        outcome(&instance, "/watch org Acme Corp").await,
+        "You now watch Acme Corp."
+    );
+    // The same in Spanish.
+    instance.send("alice", "/language es").await.unwrap();
+    let unknown = instance.send("alice", "/watch Globex").await.unwrap();
+    assert!(
+        unknown.contains("[🏢 Seguir “Globex” como organización] /watch org Globex"),
+        "{unknown}"
+    );
+    let rules = instance.send("alice", "/rules").await.unwrap();
+    assert!(
+        rules.contains("Noticias de algo que seguís: siempre"),
+        "{rules}"
+    );
+}

@@ -11,6 +11,7 @@ mod declarative;
 mod event;
 mod json_path;
 mod manifest;
+mod organization;
 mod purl;
 mod rate;
 mod source_secret;
@@ -19,7 +20,7 @@ mod validate;
 pub use content::{Mappings, TaxonomyEntity, load_taxonomy, normalize_text};
 pub use declarative::{
     DeclarativeSource, DeclarativeType, Defaults, IdentifierCase, IdentifierPattern, JsonMapping,
-    OtherIdentifier, PathSpec, load_declarative_source,
+    OtherIdentifier, PathSpec, load_declarative_source, placeholders, render_template,
 };
 pub use event::{
     Affected, Breach, Component, Cvss, DataClass, Entities, Epss, EventKind, Identifiers, Incident,
@@ -28,13 +29,14 @@ pub use event::{
 };
 pub use json_path::JsonPath;
 pub use manifest::{Capabilities, PluginKind, PluginManifest, PluginRuntime, load_manifest};
+pub use organization::{is_org_id, org_id};
 pub use purl::{
     cargo_purl, composer_purl, ecosystem_purl, gem_purl, golang_purl, maven_purl, npm_purl,
     nuget_purl, pypi_purl, validate_purl,
 };
 pub use rate::RateLimit;
 pub use source_secret::{SecretPlacement, SourceSecret};
-pub use validate::{FieldError, ValidationError, parse_event};
+pub use validate::{FieldError, ValidationError, cpe_matches, parse_event};
 
 /// Generated JSON Schemas: file name in `schemas/` and schema document.
 pub fn json_schemas() -> Vec<(&'static str, serde_json::Value)> {

@@ -13,10 +13,10 @@ Tocá un comando de abajo para ver cómo se usa, o mandá /help <comando>.
 • /history — Las alertas que recibiste y tu último escaneo inicial
 • /rules — Elegir qué alertas te llegan (severidad mínima)
 • /mutes — Las alertas que silenciaste, y cómo deshacerlo
-👀 Tecnologías
-• /watch — Recibir novedades de una tecnología, como Node.js
-• /unwatch — Dejar de recibir novedades de una tecnología
-• /watching — Las tecnologías de las que recibís novedades
+👀 Seguimiento
+• /watch — Recibir novedades de una tecnología, un proveedor o una empresa, como Node.js o Cisco
+• /unwatch — Dejar de recibir novedades de algo que seguís
+• /watching — Lo que seguís
 ⚙️ Este bot
 • /help — Qué hace cada comando y cómo se usa
 • /about — Versión, licencia y código fuente

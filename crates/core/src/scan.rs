@@ -104,6 +104,15 @@ pub trait ScanStore: Send + Sync {
         now: Timestamp,
     ) -> impl Future<Output = Result<Vec<ScanHit>, StoreError>> + Send;
 
+    /// The given stories, as hits for the subscriber; stories the subscriber is not a candidate of
+    /// are left out.
+    fn story_input(
+        &self,
+        subscriber: SubscriberId,
+        stories: Vec<StoryId>,
+        now: Timestamp,
+    ) -> impl Future<Output = Result<Vec<ScanHit>, StoreError>> + Send;
+
     /// The endpoint reports go to and the subscriber's language.
     fn scan_recipient(
         &self,
@@ -253,6 +262,31 @@ impl<S: ScanStore + crate::inventory::InventoryStore> Reports<S> {
     /// Creates the service.
     pub fn new(store: S, clock: Arc<dyn Clock>) -> Self {
         Self { store, clock }
+    }
+
+    /// The subset of `stories` that concern what `subscriber` watches (a technology, a vendor or
+    /// product, an organization in an incident), by the same relevance the matcher uses
+    /// ([`relevance`]). The inventory is not considered.
+    pub async fn watched_among(
+        &self,
+        subscriber: SubscriberId,
+        stories: &[StoryId],
+    ) -> Result<BTreeSet<StoryId>, StoreError> {
+        let hits = self
+            .store
+            .story_input(subscriber, stories.to_vec(), self.clock.now())
+            .await?;
+        Ok(hits
+            .into_iter()
+            .filter(|hit| {
+                let candidate = Candidate {
+                    entries: Vec::new(),
+                    ..hit.candidate.clone()
+                };
+                relevance(hit.view.id, &hit.facts, &candidate).is_some()
+            })
+            .map(|hit| hit.view.id)
+            .collect())
     }
 
     /// The report for `subscriber`.

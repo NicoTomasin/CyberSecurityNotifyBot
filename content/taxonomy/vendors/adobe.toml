@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: MIT
+
+id = "vendor:adobe"
+name = "Adobe"
+aliases = ["Adobe Inc.", "Adobe Systems"]
+keywords = ["adobe"]
+
+[mappings]
+cpe = ["cpe:2.3:*:adobe"]

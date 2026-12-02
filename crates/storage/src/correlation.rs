@@ -9,6 +9,7 @@ use cybersecurity_notify_bot_core::correlation::{
     CorrelationStore, CorrelationTx, CorrelationWork, EventMeta, EventRecord, IngestCounts,
     StoredEvent, StoryId, StoryRecord,
 };
+use cybersecurity_notify_bot_core::enrichers::EnrichmentLookup;
 use cybersecurity_notify_bot_core::ports::StoreError;
 use cybersecurity_notify_bot_model::{
     Affected, Component, EventKind, NormalizedEvent, SeverityLevel,
@@ -36,6 +37,19 @@ fn component_key(component: &Component) -> String {
         .clone()
         .or_else(|| component.cpe.clone())
         .unwrap_or_default()
+}
+
+impl EnrichmentLookup for SqlTx<'_, '_> {
+    fn epss(&mut self, cve: &str) -> Result<Option<(f64, f64)>, StoreError> {
+        self.tx
+            .query_row(
+                "SELECT score, percentile FROM epss_scores WHERE cve = ?1",
+                [cve],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .optional()
+            .map_err(store_error)
+    }
 }
 
 impl CorrelationTx for SqlTx<'_, '_> {

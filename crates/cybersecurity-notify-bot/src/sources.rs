@@ -7,11 +7,13 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
+use cybersecurity_notify_bot_core::enrichers::Enricher;
 use cybersecurity_notify_bot_core::ports::{HttpError, HttpRequest, HttpResponse};
 use cybersecurity_notify_bot_core::sources::{
     BoxFuture, Download, Source, SourceHttp, SourceState, normalize_items,
 };
 use cybersecurity_notify_bot_declarative::FeedSource;
+use cybersecurity_notify_bot_enricher_first_epss::EpssEnricher;
 use cybersecurity_notify_bot_plugin_host::{HttpSettings, SharedHttpClient};
 use cybersecurity_notify_bot_source_cisa_kev::KevSource;
 use cybersecurity_notify_bot_source_cvelist_v5_deltalog::DeltaLogSource;
@@ -43,6 +45,11 @@ pub(crate) fn registry() -> Result<Vec<Arc<dyn Source>>, String> {
     Ok(sources)
 }
 
+/// Every built-in enricher (docs/architecture/plugins.md#enrichers).
+pub(crate) fn enrichers() -> Result<Vec<Arc<dyn Enricher>>, String> {
+    Ok(vec![Arc::new(EpssEnricher::new()?)])
+}
+
 /// The shared HTTP client with the default settings; bulk downloads go to `temp_dir` when given.
 pub(crate) fn http_client(temp_dir: Option<PathBuf>) -> Result<Arc<SharedHttpClient>, String> {
     let mut settings = HttpSettings::new(env!("CARGO_PKG_VERSION"), env!("CARGO_PKG_REPOSITORY"));
@@ -50,17 +57,29 @@ pub(crate) fn http_client(temp_dir: Option<PathBuf>) -> Result<Arc<SharedHttpCli
     SharedHttpClient::new(settings)
 }
 
-/// Where a source's recorded fixtures live.
+/// Where a source's or enricher's recorded fixtures live.
 fn fixture_dir(id: &str) -> PathBuf {
-    let native = Path::new("plugins")
-        .join("sources")
-        .join(id)
-        .join("fixtures");
-    if native.parent().is_some_and(Path::is_dir) {
-        native
-    } else {
-        Path::new("content").join("feeds").join("fixtures").join(id)
+    for kind in ["sources", "enrichers"] {
+        let native = Path::new("plugins").join(kind).join(id).join("fixtures");
+        if native.parent().is_some_and(Path::is_dir) {
+            return native;
+        }
     }
+    Path::new("content").join("feeds").join("fixtures").join(id)
+}
+
+/// The fixtures of `id`: an index of recorded responses and the directory holding them.
+fn fixture_http(id: &str) -> Result<FixtureHttp, String> {
+    let dir = fixture_dir(id);
+    let index_text = std::fs::read_to_string(dir.join("index.json")).map_err(|e| {
+        format!(
+            "{}: {e}; record fixtures with `plugin record {id}`",
+            dir.display()
+        )
+    })?;
+    let index: FixtureIndex = serde_json::from_str(&index_text)
+        .map_err(|e| format!("{}/index.json: {e}", dir.display()))?;
+    Ok(FixtureHttp { dir, index })
 }
 
 /// Recorded responses, `fixtures/.../index.json`: URL → body file.
@@ -217,22 +236,16 @@ fn print(line: &str) {
 /// `plugin test <id> [--live]`: fetches with empty state from the fixtures (or once from the
 /// real source), normalizes, validates, and prints the events. Fails if any item is dropped.
 pub(crate) async fn test(id: &str, live: bool) -> Result<(), String> {
+    if let Some(enricher) = enrichers()?.into_iter().find(|e| e.info().id == id) {
+        return test_enricher(enricher.as_ref(), live).await;
+    }
     let source = find(id)?;
     let mut state = SourceState::new();
     let output = if live {
         let http = http_client(None)?.scoped(source.info().hosts.clone());
         source.fetch(&http, &mut state).await
     } else {
-        let dir = fixture_dir(id);
-        let index_text = std::fs::read_to_string(dir.join("index.json")).map_err(|e| {
-            format!(
-                "{}: {e}; record fixtures with `plugin record {id}`",
-                dir.display()
-            )
-        })?;
-        let index: FixtureIndex = serde_json::from_str(&index_text)
-            .map_err(|e| format!("{}/index.json: {e}", dir.display()))?;
-        source.fetch(&FixtureHttp { dir, index }, &mut state).await
+        source.fetch(&fixture_http(id)?, &mut state).await
     }
     .map_err(|e| format!("fetch failed: {e}"))?;
     let (mut fetched, mut valid, mut dropped) = (0, 0, 0);
@@ -259,6 +272,39 @@ pub(crate) async fn test(id: &str, live: bool) -> Result<(), String> {
         return Err(format!(
             "{dropped} items failed normalization or validation"
         ));
+    }
+    Ok(())
+}
+
+/// `plugin test` for an enricher: downloads its dataset (from the fixtures, or once from the real
+/// host) and prints the rows, one JSON document per line. Fails if the dataset has no rows.
+async fn test_enricher(enricher: &dyn Enricher, live: bool) -> Result<(), String> {
+    let id = &enricher.info().id;
+    let mut state = SourceState::new();
+    let batches = if live {
+        let http = http_client(None)?.scoped(enricher.info().hosts.clone());
+        enricher.fetch(&http, &mut state).await
+    } else {
+        enricher.fetch(&fixture_http(id)?, &mut state).await
+    }
+    .map_err(|e| format!("fetch failed: {e}"))?;
+    let mut rows = 0;
+    for batch in batches {
+        for row in batch.map_err(|e| format!("fetch failed: {e}"))? {
+            print(
+                &serde_json::json!({
+                    "cve": row.cve,
+                    "epss": row.score,
+                    "percentile": row.percentile,
+                })
+                .to_string(),
+            );
+            rows += 1;
+        }
+    }
+    tracing::info!(enricher = %id, live, rows, "plugin test finished");
+    if rows == 0 {
+        return Err("the dataset has no rows".to_string());
     }
     Ok(())
 }

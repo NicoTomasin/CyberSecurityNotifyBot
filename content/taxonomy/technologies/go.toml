@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Derived from uploaded Go module files; "Go" is a common word, so it is not a keyword.
+
+id = "tech:go"
+name = "Go"
+aliases = ["Golang"]

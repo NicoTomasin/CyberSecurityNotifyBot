@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MIT
+# The slug follows the CPE vendor name (redhat).
+
+id = "vendor:redhat"
+name = "Red Hat"
+aliases = ["Red Hat Inc."]
+keywords = ["red hat"]
+
+[mappings]
+cpe = ["cpe:2.3:*:redhat"]

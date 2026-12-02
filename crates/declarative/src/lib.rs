@@ -524,6 +524,11 @@ impl FeedSource {
             };
             list.push(entity.clone());
         }
+        for organization in &fields.organizations {
+            if !entities.organizations.contains(organization) {
+                entities.organizations.push(organization.clone());
+            }
+        }
         Ok(NormalizedEvent {
             schema_version: SCHEMA_VERSION.to_string(),
             source: self.info.id.clone(),

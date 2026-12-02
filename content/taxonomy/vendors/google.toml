@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MIT
+# "Google" alone appears in most articles about the web; only specific phrases tag text.
+
+id = "vendor:google"
+name = "Google"
+aliases = ["Google LLC", "Alphabet"]
+keywords = ["google security", "google llc"]
+
+[mappings]
+cpe = ["cpe:2.3:*:google"]

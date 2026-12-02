@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: MIT
+# FIRST EPSS (Exploit Prediction Scoring System): daily scores for every published CVE, produced
+# by Empirical Security and published for free (https://www.first.org/epss/). One download per day.
+
+id = "first-epss"
+name = "FIRST EPSS"
+kind = "enricher"
+runtime = "native"
+version = "0.1.0"
+license = "MIT"
+interval = "24h"
+default_enabled = true
+
+[capabilities]
+hosts = ["epss.empiricalsecurity.com"]
+state = true

@@ -114,13 +114,7 @@ impl<S: Store> Conversation<S> {
             reason
                 .entities
                 .iter()
-                .map(|e| {
-                    self.core()
-                        .watches
-                        .taxonomy()
-                        .get(e)
-                        .map_or_else(|| e.clone(), |t| t.name.clone())
-                })
+                .map(|e| self.entity_name(e))
                 .collect::<Vec<_>>()
                 .join(", ")
         } else {

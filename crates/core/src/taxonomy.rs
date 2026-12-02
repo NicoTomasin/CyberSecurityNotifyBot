@@ -5,7 +5,7 @@
 use std::collections::BTreeSet;
 
 use cybersecurity_notify_bot_model::{
-    NormalizedEvent, TaxonomyEntity, load_taxonomy, normalize_text,
+    NormalizedEvent, TaxonomyEntity, cpe_matches, load_taxonomy, normalize_text,
 };
 
 /// The loaded taxonomy.
@@ -50,14 +50,27 @@ impl Taxonomy {
             .map(|e| e.id.as_str())
     }
 
-    /// Entities the core adds to an event: exact purl mappings of its affected components and
-    /// keyword matches in its title and summary. Deterministic for the same input and taxonomy.
-    /// Entities the source already set are not repeated.
+    /// Entities mapped to a CPE 2.3 string: a mapping covers a CPE whose vendor (and product,
+    /// when the mapping names one) it names.
+    pub fn entities_for_cpe(&self, cpe: &str) -> impl Iterator<Item = &str> {
+        self.entities
+            .iter()
+            .filter(move |e| e.mappings.cpe.iter().any(|m| cpe_matches(m, cpe)))
+            .map(|e| e.id.as_str())
+    }
+
+    /// Entities the core adds to an event: exact purl and CPE mappings of its affected
+    /// components, keyword matches in its title and summary, and the vendor of every product it
+    /// is tagged with (watching a vendor includes its products). Deterministic for the same
+    /// input and taxonomy. Entities the source already set are not repeated.
     pub fn tag(&self, event: &NormalizedEvent) -> BTreeSet<String> {
         let mut tags = BTreeSet::new();
         for affected in &event.affected {
             if let Some(purl) = &affected.component.purl {
                 tags.extend(self.entities_for_purl(purl).map(str::to_string));
+            }
+            if let Some(cpe) = &affected.component.cpe {
+                tags.extend(self.entities_for_cpe(cpe).map(str::to_string));
             }
         }
         let text = normalize_text(&format!(
@@ -73,6 +86,15 @@ impl Taxonomy {
                 tags.insert(entity.id.clone());
             }
         }
+        let vendors: Vec<String> = tags
+            .iter()
+            .map(String::as_str)
+            .chain(event.entities.iter())
+            .filter(|id| id.starts_with("product:"))
+            .filter_map(|id| self.get(id)?.parent.clone())
+            .filter(|parent| parent.starts_with("vendor:"))
+            .collect();
+        tags.extend(vendors);
         for own in event.entities.iter() {
             tags.remove(own);
         }
@@ -124,6 +146,92 @@ requires_any = [\"golang\", \"go module\"]
                 .tag(&event("Go module proxy flaw in golang tooling"))
                 .len(),
             1
+        );
+    }
+
+    fn event_with_cpe(title: &str, cpe: Option<&str>) -> NormalizedEvent {
+        let mut value: NormalizedEvent = serde_json::from_value(serde_json::json!({
+            "schema_version": "1", "source": "s", "source_item_id": "1",
+            "title": title, "kind": "vulnerability"
+        }))
+        .unwrap();
+        if let Some(cpe) = cpe {
+            value.affected = vec![cybersecurity_notify_bot_model::Affected {
+                component: cybersecurity_notify_bot_model::Component {
+                    purl: None,
+                    cpe: Some(cpe.to_string()),
+                },
+                ranges: Vec::new(),
+                fixed: Vec::new(),
+            }];
+        }
+        value
+    }
+
+    fn vendor_taxonomy() -> Taxonomy {
+        let files = [
+            (
+                "vendors/fortinet.toml".to_string(),
+                "id = \"vendor:fortinet\"
+name = \"Fortinet\"
+keywords = [\"fortinet\"]
+[mappings]
+cpe = [\"cpe:2.3:*:fortinet\"]
+"
+                .to_string(),
+            ),
+            (
+                "products/fortinet/fortios.toml".to_string(),
+                "id = \"product:fortinet/fortios\"
+name = \"FortiOS\"
+parent = \"vendor:fortinet\"
+keywords = [\"fortios\"]
+[mappings]
+cpe = [\"cpe:2.3:o:fortinet:fortios\"]
+"
+                .to_string(),
+            ),
+        ];
+        Taxonomy::load(&files).unwrap()
+    }
+
+    #[test]
+    fn cpe_components_map_to_their_vendor_and_product() {
+        // taxonomy.md#tagging: CPE → product/vendor; a product's vendor is tagged with it.
+        let taxonomy = vendor_taxonomy();
+        let tags = |cpe: &str| -> Vec<String> {
+            taxonomy
+                .tag(&event_with_cpe("Advisory", Some(cpe)))
+                .into_iter()
+                .collect()
+        };
+        assert_eq!(
+            tags("cpe:2.3:o:fortinet:fortios:*:*:*:*:*:*:*:*"),
+            ["product:fortinet/fortios", "vendor:fortinet"]
+        );
+        // A product the taxonomy does not know still tags its vendor.
+        assert_eq!(
+            tags("cpe:2.3:a:fortinet:fortiweb:*:*:*:*:*:*:*:*"),
+            ["vendor:fortinet"]
+        );
+        // Other vendors, and vendors that merely share a prefix, are not tagged.
+        assert!(tags("cpe:2.3:a:fortinetx:thing:*:*:*:*:*:*:*:*").is_empty());
+        assert!(tags("cpe:2.3:a:cisco:ios:*:*:*:*:*:*:*:*").is_empty());
+    }
+
+    #[test]
+    fn a_product_tagged_by_keyword_or_by_the_source_tags_its_vendor() {
+        let taxonomy = vendor_taxonomy();
+        let tagged = taxonomy.tag(&event_with_cpe("FortiOS heap overflow", None));
+        assert_eq!(
+            tagged.into_iter().collect::<Vec<_>>(),
+            ["product:fortinet/fortios", "vendor:fortinet"]
+        );
+        let mut from_source = event_with_cpe("Advisory", None);
+        from_source.entities.products = vec!["product:fortinet/fortios".to_string()];
+        assert_eq!(
+            taxonomy.tag(&from_source).into_iter().collect::<Vec<_>>(),
+            ["vendor:fortinet"]
         );
     }
 

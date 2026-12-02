@@ -61,13 +61,19 @@ impl<S: Store> Conversation<S> {
             "search-header",
             Some(&args),
         ))];
+        let ids: Vec<_> = found.iter().map(|s| s.id).collect();
+        let watched = self
+            .core()
+            .reports
+            .watched_among(subscriber.id, &ids)
+            .await?;
         let mut numbers = Vec::new();
         for (i, story) in found.iter().enumerate() {
             let status = if report.stories.iter().any(|(s, _)| s.id == story.id) {
                 "search-affects"
             } else if report.held.iter().any(|(s, _, _)| s.id == story.id) {
                 "search-held"
-            } else if report.watched.iter().any(|(s, _)| s.id == story.id) {
+            } else if watched.contains(&story.id) {
                 "search-watched"
             } else {
                 "search-not-affected"
@@ -89,6 +95,14 @@ impl<S: Store> Conversation<S> {
                 " · {}",
                 self.i18n().text(language, status, None)
             )));
+            if let Some(epss) = story.epss {
+                let mut values = FluentArgs::new();
+                values.set("epss", format!("{:.1}%", epss * 100.0));
+                spans.push(Span::Text(format!(
+                    " · {}",
+                    self.i18n().text(language, "details-epss", Some(&values))
+                )));
+            }
             blocks.push(Block::Line(spans));
             numbers.push(Action::button(
                 (i + 1).to_string(),

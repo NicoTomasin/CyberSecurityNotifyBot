@@ -19,9 +19,13 @@ inventory never leaves your instance.
 
 The project is in its first releases (`0.x`); the [roadmap](docs/roadmap.md) lists what comes next.
 
-- **Inventory from your files:** `package.json`, `package-lock.json`, `npm-shrinkwrap.json`,
-  `pnpm-lock.yaml`, and `bun.lock`, or components added by hand. After each upload the bot sends
-  one report of everything already known to affect the uploaded versions.
+- **Inventory from your files:** JavaScript (`package.json`, `package-lock.json`,
+  `npm-shrinkwrap.json`, `pnpm-lock.yaml`, `bun.lock`), Python (`requirements.txt`, `poetry.lock`,
+  `Pipfile.lock`, `uv.lock`), Rust (`Cargo.lock`), Go (`go.mod`, `go.sum`), Ruby (`Gemfile.lock`),
+  PHP (`composer.lock`), Java (`gradle.lockfile`, `pom.xml`), and .NET (`packages.lock.json`), or
+  components added by hand. Versions are checked exactly with each ecosystem's own version rules.
+  After each upload the bot sends one report of everything already known to affect the uploaded
+  versions.
 - **Sources:** vulnerability databases, exploitation signals, and vendor announcements; see
   [Sources](#sources).
 - **Deduplication:** reports from several sources about the same vulnerability become one story,
@@ -61,6 +65,7 @@ by your instance directly; your inventory is never sent to any of them.
 | [CVE Program delta log](https://github.com/CVEProject/cvelistV5) | CVE records added or updated in the official CVE List, as they change. | 1 hour |
 | [Kubernetes official CVE feed](https://kubernetes.io/docs/reference/issues-security/official-cve-feed/) | Security issues in Kubernetes, for subscribers who watch it. | 6 hours |
 | [Have I Been Pwned](https://haveibeenpwned.com) breaches | Data breaches added to the Have I Been Pwned catalog, with record counts and the kinds of data exposed. Breach data by Have I Been Pwned, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). | 6 hours |
+| [ransomware.live](https://www.ransomware.live) recent victims | Organizations that ransomware groups claim to have attacked, for subscribers who watch them. Only the claim is used, never leaked data. Victim claims by ransomware.live. | 30 minutes |
 | [Ubuntu security notices](https://ubuntu.com/security/notices) | Security updates for Ubuntu packages. | 1 hour |
 | [Debian security advisories](https://www.debian.org/security/) (DSA and LTS DLA) | Security updates for Debian packages. | 1 hour |
 | [Microsoft Security Response Center](https://api.msrc.microsoft.com/update-guide/rss) | Security Update Guide: Microsoft vulnerabilities and advisories. | 1 hour |
@@ -162,8 +167,8 @@ The first person to pair becomes the admin. Then:
 | Command | What it does |
 |---|---|
 | `/inventory` | List, add, or remove components (`/inventory add pkg:npm/lodash 4.17.20`). |
-| `/watch`, `/watching` | Follow technologies such as Node.js without an inventory. |
-| `/rules` | Choose what gets notified and the minimum severity. |
+| `/watch`, `/watching` | Follow technologies such as Node.js, vendors such as Cisco, and organizations (`/watch org adobe.com`) without an inventory. |
+| `/rules` | Choose what gets notified: the minimum severity, and news, breaches, attacks, and outages on or off. |
 | `/mutes` | List, add, and remove mutes; notification buttons create them too. |
 | `/report` | Everything currently known to affect you, with PDF and Markdown downloads. |
 | `/history` | What you received, newest first; `/history scan` shows the last upload report again. |
@@ -209,6 +214,20 @@ curl -fsSLO "$base/SHA256SUMS"
 sha256sum --check --ignore-missing SHA256SUMS
 sudo install -m 0755 cybersecurity-notify-bot-x86_64-unknown-linux-musl /usr/local/bin/cybersecurity-notify-bot
 cybersecurity-notify-bot --version
+```
+
+Binaries and the image are signed and carry provenance and SBOM attestations. To verify the binary
+you downloaded (needs [cosign](https://docs.sigstore.dev/cosign/) and the GitHub CLI; the full
+procedure, including the image, is in
+[docs/operations/self-hosting.md](docs/operations/self-hosting.md#verifying-a-release)):
+
+```sh
+curl -fsSLO "$base/cybersecurity-notify-bot-x86_64-unknown-linux-musl.sigstore.json"
+cosign verify-blob --bundle cybersecurity-notify-bot-x86_64-unknown-linux-musl.sigstore.json \
+  --certificate-identity-regexp 'https://github.com/NicoTomasin/CyberSecurityNotifyBot/.github/workflows/release.yml@refs/tags/v.*' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  cybersecurity-notify-bot-x86_64-unknown-linux-musl
+gh attestation verify cybersecurity-notify-bot-x86_64-unknown-linux-musl --repo NicoTomasin/CyberSecurityNotifyBot
 ```
 
 Run it as an unprivileged user with a data directory and the token in its environment:

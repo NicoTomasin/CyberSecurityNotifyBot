@@ -238,6 +238,17 @@
             "null"
           ]
         },
+        "organization": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PathSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Organization path(s) (a domain or a name; strings): every usable value becomes a free-form\n`org:` entity of the event, the first also `breach.organization`. Only with\n`defaults.kind` `breach`, `attack`, or `outage`."
+        },
         "other": {
           "description": "Namespaced identifiers.",
           "items": {
@@ -279,7 +290,7 @@
           "description": "Title path. One of `title` and `title_template` is required."
         },
         "title_template": {
-          "description": "Title template; `{id}` is replaced with the item ID.",
+          "description": "Title template; `{id}` is replaced with the item ID and `{$.path}` with the first usable\nvalue of that item path (an item with an unusable placeholder is dropped).",
           "type": [
             "string",
             "null"

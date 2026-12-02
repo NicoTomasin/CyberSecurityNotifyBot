@@ -4,3 +4,6 @@ id = "vendor:siemens"
 name = "Siemens"
 aliases = ["Siemens AG", "Siemens ProductCERT"]
 keywords = ["siemens"]
+
+[mappings]
+cpe = ["cpe:2.3:*:siemens"]

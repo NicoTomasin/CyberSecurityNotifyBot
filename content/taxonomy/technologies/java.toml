@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: MIT
+# Derived from uploaded Maven and Gradle files; the name is too common in advisories to be a
+# keyword.
+
+id = "tech:java"
+name = "Java"
+aliases = ["Java SE"]

@@ -181,6 +181,7 @@ and columns; entities not used yet get their tables with the feature that needs 
 | `source_state` | source_id, key, value | Cursors, backfill status, health (last success, last error). |
 | `events` | id, source, source_item_id (unique together), story_id, payload, content_hash, fetched_at, backfill | |
 | `stories` | id, title, kind, severity_level, cvss, epss, exploited, exploit_available, fix_available, first_seen_at, updated_at, eligible_at, needs_match, backfill, compacted | `eligible_at` implements the grace window; `needs_match` marks stories the matcher has not processed since they became new or materially changed; `compacted` marks a minimal deduplication record (see "Retention" in [deduplication.md](deduplication.md)). |
+| `epss_scores` | cve (primary key), score, percentile | The latest EPSS value per CVE, synchronized daily by the `first-epss` enricher (see [plugins.md](plugins.md#enrichers)). It mirrors an external dataset and can be dropped and re-synchronized. |
 | `story_identifiers` | story_id, kind, value (unique kind+value) | Identifier correlation index. |
 | `story_affected` | story_id, component, ranges, fixed | Union of events' `affected`. |
 | `story_entities` | story_id, entity_id | |

@@ -393,3 +393,60 @@ fn explicit_version_lists_of_other_ecosystems_are_ecosystem_ranges() {
         ]
     );
 }
+
+#[test]
+fn aliases_lose_stray_punctuation_and_malformed_ones_are_left_out() {
+    let record = serde_json::json!({
+        "id": "PYSEC-2026-1",
+        "aliases": [
+            "GHSA-jf66-3q76-h5p5,", " CVE-2026-12345; ", "GHSA-bad,", "CVE-26-1", ".", "OSV-2026-7."
+        ],
+        "affected": [{"package": {"ecosystem": "PyPI", "name": "requests"}}]
+    });
+    let event = cybersecurity_notify_bot_source_osv::normalize("osv-pypi", &record).unwrap();
+    event.validate().unwrap();
+    assert_eq!(event.identifiers.ghsa, ["GHSA-jf66-3q76-h5p5"]);
+    assert_eq!(event.identifiers.cve, ["CVE-2026-12345"]);
+    assert_eq!(event.identifiers.osv, ["PYSEC-2026-1", "OSV-2026-7"]);
+}
+
+#[tokio::test]
+async fn records_of_other_ecosystems_are_skipped_without_being_dropped() {
+    use std::io::Write as _;
+    let dir = std::env::temp_dir().join(format!("osv-foreign-{}", std::process::id()));
+    std::fs::create_dir_all(dir.join("entries")).unwrap();
+    let write_zip = |records: &[(&str, &str)]| {
+        let mut zip = zip::ZipWriter::new(std::fs::File::create(dir.join("all.zip")).unwrap());
+        for (id, ecosystem) in records {
+            zip.start_file(
+                format!("{id}.json"),
+                zip::write::SimpleFileOptions::default(),
+            )
+            .unwrap();
+            let record = serde_json::json!({
+                "id": id,
+                "affected": [{"package": {"ecosystem": ecosystem, "name": "acme/pkg"}}]
+            });
+            zip.write_all(record.to_string().as_bytes()).unwrap();
+        }
+        zip.finish().unwrap();
+    };
+    write_zip(&[
+        ("GHSA-aaaa-bbbb-cccc", "Packagist"),
+        ("DRUPAL-CONTRIB-2017-082", "Drupal"),
+    ]);
+    std::fs::write(dir.join("modified_id.csv"), "").unwrap();
+    let case = &CASES[4];
+    let source = OsvSource::for_id(case.id).unwrap();
+    let http = Fixtures {
+        dir: dir.to_string_lossy().into_owned(),
+        folder: case.folder,
+        requested: Mutex::new(Vec::new()),
+    };
+    let mut state = SourceState::new();
+    let output = source.fetch(&http, &mut state).await.unwrap();
+    let items: Vec<RawItem> = output.batches.flat_map(Result::unwrap).collect();
+    let ids: Vec<&str> = items.iter().map(|i| i.id.as_str()).collect();
+    assert_eq!(ids, ["GHSA-aaaa-bbbb-cccc"]);
+    std::fs::remove_dir_all(&dir).unwrap();
+}

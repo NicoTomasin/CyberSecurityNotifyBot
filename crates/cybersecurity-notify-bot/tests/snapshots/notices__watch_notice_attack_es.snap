@@ -1,0 +1,11 @@
+---
+source: crates/cybersecurity-notify-bot/tests/notices.rs
+expression: text
+---
+⚪ Ataque · SEVERIDAD DESCONOCIDA
+interlock claims attack on Batten & Shaw, Inc.
+🏢 Tiene que ver con batten-shaw, una organización que seguís.
+│ Short summary from the source.
+Reportado por una fuente · Informe (https://example.com/story)
+[🔕 Silenciar esto] /mutes add story 1  (ℹ️ Detalles)
+[🔕 Silenciar batten-shaw] /mutes add entity org:batten-shaw

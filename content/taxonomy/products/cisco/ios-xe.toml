@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MIT
+
+id = "product:cisco/ios-xe"
+name = "Cisco IOS XE"
+parent = "vendor:cisco"
+aliases = ["IOS XE"]
+keywords = ["ios xe"]
+
+[mappings]
+cpe = ["cpe:2.3:o:cisco:ios_xe"]

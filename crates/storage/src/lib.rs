@@ -10,6 +10,7 @@
 mod correlation;
 mod database;
 mod delivery;
+mod enrichment;
 mod health;
 mod history;
 mod instance;

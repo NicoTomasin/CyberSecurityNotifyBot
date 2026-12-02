@@ -162,8 +162,10 @@ kind = "breach"
   value wins (`cve`, `ghsa`, and `other` collect every value; `items` concatenates). Item field
   paths are relative to the item (`$` is the item); `next` is relative to the response.
 - **Required:** `items`, `id`, and one of `title` and `title_template`. `url` and `url_template`
-  are exclusive; `{id}` is the only placeholder, and in `url_template` it is percent-encoded and
-  the template MUST start with `http://` or `https://`.
+  are exclusive. `url_template` has `{id}` as its only placeholder, percent-encoded, and MUST start
+  with `http://` or `https://`. `title_template` has `{id}` and `{$.path}` placeholders, the latter
+  replaced with the first usable value of that item path (`"{$.group} claims attack on
+  {$.victim}"`); an item whose placeholder has no value is dropped and reported.
 - **Values:** strings and numbers are accepted where text is expected (an integer `id` becomes
   its decimal text); anything else is ignored. Times are RFC 3339, `YYYY-MM-DD`, or a local
   date-time, read as UTC.
@@ -179,10 +181,12 @@ kind = "breach"
   `breach_records` is an integer or its decimal text. `breach_data_classes` names are matched,
   case-insensitively, against the provider's wording (for example `Email addresses` becomes
   `email`, `Password hashes` becomes `password-hash`) and the canonical kebab-case names; any
-  other name becomes `other`. `breach.organization` is not mapped: organizations are taxonomy
-  entities ([taxonomy.md](taxonomy.md)), and a free-form value from a response is not an `org:`
-  ID. The core links breaches to organizations through the taxonomy mappings (domains, provider
-  names).
+  other name becomes `other`.
+- **Organizations:** `organization` takes one or more paths (a domain, a URL, or a name) and is
+  allowed with `defaults.kind` `breach`, `attack`, or `outage`. Every usable value, at most four,
+  becomes a [free-form `org:` entity](taxonomy.md#free-form-organizations) of the event, and the
+  first one is also `breach.organization`. List the domain path before the name path.
+  Example (Have I Been Pwned): `organization = ["$.Domain", "$.Title"]`.
 - **Pagination:** when `next` selects a string, that URL is fetched next, up to `max_pages` pages
   per fetch. The URL MUST be `https` on the source's host; anything else fails the fetch. A
   repeated URL ends pagination. Conditional-request validators apply to the first page only.
@@ -279,6 +283,8 @@ world source {
   are needed: bulk vulnerability databases, platform plugins, and parsers for very large files.
 - Native plugins follow the same contracts, manifest, and capability declarations; the core
   enforces host and secret capabilities through the shared HTTP client and secret store.
+- Native enrichers (for example `first-epss`) implement the enricher contract of
+  [plugins.md](plugins.md#enrichers) and run on the source scheduler.
 
 ## Platform plugins and WASM
 

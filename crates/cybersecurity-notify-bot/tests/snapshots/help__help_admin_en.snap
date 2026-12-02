@@ -13,10 +13,10 @@ Tap a command below to learn how to use it, or send /help <command>.
 • /history — Alerts you received, and your last initial scan
 • /rules — Choose which alerts reach you (minimum severity)
 • /mutes — Alerts you silenced, and how to undo them
-👀 Technologies
-• /watch — Get news about a technology, such as Node.js
-• /unwatch — Stop getting news about a technology
-• /watching — The technologies you get news about
+👀 Watching
+• /watch — Get news about a technology, vendor, or company, such as Node.js or Cisco
+• /unwatch — Stop getting news about something you watch
+• /watching — What you get news about
 ⚙️ This bot
 • /help — What each command does and how to use it
 • /about — Version, license, and source code
