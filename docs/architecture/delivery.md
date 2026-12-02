@@ -115,7 +115,9 @@ percent-encoded purl). Kind-specific content:
 
 A digest (see [Queue and dispatcher](#queue-and-dispatcher)) starts with its number of stories, then
 lists them under a heading per severity and, within it, per kind. Each story takes one line: its
-title, its entities, and the canonical link. Messages exceeding a platform's size limit are split (limits are platform capabilities, see
+title linked to the canonical link, and what makes it relevant (the matched inventory entries or
+the watched entities); an update notice is marked as an update. On platforms with buttons, the
+first eight stories carry a Details button (see [Inline actions](#inline-actions)). Messages exceeding a platform's size limit are split (limits are platform capabilities, see
 [platforms.md](platforms.md)).
 
 ## Localization (i18n)
