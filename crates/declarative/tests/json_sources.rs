@@ -113,6 +113,7 @@ updated = "$.ModifiedDate"
 breach_records = "$.PwnCount"
 breach_data_classes = "$.DataClasses"
 breach_occurred = "$.BreachDate"
+organization = ["$.Domain", "$.Title"]
 other = [{ namespace = "breach", prefix = "hibp:", path = "$.Name" }]
 
 [defaults]
@@ -163,6 +164,93 @@ async fn hibp_like_array_becomes_breach_events() {
         gamey.data_classes,
         [DataClass::PaymentCard, DataClass::DateOfBirth]
     );
+}
+
+#[tokio::test]
+async fn breach_organizations_are_free_form_entities_by_domain_and_title() {
+    // taxonomy.md#free-form-organizations: the domain and the title, normalized; a breach
+    // without a domain still has its title.
+    let source = source("hibp-breaches", HIBP_TOML);
+    let http = Fixed::new(&[("https://haveibeenpwned.com/api/v3/breaches", HIBP)]);
+    let (events, _) = run(&source, &http).await;
+    assert_eq!(
+        events[0].entities.organizations,
+        ["org:adobe.com", "org:adobe"]
+    );
+    assert_eq!(
+        events[0].breach.as_ref().unwrap().organization.as_deref(),
+        Some("org:adobe.com")
+    );
+    assert_eq!(events[1].entities.organizations, ["org:gamey"]);
+    assert_eq!(
+        events[1].breach.as_ref().unwrap().organization.as_deref(),
+        Some("org:gamey")
+    );
+    for event in &events {
+        event.validate().unwrap();
+    }
+}
+
+const RANSOMWARE: &str = r#"[
+  {"group": "interlock", "victim": "Batten & Shaw, Inc.", "domain": "www.battenshaw.com",
+   "discovered": "2026-12-01T15:13:58.568310+00:00",
+   "url": "https://www.ransomware.live/id/QmF0dGVu", "description": "never read"},
+  {"group": "Deadlock", "victim": "Mandom (Malaysia) Sdn. Bhd", "domain": "",
+   "discovered": "2026-12-01T10:00:00+00:00", "url": "https://www.ransomware.live/id/TWFuZG9t"}
+]"#;
+
+const RANSOMWARE_TOML: &str = r#"
+id = "ransomwarelive-v2"
+name = "ransomware.live recent victims"
+type = "json-api"
+url = "https://api.ransomware.live/v2/recentvictims"
+interval = "30m"
+
+[json]
+items = "$[*]"
+id = "$.url"
+title_template = "{$.group} claims attack on {$.victim}"
+url = "$.url"
+published = "$.discovered"
+organization = ["$.domain", "$.victim"]
+
+[defaults]
+kind = "attack"
+"#;
+
+#[tokio::test]
+async fn ransomware_claims_become_attack_events_without_the_aggregators_text() {
+    let source = source("ransomwarelive-v2", RANSOMWARE_TOML);
+    let http = Fixed::new(&[("https://api.ransomware.live/v2/recentvictims", RANSOMWARE)]);
+    let (events, dropped) = run(&source, &http).await;
+    assert_eq!((events.len(), dropped), (2, 0));
+    let first = &events[0];
+    assert_eq!(first.kind, EventKind::Attack);
+    assert_eq!(
+        first.title,
+        "interlock claims attack on Batten & Shaw, Inc."
+    );
+    assert_eq!(
+        first.url.as_deref(),
+        Some("https://www.ransomware.live/id/QmF0dGVu")
+    );
+    // Neither the aggregator's description nor anything leaked is read.
+    assert_eq!(first.summary, None);
+    assert_eq!(
+        first.entities.organizations,
+        ["org:battenshaw.com", "org:batten-shaw"]
+    );
+    assert_eq!(
+        events[1].title,
+        "Deadlock claims attack on Mandom (Malaysia) Sdn. Bhd"
+    );
+    assert_eq!(
+        events[1].entities.organizations,
+        ["org:mandom-malaysia-sdn-bhd"]
+    );
+    for event in &events {
+        event.validate().unwrap();
+    }
 }
 
 const DELTA_LOG: &str = r#"[

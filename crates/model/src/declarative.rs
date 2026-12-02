@@ -175,7 +175,8 @@ pub struct JsonMapping {
     /// Title path. One of `title` and `title_template` is required.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub title: Option<PathSpec>,
-    /// Title template; `{id}` is replaced with the item ID.
+    /// Title template; `{id}` is replaced with the item ID and `{$.path}` with the first usable
+    /// value of that item path (an item with an unusable placeholder is dropped).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub title_template: Option<String>,
     /// Event URL path (`http` or `https` values only).
@@ -212,6 +213,11 @@ pub struct JsonMapping {
     /// When the breach occurred (RFC 3339 or `YYYY-MM-DD`); only with `defaults.kind = "breach"`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub breach_occurred: Option<PathSpec>,
+    /// Organization path(s) (a domain or a name; strings): every usable value becomes a free-form
+    /// `org:` entity of the event, the first also `breach.organization`. Only with
+    /// `defaults.kind` `breach`, `attack`, or `outage`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub organization: Option<PathSpec>,
     /// Path, relative to the response, of the next page URL (`https`, the source's host).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub next: Option<String>,
@@ -237,6 +243,7 @@ impl JsonMapping {
             ("breach_records", &self.breach_records),
             ("breach_data_classes", &self.breach_data_classes),
             ("breach_occurred", &self.breach_occurred),
+            ("organization", &self.organization),
         ];
         for (name, spec) in optional {
             if let Some(spec) = spec {
@@ -273,15 +280,28 @@ impl JsonMapping {
         if self.url.is_some() && self.url_template.is_some() {
             problems.push("json: url and url_template are exclusive".to_string());
         }
-        for (name, template) in [
-            ("title_template", &self.title_template),
-            ("url_template", &self.url_template),
-        ] {
-            let Some(template) = template else { continue };
-            if !template.contains("{id}") || template.replace("{id}", "").contains(['{', '}']) {
-                problems.push(format!(
-                    "json.{name}: `{{id}}` is the only placeholder and it must appear"
-                ));
+        if let Some(template) = &self.url_template
+            && (!template.contains("{id}") || template.replace("{id}", "").contains(['{', '}']))
+        {
+            problems.push(
+                "json.url_template: `{id}` is the only placeholder and it must appear".to_string(),
+            );
+        }
+        if let Some(template) = &self.title_template {
+            match placeholders(template) {
+                Some(found) if !found.is_empty() => {
+                    for placeholder in found {
+                        if placeholder != "id"
+                            && let Err(e) = JsonPath::parse(placeholder)
+                        {
+                            problems.push(format!("json.title_template: {e}"));
+                        }
+                    }
+                }
+                _ => problems.push(
+                    "json.title_template: use placeholders `{id}` or `{$.path}`, balanced"
+                        .to_string(),
+                ),
             }
         }
         if let Some(template) = &self.url_template {
@@ -296,6 +316,16 @@ impl JsonMapping {
         if breach_fields && defaults.kind != Some(EventKind::Breach) {
             problems.push("json.breach_*: only with defaults.kind = \"breach\"".to_string());
         }
+        if self.organization.is_some()
+            && !matches!(
+                defaults.kind,
+                Some(EventKind::Breach | EventKind::Attack | EventKind::Outage)
+            )
+        {
+            problems.push(
+                "json.organization: only with defaults.kind breach, attack, or outage".to_string(),
+            );
+        }
         match (self.next.is_some(), self.max_pages) {
             (false, Some(_)) => problems.push("json.max_pages: needs json.next".to_string()),
             (true, Some(n)) if !(1..=MAX_JSON_PAGES).contains(&n) => {
@@ -305,6 +335,44 @@ impl JsonMapping {
         }
         problems
     }
+}
+
+/// The text inside each `{...}` of a template, in order; `None` when braces are unbalanced.
+pub fn placeholders(template: &str) -> Option<Vec<&str>> {
+    let mut found = Vec::new();
+    let mut rest = template;
+    while let Some(start) = rest.find(['{', '}']) {
+        if rest[start..].starts_with('}') {
+            return None;
+        }
+        let after = &rest[start + 1..];
+        let end = after.find(['{', '}'])?;
+        if !after[end..].starts_with('}') {
+            return None;
+        }
+        found.push(&after[..end]);
+        rest = &after[end + 1..];
+    }
+    Some(found)
+}
+
+/// Fills a template: each `{placeholder}` is replaced with what `lookup` returns for it. `None`
+/// when the template is unbalanced or a placeholder has no value.
+pub fn render_template(
+    template: &str,
+    mut lookup: impl FnMut(&str) -> Option<String>,
+) -> Option<String> {
+    let mut out = String::new();
+    let mut rest = template;
+    while let Some(start) = rest.find('{') {
+        out.push_str(&rest[..start]);
+        let after = &rest[start + 1..];
+        let end = after.find('}')?;
+        out.push_str(&lookup(&after[..end])?);
+        rest = &after[end + 1..];
+    }
+    out.push_str(rest);
+    Some(out)
 }
 
 /// Adds a problem for each path of `spec` that is not valid.
@@ -508,6 +576,27 @@ mod tests {
         }
     }
 
+    #[test]
+    fn templates_fill_placeholders_or_give_nothing() {
+        assert_eq!(
+            placeholders("{$.group} claims attack on {$.victim}"),
+            Some(vec!["$.group", "$.victim"])
+        );
+        assert_eq!(placeholders("plain"), Some(Vec::new()));
+        assert_eq!(placeholders("{a"), None);
+        assert_eq!(placeholders("a}"), None);
+        let lookup = |name: &str| match name {
+            "id" => Some("7".to_string()),
+            "$.group" => Some("interlock".to_string()),
+            _ => None,
+        };
+        assert_eq!(
+            render_template("{$.group} #{id}", lookup).as_deref(),
+            Some("interlock #7")
+        );
+        assert_eq!(render_template("{$.missing}", lookup), None);
+    }
+
     const API: &str = "id = \"nodejs-security\"\nname = \"N\"\ntype = \"json-api\"\nurl = \"https://api.example.com/x\"\ninterval = \"1h\"\n";
     const MAPPING: &str = "[json]\nitems = \"$.data[*]\"\nid = \"$.id\"\ntitle = \"$.name\"\n";
 
@@ -542,6 +631,24 @@ mod tests {
                     "{API}[json]\nitems = \"$[*]\"\nid = \"$.id\"\ntitle = \"$.t\"\ntitle_template = \"{{id}}\"\n"
                 ),
                 "title and title_template are exclusive",
+            ),
+            (
+                format!(
+                    "{API}[json]\nitems = \"$[*]\"\nid = \"$.id\"\ntitle_template = \"{{$..x}} text\"\n"
+                ),
+                "json.title_template: JSONPath",
+            ),
+            (
+                format!(
+                    "{API}[json]\nitems = \"$[*]\"\nid = \"$.id\"\ntitle_template = \"text\"\n"
+                ),
+                "use placeholders",
+            ),
+            (
+                format!(
+                    "{API}[json]\nitems = \"$[*]\"\nid = \"$.id\"\ntitle = \"$.t\"\norganization = \"$.o\"\n"
+                ),
+                "json.organization: only with defaults.kind",
             ),
             (
                 format!("{API}{MAPPING}").replace("$.data[*]", "$..data"),

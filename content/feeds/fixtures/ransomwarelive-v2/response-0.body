@@ -1,0 +1,50 @@
+[
+  {
+    "activity": "Professional Services",
+    "attackdate": "2026-12-01T15:13:39.511643+00:00",
+    "claim_url": "",
+    "country": "US",
+    "data_size": null,
+    "description": null,
+    "discovered": "2026-12-01T15:13:58.568310+00:00",
+    "domain": "battenshaw.com",
+    "group": "interlock",
+    "press": null,
+    "ransom": null,
+    "screenshot": "",
+    "url": "https://www.ransomware.live/id/QmF0dGVuICYgU2hhdywgSW5jLkBpbnRlcmxvY2s=",
+    "victim": "Batten & Shaw, Inc."
+  },
+  {
+    "activity": "Other",
+    "attackdate": "2026-12-01T15:13:00.907883+00:00",
+    "claim_url": "",
+    "country": "US",
+    "data_size": null,
+    "description": null,
+    "discovered": "2026-12-01T15:13:18.282552+00:00",
+    "domain": "fbcdurham.org",
+    "group": "interlock",
+    "press": null,
+    "ransom": null,
+    "screenshot": "",
+    "url": "https://www.ransomware.live/id/Rmlyc3QgQmFwdGlzdCBDaHVyY2ggb2YgRHVyaGFtQGludGVybG9jaw==",
+    "victim": "First Baptist Church of Durham"
+  },
+  {
+    "activity": "Manufacturing",
+    "attackdate": "2026-12-01T14:50:59.650878+00:00",
+    "claim_url": "",
+    "country": "MY",
+    "data_size": null,
+    "description": null,
+    "discovered": "2026-12-01T14:51:00.970350+00:00",
+    "domain": "",
+    "group": "Deadlock",
+    "press": null,
+    "ransom": null,
+    "screenshot": "",
+    "url": "https://www.ransomware.live/id/TWFuZG9tIChNYWxheXNpYSkgU2RuLiBCaGRARGVhZGxvY2s=",
+    "victim": "Mandom (Malaysia) Sdn. Bhd"
+  }
+]

@@ -8,7 +8,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use crate::validate::check_purl;
+use crate::validate::{check_cpe_mapping, check_purl};
 
 /// One taxonomy entity, from `content/taxonomy/<kind>/<slug>.toml`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -117,6 +117,11 @@ pub fn load_taxonomy(files: &[(String, String)]) -> Result<Vec<TaxonomyEntity>, 
         for purl in &entity.mappings.purl {
             if let Err(reason) = check_purl(purl) {
                 problems.push(format!("{shown}: mappings.purl: {reason}"));
+            }
+        }
+        for cpe in &entity.mappings.cpe {
+            if let Err(reason) = check_cpe_mapping(cpe) {
+                problems.push(format!("{shown}: mappings.cpe: {reason}"));
             }
         }
         for keyword in entity.keywords.iter().chain(&entity.requires_any) {
