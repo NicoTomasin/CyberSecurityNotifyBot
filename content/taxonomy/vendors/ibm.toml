@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: MIT
+
+id = "vendor:ibm"
+name = "IBM"
+aliases = ["International Business Machines"]
+keywords = ["ibm"]
+
+[mappings]
+cpe = ["cpe:2.3:*:ibm"]

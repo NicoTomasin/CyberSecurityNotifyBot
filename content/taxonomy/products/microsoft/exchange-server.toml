@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MIT
+
+id = "product:microsoft/exchange-server"
+name = "Microsoft Exchange Server"
+parent = "vendor:microsoft"
+aliases = ["Exchange Server"]
+keywords = ["exchange server"]
+
+[mappings]
+cpe = ["cpe:2.3:a:microsoft:exchange_server"]

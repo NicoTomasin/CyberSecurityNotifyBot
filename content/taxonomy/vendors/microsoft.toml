@@ -5,3 +5,6 @@ id = "vendor:microsoft"
 name = "Microsoft"
 aliases = ["Microsoft Corporation", "MSFT"]
 keywords = ["microsoft"]
+
+[mappings]
+cpe = ["cpe:2.3:*:microsoft"]

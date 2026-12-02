@@ -424,6 +424,21 @@ fn aggregate(events: &[EventRecord], taxonomy: &Taxonomy) -> Option<Aggregate> {
         aggregate
             .source_entities
             .extend(event.entities.iter().map(str::to_string));
+        // The organization of a breach or incident is an entity of the story even when the
+        // source did not list it (docs/architecture/taxonomy.md#free-form-organizations).
+        let organizations = [
+            event
+                .breach
+                .as_ref()
+                .and_then(|b| b.organization.as_deref()),
+            event
+                .incident
+                .as_ref()
+                .and_then(|i| i.organization.as_deref()),
+        ];
+        aggregate
+            .source_entities
+            .extend(organizations.into_iter().flatten().map(str::to_string));
         aggregate.core_entities.extend(taxonomy.tag(event));
     }
     let source_entities = aggregate.source_entities.clone();

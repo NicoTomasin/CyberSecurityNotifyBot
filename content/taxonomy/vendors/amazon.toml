@@ -7,3 +7,6 @@ id = "vendor:amazon"
 name = "Amazon Web Services"
 aliases = ["AWS", "Amazon", "Amazon.com"]
 keywords = ["amazon web services"]
+
+[mappings]
+cpe = ["cpe:2.3:*:amazon"]

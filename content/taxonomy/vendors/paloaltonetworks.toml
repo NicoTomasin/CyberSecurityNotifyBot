@@ -5,3 +5,6 @@ id = "vendor:paloaltonetworks"
 name = "Palo Alto Networks"
 aliases = ["Palo Alto", "PAN"]
 keywords = ["palo alto networks"]
+
+[mappings]
+cpe = ["cpe:2.3:*:paloaltonetworks"]
