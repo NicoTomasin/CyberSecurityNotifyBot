@@ -39,10 +39,20 @@ schema changes follow [migrations.md](migrations.md); branches follow
 
 ## Integrity
 
-> Status: `Decided` (`0.1.0` ships without signatures, SBOM, and provenance) / `Proposed` (rest)
+> Status: `Decided` (from `0.5.0` on)
 
-- Every release artifact and image after `0.1.0`, the first release, is signed (keyless signing tied to the release
-  workflow identity), with an SBOM (CycloneDX) and build provenance attestations.
+- Every release artifact and image is signed keylessly with Sigstore cosign, using the GitHub OIDC
+  identity of the release workflow (`.github/workflows/release.yml` on the release tag). Nothing
+  signs from a maintainer's machine and no long-lived signing key exists.
+- The signed artifacts are the container image (signed by digest), each binary, `SHA256SUMS`, and
+  the SBOM. Each blob is published with its Sigstore bundle, `<file>.sigstore.json`, as a release
+  asset.
+- Each release publishes one CycloneDX SBOM, `cybersecurity-notify-bot.cdx.json`, covering the
+  dependency graph of the binary crate. It is attested for the binaries and for the image.
+- Binaries and the image carry GitHub build provenance attestations; the image's attestations are
+  also pushed to the registry.
+- Operators verify them as described in
+  [self-hosting.md](../operations/self-hosting.md#verifying-a-release).
 - Release builds aim to be reproducible; differences are tracked as bugs.
 
 ## Release process
