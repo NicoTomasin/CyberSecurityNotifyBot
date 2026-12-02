@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-//! Parser for NuGet's `packages.lock.json`: the `resolved` version of every package of every
+//! Parser for `NuGet`'s `packages.lock.json`: the `resolved` version of every package of every
 //! target framework; entries of type `Direct` are the direct dependencies.
 //!
 //! Entries of type `Project` are references to other projects of the solution, not packages, and
@@ -33,7 +33,8 @@ impl Parser for DotnetParser {
 
     fn parse(&self, _filename: &str, bytes: &[u8]) -> Result<Parsed, ParseError> {
         // serde_json limits nesting depth, so deeply nested input fails instead of overflowing.
-        let value: Value = serde_json::from_slice(bytes).map_err(|_| malformed("not valid JSON"))?;
+        let value: Value =
+            serde_json::from_slice(bytes).map_err(|_| malformed("not valid JSON"))?;
         let frameworks = value
             .get("dependencies")
             .and_then(Value::as_object)
