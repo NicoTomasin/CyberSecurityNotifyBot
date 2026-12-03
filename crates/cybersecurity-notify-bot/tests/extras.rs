@@ -240,3 +240,57 @@ async fn search_says_stories_of_watched_technologies_and_vendors_concern_you() {
     let other = instance.send("alice", "/search gadget").await.unwrap();
     assert!(other.contains("does not affect your inventory"), "{other}");
 }
+
+#[tokio::test]
+async fn report_lists_the_latest_published_stories_of_watches_and_a_short_data_line() {
+    let instance = Instance::with_admin().await;
+    instance.send("alice", "/watch cisco").await.unwrap();
+    // Stored in this order, as when a source brings old records it modified recently: the newest
+    // by publication is stored first, the old ones after it.
+    instance
+        .database
+        .write(|tx| {
+            tx.execute(
+                "INSERT INTO stories (id, kind, title, title_priority, severity_level, \
+                 published_at, first_seen_at, updated_at, backfill) \
+                 VALUES (1, 'vulnerability', 'Cisco flaw of this week', 1, 'high', \
+                 '2026-11-25T00:00:00Z', '2026-11-26T00:00:00Z', '2026-11-26T00:00:00Z', 0)",
+                [],
+            )?;
+            for i in 0..6 {
+                tx.execute(
+                    &format!(
+                        "INSERT INTO stories (id, kind, title, title_priority, severity_level, \
+                         published_at, first_seen_at, updated_at, backfill) \
+                         VALUES ({}, 'vulnerability', 'Cisco flaw of 201{i}', 1, 'high', \
+                         '201{i}-01-01T00:00:00Z', '2026-11-27T00:00:00Z', \
+                         '2026-11-27T00:00:00Z', 0)",
+                        i + 2
+                    ),
+                    [],
+                )?;
+            }
+            for story in 1..=7 {
+                tx.execute(
+                    "INSERT INTO story_entities (story_id, entity_id) VALUES (?1, 'vendor:cisco')",
+                    [story],
+                )?;
+            }
+            Ok(())
+        })
+        .await
+        .unwrap();
+    let report = instance.send("alice", "/report").await.unwrap();
+    assert!(report.contains("Cisco flaw of this week"), "{report}");
+    assert!(report.contains("Cisco flaw of 2015"), "{report}");
+    assert!(
+        !report.contains("Cisco flaw of 2010"),
+        "oldest left out: {report}"
+    );
+    let data = report
+        .lines()
+        .find(|l| l.starts_with("Data: "))
+        .unwrap_or_default();
+    assert!(!data.is_empty(), "{report}");
+    assert!(data.len() < 600, "the data line stays short: {data}");
+}

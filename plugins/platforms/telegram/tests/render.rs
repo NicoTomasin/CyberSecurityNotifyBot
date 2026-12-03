@@ -169,6 +169,26 @@ fn a_block_longer_than_the_limit_is_cut_outside_escape_sequences() {
 }
 
 #[test]
+fn a_block_longer_than_the_limit_is_cut_between_words() {
+    let words: Vec<String> = (0..1200).map(|i| format!("word{i:04}")).collect();
+    let message = Message::text([words.join(" ")]);
+    let rendered = render(&message);
+    assert!(rendered.parts.len() > 1);
+    assert!(
+        rendered
+            .parts
+            .iter()
+            .all(|p| units(p) <= MAX_MESSAGE_LENGTH)
+    );
+    let split: Vec<&str> = rendered
+        .parts
+        .iter()
+        .flat_map(|p| p.split_whitespace())
+        .collect();
+    assert_eq!(split, words, "a word was cut");
+}
+
+#[test]
 fn a_message_of_exactly_the_limit_is_sent_whole() {
     // Telegram counts characters, not bytes: 4096 two-byte characters fit in one message.
     let message = Message::text(["é".repeat(MAX_MESSAGE_LENGTH)]);

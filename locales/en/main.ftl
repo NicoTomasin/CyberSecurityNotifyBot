@@ -235,9 +235,13 @@ report-held-back = { $count ->
 }
 report-watched = Latest for what you watch:
 report-sources = Data: { $sources }
-report-source-ok = ✅ { $name } ({ $time })
-report-source-syncing = ⏳ { $name } (first synchronization)
-report-source-failing = ⚠️ { $name } (failing; see /status)
+report-sources-current = ✅ { $count ->
+    [one] 1 source current
+   *[other] { $count } sources current
+  } (oldest update { $time })
+report-sources-syncing = ⏳ first synchronization: { $names }
+report-sources-failing = ⚠️ failing: { $names }
+report-sources-more = and { $count } more
 report-hint = Tap a number to see that alert as it would arrive. Running the report does not mark anything as sent.
 report-hint-empty = Running the report does not mark anything as sent.
 report-usage = Send /report to check what affects you; `/help report` explains the rest.

@@ -26,6 +26,8 @@ use crate::message::{Action, Block, Message, OutgoingFile, Span};
 const REPORT_PAGE: usize = 8;
 /// Stories listed in an initial scan report before the link to the full report.
 const SCAN_TOP: usize = 5;
+/// Sources named per state (first synchronization, failing) in the report's data line.
+const SOURCES_NAMED: usize = 5;
 
 impl<S: Store> Conversation<S> {
     pub(crate) fn label(&self, language: &str, key: &str, args: Option<&FluentArgs<'_>>) -> String {
@@ -130,26 +132,61 @@ impl<S: Store> Conversation<S> {
         Block::Line(spans)
     }
 
-    /// One line per source: whether its data is current.
+    /// Whether the data is current, in one short line: how many sources are current and since
+    /// when, then the sources still in their first synchronization and the failing ones by name,
+    /// at most [`SOURCES_NAMED`] of each.
     async fn sources_line(&self, language: &str, timezone: &str) -> Result<String, StoreError> {
         let (sources, _) = self.core().status.report().await?;
-        let parts: Vec<String> = sources
-            .into_iter()
-            .filter_map(|source| {
+        let mut current = 0_usize;
+        let mut oldest = None;
+        let mut syncing = Vec::new();
+        let mut failing = Vec::new();
+        for source in sources {
+            match source.health {
+                SourceHealth::Disabled | SourceHealth::MissingSecret { .. } => {}
+                SourceHealth::FirstSync => syncing.push(source.name),
+                SourceHealth::Healthy { last_success } => {
+                    current += 1;
+                    oldest =
+                        Some(oldest.map_or(last_success, |o: jiff::Timestamp| o.min(last_success)));
+                }
+                SourceHealth::Failing { .. } => failing.push(source.name),
+            }
+        }
+        let mut parts = Vec::new();
+        if let Some(oldest) = oldest {
+            let mut args = FluentArgs::new();
+            args.set("count", current);
+            args.set("time", format_time(oldest, timezone));
+            parts.push(self.label(language, "report-sources-current", Some(&args)));
+        }
+        for (names, key) in [
+            (syncing, "report-sources-syncing"),
+            (failing, "report-sources-failing"),
+        ] {
+            if names.is_empty() {
+                continue;
+            }
+            let mut list = names
+                .iter()
+                .take(SOURCES_NAMED)
+                .cloned()
+                .collect::<Vec<_>>()
+                .join(", ");
+            if names.len() > SOURCES_NAMED {
                 let mut args = FluentArgs::new();
-                args.set("name", source.name);
-                let key = match source.health {
-                    SourceHealth::Disabled | SourceHealth::MissingSecret { .. } => return None,
-                    SourceHealth::FirstSync => "report-source-syncing",
-                    SourceHealth::Healthy { last_success } => {
-                        args.set("time", format_time(last_success, timezone));
-                        "report-source-ok"
-                    }
-                    SourceHealth::Failing { .. } => "report-source-failing",
-                };
-                Some(self.label(language, key, Some(&args)))
-            })
-            .collect();
+                args.set("count", names.len() - SOURCES_NAMED);
+                let _ = write!(
+                    list,
+                    " {}",
+                    self.label(language, "report-sources-more", Some(&args))
+                );
+            }
+            let mut args = FluentArgs::new();
+            args.set("count", names.len());
+            args.set("names", list);
+            parts.push(self.label(language, key, Some(&args)));
+        }
         let mut args = FluentArgs::new();
         args.set("sources", parts.join(" · "));
         Ok(self.label(language, "report-sources", Some(&args)))
