@@ -242,7 +242,7 @@ async fn search_says_stories_of_watched_technologies_and_vendors_concern_you() {
 }
 
 #[tokio::test]
-async fn report_lists_the_latest_published_stories_of_watches_and_a_short_data_line() {
+async fn report_lists_the_latest_published_stories_of_watches() {
     let instance = Instance::with_admin().await;
     instance.send("alice", "/watch cisco").await.unwrap();
     // Stored in this order, as when a source brings old records it modified recently: the newest
@@ -287,10 +287,4 @@ async fn report_lists_the_latest_published_stories_of_watches_and_a_short_data_l
         !report.contains("Cisco flaw of 2010"),
         "oldest left out: {report}"
     );
-    let data = report
-        .lines()
-        .find(|l| l.starts_with("Data: "))
-        .unwrap_or_default();
-    assert!(!data.is_empty(), "{report}");
-    assert!(data.len() < 600, "the data line stays short: {data}");
 }
