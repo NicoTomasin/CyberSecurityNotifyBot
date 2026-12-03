@@ -15,13 +15,32 @@ Subscribers MUST be able to choose how they receive notifications:
 - `hourly`: a digest every hour.
 - `daily@HH:MM`: a digest once a day at a subscriber-chosen time.
 
-## Per-severity modes, routing, timezone, quiet hours
+## Per-severity modes and quiet hours
+
+> Status: `Decided`
+
+- The mode is configured **per severity level** (`critical`, `high`, `medium`, `low`, `unknown`).
+  Each level has one mode: `instant`, `hourly`, `daily@HH:MM`, or `off`. `off` discards the level
+  entirely: nothing is queued for it.
+- The default is `instant` for every level and no quiet hours, so a subscriber who never configured
+  delivery receives every notification as soon as it is eligible.
+- Times are interpreted in the subscriber's timezone ([subscribers.md](subscribers.md)).
+  `hourly` digests are sent at the top of the hour; `daily@HH:MM` digests at that local time, which
+  follows daylight saving changes.
+- Quiet hours are a window `from`-`to` (`HH:MM`, in the subscriber's timezone) that MAY wrap
+  midnight, with an `except` list of severity levels. During quiet hours, non-excepted items are
+  postponed until the window ends; excepted levels are unaffected.
+- Stories flagged `exploited` are delivered with the `critical` mode (and are excepted from quiet
+  hours when `critical` is) regardless of their level.
+- Update notices follow the mode of their story's severity.
+
+## Routing and update-notice triggers
 
 > Status: `Proposed`
 
-- The mode is configured **per severity level**, plus `off` to discard a level entirely.
 - Each level can be **routed** to a set of the subscriber's endpoints; the default is the primary
-  endpoint.
+  endpoint. Stories flagged `exploited` use the `critical` routing.
+- Each kind of update notice can be switched on or off.
 
   ```toml
   [delivery]
@@ -45,28 +64,35 @@ Subscribers MUST be able to choose how they receive notifications:
   ```
 
 - Endpoints are referenced by their label (see [subscribers.md](subscribers.md)).
-- Times are interpreted in the subscriber's timezone.
-- During quiet hours, non-excepted items are postponed until quiet hours end.
-- Stories flagged `exploited` are delivered with the `critical` mode and routing regardless of their
-  level.
 
 ## Queue and dispatcher
 
+> Status: `Decided`
+
+- When a story passes the rules for a subscriber, a queue item `(subscriber, story, kind, due_at,
+  digest)` is created, unless the mode of its severity is `off`. `due_at` is the next slot of the
+  mode at or after the story's `eligible_at` (grace window), moved to the end of the quiet window
+  when it falls inside one. `digest` is true for `hourly` and `daily` items.
+- If a queued, unsent story escalates, its queue item is re-evaluated: it keeps the earlier of the
+  old and new `due_at` and the `digest` flag that belongs to it; it is not duplicated.
+- When a subscriber changes its delivery preferences, its queued items are rescheduled to match.
+- The dispatcher runs every minute and takes due items. Items that are not digest items are sent
+  one message per story. Digest items of a subscriber that are due together are sent as one digest
+  message; a digest with no stories left after the double check is never sent. A digest groups its
+  stories by severity (most severe first), then by kind, with one line per story (see
+  [Message content](#message-content)).
+
+## Dispatcher, ledger, and retries
+
 > Status: `Proposed`
 
-- When a story passes the rules for a subscriber, a queue item `(subscriber, story, kind, due_at)`
-  is created. `due_at` is the later of the story's `eligible_at` (grace window) and the next slot
-  of the subscriber's mode for that severity.
-- If a queued, unsent story escalates, its queue item is re-evaluated (it may move to an earlier
-  slot); it is not duplicated.
-- The dispatcher runs every minute, takes due items, groups them per subscriber, runs the double
-  check, renders, sends to every routed endpoint, and writes the delivery ledger.
+- The dispatcher groups due items per subscriber, runs the double check, renders, sends to every
+  routed endpoint, and writes the delivery ledger.
 - The ledger is per subscriber; each send to an endpoint is a delivery attempt. Failed attempts are
   retried with backoff per endpoint without re-sending to endpoints that already succeeded. The
   backoff starts at one minute and doubles with each failed attempt, up to one hour. When the
   platform reports that the endpoint is gone, the endpoint is deactivated (see
   [subscribers.md](subscribers.md#subscribers-and-endpoints)) instead of retried.
-- Empty digests are never sent.
 
 ## Message content
 
@@ -87,8 +113,11 @@ percent-encoded purl). Kind-specific content:
 | `outage` | Service, status, impact, start time (and resolution time for update notices). |
 | `release`, `bug`, `news` | Affected entities and summary. |
 
-A digest groups stories by severity, then by kind and entity, with one line per story and links.
-Messages exceeding a platform's size limit are split (limits are platform capabilities, see
+A digest (see [Queue and dispatcher](#queue-and-dispatcher)) starts with its number of stories, then
+lists them under a heading per severity and, within it, per kind. Each story takes one line: its
+title linked to the canonical link, and what makes it relevant (the matched inventory entries or
+the watched entities); an update notice is marked as an update. On platforms with buttons, the
+first eight stories carry a Details button (see [Inline actions](#inline-actions)). Messages exceeding a platform's size limit are split (limits are platform capabilities, see
 [platforms.md](platforms.md)).
 
 ## Localization (i18n)

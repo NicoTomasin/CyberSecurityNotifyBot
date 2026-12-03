@@ -23,6 +23,7 @@ pub(crate) struct ConsoleSink {
 
 impl ConsoleSink {
     /// Takes the messages sent since the last call, as `(address, plain text)`.
+    #[cfg(feature = "dev")]
     pub(crate) fn drain(&self) -> Vec<(String, String)> {
         std::mem::take(
             &mut *self
@@ -84,6 +85,18 @@ impl Outbox for PlatformOutbox {
     ) -> BoxFuture<'a, Result<(), SendError>> {
         Box::pin(async move {
             let message = self.conversation.render_notice(notice, language);
+            self.send(endpoint, &message).await
+        })
+    }
+
+    fn deliver_digest<'a>(
+        &'a self,
+        endpoint: &'a EndpointRef,
+        language: &'a str,
+        notices: &'a [Notice],
+    ) -> BoxFuture<'a, Result<(), SendError>> {
+        Box::pin(async move {
+            let message = self.conversation.render_digest(notices, language);
             self.send(endpoint, &message).await
         })
     }

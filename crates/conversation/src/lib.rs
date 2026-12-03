@@ -7,6 +7,8 @@
 //! incoming messages to [`Conversation::handle`].
 
 pub mod commands;
+mod delivery;
+mod digest;
 pub mod display;
 mod export;
 mod handler;

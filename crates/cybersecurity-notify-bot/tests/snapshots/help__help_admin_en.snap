@@ -12,6 +12,7 @@ Tap a command below to learn how to use it, or send /help <command>.
 • /search — Find a vulnerability by CVE, package, or words
 • /history — Alerts you received, and your last initial scan
 • /rules — Choose which alerts reach you (minimum severity)
+• /delivery — Choose when each severity reaches you: right away, as a digest, or never
 • /mutes — Alerts you silenced, and how to undo them
 👀 Watching
 • /watch — Get news about a technology, vendor, or company, such as Node.js or Cisco
@@ -29,8 +30,9 @@ Tap a command below to learn how to use it, or send /help <command>.
 • /remove — Remove a person and their data (admins)
 (ℹ️ upload)  (ℹ️ inventory)  (ℹ️ report)
 (ℹ️ search)  (ℹ️ history)  (ℹ️ rules)
-(ℹ️ mutes)  (ℹ️ watch)  (ℹ️ unwatch)
-(ℹ️ watching)  (ℹ️ help)  (ℹ️ about)
-(ℹ️ language)  (ℹ️ timezone)  (ℹ️ invite)
-(ℹ️ status)  (ℹ️ subscribers)  (ℹ️ remove)
+(ℹ️ delivery)  (ℹ️ mutes)  (ℹ️ watch)
+(ℹ️ unwatch)  (ℹ️ watching)  (ℹ️ help)
+(ℹ️ about)  (ℹ️ language)  (ℹ️ timezone)
+(ℹ️ invite)  (ℹ️ status)  (ℹ️ subscribers)
+(ℹ️ remove)
 [🏠 Menu] /start

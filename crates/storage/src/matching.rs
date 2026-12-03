@@ -150,10 +150,10 @@ pub(crate) fn candidates(
     let subscribers = cybersecurity_notify_bot_core::matching::distinct(&subscribers);
     let mut candidates = Vec::with_capacity(subscribers.len());
     for subscriber in subscribers {
-        let min_severity: Option<String> = conn.query_row(
-            "SELECT min_severity FROM subscribers WHERE id = ?1",
+        let (min_severity, timezone): (Option<String>, String) = conn.query_row(
+            "SELECT min_severity, timezone FROM subscribers WHERE id = ?1",
             [subscriber],
-            |r| r.get(0),
+            |r| Ok((r.get(0)?, r.get(1)?)),
         )?;
         let mut rules = Vec::new();
         let mut stmt = conn.prepare(
@@ -220,6 +220,8 @@ pub(crate) fn candidates(
                 .map(|s| serde_json::from_str::<Snapshot>(&s))
                 .transpose()
                 .map_err(corrupt)?,
+            prefs: crate::delivery::read_prefs(conn, subscriber)?,
+            timezone,
         });
     }
     Ok(candidates)
@@ -275,16 +277,20 @@ impl MatchStore for Database {
                     let reason = serde_json::to_string(&item.reason).map_err(corrupt)?;
                     tx.execute(
                         "INSERT INTO notification_queue \
-                         (subscriber_id, story_id, kind, reason, due_at, created_at) \
-                         VALUES (?1, ?2, ?3, ?4, ?5, ?6) \
+                         (subscriber_id, story_id, kind, reason, due_at, digest, created_at) \
+                         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7) \
                          ON CONFLICT (subscriber_id, story_id, kind) \
-                         DO UPDATE SET reason = excluded.reason, due_at = excluded.due_at",
+                         DO UPDATE SET reason = excluded.reason, \
+                             digest = CASE WHEN excluded.due_at < due_at \
+                                 THEN excluded.digest ELSE digest END, \
+                             due_at = MIN(due_at, excluded.due_at)",
                         params![
                             item.subscriber.0,
                             story.0,
                             item.kind.as_str(),
                             reason,
                             to_text(item.due_at),
+                            item.digest,
                             now
                         ],
                     )?;

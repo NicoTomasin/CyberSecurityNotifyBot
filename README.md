@@ -32,6 +32,9 @@ The project is in its first releases (`0.x`); the [roadmap](docs/roadmap.md) lis
   notified once.
 - **Telegram:** private chats, commands, buttons ("mute this story", "I no longer use this
   version", details), and uploads. Messages in English and Spanish.
+- **Delivery:** a mode per severity level (instant, hourly digest, daily digest at a time you
+  choose, or off) and quiet hours, set with `/delivery`; alerts already waiting are rescheduled
+  when you change them.
 - **Control:** rules and a minimum severity per subscriber, time-limited mutes, invites, and
   `/status` for admins, who are also told when a source keeps failing.
 - **Small footprint:** one static binary or one small container image, one SQLite file, no

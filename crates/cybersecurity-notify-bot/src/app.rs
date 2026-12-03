@@ -188,7 +188,8 @@ pub(crate) async fn announce_pairing_code(
 
 /// The pipeline stages after ingestion.
 pub(crate) struct Pipeline {
-    /// Correlates events into stories.
+    /// Correlates events into stories; the development console ingests through it.
+    #[cfg(feature = "dev")]
     pub(crate) correlator: Arc<Correlator<Database>>,
     /// Queues stories for the subscribers they concern.
     pub(crate) matcher: Arc<Matcher<Database>>,
@@ -361,6 +362,7 @@ pub(crate) fn start_pipeline(
     ));
     let matcher = Arc::new(Matcher::new(database.clone(), matcher_clock));
     let pipeline = Arc::new(Pipeline {
+        #[cfg(feature = "dev")]
         correlator,
         matcher,
         scanner,

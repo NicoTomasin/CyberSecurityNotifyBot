@@ -304,6 +304,7 @@ impl<S: Store> Conversation<S> {
             "report" => self.report(&subscriber, &line.args).await?,
             "history" => self.history(&subscriber, &line.args).await?,
             "rules" => self.rules(&subscriber, &line.args).await?,
+            "delivery" => self.delivery(&subscriber, &line.args).await?,
             "mutes" => self.mutes(&subscriber, &line.args).await?,
             "status" => self.status(&language, &subscriber.timezone).await?,
             "watch" => self.watch(&subscriber, &line.args.join(" ")).await?,
@@ -359,7 +360,7 @@ impl<S: Store> Conversation<S> {
         }
     }
 
-    fn say(&self, language: &str, key: &str, args: Option<&FluentArgs<'_>>) -> Message {
+    pub(crate) fn say(&self, language: &str, key: &str, args: Option<&FluentArgs<'_>>) -> Message {
         Message {
             blocks: vec![self.note(language, key, args)],
             ..Message::default()

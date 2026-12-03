@@ -23,7 +23,7 @@ Unordered. Each item links to the doc that defines it.
 | Exposure monitoring | Identity verification, encryption, exposure providers ([architecture/exposure-monitoring.md](architecture/exposure-monitoring.md)). |
 | Subscribers | Teams, endpoint linking, invites, open registration, multiple admins ([architecture/subscribers.md](architecture/subscribers.md)). |
 | Platforms | Telegram; then email and webhook; then Slack, Discord, and WhatsApp; later Matrix, Mattermost, ntfy, Gotify, Signal ([architecture/platforms.md](architecture/platforms.md)). |
-| Delivery | Per-severity modes, routing, digests, quiet hours, inline actions, message splitting ([architecture/delivery.md](architecture/delivery.md)). |
+| Delivery | Per-severity modes, digests, and quiet hours (done), routing, inline actions, message splitting ([architecture/delivery.md](architecture/delivery.md)). |
 | Web panel | HTTP server, login links, subscriber and admin pages, health and metrics ([architecture/web-panel.md](architecture/web-panel.md)). |
 | Federation | Canonical feed publishing and consuming ([architecture/feed-protocol.md](architecture/feed-protocol.md)). |
 | Operations | Backups, migrations with automatic backup, `/status`, source health, retention, release artifacts and signing ([operations/self-hosting.md](operations/self-hosting.md), [engineering/migrations.md](engineering/migrations.md), [engineering/releases.md](engineering/releases.md)). |

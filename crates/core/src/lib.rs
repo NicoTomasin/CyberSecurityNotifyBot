@@ -21,6 +21,7 @@ pub mod ports;
 pub mod retention;
 pub mod rules;
 pub mod scan;
+pub mod schedule;
 pub mod search;
 pub mod secret;
 pub mod secret_http;

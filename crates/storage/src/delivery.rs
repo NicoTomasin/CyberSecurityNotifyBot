@@ -3,18 +3,260 @@
 //! The queue, the delivery ledger, delivery attempts, and endpoint deactivation.
 
 use cybersecurity_notify_bot_core::correlation::StoryId;
-use cybersecurity_notify_bot_core::delivery::{DeliveryStore, Prepared, QueueItem, StoryView};
+use cybersecurity_notify_bot_core::delivery::{
+    DeliveryPrefsStore, DeliveryStore, Prepared, QueueItem, QueueRescheduleStore, StoryView,
+};
 use cybersecurity_notify_bot_core::matching::{NoticeKind, Reason, Snapshot};
 use cybersecurity_notify_bot_core::ports::StoreError;
+use cybersecurity_notify_bot_core::schedule::{
+    DeliveryMode, DeliveryPrefs, LEVELS, QueuedStory, QuietHours, Reschedule, format_time_of_day,
+    parse_time_of_day, plan_reschedule,
+};
 use cybersecurity_notify_bot_core::subscribers::{EndpointRef, SubscriberId};
 use cybersecurity_notify_bot_model::{EventKind, SeverityLevel};
 use rusqlite::{Connection, OptionalExtension, params};
 
-use crate::time::to_text;
+use crate::time::{from_text, to_text};
 use crate::{Database, StorageError};
 
 fn corrupt(message: impl std::fmt::Display) -> StorageError {
     StorageError::Corrupt(message.to_string())
+}
+
+/// The preferences of a subscriber; the defaults when it has no row.
+pub(crate) fn read_prefs(
+    conn: &Connection,
+    subscriber: i64,
+) -> Result<DeliveryPrefs, StorageError> {
+    type Row = ([String; 5], Option<String>, Option<String>, String);
+    let row: Option<Row> = conn
+        .query_row(
+            "SELECT mode_critical, mode_high, mode_medium, mode_low, mode_unknown, \
+             quiet_from, quiet_to, quiet_except FROM delivery_prefs WHERE subscriber_id = ?1",
+            [subscriber],
+            |r| {
+                Ok((
+                    [r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?],
+                    r.get(5)?,
+                    r.get(6)?,
+                    r.get(7)?,
+                ))
+            },
+        )
+        .optional()?;
+    let Some((modes, from, to, except)) = row else {
+        return Ok(DeliveryPrefs::default());
+    };
+    let mut prefs = DeliveryPrefs::default();
+    for (level, mode) in LEVELS.into_iter().zip(&modes) {
+        prefs.set_mode(level, mode.parse::<DeliveryMode>().map_err(corrupt)?);
+    }
+    if let (Some(from), Some(to)) = (from, to) {
+        let names: Vec<String> = serde_json::from_str(&except).map_err(corrupt)?;
+        prefs.quiet = Some(QuietHours {
+            from: parse_time_of_day(&from).map_err(corrupt)?,
+            to: parse_time_of_day(&to).map_err(corrupt)?,
+            except: names
+                .iter()
+                .map(|n| SeverityLevel::parse(n).ok_or_else(|| corrupt(n)))
+                .collect::<Result<_, _>>()?,
+        });
+    }
+    Ok(prefs)
+}
+
+fn mode_column(level: SeverityLevel) -> &'static str {
+    match level {
+        SeverityLevel::Critical => "mode_critical",
+        SeverityLevel::High => "mode_high",
+        SeverityLevel::Medium => "mode_medium",
+        SeverityLevel::Low => "mode_low",
+        SeverityLevel::Unknown => "mode_unknown",
+    }
+}
+
+impl DeliveryPrefsStore for Database {
+    async fn prefs(&self, subscriber: SubscriberId) -> Result<DeliveryPrefs, StoreError> {
+        Ok(self
+            .read(move |conn| read_prefs(conn, subscriber.0))
+            .await?)
+    }
+
+    async fn set_mode(
+        &self,
+        subscriber: SubscriberId,
+        severity: SeverityLevel,
+        mode: DeliveryMode,
+    ) -> Result<(), StoreError> {
+        let column = mode_column(severity);
+        Ok(self
+            .write(move |tx| {
+                tx.execute(
+                    "INSERT OR IGNORE INTO delivery_prefs (subscriber_id) VALUES (?1)",
+                    [subscriber.0],
+                )?;
+                // `column` is one of a fixed set of names, never user input.
+                tx.execute(
+                    &format!("UPDATE delivery_prefs SET {column} = ?2 WHERE subscriber_id = ?1"),
+                    params![subscriber.0, mode.to_string()],
+                )?;
+                Ok(())
+            })
+            .await?)
+    }
+
+    async fn set_quiet(
+        &self,
+        subscriber: SubscriberId,
+        quiet: Option<QuietHours>,
+    ) -> Result<(), StoreError> {
+        Ok(self
+            .write(move |tx| {
+                tx.execute(
+                    "INSERT OR IGNORE INTO delivery_prefs (subscriber_id) VALUES (?1)",
+                    [subscriber.0],
+                )?;
+                let (from, to, except) = match &quiet {
+                    Some(q) => {
+                        let names: Vec<&str> = q.except.iter().map(|l| l.as_str()).collect();
+                        (
+                            Some(format_time_of_day(q.from.0, q.from.1)),
+                            Some(format_time_of_day(q.to.0, q.to.1)),
+                            serde_json::to_string(&names).map_err(corrupt)?,
+                        )
+                    }
+                    None => (None, None, "[]".to_string()),
+                };
+                tx.execute(
+                    "UPDATE delivery_prefs SET quiet_from = ?2, quiet_to = ?3, quiet_except = ?4 \
+                     WHERE subscriber_id = ?1",
+                    params![subscriber.0, from, to, except],
+                )?;
+                Ok(())
+            })
+            .await?)
+    }
+
+    async fn reset(&self, subscriber: SubscriberId) -> Result<(), StoreError> {
+        Ok(self
+            .write(move |tx| {
+                tx.execute(
+                    "DELETE FROM delivery_prefs WHERE subscriber_id = ?1",
+                    [subscriber.0],
+                )?;
+                Ok(())
+            })
+            .await?)
+    }
+}
+
+impl QueueRescheduleStore for Database {
+    async fn reschedule_queue(
+        &self,
+        subscriber: SubscriberId,
+        now: jiff::Timestamp,
+    ) -> Result<usize, StoreError> {
+        Ok(self
+            .write(move |tx| {
+                let prefs = read_prefs(tx, subscriber.0)?;
+                let timezone: String = tx.query_row(
+                    "SELECT timezone FROM subscribers WHERE id = ?1",
+                    [subscriber.0],
+                    |r| r.get(0),
+                )?;
+                let zone = jiff::tz::TimeZone::get(&timezone).unwrap_or(jiff::tz::TimeZone::UTC);
+                let mut stmt = tx.prepare(
+                    "SELECT q.id, s.severity_level, s.exploited, s.eligible_at, s.updated_at, \
+                     q.due_at, q.digest FROM notification_queue q \
+                     JOIN stories s ON s.id = q.story_id WHERE q.subscriber_id = ?1",
+                )?;
+                let rows = stmt.query_map([subscriber.0], |r| {
+                    Ok((
+                        r.get::<_, i64>(0)?,
+                        r.get::<_, String>(1)?,
+                        r.get::<_, bool>(2)?,
+                        r.get::<_, Option<String>>(3)?,
+                        r.get::<_, String>(4)?,
+                        r.get::<_, String>(5)?,
+                        r.get::<_, bool>(6)?,
+                    ))
+                })?;
+                let mut items = Vec::new();
+                for row in rows {
+                    let (id, level, exploited, eligible, updated, due, digest) = row?;
+                    items.push(QueuedStory {
+                        id,
+                        severity: SeverityLevel::parse(&level)
+                            .ok_or_else(|| corrupt(format!("level {level}")))?,
+                        exploited,
+                        eligible_at: from_text(eligible.as_deref().unwrap_or(&updated))?,
+                        due_at: from_text(&due)?,
+                        digest,
+                    });
+                }
+                drop(stmt);
+                let plan = plan_reschedule(&prefs, &items, now, &zone);
+                for change in &plan {
+                    match change {
+                        Reschedule::Delete(id) => {
+                            tx.execute("DELETE FROM notification_queue WHERE id = ?1", [id])?;
+                        }
+                        Reschedule::Move { id, due_at, digest } => {
+                            tx.execute(
+                                "UPDATE notification_queue SET due_at = ?2, digest = ?3 \
+                                 WHERE id = ?1",
+                                params![id, to_text(*due_at), digest],
+                            )?;
+                        }
+                    }
+                }
+                Ok(plan.len())
+            })
+            .await?)
+    }
+}
+
+/// Inside a transaction: the double check against the ledger, the ledger row, the attempt, and
+/// the removal of the queue item. Returns whether a ledger row was written.
+fn complete_item(
+    tx: &rusqlite::Transaction<'_>,
+    item: &QueueItem,
+    snapshot: Snapshot,
+    endpoint: i64,
+    now: jiff::Timestamp,
+) -> Result<bool, StorageError> {
+    let now = to_text(now);
+    // The double check inside the transaction: a `new` story already in the ledger is not
+    // recorded twice.
+    let delivered: bool = tx.query_row(
+        "SELECT EXISTS (SELECT 1 FROM deliveries WHERE subscriber_id = ?1 AND story_id = ?2)",
+        params![item.subscriber.0, item.story.0],
+        |r| r.get(0),
+    )?;
+    let record = !(item.kind == NoticeKind::New && delivered);
+    if record {
+        let snapshot = serde_json::to_string(&snapshot).map_err(corrupt)?;
+        let reason = serde_json::to_string(&item.reason).map_err(corrupt)?;
+        tx.execute(
+            "INSERT INTO deliveries (subscriber_id, story_id, kind, snapshot, sent_at, reason) \
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+            params![
+                item.subscriber.0,
+                item.story.0,
+                item.kind.as_str(),
+                snapshot,
+                now,
+                reason
+            ],
+        )?;
+    }
+    tx.execute(
+        "INSERT INTO delivery_attempts (queue_item_id, endpoint_id, attempt, status, at) \
+         VALUES (?1, ?2, ?3, 'sent', ?4)",
+        params![item.id, endpoint, item.attempts + 1, now],
+    )?;
+    tx.execute("DELETE FROM notification_queue WHERE id = ?1", [item.id])?;
+    Ok(record)
 }
 
 impl DeliveryStore for Database {
@@ -28,7 +270,7 @@ impl DeliveryStore for Database {
         Ok(self
             .read(move |conn| {
                 let mut stmt = conn.prepare(
-                    "SELECT q.id, q.subscriber_id, q.story_id, q.kind, q.reason, q.attempts \
+                    "SELECT q.id, q.subscriber_id, q.story_id, q.kind, q.reason, q.attempts, q.digest \
                      FROM notification_queue q JOIN subscribers s ON s.id = q.subscriber_id \
                      WHERE q.due_at <= ?1 AND s.active = 1 ORDER BY q.due_at, q.id LIMIT ?2",
                 )?;
@@ -40,11 +282,12 @@ impl DeliveryStore for Database {
                         r.get::<_, String>(3)?,
                         r.get::<_, String>(4)?,
                         r.get::<_, u32>(5)?,
+                        r.get::<_, bool>(6)?,
                     ))
                 })?;
                 let mut items = Vec::new();
                 for row in rows {
-                    let (id, subscriber, story, kind, reason, attempts) = row?;
+                    let (id, subscriber, story, kind, reason, attempts, digest) = row?;
                     items.push(QueueItem {
                         id,
                         subscriber: SubscriberId(subscriber),
@@ -56,6 +299,7 @@ impl DeliveryStore for Database {
                         },
                         reason: serde_json::from_str::<Reason>(&reason).map_err(corrupt)?,
                         attempts,
+                        digest,
                     });
                 }
                 Ok(items)
@@ -91,32 +335,26 @@ impl DeliveryStore for Database {
     ) -> Result<bool, StoreError> {
         let item = item.clone();
         Ok(self
+            .write(move |tx| complete_item(tx, &item, snapshot, endpoint, now))
+            .await?)
+    }
+
+    async fn complete_digest(
+        &self,
+        items: &[(QueueItem, Snapshot)],
+        endpoint: i64,
+        now: jiff::Timestamp,
+    ) -> Result<usize, StoreError> {
+        let items = items.to_vec();
+        Ok(self
             .write(move |tx| {
-                let now = to_text(now);
-                // The double check inside the transaction: a `new` story already in the ledger
-                // is not recorded twice.
-                let delivered: bool = tx.query_row(
-                    "SELECT EXISTS (SELECT 1 FROM deliveries WHERE subscriber_id = ?1 AND story_id = ?2)",
-                    params![item.subscriber.0, item.story.0],
-                    |r| r.get(0),
-                )?;
-                let record = !(item.kind == NoticeKind::New && delivered);
-                if record {
-                    let snapshot = serde_json::to_string(&snapshot).map_err(corrupt)?;
-                    let reason = serde_json::to_string(&item.reason).map_err(corrupt)?;
-                    tx.execute(
-                        "INSERT INTO deliveries (subscriber_id, story_id, kind, snapshot, sent_at, reason) \
-                         VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
-                        params![item.subscriber.0, item.story.0, item.kind.as_str(), snapshot, now, reason],
-                    )?;
+                let mut recorded = 0;
+                for (item, snapshot) in &items {
+                    if complete_item(tx, item, *snapshot, endpoint, now)? {
+                        recorded += 1;
+                    }
                 }
-                tx.execute(
-                    "INSERT INTO delivery_attempts (queue_item_id, endpoint_id, attempt, status, at) \
-                     VALUES (?1, ?2, ?3, 'sent', ?4)",
-                    params![item.id, endpoint, item.attempts + 1, now],
-                )?;
-                tx.execute("DELETE FROM notification_queue WHERE id = ?1", [item.id])?;
-                Ok(record)
+                Ok(recorded)
             })
             .await?)
     }
