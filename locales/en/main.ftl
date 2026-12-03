@@ -346,6 +346,13 @@ kind-breach = Breach
 kind-attack = Attack
 kind-outage = Outage
 kind-news = News
+digest-header = Digest: { $count ->
+    [one] one story
+   *[other] { $count } stories
+}
+digest-severity = { $badge } { $severity } ({ $count })
+digest-update-mark = 🔄 Update
+digest-hint = Tap a number to see that story in detail.
 notice-header = { $badge } { $severity } · { $kind }
 notice-update-header = 🔄 Update · { $badge } { $severity } · { $kind }
 notice-exploited = 🔥 Known to be exploited.

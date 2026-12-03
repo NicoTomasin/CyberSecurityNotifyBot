@@ -89,6 +89,18 @@ impl Outbox for PlatformOutbox {
         })
     }
 
+    fn deliver_digest<'a>(
+        &'a self,
+        endpoint: &'a EndpointRef,
+        language: &'a str,
+        notices: &'a [Notice],
+    ) -> BoxFuture<'a, Result<(), SendError>> {
+        Box::pin(async move {
+            let message = self.conversation.render_digest(notices, language);
+            self.send(endpoint, &message).await
+        })
+    }
+
     fn deliver_report<'a>(
         &'a self,
         endpoint: &'a EndpointRef,

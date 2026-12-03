@@ -1,0 +1,21 @@
+---
+source: crates/cybersecurity-notify-bot/tests/digest.rs
+expression: text
+---
+Resumen: 5 historias
+🔴 1 crítica · 🟡 3 medias · 🟢 1 baja
+🔴 CRÍTICA (1)
+Filtración
+1. 🔴 Example Corp (https://example.com/story/3) — WordPress
+🟡 MEDIA (3)
+Vulnerabilidad
+2. 🟡 Stored XSS in a WordPress plugin (https://example.com/story/2) — WordPress
+3. 🟡 🔄 Actualización: Privilege escalation in a WordPress theme (https://example.com/story/4) — WordPress
+Noticia
+4. 🟡 WordPress hardening guide (https://example.com/story/5) — WordPress
+🟢 BAJA (1)
+Noticia
+5. 🟢 WordPress core 6.9.1 ships security fixes (https://example.com/story/1) — WordPress
+Tocá un número para ver esa historia en detalle.
+(1)  (2)  (3)  (4)
+(5)

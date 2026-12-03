@@ -28,12 +28,16 @@ const REPORT_PAGE: usize = 8;
 const SCAN_TOP: usize = 5;
 
 impl<S: Store> Conversation<S> {
-    fn label(&self, language: &str, key: &str, args: Option<&FluentArgs<'_>>) -> String {
+    pub(crate) fn label(&self, language: &str, key: &str, args: Option<&FluentArgs<'_>>) -> String {
         self.i18n().text(language, key, args)
     }
 
     /// `🔴 3 critical · 🟠 20 high`, for the severities present.
-    fn severity_counts(&self, language: &str, stories: &[(StoryView, Reason)]) -> String {
+    pub(crate) fn severity_counts(
+        &self,
+        language: &str,
+        stories: &[(StoryView, Reason)],
+    ) -> String {
         let levels = [
             SeverityLevel::Critical,
             SeverityLevel::High,

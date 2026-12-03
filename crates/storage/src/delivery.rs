@@ -149,6 +149,49 @@ impl DeliveryPrefsStore for Database {
     }
 }
 
+/// Inside a transaction: the double check against the ledger, the ledger row, the attempt, and
+/// the removal of the queue item. Returns whether a ledger row was written.
+fn complete_item(
+    tx: &rusqlite::Transaction<'_>,
+    item: &QueueItem,
+    snapshot: Snapshot,
+    endpoint: i64,
+    now: jiff::Timestamp,
+) -> Result<bool, StorageError> {
+    let now = to_text(now);
+    // The double check inside the transaction: a `new` story already in the ledger is not
+    // recorded twice.
+    let delivered: bool = tx.query_row(
+        "SELECT EXISTS (SELECT 1 FROM deliveries WHERE subscriber_id = ?1 AND story_id = ?2)",
+        params![item.subscriber.0, item.story.0],
+        |r| r.get(0),
+    )?;
+    let record = !(item.kind == NoticeKind::New && delivered);
+    if record {
+        let snapshot = serde_json::to_string(&snapshot).map_err(corrupt)?;
+        let reason = serde_json::to_string(&item.reason).map_err(corrupt)?;
+        tx.execute(
+            "INSERT INTO deliveries (subscriber_id, story_id, kind, snapshot, sent_at, reason) \
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+            params![
+                item.subscriber.0,
+                item.story.0,
+                item.kind.as_str(),
+                snapshot,
+                now,
+                reason
+            ],
+        )?;
+    }
+    tx.execute(
+        "INSERT INTO delivery_attempts (queue_item_id, endpoint_id, attempt, status, at) \
+         VALUES (?1, ?2, ?3, 'sent', ?4)",
+        params![item.id, endpoint, item.attempts + 1, now],
+    )?;
+    tx.execute("DELETE FROM notification_queue WHERE id = ?1", [item.id])?;
+    Ok(record)
+}
+
 impl DeliveryStore for Database {
     async fn due_items(
         &self,
@@ -225,32 +268,26 @@ impl DeliveryStore for Database {
     ) -> Result<bool, StoreError> {
         let item = item.clone();
         Ok(self
+            .write(move |tx| complete_item(tx, &item, snapshot, endpoint, now))
+            .await?)
+    }
+
+    async fn complete_digest(
+        &self,
+        items: &[(QueueItem, Snapshot)],
+        endpoint: i64,
+        now: jiff::Timestamp,
+    ) -> Result<usize, StoreError> {
+        let items = items.to_vec();
+        Ok(self
             .write(move |tx| {
-                let now = to_text(now);
-                // The double check inside the transaction: a `new` story already in the ledger
-                // is not recorded twice.
-                let delivered: bool = tx.query_row(
-                    "SELECT EXISTS (SELECT 1 FROM deliveries WHERE subscriber_id = ?1 AND story_id = ?2)",
-                    params![item.subscriber.0, item.story.0],
-                    |r| r.get(0),
-                )?;
-                let record = !(item.kind == NoticeKind::New && delivered);
-                if record {
-                    let snapshot = serde_json::to_string(&snapshot).map_err(corrupt)?;
-                    let reason = serde_json::to_string(&item.reason).map_err(corrupt)?;
-                    tx.execute(
-                        "INSERT INTO deliveries (subscriber_id, story_id, kind, snapshot, sent_at, reason) \
-                         VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
-                        params![item.subscriber.0, item.story.0, item.kind.as_str(), snapshot, now, reason],
-                    )?;
+                let mut recorded = 0;
+                for (item, snapshot) in &items {
+                    if complete_item(tx, item, *snapshot, endpoint, now)? {
+                        recorded += 1;
+                    }
                 }
-                tx.execute(
-                    "INSERT INTO delivery_attempts (queue_item_id, endpoint_id, attempt, status, at) \
-                     VALUES (?1, ?2, ?3, 'sent', ?4)",
-                    params![item.id, endpoint, item.attempts + 1, now],
-                )?;
-                tx.execute("DELETE FROM notification_queue WHERE id = ?1", [item.id])?;
-                Ok(record)
+                Ok(recorded)
             })
             .await?)
     }
