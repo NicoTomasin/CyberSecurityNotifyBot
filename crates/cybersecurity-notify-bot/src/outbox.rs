@@ -23,6 +23,7 @@ pub(crate) struct ConsoleSink {
 
 impl ConsoleSink {
     /// Takes the messages sent since the last call, as `(address, plain text)`.
+    #[cfg(feature = "dev")]
     pub(crate) fn drain(&self) -> Vec<(String, String)> {
         std::mem::take(
             &mut *self
