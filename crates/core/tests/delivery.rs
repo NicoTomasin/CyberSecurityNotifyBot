@@ -165,6 +165,7 @@ fn item(kind: NoticeKind) -> QueueItem {
             entities: Vec::new(),
         },
         attempts: 2,
+        digest: false,
     }
 }
 

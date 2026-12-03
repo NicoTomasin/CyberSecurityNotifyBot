@@ -3,9 +3,14 @@
 //! The queue, the delivery ledger, delivery attempts, and endpoint deactivation.
 
 use cybersecurity_notify_bot_core::correlation::StoryId;
-use cybersecurity_notify_bot_core::delivery::{DeliveryStore, Prepared, QueueItem, StoryView};
+use cybersecurity_notify_bot_core::delivery::{
+    DeliveryPrefsStore, DeliveryStore, Prepared, QueueItem, StoryView,
+};
 use cybersecurity_notify_bot_core::matching::{NoticeKind, Reason, Snapshot};
 use cybersecurity_notify_bot_core::ports::StoreError;
+use cybersecurity_notify_bot_core::schedule::{
+    DeliveryMode, DeliveryPrefs, LEVELS, QuietHours, format_time_of_day, parse_time_of_day,
+};
 use cybersecurity_notify_bot_core::subscribers::{EndpointRef, SubscriberId};
 use cybersecurity_notify_bot_model::{EventKind, SeverityLevel};
 use rusqlite::{Connection, OptionalExtension, params};
@@ -15,6 +20,133 @@ use crate::{Database, StorageError};
 
 fn corrupt(message: impl std::fmt::Display) -> StorageError {
     StorageError::Corrupt(message.to_string())
+}
+
+/// The preferences of a subscriber; the defaults when it has no row.
+pub(crate) fn read_prefs(
+    conn: &Connection,
+    subscriber: i64,
+) -> Result<DeliveryPrefs, StorageError> {
+    type Row = ([String; 5], Option<String>, Option<String>, String);
+    let row: Option<Row> = conn
+        .query_row(
+            "SELECT mode_critical, mode_high, mode_medium, mode_low, mode_unknown, \
+             quiet_from, quiet_to, quiet_except FROM delivery_prefs WHERE subscriber_id = ?1",
+            [subscriber],
+            |r| {
+                Ok((
+                    [r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?],
+                    r.get(5)?,
+                    r.get(6)?,
+                    r.get(7)?,
+                ))
+            },
+        )
+        .optional()?;
+    let Some((modes, from, to, except)) = row else {
+        return Ok(DeliveryPrefs::default());
+    };
+    let mut prefs = DeliveryPrefs::default();
+    for (level, mode) in LEVELS.into_iter().zip(&modes) {
+        prefs.set_mode(level, mode.parse::<DeliveryMode>().map_err(corrupt)?);
+    }
+    if let (Some(from), Some(to)) = (from, to) {
+        let names: Vec<String> = serde_json::from_str(&except).map_err(corrupt)?;
+        prefs.quiet = Some(QuietHours {
+            from: parse_time_of_day(&from).map_err(corrupt)?,
+            to: parse_time_of_day(&to).map_err(corrupt)?,
+            except: names
+                .iter()
+                .map(|n| SeverityLevel::parse(n).ok_or_else(|| corrupt(n)))
+                .collect::<Result<_, _>>()?,
+        });
+    }
+    Ok(prefs)
+}
+
+fn mode_column(level: SeverityLevel) -> &'static str {
+    match level {
+        SeverityLevel::Critical => "mode_critical",
+        SeverityLevel::High => "mode_high",
+        SeverityLevel::Medium => "mode_medium",
+        SeverityLevel::Low => "mode_low",
+        SeverityLevel::Unknown => "mode_unknown",
+    }
+}
+
+impl DeliveryPrefsStore for Database {
+    async fn prefs(&self, subscriber: SubscriberId) -> Result<DeliveryPrefs, StoreError> {
+        Ok(self
+            .read(move |conn| read_prefs(conn, subscriber.0))
+            .await?)
+    }
+
+    async fn set_mode(
+        &self,
+        subscriber: SubscriberId,
+        severity: SeverityLevel,
+        mode: DeliveryMode,
+    ) -> Result<(), StoreError> {
+        let column = mode_column(severity);
+        Ok(self
+            .write(move |tx| {
+                tx.execute(
+                    "INSERT OR IGNORE INTO delivery_prefs (subscriber_id) VALUES (?1)",
+                    [subscriber.0],
+                )?;
+                // `column` is one of a fixed set of names, never user input.
+                tx.execute(
+                    &format!("UPDATE delivery_prefs SET {column} = ?2 WHERE subscriber_id = ?1"),
+                    params![subscriber.0, mode.to_string()],
+                )?;
+                Ok(())
+            })
+            .await?)
+    }
+
+    async fn set_quiet(
+        &self,
+        subscriber: SubscriberId,
+        quiet: Option<QuietHours>,
+    ) -> Result<(), StoreError> {
+        Ok(self
+            .write(move |tx| {
+                tx.execute(
+                    "INSERT OR IGNORE INTO delivery_prefs (subscriber_id) VALUES (?1)",
+                    [subscriber.0],
+                )?;
+                let (from, to, except) = match &quiet {
+                    Some(q) => {
+                        let names: Vec<&str> = q.except.iter().map(|l| l.as_str()).collect();
+                        (
+                            Some(format_time_of_day(q.from.0, q.from.1)),
+                            Some(format_time_of_day(q.to.0, q.to.1)),
+                            serde_json::to_string(&names).map_err(corrupt)?,
+                        )
+                    }
+                    None => (None, None, "[]".to_string()),
+                };
+                tx.execute(
+                    "UPDATE delivery_prefs SET quiet_from = ?2, quiet_to = ?3, quiet_except = ?4 \
+                     WHERE subscriber_id = ?1",
+                    params![subscriber.0, from, to, except],
+                )?;
+                Ok(())
+            })
+            .await?)
+    }
+
+    async fn reset(&self, subscriber: SubscriberId) -> Result<(), StoreError> {
+        Ok(self
+            .write(move |tx| {
+                tx.execute(
+                    "DELETE FROM delivery_prefs WHERE subscriber_id = ?1",
+                    [subscriber.0],
+                )?;
+                Ok(())
+            })
+            .await?)
+    }
 }
 
 impl DeliveryStore for Database {
@@ -28,7 +160,7 @@ impl DeliveryStore for Database {
         Ok(self
             .read(move |conn| {
                 let mut stmt = conn.prepare(
-                    "SELECT q.id, q.subscriber_id, q.story_id, q.kind, q.reason, q.attempts \
+                    "SELECT q.id, q.subscriber_id, q.story_id, q.kind, q.reason, q.attempts, q.digest \
                      FROM notification_queue q JOIN subscribers s ON s.id = q.subscriber_id \
                      WHERE q.due_at <= ?1 AND s.active = 1 ORDER BY q.due_at, q.id LIMIT ?2",
                 )?;
@@ -40,11 +172,12 @@ impl DeliveryStore for Database {
                         r.get::<_, String>(3)?,
                         r.get::<_, String>(4)?,
                         r.get::<_, u32>(5)?,
+                        r.get::<_, bool>(6)?,
                     ))
                 })?;
                 let mut items = Vec::new();
                 for row in rows {
-                    let (id, subscriber, story, kind, reason, attempts) = row?;
+                    let (id, subscriber, story, kind, reason, attempts, digest) = row?;
                     items.push(QueueItem {
                         id,
                         subscriber: SubscriberId(subscriber),
@@ -56,6 +189,7 @@ impl DeliveryStore for Database {
                         },
                         reason: serde_json::from_str::<Reason>(&reason).map_err(corrupt)?,
                         attempts,
+                        digest,
                     });
                 }
                 Ok(items)

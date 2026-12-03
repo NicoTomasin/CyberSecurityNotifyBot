@@ -1,5 +1,6 @@
 ---
 source: crates/storage/tests/database.rs
+assertion_line: 52
 expression: schema(&conn)
 ---
 CREATE TABLE deliveries (
@@ -28,6 +29,21 @@ CREATE TABLE delivery_attempts (
 ) STRICT;
 
 CREATE INDEX delivery_attempts_queue_item ON delivery_attempts (queue_item_id);
+
+CREATE TABLE delivery_prefs (
+    subscriber_id INTEGER PRIMARY KEY REFERENCES subscribers (id) ON DELETE CASCADE,
+    mode_critical TEXT NOT NULL DEFAULT 'instant',
+    mode_high TEXT NOT NULL DEFAULT 'instant',
+    mode_medium TEXT NOT NULL DEFAULT 'instant',
+    mode_low TEXT NOT NULL DEFAULT 'instant',
+    mode_unknown TEXT NOT NULL DEFAULT 'instant',
+    -- Quiet window as HH:MM in the subscriber's timezone; both NULL when there are no quiet hours.
+    quiet_from TEXT,
+    quiet_to TEXT,
+    -- JSON list of severity levels that ignore the quiet hours.
+    quiet_except TEXT NOT NULL DEFAULT '[]',
+    CHECK ((quiet_from IS NULL) = (quiet_to IS NULL))
+) STRICT;
 
 CREATE TABLE endpoints (
     id INTEGER PRIMARY KEY,
@@ -113,7 +129,7 @@ CREATE TABLE notification_queue (
     reason TEXT NOT NULL,
     due_at TEXT NOT NULL,
     attempts INTEGER NOT NULL DEFAULT 0,
-    created_at TEXT NOT NULL,
+    created_at TEXT NOT NULL, digest INTEGER NOT NULL DEFAULT 0 CHECK (digest IN (0, 1)),
     UNIQUE (subscriber_id, story_id, kind)
 ) STRICT;
 

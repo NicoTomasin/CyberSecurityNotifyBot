@@ -13,6 +13,7 @@ use cybersecurity_notify_bot_core::delivery::StoryView;
 use cybersecurity_notify_bot_core::inventory::ParsedComponent;
 use cybersecurity_notify_bot_core::matching::{Candidate, Relevance, Snapshot, StoryFacts};
 use cybersecurity_notify_bot_core::scan::{ScanHit, purl_type, report, waits};
+use cybersecurity_notify_bot_core::schedule::DeliveryPrefs;
 use cybersecurity_notify_bot_core::subscribers::SubscriberId;
 use cybersecurity_notify_bot_model::{
     Affected, Component, EventKind, Range, RangeEvent, RangeType, SeverityLevel,
@@ -72,6 +73,8 @@ fn hit(id: i64, severity: SeverityLevel, exploited: bool) -> ScanHit {
             min_severity: None,
             mutes: Vec::new(),
             delivered: None,
+            prefs: DeliveryPrefs::default(),
+            timezone: "UTC".to_string(),
         },
     }
 }

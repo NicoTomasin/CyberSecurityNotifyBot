@@ -59,4 +59,9 @@ fn a_database_of_the_latest_release_upgrades_and_keeps_its_data() {
     assert_eq!(language, "es");
     // Tables added after the release exist and start empty.
     assert_eq!(count("SELECT count(*) FROM epss_scores"), 0);
+    assert_eq!(count("SELECT count(*) FROM delivery_prefs"), 0);
+    assert_eq!(
+        count("SELECT count(*) FROM notification_queue WHERE digest = 1"),
+        0
+    );
 }
