@@ -1,0 +1,18 @@
+---
+source: crates/cybersecurity-notify-bot/tests/delivery_command.rs
+expression: defaults
+---
+📬 Cuándo te llega cada severidad (horas en UTC):
+• 🔴 crítica: al instante
+• 🟠 alta: al instante
+• 🟡 media: al instante
+• 🟢 baja: al instante
+• ⚪ sin calificar: al instante
+🌙 Sin horario silencioso.
+Tocá un modo abajo. /help delivery lista los comandos.
+[✓ 🔴 al instante] /delivery critical instant  [🔴 cada hora] /delivery critical hourly  [🔴 diario 09:00] /delivery critical daily 09:00  [🔴 apagado] /delivery critical off
+[✓ 🟠 al instante] /delivery high instant  [🟠 cada hora] /delivery high hourly  [🟠 diario 09:00] /delivery high daily 09:00  [🟠 apagado] /delivery high off
+[✓ 🟡 al instante] /delivery medium instant  [🟡 cada hora] /delivery medium hourly  [🟡 diario 09:00] /delivery medium daily 09:00  [🟡 apagado] /delivery medium off
+[✓ 🟢 al instante] /delivery low instant  [🟢 cada hora] /delivery low hourly  [🟢 diario 09:00] /delivery low daily 09:00  [🟢 apagado] /delivery low off
+[✓ ⚪ al instante] /delivery unknown instant  [⚪ cada hora] /delivery unknown hourly  [⚪ diario 09:00] /delivery unknown daily 09:00  [⚪ apagado] /delivery unknown off
+[🌙 Silencio 23:00-08:00 (salvo críticas)] /delivery quiet 23:00-08:00 except critical

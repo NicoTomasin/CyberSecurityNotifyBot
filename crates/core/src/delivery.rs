@@ -229,6 +229,69 @@ pub trait DeliveryPrefsStore: Send + Sync {
     ) -> impl Future<Output = Result<(), StoreError>> + Send;
 }
 
+/// Persistence for rescheduling a subscriber's queue after a preference change.
+pub trait QueueRescheduleStore: Send + Sync {
+    /// In one transaction: reads the subscriber's preferences, timezone, and queued items with
+    /// their story's current facts, applies [`crate::schedule::plan_reschedule`] at `now`, and
+    /// returns how many items were moved or removed.
+    fn reschedule_queue(
+        &self,
+        subscriber: SubscriberId,
+        now: Timestamp,
+    ) -> impl Future<Output = Result<usize, StoreError>> + Send;
+}
+
+/// `/delivery`: the delivery preferences of a subscriber. Every change reschedules the queue.
+pub struct DeliverySettings<S> {
+    store: S,
+    clock: Arc<dyn Clock>,
+}
+
+impl<S: DeliveryPrefsStore + QueueRescheduleStore> DeliverySettings<S> {
+    /// Creates the service.
+    pub fn new(store: S, clock: Arc<dyn Clock>) -> Self {
+        Self { store, clock }
+    }
+
+    /// The preferences; the defaults when never changed.
+    pub async fn prefs(&self, subscriber: SubscriberId) -> Result<DeliveryPrefs, StoreError> {
+        self.store.prefs(subscriber).await
+    }
+
+    /// Sets the mode of a level; returns how many queued items were rescheduled.
+    pub async fn set_mode(
+        &self,
+        subscriber: SubscriberId,
+        severity: SeverityLevel,
+        mode: DeliveryMode,
+    ) -> Result<usize, StoreError> {
+        self.store.set_mode(subscriber, severity, mode).await?;
+        self.rescheduled(subscriber).await
+    }
+
+    /// Sets or removes the quiet hours; returns how many queued items were rescheduled.
+    pub async fn set_quiet(
+        &self,
+        subscriber: SubscriberId,
+        quiet: Option<QuietHours>,
+    ) -> Result<usize, StoreError> {
+        self.store.set_quiet(subscriber, quiet).await?;
+        self.rescheduled(subscriber).await
+    }
+
+    /// Restores the defaults; returns how many queued items were rescheduled.
+    pub async fn reset(&self, subscriber: SubscriberId) -> Result<usize, StoreError> {
+        self.store.reset(subscriber).await?;
+        self.rescheduled(subscriber).await
+    }
+
+    async fn rescheduled(&self, subscriber: SubscriberId) -> Result<usize, StoreError> {
+        self.store
+            .reschedule_queue(subscriber, self.clock.now())
+            .await
+    }
+}
+
 /// What a dispatcher pass did.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct DispatchCounts {

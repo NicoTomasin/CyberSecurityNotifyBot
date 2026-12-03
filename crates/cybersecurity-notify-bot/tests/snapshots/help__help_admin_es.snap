@@ -12,6 +12,7 @@ Tocá un comando de abajo para ver cómo se usa, o mandá /help <comando>.
 • /search — Buscar una vulnerabilidad por CVE, paquete o palabras
 • /history — Las alertas que recibiste y tu último escaneo inicial
 • /rules — Elegir qué alertas te llegan (severidad mínima)
+• /delivery — Elegir cuándo te llega cada severidad: al instante, en un resumen o nunca
 • /mutes — Las alertas que silenciaste, y cómo deshacerlo
 👀 Seguimiento
 • /watch — Recibir novedades de una tecnología, un proveedor o una empresa, como Node.js o Cisco
@@ -29,8 +30,9 @@ Tocá un comando de abajo para ver cómo se usa, o mandá /help <comando>.
 • /remove — Eliminar a una persona y sus datos (admins)
 (ℹ️ upload)  (ℹ️ inventory)  (ℹ️ report)
 (ℹ️ search)  (ℹ️ history)  (ℹ️ rules)
-(ℹ️ mutes)  (ℹ️ watch)  (ℹ️ unwatch)
-(ℹ️ watching)  (ℹ️ help)  (ℹ️ about)
-(ℹ️ language)  (ℹ️ timezone)  (ℹ️ invite)
-(ℹ️ status)  (ℹ️ subscribers)  (ℹ️ remove)
+(ℹ️ delivery)  (ℹ️ mutes)  (ℹ️ watch)
+(ℹ️ unwatch)  (ℹ️ watching)  (ℹ️ help)
+(ℹ️ about)  (ℹ️ language)  (ℹ️ timezone)
+(ℹ️ invite)  (ℹ️ status)  (ℹ️ subscribers)
+(ℹ️ remove)
 [🏠 Menú] /start

@@ -5,6 +5,7 @@
 use std::sync::Arc;
 
 use crate::delivery::DetailsStore;
+use crate::delivery::{DeliveryPrefsStore, DeliverySettings, QueueRescheduleStore};
 use crate::health::{HealthStore, SourceEntry, Status, mirrors};
 use crate::history::{History, HistoryStore};
 use crate::inventory::{Inventory, InventoryStore, Parser};
@@ -25,6 +26,8 @@ pub trait Store:
     + WatchStore
     + InventoryStore
     + RuleStore
+    + DeliveryPrefsStore
+    + QueueRescheduleStore
     + MuteStore
     + DetailsStore
     + ScanStore
@@ -45,6 +48,8 @@ impl<T> Store for T where
         + WatchStore
         + InventoryStore
         + RuleStore
+        + DeliveryPrefsStore
+        + QueueRescheduleStore
         + MuteStore
         + DetailsStore
         + ScanStore
@@ -69,6 +74,8 @@ pub struct Core<S> {
     pub inventory: Inventory<S>,
     /// Rules and the minimum severity.
     pub rules: Rules<S>,
+    /// Delivery modes and quiet hours.
+    pub delivery: DeliverySettings<S>,
     /// Mutes.
     pub mutes: Mutes<S>,
     /// On-demand reports (`/report`).
@@ -105,6 +112,7 @@ impl<S: Store> Core<S> {
                 clock.clone(),
             ),
             rules: Rules::new(store.clone()),
+            delivery: DeliverySettings::new(store.clone(), clock.clone()),
             reports: Reports::new(store.clone(), clock.clone()),
             mutes: Mutes::new(store.clone(), clock.clone()),
             status: Status::new(store.clone(), sources),

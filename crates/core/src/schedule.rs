@@ -183,6 +183,72 @@ pub fn due_at(
     Some((slot, digest))
 }
 
+/// A queued, unsent notification as the rescheduling sees it: the story's current facts and the
+/// item's current schedule.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct QueuedStory {
+    /// Queue row ID.
+    pub id: i64,
+    /// The story's current severity.
+    pub severity: SeverityLevel,
+    /// The story is known to be exploited.
+    pub exploited: bool,
+    /// When the grace window of the story ends.
+    pub eligible_at: Timestamp,
+    /// The item's current due time.
+    pub due_at: Timestamp,
+    /// The item is currently set to go in a digest.
+    pub digest: bool,
+}
+
+/// What a preference change does to one queued item.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Reschedule {
+    /// The level is now `off`: the item is removed.
+    Delete(i64),
+    /// The item gets a new due time and digest flag.
+    Move {
+        /// Queue row ID.
+        id: i64,
+        /// The new due time.
+        due_at: Timestamp,
+        /// The new digest flag.
+        digest: bool,
+    },
+}
+
+/// What to do with each queued item of a subscriber after a preference change: the due time is
+/// recomputed from the story's current severity, unlike at enqueue, where an earlier slot wins,
+/// so an explicit change may also move an item later. Items that stay as they are are left out.
+pub fn plan_reschedule(
+    prefs: &DeliveryPrefs,
+    items: &[QueuedStory],
+    now: Timestamp,
+    tz: &TimeZone,
+) -> Vec<Reschedule> {
+    items
+        .iter()
+        .filter_map(|item| {
+            match due_at(
+                prefs,
+                item.severity,
+                item.exploited,
+                item.eligible_at,
+                now,
+                tz,
+            ) {
+                None => Some(Reschedule::Delete(item.id)),
+                Some((due_at, digest)) => (due_at != item.due_at || digest != item.digest)
+                    .then_some(Reschedule::Move {
+                        id: item.id,
+                        due_at,
+                        digest,
+                    }),
+            }
+        })
+        .collect()
+}
+
 /// The first top of the hour, in `tz`, at or after `base`.
 fn next_hour(base: Timestamp, tz: &TimeZone) -> Result<Timestamp, jiff::Error> {
     let round = ZonedRound::new().smallest(Unit::Hour).mode(RoundMode::Ceil);
@@ -276,6 +342,82 @@ mod tests {
         tz: &TimeZone,
     ) -> Option<(Timestamp, bool)> {
         due_at(prefs, level, exploited, ts(eligible), ts(now), tz)
+    }
+
+    #[test]
+    fn rescheduling_follows_the_new_preferences() {
+        let story = |id, severity, due: &str, digest| QueuedStory {
+            id,
+            severity,
+            exploited: false,
+            eligible_at: ts("2026-12-02T10:00:00Z"),
+            due_at: ts(due),
+            digest,
+        };
+        let now = ts("2026-12-02T10:30:00Z");
+        let items = [
+            story(1, SeverityLevel::Medium, "2026-12-02T10:30:00Z", false),
+            story(2, SeverityLevel::Low, "2026-12-02T10:30:00Z", false),
+            story(3, SeverityLevel::High, "2026-12-02T10:30:00Z", false),
+        ];
+        let mut prefs = DeliveryPrefs::default();
+        prefs.set_mode(SeverityLevel::Medium, DeliveryMode::Daily(9, 0));
+        prefs.set_mode(SeverityLevel::Low, DeliveryMode::Off);
+        // Medium moves later and becomes a digest item, low is removed, high stays.
+        assert_eq!(
+            plan_reschedule(&prefs, &items, now, &UTC),
+            vec![
+                Reschedule::Move {
+                    id: 1,
+                    due_at: ts("2026-12-03T09:00:00Z"),
+                    digest: true
+                },
+                Reschedule::Delete(2),
+            ]
+        );
+        // Back to instant: a digest item at 09:00 tomorrow is due now again, as a message.
+        let back = [story(
+            1,
+            SeverityLevel::Medium,
+            "2026-12-03T09:00:00Z",
+            true,
+        )];
+        assert_eq!(
+            plan_reschedule(&DeliveryPrefs::default(), &back, now, &UTC),
+            vec![Reschedule::Move {
+                id: 1,
+                due_at: now,
+                digest: false
+            }]
+        );
+    }
+
+    #[test]
+    fn rescheduling_uses_the_critical_mode_for_exploited_stories() {
+        let item = QueuedStory {
+            id: 1,
+            severity: SeverityLevel::Low,
+            exploited: true,
+            eligible_at: ts("2026-12-02T10:00:00Z"),
+            due_at: ts("2026-12-02T10:30:00Z"),
+            digest: false,
+        };
+        let mut prefs = DeliveryPrefs::default();
+        prefs.set_mode(SeverityLevel::Low, DeliveryMode::Off);
+        assert!(
+            plan_reschedule(
+                &prefs,
+                std::slice::from_ref(&item),
+                ts("2026-12-02T10:30:00Z"),
+                &UTC
+            )
+            .is_empty()
+        );
+        prefs.set_mode(SeverityLevel::Critical, DeliveryMode::Off);
+        assert_eq!(
+            plan_reschedule(&prefs, &[item], ts("2026-12-02T10:30:00Z"), &UTC),
+            vec![Reschedule::Delete(1)]
+        );
     }
 
     #[test]

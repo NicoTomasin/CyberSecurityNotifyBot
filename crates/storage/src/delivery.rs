@@ -4,18 +4,19 @@
 
 use cybersecurity_notify_bot_core::correlation::StoryId;
 use cybersecurity_notify_bot_core::delivery::{
-    DeliveryPrefsStore, DeliveryStore, Prepared, QueueItem, StoryView,
+    DeliveryPrefsStore, DeliveryStore, Prepared, QueueItem, QueueRescheduleStore, StoryView,
 };
 use cybersecurity_notify_bot_core::matching::{NoticeKind, Reason, Snapshot};
 use cybersecurity_notify_bot_core::ports::StoreError;
 use cybersecurity_notify_bot_core::schedule::{
-    DeliveryMode, DeliveryPrefs, LEVELS, QuietHours, format_time_of_day, parse_time_of_day,
+    DeliveryMode, DeliveryPrefs, LEVELS, QueuedStory, QuietHours, Reschedule, format_time_of_day,
+    parse_time_of_day, plan_reschedule,
 };
 use cybersecurity_notify_bot_core::subscribers::{EndpointRef, SubscriberId};
 use cybersecurity_notify_bot_model::{EventKind, SeverityLevel};
 use rusqlite::{Connection, OptionalExtension, params};
 
-use crate::time::to_text;
+use crate::time::{from_text, to_text};
 use crate::{Database, StorageError};
 
 fn corrupt(message: impl std::fmt::Display) -> StorageError {
@@ -144,6 +145,72 @@ impl DeliveryPrefsStore for Database {
                     [subscriber.0],
                 )?;
                 Ok(())
+            })
+            .await?)
+    }
+}
+
+impl QueueRescheduleStore for Database {
+    async fn reschedule_queue(
+        &self,
+        subscriber: SubscriberId,
+        now: jiff::Timestamp,
+    ) -> Result<usize, StoreError> {
+        Ok(self
+            .write(move |tx| {
+                let prefs = read_prefs(tx, subscriber.0)?;
+                let timezone: String = tx.query_row(
+                    "SELECT timezone FROM subscribers WHERE id = ?1",
+                    [subscriber.0],
+                    |r| r.get(0),
+                )?;
+                let zone = jiff::tz::TimeZone::get(&timezone).unwrap_or(jiff::tz::TimeZone::UTC);
+                let mut stmt = tx.prepare(
+                    "SELECT q.id, s.severity_level, s.exploited, s.eligible_at, s.updated_at, \
+                     q.due_at, q.digest FROM notification_queue q \
+                     JOIN stories s ON s.id = q.story_id WHERE q.subscriber_id = ?1",
+                )?;
+                let rows = stmt.query_map([subscriber.0], |r| {
+                    Ok((
+                        r.get::<_, i64>(0)?,
+                        r.get::<_, String>(1)?,
+                        r.get::<_, bool>(2)?,
+                        r.get::<_, Option<String>>(3)?,
+                        r.get::<_, String>(4)?,
+                        r.get::<_, String>(5)?,
+                        r.get::<_, bool>(6)?,
+                    ))
+                })?;
+                let mut items = Vec::new();
+                for row in rows {
+                    let (id, level, exploited, eligible, updated, due, digest) = row?;
+                    items.push(QueuedStory {
+                        id,
+                        severity: SeverityLevel::parse(&level)
+                            .ok_or_else(|| corrupt(format!("level {level}")))?,
+                        exploited,
+                        eligible_at: from_text(eligible.as_deref().unwrap_or(&updated))?,
+                        due_at: from_text(&due)?,
+                        digest,
+                    });
+                }
+                drop(stmt);
+                let plan = plan_reschedule(&prefs, &items, now, &zone);
+                for change in &plan {
+                    match change {
+                        Reschedule::Delete(id) => {
+                            tx.execute("DELETE FROM notification_queue WHERE id = ?1", [id])?;
+                        }
+                        Reschedule::Move { id, due_at, digest } => {
+                            tx.execute(
+                                "UPDATE notification_queue SET due_at = ?2, digest = ?3 \
+                                 WHERE id = ?1",
+                                params![id, to_text(*due_at), digest],
+                            )?;
+                        }
+                    }
+                }
+                Ok(plan.len())
             })
             .await?)
     }
