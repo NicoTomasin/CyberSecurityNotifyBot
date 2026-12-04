@@ -178,3 +178,16 @@ async fn failure_streak_alerts_reach_admins_only() {
         insta::assert_snapshot!(format!("alert_{language}"), text);
     }
 }
+
+#[tokio::test]
+async fn the_report_summarizes_whether_the_data_is_current_in_one_line() {
+    let instance = instance().await;
+    let report = instance.send("alice", "/report").await.unwrap();
+    let data = report.lines().find(|l| l.starts_with("Data: ")).unwrap();
+    // Current sources are counted, the others named; disabled and keyless sources are left out.
+    assert_eq!(
+        data,
+        "Data: ✅ 1 source current (oldest update 2026-11-27 11:00 UTC) · ⏳ first \
+         synchronization: Example feed · ⚠️ failing: CISA Known Exploited Vulnerabilities",
+    );
+}

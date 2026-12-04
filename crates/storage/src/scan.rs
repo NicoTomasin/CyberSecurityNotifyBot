@@ -152,9 +152,13 @@ impl ScanStore for Database {
         Ok(self
             .read(move |conn| {
                 let mut stmt = conn.prepare(
-                    "SELECT DISTINCT e.story_id FROM story_entities e \
-                     JOIN watches w ON w.entity_id = e.entity_id \
-                     WHERE w.subscriber_id = ?1 ORDER BY e.story_id DESC LIMIT ?2",
+                    // Newest by publication: a source can bring an old record late (the NVD
+                    // sends every CVE modified recently), and it is not news.
+                    "SELECT s.id FROM stories s JOIN (SELECT DISTINCT e.story_id \
+                     FROM story_entities e JOIN watches w ON w.entity_id = e.entity_id \
+                     WHERE w.subscriber_id = ?1) m ON m.story_id = s.id \
+                     ORDER BY COALESCE(s.published_at, s.first_seen_at) DESC, s.id DESC \
+                     LIMIT ?2",
                 )?;
                 let stories: Vec<i64> = stmt
                     .query_map(params![subscriber.0, limit], |r| r.get(0))?

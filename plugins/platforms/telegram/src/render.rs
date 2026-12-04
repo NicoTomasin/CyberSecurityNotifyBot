@@ -141,16 +141,29 @@ fn spans_html(spans: &[Span]) -> String {
         .collect()
 }
 
-/// Cuts plain text into escaped pieces within the limit, never inside an escape sequence.
+/// Cuts plain text into escaped pieces within the limit, never inside an escape sequence, and
+/// after the last whitespace of a piece when it has one, so words are not cut in half.
 fn split_plain(text: &str) -> Vec<String> {
     let mut pieces = Vec::new();
     let mut current = String::new();
+    // Byte offset in `current` just after its last whitespace.
+    let mut last_break = None;
     for c in text.chars() {
         let escaped = escape(c.encode_utf8(&mut [0; 4]));
         if units(&current) + units(&escaped) > MAX_MESSAGE_LENGTH {
-            pieces.push(std::mem::take(&mut current));
+            match last_break.take() {
+                // Only a break in the second half: the carried rest stays well within the limit.
+                Some(at) if at > current.len() / 2 && at < current.len() => {
+                    let rest = current.split_off(at);
+                    pieces.push(std::mem::replace(&mut current, rest));
+                }
+                _ => pieces.push(std::mem::take(&mut current)),
+            }
         }
         current.push_str(&escaped);
+        if c.is_whitespace() {
+            last_break = Some(current.len());
+        }
     }
     if !current.is_empty() {
         pieces.push(current);
